@@ -71,7 +71,6 @@ internal static partial class PagePanels {
         fieldBg.color = UIColors.ObjectBG;
         fieldBg.raycastTarget = true;
         inputObj.AddComponent<RectMask2D>();
-        TMP_InputField field = inputObj.AddComponent<TMP_InputField>();
         var text = GenerateUI.AddText(inputObj.transform, true);
         text.alignment = TextAlignmentOptions.Left;
         TextCompat.NoWrap(text);
@@ -82,11 +81,7 @@ internal static partial class PagePanels {
         placeholder.color = new Color(1f, 1f, 1f, 0.3f);
         GenerateUI.Localize(placeholder, placeholderKey, placeholderText);
         SetFullRect(placeholder.rectTransform, 10f);
-        field.textViewport = inputRect;
-        field.textComponent = text;
-        field.placeholder = placeholder;
-        field.lineType = TMP_InputField.LineType.SingleLine;
-        field.richText = false;
+        TMP_InputField field = GenerateUI.AddField(inputObj, inputRect, text, placeholder);
         field.characterLimit = limit;
         field.SetTextWithoutNotify(value ?? "");
         field.onValueChanged.AddListener(v => onChanged(v));

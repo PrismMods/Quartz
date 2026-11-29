@@ -193,7 +193,6 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
         image.color = UIColors.ObjectBG;
         image.sprite = MainCore.Spr.Get(UISliceSprite.Circle256P2048);
         image.type = Image.Type.Sliced;
-        search = bg.gameObject.AddComponent<TMP_InputField>();
         RectTransform textArea = Rect("Text Area", bg, Vector2.zero, Vector2.one, new(16f, 0f), new(-40f, 0f));
         textArea.gameObject.AddComponent<RectMask2D>();
         TMP_Text value = Text(textArea, "", 17f, TextAlignmentOptions.Left);
@@ -211,11 +210,7 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
         Image icon = iconObj.AddComponent<Image>();
         icon.sprite = MainCore.Spr.Get(UISprite.MagnifyingGlass128);
         icon.color = new(1f, 1f, 1f, 0.25f);
-        search.textViewport = textArea;
-        search.textComponent = value as TextMeshProUGUI;
-        search.placeholder = placeholder as TextMeshProUGUI;
-        search.lineType = TMP_InputField.LineType.SingleLine;
-        search.richText = false;
+        search = GenerateUI.AddField(bg.gameObject, textArea, value, placeholder);
         search.characterLimit = 128;
         search.SetTextWithoutNotify(service.Query);
         search.onValueChanged.AddListener(text => {

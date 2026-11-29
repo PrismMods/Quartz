@@ -18,6 +18,18 @@ using TMPro;
 using Quartz.Compat.Game;
 namespace Quartz.UI.Generator;
 public static partial class GenerateUI {
+    // TMP only creates the caret when the field is enabled with its text already assigned.
+    internal static TMP_InputField AddField(GameObject obj, RectTransform viewport, TMP_Text text, TMP_Text placeholder) {
+        obj.SetActive(false);
+        TMP_InputField field = obj.AddComponent<TMP_InputField>();
+        field.textViewport = viewport;
+        field.textComponent = text;
+        field.placeholder = placeholder;
+        field.lineType = TMP_InputField.LineType.SingleLine;
+        field.richText = false;
+        obj.SetActive(true);
+        return field;
+    }
     public static UIInput Input(
         Transform parent,
         string defaultValue,
@@ -52,7 +64,6 @@ public static partial class GenerateUI {
         inputRect.offsetMin = new(16f, 4f);
         inputRect.offsetMax = new(-12f, -4f);
         inputObj.AddComponent<RectMask2D>();
-        TMP_InputField inputField = inputObj.AddComponent<TMP_InputField>();
         var text = AddText(inputObj.transform);
         text.font = FontManager.MenuFontAsset;
         text.text = value ?? string.Empty;
@@ -76,11 +87,7 @@ public static partial class GenerateUI {
         placeholderRect.offsetMin = Vector2.zero;
         placeholderRect.offsetMax = new(icon != null ? -30f : 0f, 0f);
         placeholderText.overflowMode = TextOverflowModes.Ellipsis;
-        inputField.textViewport = inputRect;
-        inputField.textComponent = text;
-        inputField.placeholder = placeholderText;
-        inputField.lineType = TMP_InputField.LineType.SingleLine;
-        inputField.richText = false;
+        TMP_InputField inputField = AddField(inputObj, inputRect, text, placeholderText);
         var input = new UIInput(
             id,
             rect,

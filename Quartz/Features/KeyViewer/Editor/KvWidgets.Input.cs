@@ -44,15 +44,10 @@ internal static partial class KvWidgets {
         inputRect.offsetMin = new Vector2(Pad, 4f);
         inputRect.offsetMax = new Vector2(-IconReserve, -4f);
         inputObj.AddComponent<RectMask2D>();
-        TMP_InputField inputField = inputObj.AddComponent<TMP_InputField>();
         TextMeshProUGUI text = FieldText(inputObj.transform, value ?? string.Empty, Color.white);
         TextMeshProUGUI placeholderText = FieldText(inputObj.transform, placeholder, new Color(1f, 1f, 1f, 0.2f));
         GenerateUI.LocalizeById(placeholderText, id, placeholder);
-        inputField.textViewport = inputRect;
-        inputField.textComponent = text;
-        inputField.placeholder = placeholderText;
-        inputField.lineType = TMP_InputField.LineType.SingleLine;
-        inputField.richText = false;
+        TMP_InputField inputField = GenerateUI.AddField(inputObj, inputRect, text, placeholderText);
         UIInput input = new(
             id, rect, inputField, placeholderText, iconImage, changedImg, defaultValue, value, onChanged
         );
