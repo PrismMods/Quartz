@@ -24,23 +24,23 @@ resources, and no types the mod never touches.
 | `Newtonsoft.Json` | 21 | 127 |
 | `RDTools` | 2 | 0 |
 | `SkyHook.Unity` | 4 | 130 |
-| `Unity.TextMeshPro` | 36 | 348 |
+| `Unity.TextMeshPro` | 36 | 350 |
 | `UnityEngine` | 0 | 0 |
 | `UnityEngine.AudioModule` | 18 | 70 |
-| `UnityEngine.CoreModule` | 79 | 1019 |
+| `UnityEngine.CoreModule` | 79 | 1040 |
 | `UnityEngine.ImageConversionModule` | 1 | 1 |
-| `UnityEngine.InputLegacyModule` | 1 | 11 |
+| `UnityEngine.InputLegacyModule` | 2 | 16 |
 | `UnityEngine.ParticleSystemModule` | 9 | 53 |
 | `UnityEngine.TextCoreFontEngineModule` | 4 | 54 |
 | `UnityEngine.TextRenderingModule` | 3 | 20 |
-| `UnityEngine.UI` | 94 | 354 |
+| `UnityEngine.UI` | 98 | 386 |
 | `UnityEngine.UIElementsModule` | 13 | 7 |
-| `UnityEngine.UIModule` | 6 | 34 |
+| `UnityEngine.UIModule` | 7 | 42 |
 | `UnityEngine.UnityWebRequestModule` | 4 | 19 |
 | `UnityEngine.UnityWebRequestTextureModule` | 4 | 9 |
 | `UnityModManager` | 4 | 12 |
 
-**459 types, 3462 members.**
+**465 types, 3530 members.**
 
 ## How it is used
 

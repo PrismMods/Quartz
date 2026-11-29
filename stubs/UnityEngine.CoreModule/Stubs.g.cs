@@ -98,6 +98,7 @@ namespace UnityEngine {
         public Color(float r, float g, float b, float a) => throw null;
         public static global::UnityEngine.Color HSVToRGB(float H, float S, float V) => throw null;
         public static global::UnityEngine.Color Lerp(global::UnityEngine.Color a, global::UnityEngine.Color b, float t) => throw null;
+        public static global::UnityEngine.Color LerpUnclamped(global::UnityEngine.Color a, global::UnityEngine.Color b, float t) => throw null;
         public static void RGBToHSV(global::UnityEngine.Color rgbColor, out float H, out float S, out float V) => throw null;
         public static global::UnityEngine.Color operator +(global::UnityEngine.Color a, global::UnityEngine.Color b) => throw null;
         public static bool operator ==(global::UnityEngine.Color lhs, global::UnityEngine.Color rhs) => throw null;
@@ -134,7 +135,9 @@ namespace UnityEngine {
         public T GetComponentInParent<T>() => throw null;
         public T GetComponentInParent<T>(bool includeInactive) => throw null;
         public T[] GetComponents<T>() => throw null;
+        public T[] GetComponentsInChildren<T>() => throw null;
         public T[] GetComponentsInChildren<T>(bool includeInactive) => throw null;
+        public void GetComponentsInChildren<T>(bool includeInactive, global::System.Collections.Generic.List<T> result) => throw null;
         public T[] GetComponentsInParent<T>(bool includeInactive) => throw null;
         public bool TryGetComponent<T>(out T component) => throw null;
         protected Component() { }
@@ -593,10 +596,12 @@ namespace UnityEngine {
         public static int Max(int a, int b) => throw null;
         public static float Min(float a, float b) => throw null;
         public static int Min(int a, int b) => throw null;
+        public static float MoveTowards(float current, float target, float maxDelta) => throw null;
         public static float Pow(float f, float p) => throw null;
         public static float Repeat(float t, float length) => throw null;
         public static float Round(float f) => throw null;
         public static int RoundToInt(float f) => throw null;
+        public static float Sign(float f) => throw null;
         public static float Sin(float f) => throw null;
         public static float Sqrt(float f) => throw null;
     }
@@ -639,6 +644,7 @@ namespace UnityEngine {
         public bool Equals(global::UnityEngine.Quaternion other) => throw null;
         public static global::UnityEngine.Quaternion Euler(global::UnityEngine.Vector3 euler) => throw null;
         public static global::UnityEngine.Quaternion Euler(float x, float y, float z) => throw null;
+        public static global::UnityEngine.Vector3 operator *(global::UnityEngine.Quaternion rotation, global::UnityEngine.Vector3 point) => throw null;
         bool global::System.IEquatable<global::UnityEngine.Quaternion>.Equals(global::UnityEngine.Quaternion other) => throw null;
     }
     public static unsafe partial class Random {
@@ -663,6 +669,7 @@ namespace UnityEngine {
         public float yMax { get => throw null; set { } }
         public float yMin { get => throw null; set { } }
         public Rect(float x, float y, float width, float height) => throw null;
+        public static global::UnityEngine.Rect MinMaxRect(float xmin, float ymin, float xmax, float ymax) => throw null;
         public static global::UnityEngine.Vector2 NormalizedToPoint(global::UnityEngine.Rect rectangle, global::UnityEngine.Vector2 normalizedRectCoordinates) => throw null;
         public static global::UnityEngine.Vector2 PointToNormalized(global::UnityEngine.Rect rectangle, global::UnityEngine.Vector2 point) => throw null;
         bool global::System.IEquatable<global::UnityEngine.Rect>.Equals(global::UnityEngine.Rect other) => throw null;
@@ -990,17 +997,23 @@ namespace UnityEngine {
         public const float kEpsilonNormalSqrt = 12f;
         public float x;
         public float y;
+        public static global::UnityEngine.Vector2 down { get => throw null; }
+        public static global::UnityEngine.Vector2 left { get => throw null; }
         public float magnitude { get => throw null; }
         public static global::UnityEngine.Vector2 one { get => throw null; }
+        public static global::UnityEngine.Vector2 right { get => throw null; }
         public float sqrMagnitude { get => throw null; }
+        public static global::UnityEngine.Vector2 up { get => throw null; }
         public static global::UnityEngine.Vector2 zero { get => throw null; }
         public Vector2(float x, float y) => throw null;
+        public static global::UnityEngine.Vector2 ClampMagnitude(global::UnityEngine.Vector2 vector, float maxLength) => throw null;
         public static float Distance(global::UnityEngine.Vector2 a, global::UnityEngine.Vector2 b) => throw null;
         public static float Dot(global::UnityEngine.Vector2 lhs, global::UnityEngine.Vector2 rhs) => throw null;
+        public static global::UnityEngine.Vector2 Lerp(global::UnityEngine.Vector2 a, global::UnityEngine.Vector2 b, float t) => throw null;
         public static global::UnityEngine.Vector2 LerpUnclamped(global::UnityEngine.Vector2 a, global::UnityEngine.Vector2 b, float t) => throw null;
         public static global::UnityEngine.Vector2 Max(global::UnityEngine.Vector2 lhs, global::UnityEngine.Vector2 rhs) => throw null;
         public static global::UnityEngine.Vector2 Min(global::UnityEngine.Vector2 lhs, global::UnityEngine.Vector2 rhs) => throw null;
-        public static global::UnityEngine.Vector2 SmoothDamp(global::UnityEngine.Vector2 current, global::UnityEngine.Vector2 target, ref global::UnityEngine.Vector2 currentVelocity, float smoothTime) => throw null;
+        public static global::UnityEngine.Vector2 SmoothDamp(global::UnityEngine.Vector2 current, global::UnityEngine.Vector2 target, ref global::UnityEngine.Vector2 currentVelocity, float smoothTime, float maxSpeed, float deltaTime) => throw null;
         public static global::UnityEngine.Vector2 operator +(global::UnityEngine.Vector2 a, global::UnityEngine.Vector2 b) => throw null;
         public static global::UnityEngine.Vector2 operator /(global::UnityEngine.Vector2 a, float d) => throw null;
         public static bool operator ==(global::UnityEngine.Vector2 lhs, global::UnityEngine.Vector2 rhs) => throw null;
@@ -1010,6 +1023,7 @@ namespace UnityEngine {
         public static global::UnityEngine.Vector2 operator *(global::UnityEngine.Vector2 a, float d) => throw null;
         public static global::UnityEngine.Vector2 operator *(global::UnityEngine.Vector2 a, global::UnityEngine.Vector2 b) => throw null;
         public static global::UnityEngine.Vector2 operator -(global::UnityEngine.Vector2 a, global::UnityEngine.Vector2 b) => throw null;
+        public static global::UnityEngine.Vector2 operator -(global::UnityEngine.Vector2 a) => throw null;
         public override bool Equals(object obj) => throw null;
         public override int GetHashCode() => throw null;
         bool global::System.IEquatable<global::UnityEngine.Vector2>.Equals(global::UnityEngine.Vector2 other) => throw null;
@@ -1025,6 +1039,7 @@ namespace UnityEngine {
         public Vector3(float x, float y) => throw null;
         public Vector3(float x, float y, float z) => throw null;
         public static float Distance(global::UnityEngine.Vector3 a, global::UnityEngine.Vector3 b) => throw null;
+        public static global::UnityEngine.Vector3 Lerp(global::UnityEngine.Vector3 a, global::UnityEngine.Vector3 b, float t) => throw null;
         public static global::UnityEngine.Vector3 LerpUnclamped(global::UnityEngine.Vector3 a, global::UnityEngine.Vector3 b, float t) => throw null;
         public static global::UnityEngine.Vector3 operator +(global::UnityEngine.Vector3 a, global::UnityEngine.Vector3 b) => throw null;
         public static bool operator ==(global::UnityEngine.Vector3 lhs, global::UnityEngine.Vector3 rhs) => throw null;
@@ -1042,6 +1057,7 @@ namespace UnityEngine {
         public float y;
         public float z;
         public Vector4(float x, float y, float z, float w) => throw null;
+        public static global::UnityEngine.Vector4 Lerp(global::UnityEngine.Vector4 a, global::UnityEngine.Vector4 b, float t) => throw null;
         public static bool operator ==(global::UnityEngine.Vector4 lhs, global::UnityEngine.Vector4 rhs) => throw null;
         public static implicit operator global::UnityEngine.Vector4(global::UnityEngine.Vector2 v) => throw null;
         public static bool operator !=(global::UnityEngine.Vector4 lhs, global::UnityEngine.Vector4 rhs) => throw null;

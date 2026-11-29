@@ -164,12 +164,15 @@ namespace UnityEngine.EventSystems {
         }
     }
     public abstract unsafe partial class UIBehaviour : global::UnityEngine.MonoBehaviour {
+        public virtual bool IsActive() => throw null;
         protected UIBehaviour() { }
     }
 }
 namespace UnityEngine.UI {
     public abstract unsafe partial class BaseMeshEffect : global::UnityEngine.EventSystems.UIBehaviour {
-        protected BaseMeshEffect() { }
+        protected global::UnityEngine.UI.Graphic graphic { get => throw null; }
+        protected BaseMeshEffect() => throw null;
+        public virtual void ModifyMesh(global::UnityEngine.UI.VertexHelper vh) => throw null;
     }
     public unsafe partial class Button : global::UnityEngine.UI.Selectable, global::UnityEngine.EventSystems.IPointerClickHandler {
         public global::UnityEngine.UI.Button.ButtonClickedEvent onClick { get => throw null; set { } }
@@ -214,11 +217,13 @@ namespace UnityEngine.UI {
         }
     }
     public abstract unsafe partial class Graphic : global::UnityEngine.EventSystems.UIBehaviour {
+        public global::UnityEngine.CanvasRenderer canvasRenderer { get => throw null; }
         public virtual global::UnityEngine.Color color { get => throw null; set { } }
         public virtual global::UnityEngine.Texture mainTexture { get => throw null; }
         public virtual bool raycastTarget { get => throw null; set { } }
         public virtual global::UnityEngine.RectTransform rectTransform { get => throw null; }
         protected Graphic() => throw null;
+        protected virtual void OnDestroy() => throw null;
         protected virtual void OnPopulateMesh(global::UnityEngine.UI.VertexHelper vh) => throw null;
         protected virtual void OnRectTransformDimensionsChange() => throw null;
         public virtual void SetVerticesDirty() => throw null;
@@ -230,6 +235,28 @@ namespace UnityEngine.UI {
             TwoD = 1,
             ThreeD = 2,
             All = 3,
+        }
+    }
+    public unsafe partial class GridLayoutGroup : global::UnityEngine.UI.LayoutGroup {
+        public global::UnityEngine.Vector2 cellSize { get => throw null; set { } }
+        public global::UnityEngine.UI.GridLayoutGroup.Constraint constraint { get => throw null; set { } }
+        public int constraintCount { get => throw null; set { } }
+        public global::UnityEngine.Vector2 spacing { get => throw null; set { } }
+        protected GridLayoutGroup() { }
+        public enum Corner : int {
+            UpperLeft = 0,
+            UpperRight = 1,
+            LowerLeft = 2,
+            LowerRight = 3,
+        }
+        public enum Axis : int {
+            Horizontal = 0,
+            Vertical = 1,
+        }
+        public enum Constraint : int {
+            Flexible = 0,
+            FixedColumnCount = 1,
+            FixedRowCount = 2,
         }
     }
     public unsafe partial class HorizontalLayoutGroup : global::UnityEngine.UI.HorizontalOrVerticalLayoutGroup {
@@ -410,6 +437,7 @@ namespace UnityEngine.UI {
         protected RawImage() => throw null;
     }
     public unsafe partial class RectMask2D : global::UnityEngine.EventSystems.UIBehaviour {
+        public global::UnityEngine.RectTransform rectTransform { get => throw null; }
         protected RectMask2D() { }
     }
     public unsafe partial class ScrollRect : global::UnityEngine.EventSystems.UIBehaviour, global::UnityEngine.EventSystems.IBeginDragHandler, global::UnityEngine.EventSystems.IEndDragHandler, global::UnityEngine.EventSystems.IDragHandler {
@@ -484,6 +512,7 @@ namespace UnityEngine.UI {
         public void AddVert(global::UnityEngine.UIVertex v) => throw null;
         public void AddVert(global::UnityEngine.Vector3 position, global::UnityEngine.Color32 color, global::UnityEngine.Vector4 uv0) => throw null;
         public void Clear() => throw null;
+        public void PopulateUIVertex(ref global::UnityEngine.UIVertex vertex, int i) => throw null;
         protected VertexHelper() { }
         void global::System.IDisposable.Dispose() => throw null;
     }
