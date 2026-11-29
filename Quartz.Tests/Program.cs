@@ -1,5 +1,6 @@
 List<(string Name, Action Run)> tests = [
     ("Addon Color settings serialize and round-trip without computed properties", UnityColorJsonConverterTests.TestColorRoundTrip),
+    ("Dropdown indicator falls back to a bar and keeps its dot inside", IndexIndicatorLayoutTests.TestBarFallback),
     ("SemVer parses and orders channels", SemVerTests.TestSemVer),
     ("Attempt map key survives decoration, camera, and settings edits", LevelAngleSignatureTests.TestVisualEditsKeepTheSameSignature),
     ("Attempt map key changes when the chart angles change", LevelAngleSignatureTests.TestAngleEditsChangeTheSignature),

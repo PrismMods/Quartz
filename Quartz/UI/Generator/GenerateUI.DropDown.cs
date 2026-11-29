@@ -122,6 +122,7 @@ public static partial class GenerateUI {
             string labelKey = LocaleKeyFromId(id, "LABEL");
             dropdown.HeaderDisplay = v => $"{(labelKey != null ? Tr(labelKey, leftLabel) : leftLabel)}: {display(v)}";
         }
+        dropdown.Indicator = IndexIndicator.Create(rect);
         root.AddComponent<DropdownLanguageRefresh>().Init(dropdown.RefreshLanguage);
         GTween layoutSeq = null;
         RectTransform parentRect = parent as RectTransform ?? parent.GetComponent<RectTransform>();

@@ -39,6 +39,21 @@ public class UIDropDown<T> : UIObject {
         }
     }
     private string HeaderText(T value) => headerDisplay != null ? headerDisplay(value) : Display(value);
+    private int SelectedIndex() {
+        for(int i = 0; i < Values.Count; i++)
+            if(EqualityComparer<T>.Default.Equals(Values[i], Value)) return i;
+        return -1;
+    }
+    private IndexIndicator indicator;
+    internal IndexIndicator Indicator {
+        set {
+            indicator = value;
+            RefreshIndicator();
+        }
+    }
+    private void RefreshIndicator() {
+        if(indicator != null) indicator.Show(Values.Count, SelectedIndex());
+    }
     private readonly List<(T item, TextMeshProUGUI text)> rowTexts = [];
     private GTween triangleSeq;
     private GTween changeSeq;
@@ -80,6 +95,7 @@ public class UIDropDown<T> : UIObject {
         Label.text = HeaderText(Value);
         if(invoke) OnChanged?.Invoke(value);
         UpdateVisual();
+        RefreshIndicator();
         OnLayoutChanged?.Invoke();
     }
     public void SetValues(IReadOnlyList<T> values) {
@@ -185,6 +201,7 @@ public class UIDropDown<T> : UIObject {
             }, trigger);
             UnityUtils.AddEvent(EventTriggerType.PointerExit, e => {
                 hoverSeq?.Kill();
+        RefreshIndicator();
                 hoverSeq = GTweenSequenceBuilder.New()
                     .Append(rowImage.GTColor(Color.clear, 0.12f).SetEasing(Easing.OutSine))
                     .Build();
