@@ -1,9 +1,19 @@
 using UnityEngine;
 namespace Quartz.UI.Objects.Impl;
 public sealed partial class UIColorPicker {
+    private bool renderedOklch;
     private void UpdateTexture() {
-        if(renderedHue >= 0f && Mathf.Abs(Mathf.DeltaAngle(renderedHue * 360f, hue * 360f)) < 0.5f) return;
-        renderedHue = hue;
+        if(!Expanded) return;
+        bool oklch = mode == UIColorMode.Oklch;
+        float active = oklch ? oklchH : hue;
+        if(renderedHue >= 0f && renderedOklch == oklch
+            && Mathf.Abs(Mathf.DeltaAngle(renderedHue * 360f, active * 360f)) < (oklch ? 0.25f : 0.5f)) return;
+        renderedHue = active;
+        renderedOklch = oklch;
+        if(oklch) {
+            RenderOklch();
+            return;
+        }
         Color hueColor = Color.HSVToRGB(hue, 1f, 1f);
         Vector2 huePoint = Direction(hue) * TriangleRadius;
         Vector2 whitePoint = Direction(hue + (1f / 3f)) * TriangleRadius;

@@ -167,8 +167,9 @@ public static partial class GenerateUI {
         modeLayout.childControlHeight = true;
         modeLayout.childForceExpandWidth = true;
         modeLayout.childForceExpandHeight = true;
-        var (rgbModeBackground, rgbModeLabel) = CreateModeButton(modeRow, "RGB", () => picker?.SetMode(false));
-        var (hsvModeBackground, hsvModeLabel) = CreateModeButton(modeRow, "HSV", () => picker?.SetMode(true));
+        var (rgbModeBackground, rgbModeLabel) = CreateModeButton(modeRow, "RGB", () => picker?.SetMode(UIColorMode.Rgb));
+        var (hsvModeBackground, hsvModeLabel) = CreateModeButton(modeRow, "HSV", () => picker?.SetMode(UIColorMode.Hsv));
+        var (oklchModeBackground, oklchModeLabel) = CreateModeButton(modeRow, "OKLCH", () => picker?.SetMode(UIColorMode.Oklch));
         UISlider[] sliders = new UISlider[channelCount];
         string[] names = ["R", "G", "B", "A"];
         Color[] colors = [
@@ -199,6 +200,7 @@ public static partial class GenerateUI {
             id, root, bodyObject, bodyCanvas, preview, previewLabel, label,
             wheel, hueHandle, colorHandle, hexInput, sharedOutline, sliders,
             rgbModeBackground, rgbModeLabel, hsvModeBackground, hsvModeLabel,
+            oklchModeBackground, oklchModeLabel,
             defaultValue, value, onChanged, onComplete,
             horizontal ? PickerHorizontalWidth : PickerVerticalWidth,
             horizontal ? PickerHorizontalHeight : PickerVerticalHeight
@@ -217,7 +219,7 @@ public static partial class GenerateUI {
         toggleRect.offsetMax = Vector2.zero;
         Image toggleTarget = toggleArea.AddComponent<Image>();
         toggleTarget.color = Color.clear;
-        AddButton(toggleArea, button => {
+        AddPress(toggleArea, button => {
             switch(button) {
                 case InputButton.Left:
                     picker.ToggleExpanded();
@@ -245,9 +247,9 @@ public static partial class GenerateUI {
         label.fontSize = 15f;
         label.alignment = TextAlignmentOptions.Center;
         label.raycastTarget = false;
-        AddButton(buttonObject, button => {
+        AddPress(buttonObject, button => {
             if(button == InputButton.Left) onClick();
-        });
+        }, false);
         return (background, label);
     }
     private static RectTransform CreateHandle(RectTransform parent, string name, Vector2 size) {

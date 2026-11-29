@@ -21,7 +21,7 @@ using TMPro;
 namespace Quartz.UI.Factory.Page;
 internal static partial class PageSettings {
     private static bool reopenAccentPicker;
-    private static bool reopenAccentHsv;
+    private static UIColorMode reopenAccentMode;
     private static void CreateLanguageSection(RectTransform content, CoreSettings defSet) {
         var langLabelRow = GenerateUI.Row(content.transform);
         var langText = GenerateUI.AddTextH1(langLabelRow);
@@ -300,7 +300,7 @@ internal static partial class PageSettings {
             c => {
                 // The save rebuilds the UI, which would close the picker mid-edit: reopen it after.
                 reopenAccentPicker = accentPicker != null && accentPicker.Expanded;
-                reopenAccentHsv = accentPicker != null && accentPicker.HsvMode;
+                reopenAccentMode = accentPicker?.Mode ?? UIColorMode.Rgb;
                 UICore.SetAccentColor(c, true);
             },
             "Accent Color",
@@ -313,7 +313,7 @@ internal static partial class PageSettings {
         );
         if(reopenAccentPicker) {
             reopenAccentPicker = false;
-            accentPicker.SetMode(reopenAccentHsv);
+            accentPicker.SetMode(reopenAccentMode);
             accentPicker.SetExpanded(true, true);
         }
         var accentTr = accentPicker.Label.gameObject.AddComponent<TextLocalization>().Init("ACCENT_COLOR", "Accent Color");
