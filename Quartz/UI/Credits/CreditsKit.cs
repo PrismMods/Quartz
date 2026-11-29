@@ -85,11 +85,12 @@ internal abstract class CreditsSection {
     internal float Top, Height;
     protected float Width;
     internal abstract float Length { get; }
+    protected virtual bool Clip => true;
     internal void Build(Transform parent) {
         Root = CreditsKit.Rect(GetType().Name, parent);
         Root.pivot = new Vector2(0.5f, 1f);
         Size = Root.gameObject.AddComponent<LayoutElement>();
-        Root.gameObject.AddComponent<RectMask2D>();
+        if(Clip) Root.gameObject.AddComponent<RectMask2D>();
         Create();
     }
     internal Vector2 Fitted;

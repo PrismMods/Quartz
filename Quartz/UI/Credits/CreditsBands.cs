@@ -72,68 +72,101 @@ internal sealed class CreditsMarquee : CreditsSection {
         }
     }
 }
-// The donor's name, letter by letter out of the foreground, then thanks.
-internal sealed class CreditsFinale : CreditsSection {
-    private const float Thanks = 1.5f;
-    private TextMeshProUGUI caption, thanks, license;
-    private CreditsDiagonal cover;
+// Shared letter fly-in and idle color wave for the closing sections.
+internal static class CreditsClosing {
+    internal static void Pose(CreditsLetters letters, Vector2 center, float t, float start, float step) {
+        for(int i = 0; i < letters.Items.Count; i++) {
+            float u = Part(t, start + (i * step), 1f);
+            float scale = 1f / Mathf.Lerp(0.16f, 1f, OutExpo(u));
+            float climb = 1f - OutExpo(u);
+            RectTransform rect = letters.Items[i].rectTransform;
+            rect.anchoredPosition = new Vector2(center.x + (letters.Slots[i] * Mathf.Lerp(1f, 1.5f, climb)), -center.y - (climb * 70f * scale));
+            rect.localScale = new Vector3(scale, scale, 1f);
+            letters.Items[i].alpha = OutExpo(Part(u, 0f, 0.6f));
+        }
+    }
+    internal static void Wave(CreditsLetters letters, float now) {
+        for(int i = 0; i < letters.Items.Count; i++) {
+            float wave = (Mathf.Sin((now * 2f) - (i * 0.5f)) * 0.5f) + 0.5f;
+            letters.Items[i].color = Alpha(Color.Lerp(Color.white, UIColors.ObjectActiveBright, wave), letters.Items[i].alpha);
+        }
+    }
+}
+// The donor's name, letter by letter out of the foreground.
+internal sealed class CreditsDonors : CreditsSection {
+    private RectTransform glowClip, body;
+    private TextMeshProUGUI caption;
     private CreditsLetters name;
     private CreditsClouds clouds;
-    private Vector2 nameAt, thanksAt;
+    private Vector2 nameAt;
     private float posed;
-    internal override float Length => Thanks + 1.6f;
+    protected override bool Clip => false;
+    internal override float Length => 1.8f;
     protected override void Create() {
-        clouds = new CreditsClouds(Root, 6, 0.15f);
-        caption = Text("Caption", Root, MainCore.Tr.Get("CREDITS_DONORS", "Special Donor").ToUpperInvariant(), TextAlignmentOptions.Center);
+        glowClip = Rect("GlowClip", Root);
+        glowClip.gameObject.AddComponent<RectMask2D>();
+        clouds = new CreditsClouds(glowClip, 6, 0.15f);
+        body = Rect("Body", Root);
+        body.gameObject.AddComponent<RectMask2D>();
+        caption = Text("Caption", body, MainCore.Tr.Get("CREDITS_DONORS", "Special Donor").ToUpperInvariant(), TextAlignmentOptions.Center);
         caption.characterSpacing = 18f;
-        name = new CreditsLetters(Root, MainCore.Tr.Get("CREDITS_DONORS_BODY", "Refreshin"));
-        cover = CreditsDiagonal.Create(Root);
-        thanks = Text("Thanks", cover.transform, MainCore.Tr.Get("CREDITS_THANKS", "Thank you for using Quartz."), TextAlignmentOptions.Center);
-        license = Text("License", Root, MainCore.Tr.Get("CREDITS_LICENSE", "Licensed under GPLv3"), TextAlignmentOptions.Center);
+        name = new CreditsLetters(body, MainCore.Tr.Get("CREDITS_DONORS_BODY", "Refreshin"));
     }
     protected override void Arrange(float width, float view) {
         float k = Scale(width, view);
-        float height = view;
-        nameAt = new Vector2(width * 0.5f, height * 0.36f);
+        Place(glowClip, width * 0.5f, view, width, view * 2f);
+        Place(body, width * 0.5f, view * 0.5f, width, view);
+        nameAt = new Vector2(width * 0.5f, view * 0.52f);
         float size = name.Arrange(Mathf.Min(210f * k, view * 0.3f), width * 0.82f, -0.02f);
         caption.fontSize = Mathf.Max(15f, 20f * k);
         Place(caption.rectTransform, width * 0.5f, nameAt.y - (size * 0.72f) - 14f, width * 0.9f, 34f);
-        clouds.Arrange(width, height);
-        FitSize(thanks, 62f * k, width * 0.86f);
-        float thanksHigh = thanks.fontSize * 1.4f;
-        float thanksWide = thanks.GetPreferredValues(thanks.text).x + 20f;
-        Place(cover.rectTransform, width * 0.5f, height * 0.75f, thanksWide, thanksHigh);
-        Place(thanks.rectTransform, thanksWide * 0.5f, thanksHigh * 0.5f, thanksWide, thanksHigh);
-        thanksAt = thanks.rectTransform.anchoredPosition;
-        license.fontSize = 14f;
-        Place(license.rectTransform, width * 0.5f, height - 44f, width * 0.9f, 24f);
+        clouds.Arrange(width, view);
     }
     internal override void Pose(float t) {
         posed = t;
         float head = OutExpo(Part(t, 0f, 0.8f));
         caption.color = Alpha(UIColors.ObjectActive, head);
         caption.characterSpacing = Mathf.Lerp(70f, 18f, head);
-        for(int i = 0; i < name.Items.Count; i++) {
-            float u = Part(t, 0.15f + (i * 0.07f), 1f);
-            float scale = 1f / Mathf.Lerp(0.16f, 1f, OutExpo(u));
-            float climb = 1f - OutExpo(u);
-            RectTransform rect = name.Items[i].rectTransform;
-            rect.anchoredPosition = new Vector2(nameAt.x + (name.Slots[i] * Mathf.Lerp(1f, 1.5f, climb)), -nameAt.y - (climb * 70f * scale));
-            rect.localScale = new Vector3(scale, scale, 1f);
-            name.Items[i].alpha = OutExpo(Part(u, 0f, 0.6f));
-        }
-        float end = OutExpo(Part(t, Thanks, 1.3f));
-        cover.Cut = t <= Thanks ? -1f : end;
-        thanks.rectTransform.anchoredPosition = thanksAt + (new Vector2(-1f, 1f) * (thanks.fontSize * 1.6f * (1f - end)));
-        license.color = Alpha(Color.white, OutExpo(Part(t, Thanks + 0.6f, 0.8f)) * 0.28f);
+        CreditsClosing.Pose(name, nameAt, t, 0.15f, 0.07f);
     }
     internal override void Idle() {
-        float now = UnityEngine.Time.unscaledTime;
-        float lit = OutExpo(Part(posed, 0.4f, 1.6f));
-        clouds.Idle(lit);
-        for(int i = 0; i < name.Items.Count; i++) {
-            float wave = (Mathf.Sin((now * 2f) - (i * 0.5f)) * 0.5f) + 0.5f;
-            name.Items[i].color = Alpha(Color.Lerp(Color.white, UIColors.ObjectActiveBright, wave), name.Items[i].alpha);
-        }
+        clouds.Idle(OutExpo(Part(posed, 0.4f, 1.4f)));
+        CreditsClosing.Wave(name, UnityEngine.Time.unscaledTime);
     }
+}
+// "and you!" followed by the closing thanks and license.
+internal sealed class CreditsFinale : CreditsSection {
+    private const float Thanks = 1.1f;
+    private TextMeshProUGUI thanks, license;
+    private CreditsDiagonal cover;
+    private CreditsLetters you;
+    private Vector2 youAt, thanksAt;
+    internal override float Length => Thanks + 1.5f;
+    protected override void Create() {
+        you = new CreditsLetters(Root, MainCore.Tr.Get("CREDITS_AND_YOU", "and you!"));
+        cover = CreditsDiagonal.Create(Root);
+        thanks = Text("Thanks", cover.transform, MainCore.Tr.Get("CREDITS_THANKS", "Thank you for using Quartz."), TextAlignmentOptions.Center);
+        license = Text("License", Root, MainCore.Tr.Get("CREDITS_LICENSE", "Licensed under GPLv3"), TextAlignmentOptions.Center);
+    }
+    protected override void Arrange(float width, float view) {
+        float k = Scale(width, view);
+        youAt = new Vector2(width * 0.5f, view * 0.38f);
+        you.Arrange(Mathf.Min(160f * k, view * 0.25f), width * 0.82f, -0.02f);
+        FitSize(thanks, 56f * k, width * 0.86f);
+        float thanksHigh = thanks.fontSize * 1.4f;
+        float thanksWide = thanks.GetPreferredValues(thanks.text).x + 20f;
+        Place(cover.rectTransform, width * 0.5f, view * 0.72f, thanksWide, thanksHigh);
+        Place(thanks.rectTransform, thanksWide * 0.5f, thanksHigh * 0.5f, thanksWide, thanksHigh);
+        thanksAt = thanks.rectTransform.anchoredPosition;
+        license.fontSize = 14f;
+        Place(license.rectTransform, width * 0.5f, view - 44f, width * 0.9f, 24f);
+    }
+    internal override void Pose(float t) {
+        CreditsClosing.Pose(you, youAt, t, 0.05f, 0.06f);
+        float end = OutExpo(Part(t, Thanks, 1.2f));
+        cover.Cut = t <= Thanks ? -1f : end;
+        thanks.rectTransform.anchoredPosition = thanksAt + (new Vector2(-1f, 1f) * (thanks.fontSize * 1.6f * (1f - end)));
+        license.color = Alpha(Color.white, OutExpo(Part(t, Thanks + 0.55f, 0.8f)) * 0.28f);
+    }
+    internal override void Idle() => CreditsClosing.Wave(you, UnityEngine.Time.unscaledTime);
 }

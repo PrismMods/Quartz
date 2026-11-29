@@ -32,7 +32,7 @@ internal sealed class CreditsStage : MonoBehaviour {
         sections.Clear();
         GenerateUI.ClearChildren(content);
         sections.AddRange(new CreditsSection[] {
-            new CreditsHero(), new CreditsLead(), new CreditsTeam(), new CreditsMarquee(), new CreditsWorks(), new CreditsFinale()
+            new CreditsHero(), new CreditsLead(), new CreditsTeam(), new CreditsMarquee(), new CreditsWorks(), new CreditsDonors(), new CreditsFinale()
         });
         foreach(CreditsSection section in sections) section.Build(content);
         pager?.Dispose();
