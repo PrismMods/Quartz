@@ -336,6 +336,7 @@ public static partial class UICore {
             borderImg.color = UIColors.Border;
             borderImg.raycastTarget = false;
         }
+        LoadingBorder.Create(Panel);
         ScrollIndicator.Create(Panel, TOP_BAR_HEIGHT);
     }
 }

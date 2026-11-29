@@ -136,6 +136,7 @@ public static partial class UICore {
         }
         canvasWasVisible = true;
         UIObject.TickAll();
+        LoadingBorder.Tick();
         ScrollIndicator.Tick();
         Tooltip.Tick();
     }
