@@ -56,6 +56,7 @@ internal sealed partial class TufPacksView : MonoBehaviour {
         GenerateUI.FitVertical(content.gameObject, 8f);
         scroll = pad.gameObject.AddComponent<UIScrollController>();
         scroll.SetContent(content, viewport);
+        scroll.gutter = -pad.offsetMax.x;
         built = true;
         previews = new TufPreviewGroup();
         service.Changed += Rebuild;

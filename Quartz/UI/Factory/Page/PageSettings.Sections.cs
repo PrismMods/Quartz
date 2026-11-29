@@ -245,6 +245,32 @@ internal static partial class PageSettings {
         );
         scrollSpeed.Format = "0 px";
         var scrollTr = scrollSpeed.Label.gameObject.AddComponent<TextLocalization>().Init("SCROLL_SPEED", "Scroll Speed");
+        UISlider scrollSensitivity = GenerateUI.Slider(
+            GenerateUI.Row(content.transform),
+            1f,
+            0.1f,
+            3f,
+            MainCore.Conf.ScrollSensitivity,
+            static v => Mathf.Round(v * 100f) / 100f,
+            v => MainCore.Conf.ScrollSensitivity = v,
+            v => { MainCore.Conf.ScrollSensitivity = v; MainCore.ConfMgr.RequestSave(); },
+            "Scroll Sensitivity",
+            "scroll_sensitivity"
+        );
+        scrollSensitivity.Format = "0.00x";
+        scrollSensitivity.Rect.AddToolTip(
+            "DESC_SCROLL_SENSITIVITY",
+            "How far the page follows the mouse when you drag to scroll with Shift held."
+        );
+        GenerateUI.ToggleTip(
+            content.transform,
+            true,
+            MainCore.Conf.ScrollEasing,
+            v => { MainCore.Conf.ScrollEasing = v; MainCore.ConfMgr.RequestSave(); },
+            "Scroll Easing",
+            "scroll_easing",
+            "Glide to the new position when scrolling instead of jumping."
+        );
         var opacityRow = GenerateUI.Row(content.transform);
         UISlider opacity = GenerateUI.Slider(
             opacityRow,

@@ -136,6 +136,7 @@ public static partial class UICore {
         }
         canvasWasVisible = true;
         UIObject.TickAll();
+        ScrollIndicator.Tick();
         Tooltip.Tick();
     }
     private static int escConsumedFrame = -1;

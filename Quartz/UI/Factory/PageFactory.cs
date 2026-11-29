@@ -93,6 +93,7 @@ public static class PageFactory {
         GenerateUI.FitVertical(content);
         scrollController = pad.AddComponent<UIScrollController>();
         scrollController.SetContent(contentRect, viewportRect);
+        scrollController.gutter = -padRect.offsetMax.x;
         if(switchFor != null) {
             string id = switchFor;
             switchFor = null;

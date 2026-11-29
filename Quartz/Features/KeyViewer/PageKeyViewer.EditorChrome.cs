@@ -178,7 +178,7 @@ internal static partial class PageKeyViewer {
         RectTransform content = PageFactory.CreateScrollablePage(scrollRect, out UIScrollController scroll);
         RectTransform props = GenerateUI.MakeBody(content, "Properties");
         RectTransform settings = GenerateUI.MakeBody(content, "ViewerSettings");
-        UIScrollController.AddInputCapture(scroll.viewport);
+        UIScrollController.AddInputCapture(scrollRect);
         return new EditorPanel(tabs, props, settings, scroll);
     }
     private static RectTransform Column(RectTransform parent, string name, float spacing = 8f) {

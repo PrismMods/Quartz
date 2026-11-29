@@ -522,6 +522,10 @@
     "FEATURE_OFF_NEEDS": "This feature needs {0}. Turning it on turns that on too.",
     "FEATURE_TURN_ON": "Turn On",
     "FEATURE_PAGE_ENABLE": "Use this feature",
-    "FEATURE_OPEN": "Open"
+    "FEATURE_OPEN": "Open",
+    "SCROLL_SENSITIVITY": "Scroll Sensitivity",
+    "DESC_SCROLL_SENSITIVITY": "How far the page follows the mouse when you drag to scroll with Shift held.",
+    "SCROLL_EASING": "Scroll Easing",
+    "DESC_SCROLL_EASING": "Glide to the new position when scrolling instead of jumping."
   }
 }

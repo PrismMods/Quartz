@@ -78,12 +78,12 @@ internal static partial class PageKeyViewer {
         inspector.BindSettings(panel.Settings, refreshSettings);
         panel.Settings.gameObject.AddComponent<Quartz.UI.Search.SearchReveal>().Reveal = inspector.ShowSettings;
         inspector.BindHost(panel.Tabs, panel.Props, panel.Scroll);
-        RectTransform panelViewport = panel.Scroll.viewport;
+        RectTransform panelScroll = (RectTransform)panel.Scroll.transform.parent;
         RectTransform divider = split.Divider;
         body.gameObject.AddComponent<KvCanvasTeardown>().OnDestroyed = () => {
             inspector.Dispose();
             canvas.Dispose();
-            UIScrollController.RemoveInputCapture(panelViewport);
+            UIScrollController.RemoveInputCapture(panelScroll);
             UIScrollController.RemoveInputCapture(divider);
         };
         RefreshStatus();

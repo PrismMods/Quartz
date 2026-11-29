@@ -74,6 +74,7 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
         quantumLayout = lastQuantumOn ? 1f : 0f;
         ApplyFilterLayout();
         content = Rect("Level Cards", viewport, new(0f, 1f), new(1f, 1f), Vector2.zero, Vector2.zero);
+        scroll.gutter = -pad.offsetMax.x;
         content.pivot = new(0.5f, 1f);
         GenerateUI.FitVertical(content.gameObject, 8f);
         scroll = pad.gameObject.AddComponent<UIScrollController>();

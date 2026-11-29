@@ -21,6 +21,8 @@ public sealed class CoreSettings : ISettingsFile {
     // Overlay key to font name; a missing key follows FontName.
     public Dictionary<string, string> OverlayFonts = [];
     public float ScrollSpeed = 80f;
+    public float ScrollSensitivity = 1f;
+    public bool ScrollEasing = true;
     public float FpsRefreshInterval = 0f;
     public float PanelOpacity = 1.0f;
     public float PanelWidth = 0f;
@@ -89,6 +91,8 @@ public sealed class CoreSettings : ISettingsFile {
             [nameof(FontAdjust)] = fontAdjust,
             [nameof(OverlayFonts)] = overlayFonts,
             [nameof(ScrollSpeed)] = ScrollSpeed,
+            [nameof(ScrollSensitivity)] = ScrollSensitivity,
+            [nameof(ScrollEasing)] = ScrollEasing,
             [nameof(FpsRefreshInterval)] = FpsRefreshInterval,
             [nameof(PanelOpacity)] = PanelOpacity,
             [nameof(PanelWidth)] = PanelWidth,
@@ -133,6 +137,8 @@ public sealed class CoreSettings : ISettingsFile {
         FontJudgementSize = IOUtils.Read(token, nameof(FontJudgementSize), FontJudgementSize);
         SettingsFontName = IOUtils.Read(token, nameof(SettingsFontName), SettingsFontName);
         ScrollSpeed = IOUtils.Read(token, nameof(ScrollSpeed), ScrollSpeed);
+        ScrollSensitivity = IOUtils.Read(token, nameof(ScrollSensitivity), ScrollSensitivity);
+        ScrollEasing = IOUtils.Read(token, nameof(ScrollEasing), ScrollEasing);
         FpsRefreshInterval = IOUtils.Read(token, nameof(FpsRefreshInterval), FpsRefreshInterval);
         PanelOpacity = IOUtils.Read(token, nameof(PanelOpacity), PanelOpacity);
         PanelWidth = IOUtils.Read(token, nameof(PanelWidth), PanelWidth);
