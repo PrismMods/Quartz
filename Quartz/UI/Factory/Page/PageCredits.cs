@@ -31,8 +31,9 @@ internal static class PageCredits {
             "JeulGemi\n" +
             "Yul");
         Header(content, "CREDITS_PORTS", "Ported & referenced work");
-        Block(content, 298f, 20f, "CREDITS_PORTS_BODY",
+        Block(content, 335f, 20f, "CREDITS_PORTS_BODY",
             "Overlayer — UI foundation (modlist.org)\n" +
+            "O5Kit, Overlayer (modlist.org) — controls, scrolling\n" +
             "DM Note (lee-sihun) — Key Viewer editor icons\n" +
             "DecoPreview (rdzip) — Decoration Preview, GPLv3\n" +
             "FlipAndRotateTiles (tjwogud) — Flip & Rotate Tiles\n" +
