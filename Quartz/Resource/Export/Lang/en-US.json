@@ -144,7 +144,6 @@
     "FAQ_RELOAD": "Reload",
     "FEATURES": "Features",
     "FEATURES_FILTER": "Filter features",
-    "FEATURES_HINT": "Turn any feature on or off. A feature that's off is fully unloaded. Turn a tab off to hide it from the sidebar.",
     "FIRST_RUN_GREAT_JOB": "Great Job",
     "FIRST_RUN_PRESS": "Press {0}",
     "FONT": "Font",
@@ -516,7 +515,6 @@
     "FEATURE_OFF_NEEDS": "This feature needs {0}. Turning it on turns that on too.",
     "FEATURE_TURN_ON": "Turn On",
     "FEATURE_PAGE_ENABLE": "Use this feature",
-    "FEATURE_OPEN": "Open",
     "SCROLL_SENSITIVITY": "Scroll Sensitivity",
     "DESC_SCROLL_SENSITIVITY": "How far the page follows the mouse when you drag to scroll with Shift held.",
     "SCROLL_EASING": "Scroll Easing",
@@ -524,6 +522,10 @@
     "SIDEBAR_LABEL": "Sidebar",
     "SIDEBAR_SHOW": "Show Always",
     "SIDEBAR_HOVER": "Auto (Show on Hover)",
-    "SIDEBAR_HIDE": "Hide Always"
+    "SIDEBAR_HIDE": "Hide Always",
+    "FEATURES_LINE": "{0} of {1} on",
+    "FEATURES_CHIP_ALL": "All",
+    "FEATURES_CHIP_ON": "On",
+    "FEATURES_CHIP_OFF": "Off"
   }
 }
