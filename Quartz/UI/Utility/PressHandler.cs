@@ -19,6 +19,11 @@ internal sealed class PressHandler : MonoBehaviour {
     private void Update() {
         if(!hovered || OnPress == null) return;
         for(int i = 0; i < 3; i++)
-            if(Input.GetMouseButtonDown(i)) OnPress((PointerEventData.InputButton)i);
+            if(Input.GetMouseButtonDown(i) && Owns()) OnPress((PointerEventData.InputButton)i);
+    }
+    // Hovering a child hovers its parents too: only the innermost handler under the pointer takes the press.
+    private bool Owns() {
+        Transform hit = UIPointer.TopHit();
+        return hit == null || hit.GetComponentInParent<PressHandler>() == this;
     }
 }
