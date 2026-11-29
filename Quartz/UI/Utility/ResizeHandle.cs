@@ -117,6 +117,11 @@ public class ResizeHandle : MonoBehaviour {
     };
     private const float RING = 12f;
     private const float CORNER = 20f;
+    // The grip's dots sit inside the window, so its corner reaches further in.
+    private const float GRIP = 24f;
+    private const float GRIP_INSET = 7f;
+    private const float GRIP_DOT = 2.5f;
+    private const float GRIP_PITCH = 5f;
     public static void CreateResizeHandles(RectTransform panel, RectTransform panelParent) {
         GameObject frameObj = new("ResizeFrame");
         frameObj.transform.SetParent(panelParent, false);
@@ -182,7 +187,8 @@ public class ResizeHandle : MonoBehaviour {
                     rect.anchorMin = rect.anchorMax = new(1, 0);
                     rect.pivot = new(1f, 0f);
                     rect.anchoredPosition = Vector2.zero;
-                    rect.sizeDelta = new(CORNER, CORNER);
+                    rect.sizeDelta = new(RING + GRIP, RING + GRIP);
+                    CreateGrip(rect);
                     break;
             }
             Image image = handle.AddComponent<Image>();
@@ -192,33 +198,39 @@ public class ResizeHandle : MonoBehaviour {
             resize.Panel = panel;
             resize.PanelParent = panelParent;
         }
-        {
-            GameObject grip = new("ResizeGrip");
-            grip.transform.SetParent(handles, false);
-            RectTransform gr = grip.AddComponent<RectTransform>();
-            gr.anchorMin = new(1f, 0f);
-            gr.anchorMax = new(1f, 0f);
-            gr.pivot = new(1f, 0f);
-            gr.anchoredPosition = new(-2f, 2f);
-            gr.sizeDelta = new(16f, 16f);
-            gr.localEulerAngles = new Vector3(0f, 0f, -135f);
-            Image gi = grip.AddComponent<Image>();
-            gi.sprite = MainCore.Spr.Get(UISprite.Triangle128);
-            gi.color = new Color(1f, 1f, 1f, 0.35f);
-            gi.preserveAspect = true;
-            gi.raycastTarget = false;
-        }
         ResizeFrame follow = frameObj.AddComponent<ResizeFrame>();
         follow.Panel = panel;
         follow.Self = frame;
         follow.Handles = handlesObj;
+        follow.Group = handlesObj.AddComponent<CanvasGroup>();
+        follow.Group.alpha = 0f;
         follow.Ring = RING;
+    }
+    // Six dots in a triangle, in the corner of the window.
+    private static void CreateGrip(RectTransform corner) {
+        for(int x = 0; x < 3; x++)
+            for(int y = 0; x + y < 3; y++) {
+                GameObject dot = new("Dot");
+                dot.transform.SetParent(corner, false);
+                RectTransform rect = dot.AddComponent<RectTransform>();
+                rect.anchorMin = rect.anchorMax = rect.pivot = new(1f, 0f);
+                float edge = RING + GRIP_INSET;
+                rect.anchoredPosition = new(-edge - (x * GRIP_PITCH), edge + (y * GRIP_PITCH));
+                rect.sizeDelta = new(GRIP_DOT, GRIP_DOT);
+                Image image = dot.AddComponent<Image>();
+                Color color = UIColors.TextSecondary;
+                color.a = 0.6f;
+                image.color = color;
+                image.raycastTarget = false;
+            }
     }
 }
 public sealed class ResizeFrame : MonoBehaviour {
     public RectTransform Panel;
     public RectTransform Self;
+    private const float FadeSeconds = 0.25f;
     public GameObject Handles;
+    internal CanvasGroup Group;
     public float Ring;
     private Vector2 lastPanelPos;
     private Vector2 lastPanelSize;
@@ -234,7 +246,14 @@ public sealed class ResizeFrame : MonoBehaviour {
             lastPanelSize = panelSize;
             hasApplied = true;
         }
+        if(Handles == null || Group == null) return;
         bool show = Panel.gameObject.activeInHierarchy && UICore.PanelInteractive;
-        if(Handles != null && Handles.activeSelf != show) Handles.SetActive(show);
+        // A window that is gone takes them along; one that is only busy lets them fade.
+        Group.alpha = Panel.gameObject.activeInHierarchy
+            ? Mathf.MoveTowards(Group.alpha, show ? 1f : 0f, Time.unscaledDeltaTime / FadeSeconds)
+            : 0f;
+        Group.blocksRaycasts = show;
+        bool visible = show || Group.alpha > 0f;
+        if(Handles.activeSelf != visible) Handles.SetActive(visible);
     }
 }
