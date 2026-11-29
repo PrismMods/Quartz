@@ -22,8 +22,8 @@ namespace Quartz.UI;
 public static partial class UICore {
     public static RectTransform Panel;
     public static Image CloseImage;
-    public const float MENU_WIDTH = 210f;
-    // Collapsed rail width; the rail widens to MENU_WIDTH over the page on hover.
+    public const float MENU_WIDTH = 190f;
+    // Collapsed rail width; see SidebarMode for when it widens to MENU_WIDTH.
     public const float RAIL_WIDTH = 76f;
     private const float POWER_HEIGHT = 60f;
     // How much of the window must stay on screen when it is dragged off an edge.
@@ -128,6 +128,17 @@ public static partial class UICore {
             menuCanvasGroup.interactable = isMenuOpen;
             menuCanvasGroup.blocksRaycasts = isMenuOpen;
             menu.AddComponent<RectMask2D>();
+            // Keeps the rail apart from the page beside it.
+            GameObject railEdge = new("Edge");
+            railEdge.transform.SetParent(Menu, false);
+            RectTransform railEdgeRect = railEdge.AddComponent<RectTransform>();
+            railEdgeRect.anchorMin = new(1f, 0f);
+            railEdgeRect.anchorMax = Vector2.one;
+            railEdgeRect.pivot = new(1f, 0.5f);
+            railEdgeRect.sizeDelta = new(1f, 0f);
+            Image railEdgeImage = railEdge.AddComponent<Image>();
+            railEdgeImage.color = UIColors.Border;
+            railEdgeImage.raycastTarget = false;
             EventTrigger railTrigger = menu.AddComponent<EventTrigger>();
             var railEnter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
             railEnter.callback.AddListener(_ => SetRailExpanded(true));
@@ -215,7 +226,7 @@ public static partial class UICore {
             versionText.raycastTarget = false;
             menuVersionText = versionText;
             railSeq?.Kill();
-            ApplyRail(0f);
+            ApplyRail(RailRest);
         }
         GameObject topBar = new("TopBar");
         topBar.transform.SetParent(panel.transform, false);

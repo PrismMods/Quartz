@@ -3,6 +3,8 @@ using Quartz.Core;
 using Quartz.IO.Interface;
 using UnityEngine;
 namespace Quartz.IO;
+// Saved as a number.
+public enum SidebarMode { Hover = 0, Show = 1, Hide = 2 }
 public sealed class CoreSettings : ISettingsFile {
     public bool Active = true;
     public string Language = "en-US";
@@ -25,6 +27,7 @@ public sealed class CoreSettings : ISettingsFile {
     public bool ScrollEasing = true;
     public float FpsRefreshInterval = 0f;
     public float PanelOpacity = 1.0f;
+    public SidebarMode Sidebar = SidebarMode.Hover;
     public float PanelWidth = 0f;
     public float PanelHeight = 0f;
     public bool ColorPickerHorizontal = false;
@@ -95,6 +98,7 @@ public sealed class CoreSettings : ISettingsFile {
             [nameof(ScrollEasing)] = ScrollEasing,
             [nameof(FpsRefreshInterval)] = FpsRefreshInterval,
             [nameof(PanelOpacity)] = PanelOpacity,
+            [nameof(Sidebar)] = (int)Sidebar,
             [nameof(PanelWidth)] = PanelWidth,
             [nameof(PanelHeight)] = PanelHeight,
             [nameof(ColorPickerHorizontal)] = ColorPickerHorizontal,
@@ -141,6 +145,8 @@ public sealed class CoreSettings : ISettingsFile {
         ScrollEasing = IOUtils.Read(token, nameof(ScrollEasing), ScrollEasing);
         FpsRefreshInterval = IOUtils.Read(token, nameof(FpsRefreshInterval), FpsRefreshInterval);
         PanelOpacity = IOUtils.Read(token, nameof(PanelOpacity), PanelOpacity);
+        int sidebar = IOUtils.Read(token, nameof(Sidebar), (int)Sidebar);
+        if(Enum.IsDefined(typeof(SidebarMode), sidebar)) Sidebar = (SidebarMode)sidebar;
         PanelWidth = IOUtils.Read(token, nameof(PanelWidth), PanelWidth);
         PanelHeight = IOUtils.Read(token, nameof(PanelHeight), PanelHeight);
         ColorPickerHorizontal = IOUtils.Read(token, nameof(ColorPickerHorizontal), ColorPickerHorizontal);

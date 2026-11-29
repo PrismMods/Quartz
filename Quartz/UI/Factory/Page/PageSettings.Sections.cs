@@ -290,6 +290,25 @@ internal static partial class PageSettings {
             "Transparency of the settings window."
         );
         var opacityTr = opacity.Label.gameObject.AddComponent<TextLocalization>().Init("WINDOW_OPACITY", "Window Opacity");
+        GenerateUI.DropDown(
+            GenerateUI.Row(content.transform),
+            defSet.Sidebar,
+            MainCore.Conf.Sidebar,
+            new[] { SidebarMode.Hover, SidebarMode.Show, SidebarMode.Hide },
+            static mode => mode switch {
+                SidebarMode.Show => GenerateUI.Tr("SIDEBAR_SHOW", "Show Always"),
+                SidebarMode.Hide => GenerateUI.Tr("SIDEBAR_HIDE", "Hide Always"),
+                _ => GenerateUI.Tr("SIDEBAR_HOVER", "Auto (Show on Hover)"),
+            },
+            mode => {
+                MainCore.Conf.Sidebar = mode;
+                MainCore.ConfMgr.RequestSave();
+                UICore.ApplySidebarMode();
+            },
+            "sidebar",
+            0f,
+            "Sidebar"
+        );
         var accentRow = GenerateUI.Row(content.transform);
         UIColorPicker accentPicker = null;
         accentPicker = GenerateUI.ColorPicker(

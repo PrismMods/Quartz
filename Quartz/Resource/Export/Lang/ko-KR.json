@@ -520,6 +520,10 @@
     "SCROLL_SENSITIVITY": "스크롤 감도",
     "DESC_SCROLL_SENSITIVITY": "Shift를 누른 채 드래그해 스크롤할 때 화면이 마우스를 따라가는 정도입니다.",
     "SCROLL_EASING": "부드러운 스크롤",
-    "DESC_SCROLL_EASING": "스크롤할 때 바로 이동하지 않고 부드럽게 움직입니다."
+    "DESC_SCROLL_EASING": "스크롤할 때 바로 이동하지 않고 부드럽게 움직입니다.",
+    "SIDEBAR_LABEL": "사이드바",
+    "SIDEBAR_SHOW": "항상 표시",
+    "SIDEBAR_HOVER": "자동 (호버 시 표시)",
+    "SIDEBAR_HIDE": "항상 숨기기"
   }
 }

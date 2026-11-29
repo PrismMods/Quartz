@@ -75,7 +75,7 @@ public static partial class UICore {
         BottomBand.anchorMax = new(1, 0);
         BottomBand.pivot = new(0.5f, 0f);
         // SnapShellLayout fixes this on first layout; seeding avoids a one-frame indent.
-        BottomBand.offsetMin = new(ShellNavHidden ? 0f : RAIL_WIDTH, 0f);
+        BottomBand.offsetMin = new(ShellNavHidden ? 0f : RailInset, 0f);
         BottomBand.offsetMax = new(0f, bandHeight);
         var image = band.AddComponent<Image>();
         image.color = UIColors.TopBar;
@@ -208,8 +208,19 @@ public static partial class UICore {
     private static float railShown;
     private static GTween railSeq;
     private const float RailHoverDelay = 0.1f;
+    // Show: the rail is always wide and the page starts beside it. Hover: it widens over the page. Hide: icons only.
+    private static bool RailDocked => MainCore.Conf.Sidebar == IO.SidebarMode.Show;
+    private static float RailRest => RailDocked ? 1f : 0f;
+    private static float RailInset => RailDocked ? MENU_WIDTH : RAIL_WIDTH;
+    internal static void ApplySidebarMode() {
+        if(Menu == null || ShellNavHidden) return;
+        railSeq?.Kill();
+        railSeq = GTweenExtensions.Tween(() => railShown, ApplyRail, RailRest, 0.3f).SetEasing(Easing.OutExpo);
+        MainCore.TC.Play(railSeq);
+        ApplyShellLayout(true, 0.3f);
+    }
     private static void SetRailExpanded(bool expanded) {
-        if(Menu == null) return;
+        if(Menu == null || MainCore.Conf.Sidebar != IO.SidebarMode.Hover) return;
         railSeq?.Kill();
         // Expanding waits for a short dwell so passing over the rail doesn't pop it open.
         railSeq = GTweenSequenceBuilder.New()
@@ -242,7 +253,7 @@ public static partial class UICore {
         }
         Vector2 menuTarget = isMenuOpen ? MenuOpenPosition : MenuClosedPosition;
         bool subVisible = isMenuOpen && subMenuHasChildren;
-        float leftInset = isMenuOpen ? RAIL_WIDTH : 0f;
+        float leftInset = isMenuOpen ? RailInset : 0f;
         float menuAlpha = isMenuOpen ? 1f : 0f;
         float subMenuAlpha = subVisible ? 1f : 0f;
         menuCanvasGroup.interactable = isMenuOpen;
@@ -282,7 +293,7 @@ public static partial class UICore {
     private static void SnapShellLayout() {
         Vector2 menuTarget = isMenuOpen ? MenuOpenPosition : MenuClosedPosition;
         bool subVisible = isMenuOpen && subMenuHasChildren;
-        float leftInset = isMenuOpen ? RAIL_WIDTH : 0f;
+        float leftInset = isMenuOpen ? RailInset : 0f;
         Menu.anchoredPosition = menuTarget;
         ApplyInset(leftInset);
         ApplySubTabHeight(subVisible ? SUBTAB_HEIGHT : 0f);

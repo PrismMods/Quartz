@@ -520,6 +520,10 @@
     "SCROLL_SENSITIVITY": "Scroll Sensitivity",
     "DESC_SCROLL_SENSITIVITY": "How far the page follows the mouse when you drag to scroll with Shift held.",
     "SCROLL_EASING": "Scroll Easing",
-    "DESC_SCROLL_EASING": "Glide to the new position when scrolling instead of jumping."
+    "DESC_SCROLL_EASING": "Glide to the new position when scrolling instead of jumping.",
+    "SIDEBAR_LABEL": "Sidebar",
+    "SIDEBAR_SHOW": "Show Always",
+    "SIDEBAR_HOVER": "Auto (Show on Hover)",
+    "SIDEBAR_HIDE": "Hide Always"
   }
 }
