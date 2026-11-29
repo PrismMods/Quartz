@@ -38,6 +38,10 @@ public static class HomeUI {
         bg.raycastTarget = false;
         LayoutElement cardLe = cardObj.AddComponent<LayoutElement>();
         cardLe.minHeight = 96f;
+        // Equal shares: the padding would otherwise make a card wider than the spacer beside it.
+        cardLe.minWidth = 0f;
+        cardLe.preferredWidth = 0f;
+        cardLe.flexibleWidth = 1f;
         VerticalLayoutGroup layout = cardObj.AddComponent<VerticalLayoutGroup>();
         layout.padding = new RectOffset(18, 18, 14, 14);
         layout.spacing = 2f;
