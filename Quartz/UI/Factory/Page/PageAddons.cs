@@ -4,6 +4,7 @@ using Quartz.Core;
 using Quartz.Localization;
 using Quartz.UI.Generator;
 using Quartz.UI.Objects.Impl;
+using Quartz.UI.Utility;
 using UnityEngine;
 using TMPro;
 using Quartz.Compat.Game;
@@ -128,25 +129,9 @@ internal static class PageAddons {
             }
             var removeRow = GenerateUI.Row(content.transform, 44f);
             GenerateUI.ButtonRow(removeRow);
-            bool armed = false;
-            UIButton removeBtn = null;
-            removeBtn = GenerateUI.Button(
-                removeRow,
-                () => {
-                    if(removeBtn == null) return;
-                    if(!armed) {
-                        armed = true;
-                        removeBtn.Label.text = MainCore.Tr.Get("ADDONS_REMOVE_CONFIRM", "Sure?");
-                        removeBtn.RestColor = static () => UIColors.SoftRed;
-                        removeBtn.Background.color = UIColors.SoftRed;
-                        return;
-                    }
-                    AddonService.RemoveAddon(h);
-                },
-                "Remove",
-                "addons_remove"
-            ).SetSecondary();
+            UIButton removeBtn = GenerateUI.Button(removeRow, null, "Remove", "addons_remove").SetSecondary();
             GenerateUI.FixWidth(removeBtn, 130f);
+            HoldToConfirm.Attach(removeBtn, () => AddonService.RemoveAddon(h));
             removeBtn.Rect.AddToolTip(
                 "DESC_ADDONS_REMOVE",
                 "Deletes this addon's file and settings from disk. This can't be undone."

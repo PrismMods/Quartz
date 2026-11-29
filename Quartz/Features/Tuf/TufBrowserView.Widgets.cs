@@ -40,7 +40,6 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
         layout.childAlignment = TextAnchor.MiddleCenter;
         layout.padding = new RectOffset(0, 0, 6, 6);
         (Image switchChip, TMP_Text switchLabel) = Chip(row, "", 264f, () => {
-            DisarmDelete();
             service.ShowInstalledLevels();
         });
         switchChip.color = installed > 0 ? UIColors.ObjectActive : UIColors.ObjectBG;

@@ -38,14 +38,12 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
         AddSortChip(sortRow, TufSort.Likes, "TUF_SORT_LIKES", "Likes", 64f);
         (directionChip, directionLabel) = Chip(sortRow, "↓", 48f, service.ToggleAscending);
         (installedChip, installedLabel) = Chip(sortRow, "Installed", 96f, () => {
-            DisarmDelete();
             service.ToggleInstalled();
         });
         installedLabel.gameObject.AddComponent<TextLocalization>().Init("TUF_INSTALLED", "Installed");
         installedChip.rectTransform.AddToolTip("DESC_TUF_INSTALLED",
             "Show only the levels you have downloaded, newest first. Works offline.");
         (updatesChip, updatesLabel) = Chip(sortRow, "", 112f, () => {
-            DisarmDelete();
             if(service.UpdatesAvailable > 0) service.UpdateAll();
             else service.CheckUpdates();
         });

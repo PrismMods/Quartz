@@ -250,27 +250,12 @@ internal static class PageProfiles {
         UIButton exportBtn = GenerateUI.Button(row, () => ExportProfile(name), "Export", "profile_export").SetSecondary();
         GenerateUI.FixWidth(exportBtn, 110f);
         if(!active) {
-            bool armed = false;
-            UIButton deleteBtn = null;
-            deleteBtn = GenerateUI.Button(
-                row,
-                () => {
-                    if(deleteBtn == null) return;
-                    if(!armed) {
-                        armed = true;
-                        deleteBtn.Label.text = GenerateUI.Tr("PROFILE_DELETE_CONFIRM", "Sure?");
-                        deleteBtn.RestColor = static () => UIColors.SoftRed;
-                        deleteBtn.Background.color = UIColors.SoftRed;
-                        return;
-                    }
-                    if(ProfileManager.Delete(name)) {
-                        statusText.text = "";
-                        RebuildList();
-                    }
-                },
-                "Delete",
-                "profile_delete"
-            ).SetSecondary();
+            UIButton deleteBtn = GenerateUI.Button(row, null, "Delete", "profile_delete").SetSecondary();
+            HoldToConfirm.Attach(deleteBtn, () => {
+                if(!ProfileManager.Delete(name)) return;
+                statusText.text = "";
+                RebuildList();
+            });
             GenerateUI.FixWidth(deleteBtn, 110f);
         }
     }

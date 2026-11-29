@@ -39,7 +39,6 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
         previews.ClearSlots();
         GenerateUI.ClearChildren(content);
         cardLabels.Clear();
-        deleteChips.Clear();
         if(service.State == TufListState.Loading) {
             AddLoadingStatus(Tr("TUF_LOADING", "Loading levels…"));
         } else if(service.State == TufListState.Error && service.Levels.Count == 0) {

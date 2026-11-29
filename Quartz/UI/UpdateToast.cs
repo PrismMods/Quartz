@@ -24,7 +24,6 @@ public static class UpdateToast {
     private static float CurrentWidth => restartMode ? RESTART_WIDTH : WIDTH;
     private static Vector2 HiddenPos => new(CurrentWidth + 24f, -24f);
     private static bool restartMode;
-    private static bool restartArmed;
     private static bool restartFailed;
     private static GameObject restartObj;
     private static Image restartBg;
@@ -223,7 +222,7 @@ public static class UpdateToast {
         Generator.GenerateUI.FitLine(restartLabel, 11f);
         restartLabel.raycastTarget = false;
         var trigger = restartObj.AddComponent<EventTrigger>();
-        Utility.UnityUtils.AddClickEvent(trigger, _ => OnRestartClicked());
+        Utility.HoldToConfirm.Attach(restartObj, restartBg, Restart);
         void AddRestart(EventTriggerType type, Action cb) {
             var e = new EventTrigger.Entry { eventID = type };
             e.callback.AddListener(_ => cb());
@@ -233,15 +232,9 @@ public static class UpdateToast {
         AddRestart(EventTriggerType.PointerExit, () => restartBg.color = UIColors.ObjectButton);
         restartObj.SetActive(false);
     }
-    private static void OnRestartClicked() {
-        if(!restartArmed) {
-            restartArmed = true;
-            RenderText();
-            return;
-        }
+    private static void Restart() {
         restartFailed = false;
         if(GameRestarter.Restart()) return;
-        restartArmed = false;
         restartFailed = true;
         RenderText();
     }
@@ -261,7 +254,6 @@ public static class UpdateToast {
         shownTag = tag;
         shownName = name;
         restartMode = restart;
-        restartArmed = false;
         restartFailed = false;
         ApplyLayout();
         RenderText();
@@ -327,11 +319,7 @@ public static class UpdateToast {
                     "UPDATE_RESTART_FAILED",
                     "Couldn't restart automatically — close and reopen the game.")
                 : MainCore.Tr.Get("UPDATE_RESTART_HINT", "Restart to apply it");
-            if(restartLabel != null) {
-                restartLabel.text = restartArmed
-                    ? MainCore.Tr.Get("UPDATE_RESTART_CONFIRM", "Restart now?")
-                    : MainCore.Tr.Get("UPDATE_RESTART", "Restart Game");
-            }
+            if(restartLabel != null) restartLabel.text = MainCore.Tr.Get("UPDATE_RESTART", "Restart Game");
             return;
         }
         titleText.text = $"{MainCore.Tr.Get("UPDATE_AVAILABLE", "Update available:")} {shownTag}";
@@ -364,7 +352,6 @@ public static class UpdateToast {
         restartBg = null;
         restartLabel = null;
         restartMode = false;
-        restartArmed = false;
         restartFailed = false;
         visible = false;
         shownTag = null;

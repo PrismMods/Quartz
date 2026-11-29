@@ -100,7 +100,7 @@
     "TUF_ROLLBACK_MISSING": "That rollback copy isn't on disk anymore.",
     "TUF_ROLLBACK_FAILED": "Couldn't roll back this level. Check the log.",
     "TUF_UNKNOWN_LEVEL": "Level",
-    "DESC_TUF_DELETE": "Deletes this level from your library. Click twice to confirm. You can download it again.",
+    "DESC_TUF_DELETE": "Deletes this level from your library. You can download it again.",
     "TUF_DELETE_FAILED": "Couldn't delete this level. Check the log.",
     "TUF_NO_SPACE": "Not enough space on the drive with {0}. This level needs {1}, but only {2} is free.",
     "TUF_LIBRARY": "Level Library",

@@ -23,39 +23,17 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
         image.sprite = MainCore.Spr.Get(UISliceSprite.Circle256P2048);
         image.type = Image.Type.Sliced;
         bool enabled = !service.IsBusy;
-        image.color = DeleteColor(armedDeleteId == level.Id, enabled);
+        image.color = Color.Lerp(UIColors.ObjectBG, new Color(0.86f, 0.31f, 0.33f, 1f), enabled ? 0.22f : 0.08f);
         RectTransform iconRect = Rect("Icon", button, new(0.5f, 0.5f), new(0.5f, 0.5f), new(-11f, -11f), new(11f, 11f));
         Image icon = iconRect.gameObject.AddComponent<Image>();
         icon.sprite = MainCore.Spr.Get(UISprite.Trash128, 22f);
         icon.color = new(1f, 1f, 1f, enabled ? 0.95f : 0.45f);
         icon.raycastTarget = false;
-        deleteChips[level.Id] = image;
         if(!enabled) return;
-        GenerateUI.AddButton(button.gameObject, input => {
-            if(input != PointerEventData.InputButton.Left) return;
-            if(armedDeleteId == level.Id) {
-                DisarmDelete();
-                service.DeleteInstalled(level);
-                return;
-            }
-            armedDeleteId = level.Id;
-            armedUntil = Time.unscaledTime + ArmSeconds;
-            RefreshDeleteChips();
-        });
-        button.AddToolTip("DESC_TUF_DELETE", "Delete this level from your library. Click it twice to confirm; the level can be downloaded again.");
-    }
-    private static Color DeleteColor(bool armed, bool enabled) => armed
-        ? new Color(0.86f, 0.31f, 0.33f, 0.92f)
-        : Color.Lerp(UIColors.ObjectBG, new Color(0.86f, 0.31f, 0.33f, 1f), enabled ? 0.22f : 0.08f);
-    private void DisarmDelete() {
-        if(armedDeleteId == 0) return;
-        armedDeleteId = 0;
-        RefreshDeleteChips();
-    }
-    private void RefreshDeleteChips() {
-        foreach(TufLevel level in service.Levels)
-            if(deleteChips.TryGetValue(level.Id, out Image image) && image != null)
-                image.color = DeleteColor(armedDeleteId == level.Id, !service.IsBusy);
+        EventTrigger trigger = button.gameObject.AddComponent<EventTrigger>();
+        GenerateUI.AddOutlineHover(button.gameObject, trigger);
+        HoldToConfirm.Attach(button.gameObject, image, () => service.DeleteInstalled(level));
+        button.AddToolTip("DESC_TUF_DELETE", "Delete this level from your library. The level can be downloaded again.");
     }
     private void BuildRollback(RectTransform button, TufLevel level) {
         Image image = button.gameObject.AddComponent<Image>();
@@ -71,7 +49,6 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
         if(!enabled) return;
         GenerateUI.AddButton(button.gameObject, input => {
             if(input != PointerEventData.InputButton.Left) return;
-            DisarmDelete();
             OpenRollback(level);
         });
         button.AddToolTip("DESC_TUF_ROLLBACK",

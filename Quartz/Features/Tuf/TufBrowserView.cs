@@ -38,13 +38,11 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
     private bool lastQuantumOn;
     private float quantumLayout;
     private float specialChecksScale = 0.82f;
-    private const float ArmSeconds = 4f;
     private const float MetaGap = 12f;
     private const float GridMinWidth = 268f;
     private const float GridGap = 8f;
     private const float GridCardHeight = 176f;
     private readonly Dictionary<int, TMP_Text> cardLabels = [];
-    private readonly Dictionary<int, Image> deleteChips = [];
     private TufPreviewGroup previews;
     private Image installedChip;
     private TMP_Text installedLabel;
@@ -55,8 +53,6 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
     private string listSignature;
     private bool built;
     private bool pendingRebuild;
-    private int armedDeleteId;
-    private float armedUntil;
     private void OnEnable() {
         if(!pendingRebuild) return;
         pendingRebuild = false;
@@ -74,11 +70,11 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
         quantumLayout = lastQuantumOn ? 1f : 0f;
         ApplyFilterLayout();
         content = Rect("Level Cards", viewport, new(0f, 1f), new(1f, 1f), Vector2.zero, Vector2.zero);
-        scroll.gutter = -pad.offsetMax.x;
         content.pivot = new(0.5f, 1f);
         GenerateUI.FitVertical(content.gameObject, 8f);
         scroll = pad.gameObject.AddComponent<UIScrollController>();
         scroll.SetContent(content, viewport);
+        scroll.gutter = -pad.offsetMax.x;
         built = true;
         previews = new TufPreviewGroup();
         service.Changed += Rebuild;
@@ -96,7 +92,6 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
                 Rebuild();
             }
         }
-        if(armedDeleteId != 0 && Time.unscaledTime >= armedUntil) DisarmDelete();
         if(!service.HasMore || service.LoadingMore || service.State != TufListState.Ready) return;
         float max = content.rect.height - viewport.rect.height;
         if(max <= 0f || content.anchoredPosition.y >= max - 400f) service.LoadMore();
