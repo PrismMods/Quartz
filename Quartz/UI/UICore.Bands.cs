@@ -249,14 +249,14 @@ public static partial class UICore {
         menuCanvasGroup.blocksRaycasts = isMenuOpen;
         subMenuCanvasGroup.interactable = subVisible;
         subMenuCanvasGroup.blocksRaycasts = subVisible;
-        float pageBaseX = PrepareSlide(Page, leftInset, bandShown);
-        float bandBaseX = PrepareSlide(BottomBand, leftInset, 0f);
-        float subMenuBaseX = PrepareSlide(SubMenu, leftInset, SubMenu.offsetMin.y);
         shellSeq = GTweenSequenceBuilder.New()
             .Join(Menu.GTAnchorPos(menuTarget, duration).SetEasing(Easing.OutExpo))
-            .Join(SubMenu.GTAnchorPosX(subMenuBaseX, duration).SetEasing(Easing.OutExpo))
-            .Join(Page.GTAnchorPosX(pageBaseX, duration).SetEasing(Easing.OutExpo))
-            .Join(BottomBand.GTAnchorPosX(bandBaseX, duration).SetEasing(Easing.OutExpo))
+            .Join(GTweenExtensions.Tween(
+                static () => Page == null ? 0f : Page.offsetMin.x,
+                ApplyInset,
+                leftInset,
+                duration
+            ).SetEasing(Easing.OutExpo))
             .Join(GTweenExtensions.Tween(
                 () => subTabShown,
                 ApplySubTabHeight,
@@ -269,26 +269,23 @@ public static partial class UICore {
             .Build();
         MainCore.TC.Play(shellSeq);
     }
-    private static float PrepareSlide(RectTransform rect, float targetLeft, float minY) {
-        float shift = rect.offsetMin.x - targetLeft;
-        rect.offsetMin = new Vector2(targetLeft, minY);
-        rect.offsetMax = new Vector2(Mathf.Max(0f, -shift), rect.offsetMax.y);
-        float baseX = rect.anchoredPosition.x;
-        rect.anchoredPosition = new Vector2(baseX + shift, rect.anchoredPosition.y);
-        return baseX;
+    // What sits beside the rail, from its edge to the window's. The page really narrows and widens along the way.
+    private static void ApplyInset(float left) {
+        if(Page == null) return;
+        SubMenu.offsetMin = new Vector2(left, SubMenu.offsetMin.y);
+        SubMenu.offsetMax = new Vector2(0f, SubMenu.offsetMax.y);
+        Page.offsetMin = new Vector2(left, bandShown);
+        Page.offsetMax = new Vector2(0f, Page.offsetMax.y);
+        BottomBand.offsetMin = new Vector2(left, 0f);
+        BottomBand.offsetMax = new Vector2(0f, BottomBand.offsetMax.y);
     }
     private static void SnapShellLayout() {
         Vector2 menuTarget = isMenuOpen ? MenuOpenPosition : MenuClosedPosition;
         bool subVisible = isMenuOpen && subMenuHasChildren;
         float leftInset = isMenuOpen ? RAIL_WIDTH : 0f;
         Menu.anchoredPosition = menuTarget;
-        SubMenu.offsetMin = new Vector2(leftInset, SubMenu.offsetMin.y);
-        SubMenu.offsetMax = new Vector2(0f, SubMenu.offsetMax.y);
-        Page.offsetMin = new Vector2(leftInset, bandShown);
-        Page.offsetMax = new Vector2(0f, Page.offsetMax.y);
+        ApplyInset(leftInset);
         ApplySubTabHeight(subVisible ? SUBTAB_HEIGHT : 0f);
-        BottomBand.offsetMin = new Vector2(leftInset, 0f);
-        BottomBand.offsetMax = new Vector2(0f, BottomBand.offsetMax.y);
         menuCanvasGroup.alpha = isMenuOpen ? 1f : 0f;
         subMenuCanvasGroup.alpha = subVisible ? 1f : 0f;
         menuCanvasGroup.interactable = isMenuOpen;
