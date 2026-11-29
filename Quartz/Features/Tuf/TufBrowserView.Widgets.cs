@@ -17,7 +17,9 @@ using Quartz.UI;
 namespace Quartz.Features.Tuf;
 internal sealed partial class TufBrowserView : MonoBehaviour {
     private void AddLoadingStatus(string message, float height = 70f) {
-        RectTransform row = FixedRow("Loading", height);
+        list.Add("loading", message, height, row => BuildLoadingStatus(row, message));
+    }
+    private static void BuildLoadingStatus(RectTransform row, string message) {
         Image bg = row.gameObject.AddComponent<Image>();
         bg.sprite = MainCore.Spr.Get(UISliceSprite.Circle256P2048);
         bg.type = Image.Type.Sliced;
@@ -35,7 +37,9 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
     private void AddOfflineStatus() {
         int installed = service.InstalledCount;
         AddStatus(Tr("TUF_OFFLINE", "TUF could not be reached — you may be offline.") + "\n" + service.Error, false, null, 78f);
-        RectTransform row = FixedRow("Offline Actions", 58f);
+        list.Add("offline", installed.ToString(), 58f, row => BuildOfflineActions(row, installed));
+    }
+    private void BuildOfflineActions(RectTransform row, int installed) {
         HorizontalLayoutGroup layout = AddHorizontal(row, 10f);
         layout.childAlignment = TextAnchor.MiddleCenter;
         layout.padding = new RectOffset(0, 0, 6, 6);
@@ -50,7 +54,9 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
         retryLabel.color = new(1f, 1f, 1f, 0.82f);
     }
     private void AddStatus(string message, bool button, Action action, float height = 70f) {
-        RectTransform row = FixedRow("Status", height);
+        list.Add("status", message, height, row => BuildStatus(row, message, button, action));
+    }
+    private static void BuildStatus(RectTransform row, string message, bool button, Action action) {
         Image bg = row.gameObject.AddComponent<Image>();
         bg.sprite = MainCore.Spr.Get(UISliceSprite.Circle256P2048);
         bg.type = Image.Type.Sliced;
@@ -62,13 +68,6 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
         if(action != null) GenerateUI.AddButton(row.gameObject, input => {
             if(input == PointerEventData.InputButton.Left) action();
         });
-    }
-    private RectTransform FixedRow(string name, float height) {
-        RectTransform row = Rect(name, content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-        LayoutElement size = row.gameObject.AddComponent<LayoutElement>();
-        size.minHeight = height;
-        size.preferredHeight = height;
-        return row;
     }
     private static (Image, TMP_Text) Chip(Transform parent, string value, float width, Action action) {
         RectTransform rect = Rect("Chip " + value, parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);

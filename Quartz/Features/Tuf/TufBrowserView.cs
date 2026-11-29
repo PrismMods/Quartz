@@ -33,7 +33,7 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
     private Image specialArrow;
     private GTween specialArrowSeq;
     private GTween filterLayoutSeq;
-    private GTween chartChooserSeq;
+    private VirtualList list;
     private bool specialExpanded;
     private bool lastQuantumOn;
     private float quantumLayout;
@@ -50,14 +50,10 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
     private Image updatesChip;
     private TMP_Text updatesLabel;
     private int gridColumns = 2;
-    private string listSignature;
     private bool built;
     private bool pendingRebuild;
-    private void OnEnable() {
-        if(!pendingRebuild) return;
-        pendingRebuild = false;
-        Rebuild();
-    }
+    // One refill per frame, however many changes land in it; none while the page is hidden.
+    private void OnChanged() => pendingRebuild = true;
     public void Build(RectTransform parent) {
         service = TufService.Instance;
         if(service == null) return;
@@ -71,24 +67,24 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
         ApplyFilterLayout();
         content = Rect("Level Cards", viewport, new(0f, 1f), new(1f, 1f), Vector2.zero, Vector2.zero);
         content.pivot = new(0.5f, 1f);
-        GenerateUI.FitVertical(content.gameObject, 8f);
+        list = VirtualList.Attach(content, viewport, 8f);
         scroll = pad.gameObject.AddComponent<UIScrollController>();
         scroll.SetContent(content, viewport);
         scroll.gutter = -pad.offsetMax.x;
         built = true;
         previews = new TufPreviewGroup();
-        service.Changed += Rebuild;
+        service.Changed += OnChanged;
         service.EnsureLoaded();
         Rebuild();
     }
     private void Update() {
         if(!built || service == null || content == null || viewport == null) return;
         previews?.Tick();
+        if(pendingRebuild) Rebuild();
         if(service.GridView) {
             int columns = ComputeColumns();
             if(columns != gridColumns) {
                 gridColumns = columns;
-                listSignature = null;
                 Rebuild();
             }
         }
@@ -97,10 +93,9 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
         if(max <= 0f || content.anchoredPosition.y >= max - 400f) service.LoadMore();
     }
     private void OnDestroy() {
-        if(service != null) service.Changed -= Rebuild;
+        if(service != null) service.Changed -= OnChanged;
         previews?.Dispose();
         filterLayoutSeq?.Kill();
         specialArrowSeq?.Kill();
-        chartChooserSeq?.Kill();
     }
 }

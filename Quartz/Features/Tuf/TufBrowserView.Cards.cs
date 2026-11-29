@@ -22,23 +22,9 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
             pendingRebuild = true;
             return;
         }
-        string signature = BuildSignature();
-        if(signature == listSignature && cardLabels.Count > 0) {
-            foreach(TufLevel level in service.Levels) {
-                if(!cardLabels.TryGetValue(level.Id, out TMP_Text label) || label == null) continue;
-                string text = ActionLabel(level);
-                if(label.text != text) label.text = text;
-            }
-            RefreshControls();
-            return;
-        }
-        listSignature = signature;
-        float oldY = content.anchoredPosition.y;
+        pendingRebuild = false;
         RefreshControls();
-        chartChooserSeq?.Kill();
-        previews.ClearSlots();
-        GenerateUI.ClearChildren(content);
-        cardLabels.Clear();
+        list.Begin();
         if(service.State == TufListState.Loading) {
             AddLoadingStatus(Tr("TUF_LOADING", "Loading levels…"));
         } else if(service.State == TufListState.Error && service.Levels.Count == 0) {
@@ -57,31 +43,22 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
                     ? InstalledFooter()
                     : Tr("TUF_END", "End of results"), false, null, 38f);
         }
-        Canvas.ForceUpdateCanvases();
-        LayoutRebuilder.ForceRebuildLayoutImmediate(content);
-        scroll.ScrollTo(oldY);
+        list.End();
+        foreach(TufLevel level in service.Levels) {
+            if(!cardLabels.TryGetValue(level.Id, out TMP_Text label) || label == null) continue;
+            string text = ActionLabel(level);
+            if(label.text != text) label.text = text;
+        }
     }
-    private string BuildSignature() {
-        StringBuilder sb = new();
-        sb.Append((int)service.State).Append('|')
-            .Append(service.HasMore ? '1' : '0')
-            .Append(service.LoadingMore ? '1' : '0')
-            .Append(service.IsBusy ? '1' : '0')
-            .Append(service.IsLaunching ? '1' : '0')
-            .Append(service.QueueCount).Append('|')
-            .Append(service.ShowInstalled ? '1' : '0')
-            .Append(service.OfflineError ? '1' : '0')
-            .Append(service.ShowPreviews ? '1' : '0').Append('|')
-            .Append(service.GridView ? 'G' : 'L').Append(gridColumns).Append('|')
-            .Append(service.InfoRevision).Append('|');
-        foreach(TufLevel level in service.Levels)
-            sb.Append(level.Id).Append(':').Append((int)level.State).Append((int)level.UpdateState)
-                .Append(service.SnapshotCount(level.Id))
-                .Append(level.InstallFolder == null ? '-' : '+')
-                .Append(string.IsNullOrEmpty(level.Error) ? '-' : '!')
-                .Append('#').Append(level.Charts?.Count ?? 0).Append(',');
-        return sb.ToString();
-    }
+    // The level object itself is in it: rows hold on to theirs, and the rest of what they show never changes on it.
+    private string Signature(TufLevel level) => new StringBuilder()
+        .Append(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(level)).Append(':')
+        .Append((int)level.State).Append(',').Append((int)level.UpdateState).Append(',')
+        .Append(service.SnapshotCount(level.Id)).Append(',').Append(level.SizeBytes)
+        .Append(service.IsBusy && IsInstalled(level) ? 'B' : 'b').Append(service.IsLaunching ? 'L' : 'l')
+        .Append(service.ShowPreviews ? 'P' : 'p')
+        .Append(level.InstallFolder == null ? '-' : '+').Append(level.Error)
+        .ToString();
     private string InstalledFooter() {
         string text = string.Format(Tr("TUF_INSTALLED_COUNT", "{0} level(s) in your library"), service.Levels.Count);
         if(service.LibraryBytes > 0) text += "  ·  " + TufDiskSpace.Describe(service.LibraryBytes);
@@ -98,7 +75,8 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
     private void AddLevelCards() {
         if(!service.GridView) {
             foreach(TufLevel level in service.Levels) {
-                AddCard(level);
+                TufLevel item = level;
+                list.Add("level" + level.Id, Signature(level), 94f, row => BuildCard(row, item));
                 if(level.State == TufItemState.ChooseChart && level.Charts != null) AddChartChooser(level);
             }
             return;
@@ -112,10 +90,13 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
         if(chunk.Count > 0) FlushGridRow(chunk);
     }
     private void FlushGridRow(List<TufLevel> chunk) {
-        RectTransform row = FixedRow("Grid Row", GridCardHeight);
-        AddHorizontal(row, GridGap);
-        foreach(TufLevel level in chunk) AddGridCard(row, level);
-        for(int i = chunk.Count; i < gridColumns; i++) AddFlexibleSpacer(row);
+        TufLevel[] levels = [.. chunk];
+        int columns = gridColumns;
+        list.Add("grid" + levels[0].Id, columns + "|" + string.Join("|", levels.Select(Signature)), GridCardHeight, row => {
+            AddHorizontal(row, GridGap);
+            foreach(TufLevel level in levels) AddGridCard(row, level);
+            for(int i = levels.Length; i < columns; i++) AddFlexibleSpacer(row);
+        });
         foreach(TufLevel level in chunk)
             if(level.State == TufItemState.ChooseChart && level.Charts != null) AddChartChooser(level);
         chunk.Clear();
@@ -177,8 +158,7 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
         if(installed) BuildDelete(Rect("Delete", card, new(1f, 0f), new(1f, 0f), new(-58f, 14f), new(-16f, 48f)), level);
         if(rollback) BuildRollback(Rect("Rollback", card, new(1f, 0f), new(1f, 0f), new(-104f, 14f), new(-62f, 48f)), level);
     }
-    private void AddCard(TufLevel level) {
-        RectTransform card = FixedRow("Level " + level.Id, 94f);
+    private void BuildCard(RectTransform card, TufLevel level) {
         Image bg = card.gameObject.AddComponent<Image>();
         bg.sprite = MainCore.Spr.Get(UISliceSprite.Circle256P2048);
         bg.type = Image.Type.Sliced;

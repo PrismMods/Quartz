@@ -106,32 +106,33 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
     };
     private void AddChartChooser(TufLevel level) {
         if(level?.Charts == null) return;
-        GTweenSequenceBuilder animation = GTweenSequenceBuilder.New();
         int index = 0;
         foreach(string chart in level.Charts) {
+            string path = chart;
             string display = ChartDisplayName(level, chart);
-            RectTransform row = FixedRow("Chart " + display, 40f);
-            CanvasGroup fade = row.gameObject.AddComponent<CanvasGroup>();
-            fade.alpha = 0f;
-            Image bg = row.gameObject.AddComponent<Image>();
-            bg.sprite = MainCore.Spr.Get(UISliceSprite.Circle256P2048);
-            bg.type = Image.Type.Sliced;
-            bg.color = UIColors.ObjectBG;
-            TMP_Text label = Text(row, "▶  " + display, 15f, TextAlignmentOptions.Left);
-            label.rectTransform.offsetMin = new(40f, 0f);
-            label.overflowMode = TextOverflowModes.Ellipsis;
-            TextCompat.NoWrap(label);
-            GenerateUI.AddButton(row.gameObject, input => {
-                if(input == PointerEventData.InputButton.Left) service.LaunchChart(level, chart);
-            });
             float delay = index++ * 0.035f;
-            animation.JoinSequence(sequence => {
-                if(delay > 0f) sequence.AppendTime(delay);
-                sequence.Append(fade.GTAlpha(1f, 0.18f).SetEasing(Easing.OutSine));
-            });
+            list.Add("chart" + level.Id + ":" + chart,
+                System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(level) + display, 40f,
+                row => BuildChart(row, level, path, display, delay));
         }
-        chartChooserSeq = animation.Build();
-        MainCore.TC.Play(chartChooserSeq);
+    }
+    private void BuildChart(RectTransform row, TufLevel level, string chart, string display, float delay) {
+        CanvasGroup fade = row.gameObject.AddComponent<CanvasGroup>();
+        fade.alpha = 0f;
+        Image bg = row.gameObject.AddComponent<Image>();
+        bg.sprite = MainCore.Spr.Get(UISliceSprite.Circle256P2048);
+        bg.type = Image.Type.Sliced;
+        bg.color = UIColors.ObjectBG;
+        TMP_Text label = Text(row, "▶  " + display, 15f, TextAlignmentOptions.Left);
+        label.rectTransform.offsetMin = new(40f, 0f);
+        label.overflowMode = TextOverflowModes.Ellipsis;
+        TextCompat.NoWrap(label);
+        GenerateUI.AddButton(row.gameObject, input => {
+            if(input == PointerEventData.InputButton.Left) service.LaunchChart(level, chart);
+        });
+        GTweenSequenceBuilder animation = GTweenSequenceBuilder.New();
+        if(delay > 0f) animation.AppendTime(delay);
+        MainCore.TC.Play(animation.Append(fade.GTAlpha(1f, 0.18f).SetEasing(Easing.OutSine)).Build());
     }
     private static string ChartDisplayName(TufLevel level, string chart) {
         try {

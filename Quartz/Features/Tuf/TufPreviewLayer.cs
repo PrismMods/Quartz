@@ -25,8 +25,17 @@ internal sealed class TufPreviewGroup {
         Image scrim = Fill("Scrim", host).gameObject.AddComponent<Image>();
         scrim.color = new Color(0f, 0f, 0f, 0.5f);
         scrim.raycastTarget = false;
-        slots[key] = new Slot { Image = image, Group = group };
-        if(TufPreviewCache.TryGet(key, out Texture2D ready) && ready != null) Apply(key, ready);
+        Slot slot = new() { Image = image, Group = group };
+        slots[key] = slot;
+        image.Destroyed = () => {
+            slot.Fade?.Kill();
+            if(slots.TryGetValue(key, out Slot current) && current == slot) slots.Remove(key);
+        };
+        if(TufPreviewCache.TryGet(key, out Texture2D ready) && ready != null) {
+            image.SetCover(ready);
+            group.alpha = 1f;
+            slot.Applied = true;
+        }
         else TufPreviewCache.Request(key, source);
     }
     public void Tick() {
@@ -46,13 +55,10 @@ internal sealed class TufPreviewGroup {
         slot.Fade = slot.Group.GTAlpha(1f, 0.28f).SetEasing(Easing.OutSine);
         MainCore.TC.Play(slot.Fade);
     }
-    public void ClearSlots() {
-        foreach(Slot slot in slots.Values) slot.Fade?.Kill();
-        slots.Clear();
-    }
     public void Dispose() {
         TufPreviewCache.Changed -= OnReady;
-        ClearSlots();
+        foreach(Slot slot in slots.Values) slot.Fade?.Kill();
+        slots.Clear();
     }
     private static RectTransform Fill(string name, Transform parent) {
         GameObject obj = new(name);
@@ -72,6 +78,7 @@ internal sealed class TufPreviewGroup {
     }
 }
 internal sealed class TufCoverImage : RawImage {
+    internal Action Destroyed;
     private Texture cover;
     public void SetCover(Texture texture) {
         cover = texture;
@@ -81,6 +88,10 @@ internal sealed class TufCoverImage : RawImage {
     protected override void OnRectTransformDimensionsChange() {
         base.OnRectTransformDimensionsChange();
         Recompute();
+    }
+    protected override void OnDestroy() {
+        Destroyed?.Invoke();
+        base.OnDestroy();
     }
     private void Recompute() {
         if(cover == null) return;

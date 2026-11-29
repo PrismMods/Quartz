@@ -29,19 +29,15 @@ internal sealed partial class TufPacksView : MonoBehaviour {
     private TufPreviewGroup previews;
     private static bool ShowPreviews => TufService.Instance?.ShowPreviews ?? true;
     private string expandedPackId;
-    private GTween chartChooserSeq;
+    private VirtualList list;
     private GTween viewSwitchSeq;
     private CanvasGroup contentCg;
     private bool lastDetailView;
     private float listScrollY;
-    private string listSignature;
     private bool built;
     private bool pendingRebuild;
-    private void OnEnable() {
-        if(!pendingRebuild) return;
-        pendingRebuild = false;
-        Rebuild();
-    }
+    // One refill per frame, however many changes land in it; none while the page is hidden.
+    private void OnChanged() => pendingRebuild = true;
     public void Build(RectTransform parent) {
         service = TufPackService.Instance;
         if(service == null) return;
@@ -53,13 +49,13 @@ internal sealed partial class TufPacksView : MonoBehaviour {
         content = Rect("Pack Cards", viewport, new(0f, 1f), new(1f, 1f), Vector2.zero, Vector2.zero);
         content.pivot = new(0.5f, 1f);
         contentCg = content.gameObject.AddComponent<CanvasGroup>();
-        GenerateUI.FitVertical(content.gameObject, 8f);
+        list = VirtualList.Attach(content, viewport, 8f);
         scroll = pad.gameObject.AddComponent<UIScrollController>();
         scroll.SetContent(content, viewport);
         scroll.gutter = -pad.offsetMax.x;
         built = true;
         previews = new TufPreviewGroup();
-        service.Changed += Rebuild;
+        service.Changed += OnChanged;
         service.EnsureLoaded();
         Rebuild();
     }
@@ -122,6 +118,7 @@ internal sealed partial class TufPacksView : MonoBehaviour {
     private void Update() {
         if(!built || service == null || content == null || viewport == null) return;
         previews?.Tick();
+        if(pendingRebuild) Rebuild();
         if(service.SelectedPack != null) return;
         if(!service.HasMore || service.LoadingMore || service.ListState != TufPackListState.Ready) return;
         float max = content.rect.height - viewport.rect.height;
@@ -139,8 +136,7 @@ internal sealed partial class TufPacksView : MonoBehaviour {
     }
     private void OnDestroy() {
         viewSwitchSeq?.Kill();
-        chartChooserSeq?.Kill();
         previews?.Dispose();
-        if(service != null) service.Changed -= Rebuild;
+        if(service != null) service.Changed -= OnChanged;
     }
 }

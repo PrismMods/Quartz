@@ -22,28 +22,19 @@ internal sealed partial class TufPacksView : MonoBehaviour {
             pendingRebuild = true;
             return;
         }
-        string signature = BuildSignature();
-        if(signature == listSignature && cardLabels.Count > 0) {
-            foreach(TufLevel level in service.PackLevels) {
-                if(!cardLabels.TryGetValue(level.Id, out TMP_Text label) || label == null) continue;
-                string text = ActionLabel(level);
-                if(label.text != text) label.text = text;
-            }
-            RefreshControls();
-            return;
-        }
-        listSignature = signature;
+        pendingRebuild = false;
         float oldY = content.anchoredPosition.y;
         RefreshControls();
-        chartChooserSeq?.Kill();
-        previews.ClearSlots();
-        GenerateUI.ClearChildren(content);
-        cardLabels.Clear();
+        list.Begin();
         bool detail = service.SelectedPack != null;
         if(detail) RebuildDetail();
         else RebuildList();
-        Canvas.ForceUpdateCanvases();
-        LayoutRebuilder.ForceRebuildLayoutImmediate(content);
+        list.End();
+        foreach(TufLevel level in service.PackLevels) {
+            if(!cardLabels.TryGetValue(level.Id, out TMP_Text label) || label == null) continue;
+            string text = ActionLabel(level);
+            if(label.text != text) label.text = text;
+        }
         if(detail != lastDetailView) {
             if(detail) {
                 listScrollY = oldY;
@@ -53,8 +44,6 @@ internal sealed partial class TufPacksView : MonoBehaviour {
             }
             lastDetailView = detail;
             PlayViewSwitch(detail);
-        } else {
-            scroll.ScrollTo(oldY);
         }
     }
     private void PlayViewSwitch(bool detail) {
@@ -81,7 +70,10 @@ internal sealed partial class TufPacksView : MonoBehaviour {
         } else if(service.ListState == TufPackListState.Empty) {
             AddStatus(Tr("TUF_PACK_EMPTY", "No packs matched your search."), false, null);
         } else {
-            foreach(TufPack pack in service.Packs) AddPackCard(pack);
+            foreach(TufPack pack in service.Packs) {
+                TufPack item = pack;
+                list.Add("pack" + pack.Id, Identity(pack) + (ShowPreviews ? "P" : ""), 88f, row => BuildPackCard(row, item));
+            }
             if(service.HasMore) {
                 if(service.LoadingMore) AddLoadingStatus(Tr("TUF_PACK_LOADING", "Loading packs…"));
                 else if(service.ListState == TufPackListState.Error) AddStatus(Tr("TUF_RETRY", "Retry"), true, service.LoadMore);
@@ -95,7 +87,7 @@ internal sealed partial class TufPacksView : MonoBehaviour {
             expandedPackId = pack.Id;
             expandedFolders.Clear();
         }
-        AddBackRow(pack);
+        list.Add("back", Identity(pack), 52f, row => BuildBackRow(row, pack));
         if(service.DetailState == TufPackListState.Loading) {
             AddLoadingStatus(Tr("TUF_PACK_LOADING_LEVELS", "Loading pack levels…"));
         } else if(service.DetailState == TufPackListState.Error && service.PackLevels.Count == 0) {
@@ -104,7 +96,7 @@ internal sealed partial class TufPacksView : MonoBehaviour {
         } else if(service.DetailState == TufPackListState.Empty) {
             AddStatus(Tr("TUF_PACK_NO_LEVELS", "This pack has no playable levels."), false, null);
         } else {
-            AddLevelSortRow();
+            list.Add("sort", (int)service.LevelSort + (service.LevelAscending ? "+" : "-"), 36f, BuildLevelSortRow);
             RenderItems(service.PackItems, 0);
         }
     }
@@ -134,7 +126,9 @@ internal sealed partial class TufPacksView : MonoBehaviour {
         float indent = depth * 26f;
         foreach(TufPackItem item in SortItems(items)) {
             if(item.IsFolder) {
-                AddFolderRow(item, indent);
+                TufPackItem folder = item;
+                list.Add("folder" + item.Key, Identity(item) + (expandedFolders.Contains(item.Key) ? "+" : "-") + indent, 52f,
+                    row => BuildFolderRow(Indented(row, indent), folder));
                 if(expandedFolders.Contains(item.Key)) RenderItems(item.Children, depth + 1);
             } else {
                 RenderLevel(item.Level, indent);
@@ -142,28 +136,16 @@ internal sealed partial class TufPacksView : MonoBehaviour {
         }
     }
     private void RenderLevel(TufLevel level, float indent) {
-        AddLevelCard(level, indent);
+        list.Add("level" + level.Id, Signature(level) + indent, 94f, row => BuildLevelCard(Indented(row, indent), level));
         if(level.State == TufItemState.ChooseChart && level.Charts != null) AddChartChooser(level, indent);
     }
-    private string BuildSignature() {
-        StringBuilder sb = new();
-        sb.Append(ShowPreviews ? 'P' : 'p').Append(service.OfflineError ? 'O' : 'o');
-        if(service.SelectedPack != null) {
-            sb.Append("D:").Append(service.SelectedPack.Id).Append('|')
-                .Append((int)service.DetailState).Append('|').Append(service.IsBusy ? '1' : '0').Append(service.IsLaunching ? '1' : '0').Append(service.QueueCount).Append('|')
-                .Append((int)service.LevelSort).Append(service.LevelAscending ? '1' : '0').Append('|');
-            foreach(long key in expandedFolders) sb.Append(key).Append('^');
-            sb.Append('|');
-            foreach(TufLevel level in service.PackLevels)
-                sb.Append(level.Id).Append(':').Append((int)level.State)
-                    .Append('#').Append(level.Charts?.Count ?? 0).Append(',');
-        } else {
-            sb.Append("L:").Append((int)service.ListState).Append('|')
-                .Append(service.HasMore ? '1' : '0').Append(service.LoadingMore ? '1' : '0').Append('|');
-            foreach(TufPack pack in service.Packs) sb.Append(pack.Id).Append(',');
-        }
-        return sb.ToString();
-    }
+    // Rows hold on to the object they show, so a new one means a new row.
+    private static string Identity(object item) =>
+        System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(item).ToString();
+    private string Signature(TufLevel level) => new StringBuilder()
+        .Append(Identity(level)).Append(':').Append((int)level.State)
+        .Append(service.IsLaunching ? 'L' : 'l').Append(ShowPreviews ? 'P' : 'p').Append(level.Error).Append('|')
+        .ToString();
     private void RefreshControls() {
         foreach((TufPackSort sort, Image image) in sortChips)
             image.color = sort == service.Sort ? UIColors.ObjectActive : UIColors.ObjectBG;
