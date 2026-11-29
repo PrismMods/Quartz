@@ -1,27 +1,24 @@
 using UnityEngine;
 using UnityEngine.UI;
 using GTweens.Tweens;
-using GTweens.Extensions;
 using GTweens.Easings;
-using GTweens.Builders;
-using GTweenExtensions = GTweens.Extensions.GTweenExtensions;
-using Quartz.Core;
-using Quartz.Tween;
+using Quartz.UI.Utility;
 using TMPro;
 namespace Quartz.UI.Objects.Impl;
+// Ported from O5Kit's O5InputField (LGPLv3, see THIRD-PARTY-NOTICES.md).
 public sealed class UIInput : UIObject {
+    private const float FaintAlpha = 0.2f;
     public string DefaultValue { get; }
-    public string Value { get; private set; }
+    public string Value => core.Value;
     public Action<string> OnChanged { get; }
     public Action<string> OnComplete { get; set; }
-    public TMP_InputField InputField { get; }
+    public TMP_InputField InputField => core.Field;
     public TextMeshProUGUI Placeholder { get; }
     public Image IconImage { get; }
     public Image ChangedImage { get; }
-    private GTween changeTween;
-    private GTween caretTween;
-    private GTween placeholderTween;
-    private GTween iconTween;
+    private readonly UIInputCore core;
+    private GTween changeTween, iconTween;
+    private bool iconFocused;
     public UIInput(
         string id,
         RectTransform rect,
@@ -33,164 +30,73 @@ public sealed class UIInput : UIObject {
         string value,
         Action<string> onChanged
     ) : base(id, rect) {
-        InputField = inputField;
         Placeholder = placeholder;
         IconImage = iconImage;
         ChangedImage = changedImage;
         DefaultValue = defaultValue;
-        Value = value;
         OnChanged = onChanged;
+        core = new UIInputCore(inputField, placeholder, value, v => {
+            if(IsDisposed) return;
+            UpdateVisual();
+            OnChanged?.Invoke(v);
+        }, v => {
+            if(!IsDisposed) OnComplete?.Invoke(v);
+        });
         RegisterTick();
-        SetupInputField();
-        InputField.SetTextWithoutNotify(value ?? string.Empty);
-        InputField.onValueChanged.AddListener(OnValueChanged);
-        InputField.onEndEdit.AddListener(OnEndEdit);
         UpdateVisual(true);
     }
     public void Set(string value, bool invoke = true) {
         if(IsDisposed) return;
         value ??= string.Empty;
-        Value = value;
-        if(InputField.text != value) InputField.SetTextWithoutNotify(value);
+        bool changed = !string.Equals(core.Value, value, StringComparison.Ordinal);
+        core.SetValue(value);
         if(invoke) OnChanged?.Invoke(value);
         UpdateVisual();
+        FlashIfExternal(changed, invoke);
     }
     public void Reset() {
-        if(DefaultValue != null) Set(DefaultValue);
-    }
-    private void OnEndEdit(string value) {
-        if(IsDisposed) return;
-        Value = value;
-        OnComplete?.Invoke(value);
-    }
-    private void OnValueChanged(string value) {
-        if(IsDisposed) return;
-        Value = value;
-        UpdateVisual();
-        UpdateCaretAnimation(InputField.isFocused);
-        OnChanged?.Invoke(value);
+        if(DefaultValue == null) return;
+        Set(DefaultValue);
+        OnComplete?.Invoke(Value);
     }
     public void UpdateVisual(bool noAnimate = false) {
         if(IsDisposed) return;
-        changeTween.CompleteAndKill();
-        float target = (DefaultValue != null && DefaultValue != Value) ? 1f : 0f;
+        changeTween?.Kill();
+        float target = DefaultValue != null && DefaultValue != Value ? 1f : 0f;
         if(noAnimate) {
             Color c = ChangedImage.color;
             c.a = target;
             ChangedImage.color = c;
             return;
         }
-        changeTween = ChangedImage.GTAlpha(target, 0.2f).SetEasing(Easing.OutSine);
-        MainCore.TC.Play(changeTween);
+        changeTween = UITween.Alpha(ChangedImage, target, 0.2f);
     }
-    private void SetupInputField() {
-        InputField.lineType = TMP_InputField.LineType.SingleLine;
-        InputField.richText = false;
-        InputField.customCaretColor = true;
-        InputField.caretColor = Color.clear;
-        InputField.caretBlinkRate = 0f;
-        InputField.caretWidth = 2;
-        InputField.selectionColor = UIColors.MenuHover;
-    }
-    private bool caretLooping;
-    private void UpdateCaretAnimation(bool focused) {
-        if(focused) {
-            caretTween?.Kill();
-            if(caretLooping) {
-                caretTween = CreateCaretLoop();
-                MainCore.TC.Play(caretTween);
-                return;
-            }
-            caretLooping = true;
-            caretTween = GTweenSequenceBuilder.New()
-                .Append(CreateCaretFade(1f, 0.2f))
-                .AppendCallback(() => {
-                    caretTween?.Kill();
-                    caretTween = CreateCaretLoop();
-                    MainCore.TC.Play(caretTween);
-                }).Build();
-            MainCore.TC.Play(caretTween);
-            return;
-        }
-        if(!caretLooping) return;
-        caretLooping = false;
-        caretTween?.Kill();
-        caretTween = CreateCaretFade(0f, 0.3f);
-        MainCore.TC.Play(caretTween);
-    }
-    private GTween CreateCaretFade(float to, float duration)
-        => GTweenExtensions.Tween(
-            () => InputField.caretColor.a,
-            x => {
-                var c = UIColors.ObjectActive;
-                c.a = x;
-                InputField.caretColor = c;
-            },
-            to,
-            duration
-        ).SetEasing(Easing.OutSine);
-    private GTween CreateCaretLoop() {
-        return GTweenSequenceBuilder.New()
-            .Append(CreateCaretFade(1f, 0.02f))
-            .Append(CreateCaretFade(0.4f, 0.62f))
-            .Build().SetMaxLoops();
-    }
-    private void UpdatePlaceholder(bool focused) {
-        placeholderTween?.Kill();
-        float target = focused ? 0f : 0.2f;
-        float duration = focused ? 0.2f : 0.3f;
-        placeholderTween = Placeholder.GTAlpha(target, duration).SetEasing(Easing.OutQuad);
-        MainCore.TC.Play(placeholderTween);
-    }
-    private void UpdateIconImage(bool focused) {
-        iconTween?.Kill();
-        iconTween = IconImage.GTAlpha(focused ? 0f : 0.2f, focused ? 0.2f : 0.3f)
-            .SetEasing(Easing.OutQuad);
-        MainCore.TC.Play(iconTween);
-    }
-    bool hasFocused = false;
     public override void Tick() {
         if(IsDisposed) return;
+        core.Tick();
         bool focused = InputField.isFocused;
-        if(focused == hasFocused) return;
-        hasFocused = focused;
-        UpdateCaretAnimation(focused);
-        UpdatePlaceholder(focused);
-        UpdateIconImage(focused);
+        if(focused == iconFocused) return;
+        iconFocused = focused;
+        iconTween?.Kill();
+        if(IconImage != null)
+            iconTween = UITween.Alpha(IconImage, focused ? 0f : FaintAlpha, focused ? 0.2f : 0.3f, Easing.OutQuad);
     }
     public override void OnHidden() {
-        if(IsDisposed || (!hasFocused && !caretLooping)) return;
-        hasFocused = false;
-        caretLooping = false;
-        caretTween?.Kill();
-        placeholderTween?.Kill();
+        if(IsDisposed) return;
+        core.Hidden();
+        if(!iconFocused) return;
+        iconFocused = false;
         iconTween?.Kill();
-        if(InputField != null) {
-            Color caret = UIColors.ObjectActive;
-            caret.a = 0f;
-            InputField.caretColor = caret;
-        }
-        if(Placeholder != null) {
-            Color p = Placeholder.color;
-            p.a = 0.2f;
-            Placeholder.color = p;
-        }
-        if(IconImage != null) {
-            Color icon = IconImage.color;
-            icon.a = 0.2f;
-            IconImage.color = icon;
-        }
+        if(IconImage == null) return;
+        Color icon = IconImage.color;
+        icon.a = FaintAlpha;
+        IconImage.color = icon;
     }
     public override void Dispose() {
         if(IsDisposed) return;
-        caretTween?.Kill();
+        core.Dispose();
         changeTween?.Kill();
-        placeholderTween?.Kill();
         iconTween?.Kill();
-        caretTween = null;
-        changeTween = null;
-        placeholderTween = null;
-        iconTween = null;
         base.Dispose();
     }
 }

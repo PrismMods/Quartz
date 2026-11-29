@@ -1,21 +1,13 @@
-using System.Globalization;
+using Quartz.Compat.Game;
 using Quartz.Core;
-using Quartz.Localization;
 using Quartz.Resource;
 using Quartz.UI.Objects.Impl;
 using Quartz.UI.Utility;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using static UnityEngine.EventSystems.PointerEventData;
-using GTweens.Tweens;
-using GTweens.Easings;
-using GTweens.Extensions;
-using GTweens.Builders;
-using Quartz.Tween;
-using GTweenExtensions = GTweens.Extensions.GTweenExtensions;
-using TMPro;
-using Quartz.Compat.Game;
 namespace Quartz.UI.Generator;
 public static partial class GenerateUI {
     public static UISlider Slider(
@@ -33,214 +25,179 @@ public static partial class GenerateUI {
     ) {
         RectTransform rect = BackGround(rightInset);
         rect.SetParent(parent, false);
-        rect.gameObject.AddComponent<EventTrigger>();
-        GameObject change = AddSmallChangedCircle(rect);
-        Image changeImg = change.GetComponent<Image>();
-        GameObject fill = new("Fill");
-        fill.transform.SetParent(rect, false);
-        RectTransform fillRect = fill.AddComponent<RectTransform>();
-        fillRect.anchorMin = new Vector2(0f, 0f);
-        fillRect.anchorMax = new Vector2(0f, 1f);
-        fillRect.pivot = new Vector2(0f, 0.5f);
-        fillRect.anchoredPosition = Vector2.zero;
-        fillRect.sizeDelta = Vector2.zero;
         TextMeshProUGUI label = AddText(rect);
         label.text = text;
         label.alignment = TextAlignmentOptions.Left;
         LocalizeById(label, id, text);
         label.rectTransform.offsetMax = new(-150f, 0f);
         FitLine(label);
-        TextMeshProUGUI valueText = AddText(rect);
-        valueText.alignment = TextAlignmentOptions.Right;
-        var valueTextRect = valueText.gameObject.GetComponent<RectTransform>();
-        valueTextRect.offsetMin = Vector2.zero;
-        valueTextRect.offsetMax = new(-16f, 0f);
-        Image fillImg = fill.AddComponent<Image>();
+        return BuildSlider(rect, label, 24f, 14f, defaultValue, min, max, value, filter, onChanged, onComplete, id);
+    }
+    // The slider itself, around a background and label the caller has laid out.
+    internal static UISlider BuildSlider(
+        RectTransform rect,
+        TextMeshProUGUI label,
+        float fontSize,
+        float valuePad,
+        float defaultValue,
+        float min,
+        float max,
+        float value,
+        Func<float, float> filter,
+        Action<float> onChanged,
+        Action<float> onComplete,
+        string id
+    ) {
+        RectTransform clipRect = Stretch("FillClip", rect);
+        Image clipImg = clipRect.gameObject.AddComponent<Image>();
+        clipImg.sprite = MainCore.Spr.Get(UISliceSprite.Circle256P2048);
+        clipImg.type = Image.Type.Sliced;
+        clipImg.raycastTarget = false;
+        clipRect.gameObject.AddComponent<Mask>().showMaskGraphic = false;
+        clipRect.SetAsFirstSibling();
+        RectTransform fillRect = Stretch("Fill", clipRect);
+        fillRect.anchorMin = new Vector2(-1f, 0f);
+        fillRect.anchorMax = new Vector2(0f, 1f);
+        fillRect.pivot = new Vector2(0f, 0.5f);
+        Image fillImg = fillRect.gameObject.AddComponent<Image>();
         fillImg.sprite = MainCore.Spr.Get(UISliceSprite.Circle256P2048);
         fillImg.type = Image.Type.Sliced;
-        fill.AddComponent<Mask>().showMaskGraphic = true;
-        GameObject changeUp = AddSmallChangedCircle(fillRect);
-        Image changeUpImg = changeUp.GetComponent<Image>();
-        GameObject outline = new("Outline");
-        outline.transform.SetParent(rect, false);
-        RectTransform outlineRect = outline.AddComponent<RectTransform>();
-        outlineRect.anchorMin = Vector2.zero;
-        outlineRect.anchorMax = Vector2.one;
-        outlineRect.offsetMin = Vector2.zero;
-        outlineRect.offsetMax = Vector2.zero;
-        Image outlineImg = outline.AddComponent<Image>();
-        outlineImg.sprite = MainCore.Spr.Get(UISliceSprite.CircleOutline256P2048);
-        outlineImg.type = Image.Type.Sliced;
-        outlineImg.color = new Color(1f, 1f, 1f, 0f);
-        outlineImg.raycastTarget = false;
-        TextMeshProUGUI previewLabel = AddText(rect);
-        previewLabel.alignment = TextAlignmentOptions.Right;
-        previewLabel.richText = true;
-        previewLabel.raycastTarget = false;
-        previewLabel.text = "";
-        RectTransform previewRect = previewLabel.gameObject.GetComponent<RectTransform>();
-        previewRect.offsetMin = Vector2.zero;
-        previewRect.offsetMax = new(-16f, 0f);
-        UISlider slider = new(
-            id,
-            rect,
-            fillRect,
-            fillImg,
-            label,
-            valueText,
-            changeImg,
-            changeUpImg,
-            outlineImg,
-            previewLabel,
-            defaultValue,
-            min,
-            max,
-            value,
-            filter,
-            onChanged,
-            onComplete
+        fillRect.gameObject.AddComponent<Mask>().showMaskGraphic = true;
+        Image changeUpImg = AddSmallChangedCircle(fillRect).GetComponent<Image>();
+        Image changeImg = AddSmallChangedCircle(rect).GetComponent<Image>();
+        changeImg.transform.SetAsFirstSibling();
+        RectTransform inputRect = Stretch("ValueInput", rect);
+        inputRect.gameObject.SetActive(false);
+        inputRect.offsetMax = new Vector2(-valuePad, 0f);
+        // The control takes the pointer; the field only shows and edits the value.
+        inputRect.gameObject.AddComponent<CanvasGroup>().blocksRaycasts = false;
+        inputRect.gameObject.AddComponent<RectMask2D>();
+        TextMeshProUGUI preview = ValueLabel(inputRect, fontSize);
+        preview.richText = true;
+        preview.color = new Color(1f, 1f, 1f, 0.6f);
+        TMP_InputField field = inputRect.gameObject.AddComponent<TMP_InputField>();
+        TextMeshProUGUI valueText = ValueLabel(inputRect, fontSize);
+        valueText.richText = false;
+        field.textViewport = inputRect;
+        field.textComponent = valueText;
+        // Arrow keys must not walk from slider to slider.
+        field.navigation = new Navigation { mode = Navigation.Mode.None };
+        EventTrigger trigger = rect.gameObject.AddComponent<EventTrigger>();
+        UISlider slider = null;
+        Image outline = AddOutlineHover(rect.gameObject, trigger, () => slider?.HoverOutline ?? UIColors.ObjectActive);
+        slider = new UISlider(
+            id, rect, fillRect, fillImg, label, field, changeImg, changeUpImg, outline, preview,
+            defaultValue, min, max, value, filter, onChanged, onComplete
         );
-        float Apply(float v) {
-            v = filter != null ? filter(v) : v;
-            return Mathf.Clamp(v, min, max);
-        }
+        inputRect.gameObject.SetActive(true);
+        // Unity 6 gives the field a wrap mode that counts its trailing zero-width caret sentinel.
+        TextCompat.NoWrap(valueText);
+        TextCompat.NoWrap(preview);
+        WireSliderPointer(slider, rect, trigger);
+        AddValueZone(slider, rect, valueText);
+        return slider;
+    }
+    private static RectTransform Stretch(string name, Transform parent) {
+        GameObject obj = new(name);
+        obj.transform.SetParent(parent, false);
+        RectTransform rect = obj.AddComponent<RectTransform>();
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
+        return rect;
+    }
+    private static TextMeshProUGUI ValueLabel(Transform parent, float fontSize) {
+        TextMeshProUGUI text = AddText(parent, true);
+        text.fontSize = fontSize;
+        text.alignment = TextAlignmentOptions.Right;
+        text.verticalAlignment = VerticalAlignmentOptions.Middle;
+        text.rectTransform.pivot = new Vector2(1f, 0.5f);
+        text.raycastTarget = false;
+        text.text = "";
+        return text;
+    }
+    private static void WireSliderPointer(UISlider slider, RectTransform rect, EventTrigger trigger) {
+        bool dragging = false;
+        bool completed = false;
         void SetFromMouse() {
-            Vector2 local = rect.InverseTransformPoint(UnityEngine.Input.mousePosition);
             float width = rect.rect.width;
-            float t = Mathf.Clamp01((local.x + (width * 0.5f)) / width);
-            float v = Mathf.Lerp(min, max, t);
-            slider.Set(Apply(v));
+            if(width <= 0f) return;
+            Vector2 local = rect.InverseTransformPoint(UnityEngine.Input.mousePosition);
+            slider.Set(Mathf.Lerp(slider.Min, slider.Max, Mathf.Clamp01((local.x + (width * 0.5f)) / width)));
         }
-        bool isDragging = false;
-        bool gestureCompleted = false;
-        void CompleteGesture() {
-            if(gestureCompleted) return;
-            gestureCompleted = true;
+        void Complete() {
+            if(completed) return;
+            completed = true;
             slider.OnComplete?.Invoke(slider.Value);
         }
-        AddButton(rect.gameObject, e => {
-            switch(e) {
+        UnityUtils.AddClickEvent(trigger, e => {
+            switch(e.button) {
                 case InputButton.Left:
-                    if(isDragging || gestureCompleted) break;
+                    if(dragging || completed) break;
                     SetFromMouse();
-                    CompleteGesture();
+                    Complete();
                     break;
                 case InputButton.Middle:
-                    if(!MainCore.Conf.MiddleClickToDefault) break;
-                    slider.Set(Apply(defaultValue));
-                    slider.OnComplete?.Invoke(slider.Value);
+                    if(MainCore.Conf.MiddleClickToDefault) slider.Reset();
                     break;
             }
-        }, true);
-        EventTrigger trigger = rect.gameObject.GetComponent<EventTrigger>()
-            ?? rect.gameObject.AddComponent<EventTrigger>();
+        });
         UnityUtils.AddEvent(EventTriggerType.PointerDown, e => {
-            if(e.button == InputButton.Left) gestureCompleted = false;
+            if(e.button == InputButton.Left) completed = false;
         }, trigger);
         UnityUtils.AddEvent(EventTriggerType.BeginDrag, _ => {
             if(!UnityEngine.Input.GetMouseButton(0)) return;
-            gestureCompleted = false;
-            isDragging = true;
+            completed = false;
+            dragging = true;
             SetFromMouse();
         }, trigger);
         UnityUtils.AddEvent(EventTriggerType.Drag, _ => {
-            if(isDragging && UnityEngine.Input.GetMouseButton(0)) {
-                SetFromMouse();
-            }
+            if(dragging && UnityEngine.Input.GetMouseButton(0)) SetFromMouse();
         }, trigger);
         UnityUtils.AddEvent(EventTriggerType.EndDrag, _ => {
-            if(isDragging) {
-                isDragging = false;
-                CompleteGesture();
-            }
+            if(!dragging) return;
+            dragging = false;
+            Complete();
         }, trigger);
         UnityUtils.AddEvent(EventTriggerType.PointerUp, e => {
-            if(e.button == InputButton.Left && isDragging) {
-                if(UnityUtils.ReleasedInside(e, rect)) SetFromMouse();
-                isDragging = false;
-                CompleteGesture();
-            }
+            if(e.button != InputButton.Left || !dragging) return;
+            if(UnityUtils.ReleasedInside(e, rect)) SetFromMouse();
+            dragging = false;
+            Complete();
         }, trigger);
-        AddSliderValueEditor(slider, rect, valueText, () => Apply(defaultValue));
-        slider.Set(Apply(value), false);
-        return slider;
+        PressHandler.Attach(rect.gameObject, trigger).OnDisabled = () => {
+            dragging = false;
+            slider.ResetShake();
+        };
     }
-    public static void AddSliderValueEditor(
-        UISlider slider,
-        RectTransform rect,
-        TextMeshProUGUI valueText,
-        Func<float> applyDefault
-    ) {
-        GameObject editObj = new("ValueEdit");
-        editObj.transform.SetParent(rect, false);
-        RectTransform editRect = editObj.AddComponent<RectTransform>();
-        editRect.anchorMin = new Vector2(1f, 0f);
-        editRect.anchorMax = new Vector2(1f, 1f);
-        editRect.pivot = new Vector2(1f, 0.5f);
-        editRect.anchoredPosition = Vector2.zero;
-        editRect.sizeDelta = new Vector2(140f, 0f);
-        editObj.AddComponent<RectMask2D>();
-        TMP_InputField editField = editObj.AddComponent<TMP_InputField>();
-        TextMeshProUGUI editText = AddText(editObj.transform, true);
-        editText.alignment = TextAlignmentOptions.Right;
-        editText.rectTransform.offsetMax = new Vector2(-16f, 0f);
-        editText.richText = false;
-        editField.textViewport = editRect;
-        editField.textComponent = editText;
-        editField.lineType = TMP_InputField.LineType.SingleLine;
-        editField.contentType = TMP_InputField.ContentType.Standard;
-        slider.EditField = editField;
-        editObj.SetActive(false);
-        bool editing = false;
-        void EndEdit(string raw) {
-            if(!editing) return;
-            editing = false;
-            editObj.SetActive(false);
-            valueText.gameObject.SetActive(true);
-            slider.CommitExpression(raw);
-        }
-        void BeginEdit() {
-            if(editing) return;
-            editing = true;
-            valueText.gameObject.SetActive(false);
-            editObj.SetActive(true);
-            editField.SetTextWithoutNotify(
-                slider.Value.ToString("0.###", CultureInfo.InvariantCulture)
-            );
-            editField.Select();
-            editField.ActivateInputField();
-        }
-        editField.onValueChanged.AddListener(slider.PreviewExpression);
-        editField.onEndEdit.AddListener(EndEdit);
-        GameObject zone = new("ValueEditZone");
-        zone.transform.SetParent(rect, false);
-        RectTransform zoneRect = zone.AddComponent<RectTransform>();
-        zoneRect.anchorMin = new Vector2(1f, 0f);
-        zoneRect.anchorMax = new Vector2(1f, 1f);
-        zoneRect.pivot = new Vector2(1f, 0.5f);
-        zoneRect.anchoredPosition = Vector2.zero;
-        zoneRect.sizeDelta = new Vector2(110f, 0f);
-        zone.AddComponent<EmptyGraphic>().raycastTarget = true;
-        EventTrigger zoneTrigger = zone.AddComponent<EventTrigger>();
-        UnityUtils.AddClickEvent(zoneTrigger, e => {
+    // The right end of the slider edits the value as text.
+    private static void AddValueZone(UISlider slider, RectTransform rect, TextMeshProUGUI valueText) {
+        RectTransform zone = Stretch("ValueEditZone", rect);
+        zone.anchorMin = new Vector2(1f, 0f);
+        zone.pivot = new Vector2(1f, 0.5f);
+        zone.sizeDelta = new Vector2(110f, 0f);
+        zone.gameObject.AddComponent<EmptyGraphic>().raycastTarget = true;
+        EventTrigger trigger = zone.gameObject.AddComponent<EventTrigger>();
+        UnityUtils.AddClickEvent(trigger, e => {
             switch(e.button) {
-                case PointerEventData.InputButton.Left:
-                    BeginEdit();
+                case InputButton.Left:
+                    if(!slider.EditField.isFocused) FocusField(slider.EditField);
                     break;
-                case PointerEventData.InputButton.Middle:
-                    if(MainCore.Conf.MiddleClickToDefault) {
-                        slider.Set(applyDefault());
-                        slider.OnComplete?.Invoke(slider.Value);
-                    }
+                case InputButton.Middle:
+                    if(MainCore.Conf.MiddleClickToDefault) slider.Reset();
                     break;
             }
         });
         UnityUtils.AddEvent(EventTriggerType.PointerEnter, _ => {
-            if(!editing) valueText.color = UIColors.ObjectActiveLightBright;
-        }, zoneTrigger);
-        UnityUtils.AddEvent(EventTriggerType.PointerExit, _ => {
-            valueText.color = Color.white;
-        }, zoneTrigger);
+            if(!slider.EditField.isFocused) valueText.color = UIColors.ObjectActiveLightBright;
+        }, trigger);
+        UnityUtils.AddEvent(EventTriggerType.PointerExit, _ => valueText.color = Color.white, trigger);
+    }
+    internal static void FocusField(TMP_InputField field) {
+        if(EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
+        field.Select();
+        field.ActivateInputField();
     }
     public static UISlider SnapSlider(
         Transform body, string label, string id,

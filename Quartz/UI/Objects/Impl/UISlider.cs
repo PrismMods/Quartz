@@ -3,15 +3,13 @@ using UnityEngine;
 using UnityEngine.UI;
 using GTweens.Tweens;
 using Quartz.Core;
-using Quartz.Tween;
+using Quartz.UI.Utility;
 using Quartz.Utility.Math;
-using GTweens.Extensions;
-using GTweens.Builders;
 using GTweens.Easings;
-using GTweenExtensions = GTweens.Extensions.GTweenExtensions;
 using TMPro;
 namespace Quartz.UI.Objects.Impl;
-public class UISlider : UIObject {
+// Interaction and visuals ported from O5Kit's O5Slider (LGPLv3, see THIRD-PARTY-NOTICES.md).
+public partial class UISlider : UIObject {
     public float DefaultValue { get; private set; }
     public float Min;
     public float Max;
@@ -26,28 +24,28 @@ public class UISlider : UIObject {
     public Action<float> OnChanged;
     public Action<float> OnComplete;
     public Func<float, float> Filter;
-    public float MinFill;
     private Color? accentOverride;
     public Color AccentColor => accentOverride ?? UIColors.ObjectButton;
+    internal Color HoverOutline => accentOverride ?? UIColors.ObjectActive;
     public RectTransform FillRect { get; }
     public Image FillImage { get; }
     public TextMeshProUGUI Label { get; }
-    public TextMeshProUGUI ValueText { get; }
     public Image ChangedImage { get; }
     public Image ChangedUpImage { get; }
     public Image OutlineImage { get; }
     public TextMeshProUGUI PreviewLabel { get; }
-    public TMP_InputField EditField { get; set; }
-    private GTween fillSeq;
-    private GTween changeSeq;
-    private GTween stateSeq;
-    public UISlider(
+    public TMP_InputField EditField => input.Field;
+    private readonly UIInputCore input;
+    private float? lastValid;
+    private float lastRaw = float.NaN;
+    private GTween fillTween, changeTween, stateTween;
+    internal UISlider(
         string id,
         RectTransform rect,
         RectTransform fillRect,
         Image fillImage,
         TextMeshProUGUI label,
-        TextMeshProUGUI valueText,
+        TMP_InputField valueField,
         Image changedImage,
         Image changedUpImage,
         Image outlineImage,
@@ -63,9 +61,8 @@ public class UISlider : UIObject {
     ) : base(id, rect) {
         FillRect = fillRect;
         FillImage = fillImage;
-        FillImage.color = UIColors.ObjectButton;
+        FillImage.color = AccentColor;
         Label = label;
-        ValueText = valueText;
         ChangedImage = changedImage;
         ChangedUpImage = changedUpImage;
         ChangedUpImage.color = UIColors.ObjectBG;
@@ -76,23 +73,43 @@ public class UISlider : UIObject {
         Max = max;
         OnChanged = onChanged;
         OnComplete = onComplete;
-        Format = format;
         Filter = filter;
-        Value = ApplyFilter(value);
-        Value = Mathf.Clamp(Value, Min, Max);
+        Value = Mathf.Clamp(ApplyFilter(value), Min, Max);
+        lastValid = Value;
+        input = new UIInputCore(valueField, null, string.Empty, PreviewExpression, CommitExpression);
+        valueField.onSelect.AddListener(_ => {
+            lastValid = Value;
+            input.SetValue(Value.ToString("R", CultureInfo.InvariantCulture));
+        });
+        Format = format;
+        RegisterTick();
         UpdateVisual(true);
     }
+    public override void Tick() {
+        if(!IsDisposed) input.Tick();
+    }
+    public override void OnHidden() => input.Hidden();
     public void Set(float value, bool invoke = true) {
         if(IsDisposed || float.IsNaN(value)) return;
-        value = ApplyFilter(value);
-        Value = Mathf.Clamp(value, Min, Max);
+        bool changed = value != lastRaw && value != Value;
+        lastRaw = value;
+        Value = Mathf.Clamp(ApplyFilter(value), Min, Max);
         if(invoke) OnChanged?.Invoke(Value);
+        UpdateValueText();
         UpdateVisual();
+        FlashIfExternal(changed, invoke);
+    }
+    public void Reset() {
+        Set(DefaultValue);
+        OnComplete?.Invoke(Value);
     }
     public void SetAccent(Color color) {
         accentOverride = color;
-        Color fill = FillImage.color;
-        FillImage.color = new(color.r, color.g, color.b, fill.a);
+        FillImage.color = WithAlpha(color, FillImage.color.a);
+        ChangedImage.color = WithAlpha(color, ChangedImage.color.a);
+        if(OutlineImage.color.a > 0.001f) OutlineImage.color = WithAlpha(color, OutlineImage.color.a);
+        EditField.caretColor = WithAlpha(color, EditField.caretColor.a);
+        EditField.selectionColor = WithAlpha(color, 0.25f);
     }
     public void SetDefaultValue(float value, bool noAnimate = false) {
         if(IsDisposed || float.IsNaN(value)) return;
@@ -102,42 +119,52 @@ public class UISlider : UIObject {
     public void SetOnlyValue(float value, bool noAnimate = false) {
         if(IsDisposed || float.IsNaN(value)) return;
         Value = Mathf.Clamp(ApplyFilter(value), Min, Max);
+        UpdateValueText();
         UpdateVisual(noAnimate);
     }
+    // For a value that is not a number, e.g. several selected elements that differ.
+    internal void ShowText(string text) => input.SetValue(text);
     public float Normalize() => Mathf.InverseLerp(Min, Max, Value);
     public float Normalize(float value) => Mathf.InverseLerp(Min, Max, value);
-    private float FillFor(float t) => MinFill > 0f && t > 0f ? Mathf.Max(t, Mathf.Min(MinFill, 1f)) : t;
     private float ApplyFilter(float v) => Filter?.Invoke(v) ?? v;
-    private void UpdateValueText() => ValueText?.text = Value.ToString(Format);
+    private static Color WithAlpha(Color c, float a) => new(c.r, c.g, c.b, a);
+    private void UpdateValueText() {
+        // Someone typing keeps what they typed until they commit it.
+        if(input != null && !EditField.isFocused) input.SetValue(Value.ToString(Format));
+    }
     public void UpdateVisual(bool noAnimate = false) {
         if(IsDisposed) return;
-        fillSeq?.Kill();
-        changeSeq?.Kill();
-        UpdateValueText();
-        float t = FillFor(Normalize());
-        float changeAlpha = Mathf.Abs(DefaultValue - Value) > 0.001f ? 1f : 0f;
+        fillTween?.Kill();
+        changeTween?.Kill();
+        float changeAlpha = Mathf.Abs(DefaultValue - Value) > 0.0001f ? 1f : 0f;
         if(noAnimate) {
-            Vector2 fra = FillRect.anchorMax;
-            fra.x = t;
-            FillRect.anchorMax = fra;
-            Color ci = ChangedImage.color;
-            ci.a = changeAlpha;
-            ChangedImage.color = ci;
-            Color cui = ChangedUpImage.color;
-            cui.a = changeAlpha;
-            ChangedUpImage.color = cui;
+            SetFill(Normalize());
+            ChangedImage.color = WithAlpha(ChangedImage.color, changeAlpha);
+            ChangedUpImage.color = WithAlpha(ChangedUpImage.color, changeAlpha);
             return;
         }
-        fillSeq = GTweenSequenceBuilder.New()
-            .Join(
-                FillRect.GTAnchorMaxX(t, 0.6f).SetEasing(Easing.OutExpo)
-            ).Build();
-        MainCore.TC.Play(fillSeq);
-        changeSeq = GTweenSequenceBuilder.New()
-            .Join(ChangedImage.GTAlpha(changeAlpha, 0.2f).SetEasing(Easing.OutSine))
-            .Join(ChangedUpImage.GTAlpha(changeAlpha, 0.2f).SetEasing(Easing.OutSine))
-            .Build();
-        MainCore.TC.Play(changeSeq);
+        fillTween = TweenFill(Normalize(), 0.6f);
+        float from = ChangedImage.color.a;
+        float fromUp = ChangedUpImage.color.a;
+        changeTween = UITween.Progress(t => {
+            if(ChangedImage != null) ChangedImage.color = WithAlpha(ChangedImage.color, Mathf.LerpUnclamped(from, changeAlpha, t));
+            if(ChangedUpImage != null) ChangedUpImage.color = WithAlpha(ChangedUpImage.color, Mathf.LerpUnclamped(fromUp, changeAlpha, t));
+        }, 0.2f);
+    }
+    // The fill keeps its full width and slides under a background-shaped clip, so small values never squash
+    // the rounded corners; the changed dot counter-slides to stay put.
+    private void SetFill(float t) {
+        FillRect.anchorMin = new Vector2(t - 1f, FillRect.anchorMin.y);
+        FillRect.anchorMax = new Vector2(t, FillRect.anchorMax.y);
+        RectTransform dot = ChangedUpImage.rectTransform;
+        dot.anchorMin = new Vector2(1f - t, dot.anchorMin.y);
+        dot.anchorMax = new Vector2(1f - t, dot.anchorMax.y);
+    }
+    private GTween TweenFill(float target, float duration) {
+        float from = FillRect.anchorMax.x;
+        return UITween.Progress(t => {
+            if(FillRect != null && ChangedUpImage != null) SetFill(Mathf.LerpUnclamped(from, target, t));
+        }, duration, Easing.OutExpo);
     }
     private static bool TryParseLiteral(string raw, out float value) =>
         float.TryParse(raw, NumberStyles.Float, CultureInfo.InvariantCulture, out value)
@@ -145,78 +172,71 @@ public class UISlider : UIObject {
     public void PreviewExpression(string raw) {
         var (result, state) = Evaluator.Evaluate(raw, Value, Min, Max);
         if(state == EvalState.Error) {
-            if(PreviewLabel != null) PreviewLabel.text = "";
+            lastValid = null;
+            PreviewLabel.text = "";
             SetStateVisuals(MathVisuals.GetStateColor(state), true);
             return;
         }
-        bool isLiteral = TryParseLiteral(raw, out float typed) && Mathf.Abs(typed - result) < 0.0001f;
-        if(isLiteral) {
-            if(PreviewLabel != null) PreviewLabel.text = "";
-        } else if(PreviewLabel != null) {
+        lastValid = ApplyFilter(result);
+        bool literal = state is not (EvalState.OverRange or EvalState.UnderRange)
+            && TryParseLiteral(raw, out float typed) && Mathf.Abs(typed - result) < 0.0000001f;
+        if(literal) {
+            PreviewLabel.text = "";
+        } else {
             string symbol = state switch {
                 EvalState.OverRange => "<",
                 EvalState.UnderRange => ">",
                 _ => "="
             };
-            PreviewLabel.text = $"{ApplyFilter(result).ToString(Format)} {symbol} <color=#00000000>{raw}</color>";
+            // The typed text again, invisible, so the result sits right before it.
+            PreviewLabel.text = $"{lastValid.Value.ToString(CultureInfo.InvariantCulture)} {symbol} <color=#00000000>{raw}</color>";
         }
         SetStateVisuals(MathVisuals.GetStateColor(state), true, result);
     }
     public void CommitExpression(string raw) {
-        var (result, state) = Evaluator.Evaluate(raw, Value, Min, Max);
-        if(state != EvalState.Error) {
-            Set(result);
+        if(IsDisposed) return;
+        if(lastValid.HasValue) {
+            lastRaw = lastValid.Value;
+            Value = Mathf.Clamp(lastValid.Value, Min, Max);
+            OnChanged?.Invoke(Value);
+            input.SetValue(Value.ToString(Format));
+            UpdateVisual();
             OnComplete?.Invoke(Value);
         } else {
-            UpdateVisual(true);
+            input.SetValue(Value.ToString(Format));
+            UpdateVisual();
+            PlayErrorShake();
         }
-        if(PreviewLabel != null) PreviewLabel.text = "";
-        SetStateVisuals(AccentColor, false);
+        PreviewLabel.text = "";
+        SetStateVisuals(HoverOutline, false);
     }
-    private void SetStateVisuals(Color targetColor, bool isCalculating, float? value = null) {
+    private void SetStateVisuals(Color target, bool calculating, float? value = null) {
         if(IsDisposed) return;
-        stateSeq?.Kill();
-        float targetFillAlpha = isCalculating ? (value.HasValue ? 0.3f : 0f) : 1f;
-        Color startOutline = OutlineImage.color;
-        Color startFill = FillImage.color;
-        Color startChanged = ChangedImage.color;
-        Color startCaret = EditField != null ? EditField.caretColor : Color.clear;
-        stateSeq = GTweenSequenceBuilder.New()
-            .Join(
-                GTweenExtensions.Tween(
-                    () => 0f,
-                    x => {
-                        if(OutlineImage != null) OutlineImage.color = Color.Lerp(startOutline, new(targetColor.r, targetColor.g, targetColor.b, isCalculating ? targetColor.a : 0f), x);
-                        if(FillImage != null) FillImage.color = Color.Lerp(startFill, new(targetColor.r, targetColor.g, targetColor.b, targetFillAlpha), x);
-                        if(ChangedImage != null) ChangedImage.color = Color.Lerp(startChanged, new(targetColor.r, targetColor.g, targetColor.b, ChangedImage.color.a), x);
-                        if(EditField != null) {
-                            EditField.caretColor = Color.Lerp(startCaret, new(targetColor.r, targetColor.g, targetColor.b, EditField.caretColor.a), x);
-                        }
-                    },
-                    1f,
-                    0.2f
-                ).SetEasing(Easing.OutSine)
-            ).Build();
-        MainCore.TC.Play(stateSeq);
-        if(value.HasValue && isCalculating) {
-            float target = FillFor(Normalize(value.Value));
-            fillSeq?.Kill();
-            fillSeq = GTweenSequenceBuilder.New()
-                .Join(
-                    FillRect.GTAnchorMaxX(target, 0.4f)
-                        .SetEasing(Easing.OutExpo)
-                ).Build();
-            MainCore.TC.Play(fillSeq);
-        }
+        stateTween?.Kill();
+        float fillAlpha = calculating ? (value.HasValue ? 0.3f : 0f) : 1f;
+        Color outlineTo = WithAlpha(target, calculating ? target.a : 0f);
+        Color fillTo = WithAlpha(calculating ? target : AccentColor, fillAlpha);
+        Color outlineFrom = OutlineImage.color;
+        Color fillFrom = FillImage.color;
+        Color changedFrom = ChangedImage.color;
+        Color caretFrom = EditField.caretColor;
+        stateTween = UITween.Progress(t => {
+            if(OutlineImage != null) OutlineImage.color = Color.Lerp(outlineFrom, outlineTo, t);
+            if(FillImage != null) FillImage.color = Color.Lerp(fillFrom, fillTo, t);
+            if(ChangedImage != null) ChangedImage.color = Color.Lerp(changedFrom, WithAlpha(target, ChangedImage.color.a), t);
+            if(EditField != null) EditField.caretColor = Color.Lerp(caretFrom, WithAlpha(target, EditField.caretColor.a), t);
+        }, 0.2f);
+        if(!value.HasValue || !calculating) return;
+        fillTween?.Kill();
+        fillTween = TweenFill(Normalize(value.Value), 0.4f);
     }
     public override void Dispose() {
         if(IsDisposed) return;
-        fillSeq?.Kill();
-        changeSeq?.Kill();
-        stateSeq?.Kill();
-        fillSeq = null;
-        changeSeq = null;
-        stateSeq = null;
+        fillTween?.Kill();
+        changeTween?.Kill();
+        stateTween?.Kill();
+        ResetShake();
+        input.Dispose();
         base.Dispose();
     }
 }

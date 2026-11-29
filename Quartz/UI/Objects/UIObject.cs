@@ -5,7 +5,7 @@ using GTweens.Tweens;
 using Quartz.Core;
 using UnityEngine;
 namespace Quartz.UI.Objects;
-public abstract class UIObject {
+public abstract partial class UIObject {
     private static readonly List<UIObject> _tickables = [];
     public string Id { get; }
     public RectTransform Rect { get; }
@@ -27,6 +27,8 @@ public abstract class UIObject {
         blockSeq?.Kill();
         float targetAlpha = blocked ? 0.4f : 1f;
         CanvasGroup cg = CanvasGroup;
+        if(blocked) blockedGroups.Add(cg);
+        else blockedGroups.Remove(cg);
         cg.interactable = !blocked;
         cg.blocksRaycasts = !blocked;
         if(noAnimate) {
@@ -48,6 +50,7 @@ public abstract class UIObject {
         if(IsDisposed) return;
         blockSeq?.Kill();
         blockSeq = null;
+        DisposeBar();
         UnregisterTick();
         IsDisposed = true;
         Action disposed = OnDisposed;
@@ -68,11 +71,18 @@ public abstract class UIObject {
     public static void TickAll() {
         for(int i = 0; i < _tickables.Count; i++) {
             UIObject o = _tickables[i];
-            if(o.Rect == null || !o.Rect.gameObject.activeInHierarchy) continue;
+            // Destroyed without Dispose, e.g. a list that was built again.
+            if(o.Rect == null) {
+                _tickables.RemoveAt(i--);
+                o.Dispose();
+                continue;
+            }
+            if(!o.Rect.gameObject.activeInHierarchy) continue;
             o.Tick();
         }
     }
     public static void DisposeAll() {
+        blockedGroups.Clear();
         while(_tickables.Count > 0) {
             UIObject o = _tickables[^1];
             _tickables.RemoveAt(_tickables.Count - 1);

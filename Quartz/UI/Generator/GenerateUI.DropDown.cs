@@ -188,7 +188,7 @@ public static partial class GenerateUI {
             UpdateHeight();
             RebuildParentLayouts();
         };
-        AddButton(rect.gameObject, btn => {
+        AddPress(rect.gameObject, btn => {
             switch(btn) {
                 case InputButton.Left:
                     dropdown.ToggleExpanded();

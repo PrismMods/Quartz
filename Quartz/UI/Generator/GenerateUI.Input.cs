@@ -92,7 +92,7 @@ public static partial class GenerateUI {
             value,
             onChanged
         );
-        AddButton(rect.gameObject, btn => {
+        EventTrigger trigger = AddPress(rect.gameObject, btn => {
             switch(btn) {
                 case InputButton.Middle:
                     if(MainCore.Conf.MiddleClickToDefault && input.Value != input.DefaultValue)
@@ -100,6 +100,9 @@ public static partial class GenerateUI {
                     break;
             }
         });
+        UnityUtils.AddEvent(EventTriggerType.PointerUp, e => {
+            if(e.button == InputButton.Left) FocusField(inputField);
+        }, trigger);
         return input;
     }
 }

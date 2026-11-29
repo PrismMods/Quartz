@@ -15,9 +15,7 @@ internal sealed partial class KvInspector {
             if(!EqualityComparer<T>.Default.Equals(first, read(batch[i]))) return true;
         return false;
     }
-    private static void MarkMixed(UISlider s) {
-        if(s?.ValueText != null) s.ValueText.text = MixedText;
-    }
+    private static void MarkMixed(UISlider s) => s?.ShowText(MixedText);
     private static void MarkMixed(UIColorPicker p) {
         if(p == null) return;
         if(p.PreviewLabel != null) p.PreviewLabel.text = MixedText;
