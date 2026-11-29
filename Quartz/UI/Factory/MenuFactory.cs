@@ -44,9 +44,13 @@ public static class MenuFactory {
         PruneStaleLastChildren();
         float iconUnits = 32f * MainCore.Conf.UIScale;
         MenuItem settings = null;
+        int lastGroup = -1;
         foreach(NavCategory category in NavRegistry.Categories) {
             IReadOnlyList<NavPage> children = NavRegistry.PagesIn(category.Key);
             if(children.Count == 0) continue;
+            int group = RailGroup(category);
+            if(lastGroup >= 0 && group != lastGroup) CreateRailSeparator(parent);
+            lastGroup = group;
             float scale = category.IconScale <= 0f ? 1f : category.IconScale;
             Sprite icon = category.IconAsset != null
                 ? SpriteRegistry.Get(category.IconAsset)
@@ -66,6 +70,23 @@ public static class MenuFactory {
         }
         RefreshSubMenu(CategoryFor(UICore.CurrentMenuState), animate: false);
         ApplyState(UICore.CurrentMenuState, true);
+    }
+    // Home and Features, the feature categories, then the rest. Follows Order, so a group never splits.
+    private static int RailGroup(NavCategory category) => category.Order < 10 ? 0 : category.Order < 90 ? 1 : 2;
+    private static void CreateRailSeparator(Transform parent) {
+        GameObject obj = new("Separator");
+        obj.transform.SetParent(parent, false);
+        obj.AddComponent<RectTransform>().sizeDelta = new(0f, 13f);
+        GameObject lineObj = new("Line");
+        lineObj.transform.SetParent(obj.transform, false);
+        RectTransform line = lineObj.AddComponent<RectTransform>();
+        line.anchorMin = new(0f, 0.5f);
+        line.anchorMax = new(1f, 0.5f);
+        line.offsetMin = new(UICore.RailIconCenter - 24f, -1f);
+        line.offsetMax = new(UICore.RailIconCenter + 24f - UICore.RAIL_WIDTH, 1f);
+        Image image = lineObj.AddComponent<Image>();
+        image.color = UIColors.MenuHover;
+        image.raycastTarget = false;
     }
     private static void CreateUpdateBadge(Transform parent) {
         updateBadge = new GameObject("UpdateBadge");
