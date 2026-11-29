@@ -42,7 +42,7 @@ internal static class ScrollIndicator {
             rescanAt = Time.unscaledTime + RescanSeconds;
             panel.GetComponentsInChildren(false, scrollers);
         }
-        UIScrollController view = LoadingBorder.Active ? null : Hovered();
+        UIScrollController view = LoadingBorder.Active || Credits.CreditsIntro.Busy ? null : Hovered();
         if(view == null && alpha <= 0f) return;
         if(view != null) {
             targetSize = Mathf.Clamp01(view.viewport.rect.height / Mathf.Max(1f, view.content.rect.height));

@@ -9,6 +9,7 @@ public class PageSwicher {
     private static GTween pageSeq;
     public static bool SwitchPage(int from, int to) {
         if(from == to) return false;
+        Credits.CreditsIntro.Abort();
         Quartz.UI.Factory.PageFactory.EnsureBuilt(to);
         if(!UICore.Pages.TryGetValue(from, out RectTransform fromPage)) return false;
         if(!UICore.Pages.TryGetValue(to, out RectTransform toPage)) return false;
@@ -16,6 +17,10 @@ public class PageSwicher {
         CanvasGroup toCg = toPage.GetComponent<CanvasGroup>();
         if(fromCg == null || toCg == null) return false;
         pageSeq.CompleteAndKill();
+        if(Credits.CreditsIntro.Takes(to)) {
+            Credits.CreditsIntro.Play(() => Swap(fromPage, fromCg, toPage, toCg));
+            return true;
+        }
         toPage.gameObject.SetActive(true);
         fromPage.anchoredPosition = Vector2.zero;
         toPage.anchoredPosition = new Vector2(1100f, 0f);
@@ -44,5 +49,16 @@ public class PageSwicher {
             }).Build();
         MainCore.TC.Play(pageSeq);
         return true;
+    }
+    private static void Swap(RectTransform fromPage, CanvasGroup fromCg, RectTransform toPage, CanvasGroup toCg) {
+        if(fromPage == null || toPage == null) return;
+        fromCg.interactable = false;
+        fromCg.blocksRaycasts = false;
+        fromPage.gameObject.SetActive(false);
+        toPage.anchoredPosition = Vector2.zero;
+        toCg.alpha = 1f;
+        toCg.interactable = true;
+        toCg.blocksRaycasts = true;
+        toPage.gameObject.SetActive(true);
     }
 }

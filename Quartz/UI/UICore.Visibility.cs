@@ -92,6 +92,7 @@ public static partial class UICore {
     private static void HandleResolutionChange() {
         if(Screen.width == lastScreenWidth && Screen.height == lastScreenHeight) return;
         if(Panel == null || !TryGetCanvasSize(out _)) return;
+        Credits.CreditsIntro.Abort();
         lastScreenWidth = Screen.width;
         lastScreenHeight = Screen.height;
         LastPanelSize = LoadSavedPanelSize();
@@ -261,6 +262,7 @@ public static partial class UICore {
         // From the hub the panel is invisible; sliding it out would flash it back in.
         if(IsReorganizing) noAnimate = true;
         ExitReorganize();
+        Credits.CreditsIntro.Abort();
         isOpen = false;
         LastPanelPosition = Panel.anchoredPosition;
         LastPanelSize = Panel.sizeDelta;
@@ -285,6 +287,7 @@ public static partial class UICore {
     }
     // The panel's X: settings opened from the hub closes back to the hub, not out of the UI.
     private static void ClosePanel() {
+        Credits.CreditsIntro.Abort();
         if(IsReorganizing && panelOverHub) HidePanelToHub();
         else Close();
     }
@@ -293,6 +296,7 @@ public static partial class UICore {
         else OpenToHub();
     }
     public static void ResetScalePosition(bool noAnimate = false) {
+        Credits.CreditsIntro.Abort();
         Vector2 targetSize = DefaultPanelSize;
         LastPanelPosition = Vector2.zero;
         LastPanelSize = targetSize;
