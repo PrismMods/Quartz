@@ -104,4 +104,67 @@ static class TufPackParseTests {
         Assert(folder.Children.Count == 1 && folder.Children[0].Level!.Id == 5644, "folder children preserved");
         Assert(folder.LevelCount == 1, "folder level count is recursive");
     }
+    public static void TestPackListToleratesNullAndScalarNodes() {
+        const string json = """
+        {
+          "packs": [
+            {
+              "id": "qvfYqAyj", "name": "Ownerless", "packOwner": null,
+              "packItems": [
+                { "levelId": 1, "referencedLevel": null },
+                { "levelId": 2, "referencedLevel": "gone" },
+                null,
+                { "levelId": 3, "referencedLevel": { "id": 3, "song": "kept" } }
+              ]
+            },
+            null,
+            42,
+            { "id": "RCAXIAv9", "name": "Scalar owner", "packOwner": "makk", "packItems": null }
+          ],
+          "total": 4
+        }
+        """;
+        TufPacksPage page = TufPackApiClient.ParsePacks(Encoding.UTF8.GetBytes(json));
+        Assert(page.Results.Count == 2, "non-object packs skipped, ownerless pack kept");
+        TufPack pack = page.Results[0];
+        Assert(pack.Id == "qvfYqAyj" && pack.Owner == "Unknown", "null owner falls back to Unknown");
+        Assert(pack.Preview.Count == 1 && pack.Preview[0] == "kept", "null and scalar levels skipped in the preview");
+        Assert(pack.FirstLevelId == 3, "first level id read past unusable levels");
+        Assert(page.Results[1].Owner == "Unknown", "scalar owner falls back to Unknown");
+    }
+    public static void TestPackTreeToleratesNullAndScalarNodes() {
+        const string json = """
+        {
+          "items": [
+            null,
+            "x",
+            { "type": "note", "sortOrder": 0, "referencedLevel": null },
+            { "type": "folder", "sortOrder": 1, "name": "Empty", "children": null },
+            {
+              "type": "level", "sortOrder": 2, "levelId": 7,
+              "referencedLevel": {
+                "id": 7, "song": "kept",
+                "levelCredits": [null, "x", { "role": "charter", "creator": null },
+                  { "role": "charter", "creator": { "name": "hotduck" } }]
+              }
+            }
+          ]
+        }
+        """;
+        IReadOnlyList<TufPackItem> items = TufPackApiClient.ParsePackItems(
+            Encoding.UTF8.GetBytes(json), TufDifficultyDictionary.Empty);
+        Assert(items.Count == 2, "only the folder and the level survive");
+        Assert(items[0].IsFolder && items[0].Children.Count == 0, "null children become an empty folder");
+        Assert(items[1].Level!.Id == 7 && items[1].Level!.Creator == "hotduck", "unusable credits skipped");
+        foreach(string empty in new[] { """{ "items": null }""", """{ "pack": null }""", """{ "pack": "x" }""" })
+            Assert(TufPackApiClient.ParsePackItems(Encoding.UTF8.GetBytes(empty), TufDifficultyDictionary.Empty).Count == 0,
+                "no usable items yields an empty tree: " + empty);
+        bool malformed = false;
+        try { TufPackApiClient.ParsePackItems(Encoding.UTF8.GetBytes("null"), TufDifficultyDictionary.Empty); }
+        catch(InvalidDataException) { malformed = true; }
+        Assert(malformed, "non-object root is reported as malformed");
+        TufDifficultyDictionary difficulties = TufPackApiClient.ParseDifficulties(
+            Encoding.UTF8.GetBytes("""[null, "x", { "id": 4, "name": "G1", "color": null, "sortOrder": 21 }]"""));
+        Assert(difficulties.Resolve(4).Name == "G1" && difficulties.RankOf(4) == 21, "unusable difficulties skipped");
+    }
 }
