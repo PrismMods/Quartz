@@ -54,7 +54,8 @@ public static class UpdateService {
         try {
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
         } catch(Exception e) { Diag.Ignore(e); }
-        HttpClient client = new() { Timeout = System.TimeSpan.FromSeconds(20) };
+        HttpClient client = Quartz.Net.QuartzHttp.CreateClient();
+        client.Timeout = System.TimeSpan.FromSeconds(20);
         client.DefaultRequestHeaders.UserAgent.ParseAdd("Quartz-Updater");
         client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
         return client;

@@ -20,7 +20,7 @@ public static class BootstrapCore {
         } catch(Exception storeError) {
             // Nothing usable on disk: restore this bootstrap's own release and retry once.
             warn($"the runtime store is unusable ({storeError.Message})");
-            if(!RecoveryInstaller.TryRestore(runtimeRoot, msg, warn)) throw;
+            if(!RecoveryInstaller.TryRestore(runtimeRoot, dataRoot, msg, warn)) throw;
             state = store.LoadAndRepair();
         }
         RuntimeCandidate current = store.GetCandidate(state.Current);

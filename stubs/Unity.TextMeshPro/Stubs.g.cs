@@ -109,6 +109,7 @@ namespace TMPro {
         public global::UnityEngine.Color caretColor { get => throw null; set { } }
         public int caretWidth { get => throw null; set { } }
         public int characterLimit { get => throw null; set { } }
+        public global::TMPro.TMP_InputField.ContentType contentType { get => throw null; set { } }
         public bool customCaretColor { get => throw null; set { } }
         public bool isFocused { get => throw null; }
         public int lineLimit { get => throw null; set { } }

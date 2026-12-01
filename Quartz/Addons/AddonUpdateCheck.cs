@@ -16,7 +16,8 @@ internal static class AddonUpdateCheck {
     private static HttpClient Http {
         get {
             if(http == null) {
-                http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+                http = Quartz.Net.QuartzHttp.CreateClient();
+                http.Timeout = TimeSpan.FromSeconds(10);
                 http.DefaultRequestHeaders.UserAgent.ParseAdd("Quartz-AddonUpdateCheck");
                 http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
             }

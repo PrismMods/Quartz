@@ -309,11 +309,8 @@ public static class TufPreviewCache {
     }
     private static HttpClient BuildClient() {
         try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; } catch(Exception e) { Diag.Ignore(e); }
-        HttpClient client = new(new HttpClientHandler {
-            AllowAutoRedirect = false
-        }) {
-            Timeout = TimeSpan.FromSeconds(20)
-        };
+        HttpClient client = Quartz.Net.QuartzHttp.CreateClient(autoRedirect: false);
+        client.Timeout = TimeSpan.FromSeconds(20);
         client.DefaultRequestHeaders.UserAgent.ParseAdd("Quartz-TUF/1.0");
         return client;
     }

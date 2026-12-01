@@ -184,6 +184,7 @@ public sealed class QuartzRuntime {
         RootObject.AddComponent<MainThread>();
         SaveGate.DeferWrites = static () => Game.Stats.GameStats.InGame && !UI.UICore.IsOpen;
         Config.Load();
+        Quartz.Net.NetworkConfig.Initialize();
         AprilFools.SetDevForced(Config.Data.AprilFoolsForced);
         ProfileManager.Initialize();
         Logger.Msg($"[Startup] paths + config took {sw.ElapsedMilliseconds} ms");

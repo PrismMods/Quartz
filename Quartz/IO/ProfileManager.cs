@@ -24,6 +24,8 @@ public static partial class ProfileManager {
         "FAQ.json",
         // Which features are on is install-wide, not per profile.
         "Features.json",
+        // Install-wide, and an exported profile must never carry proxy credentials.
+        Quartz.Net.ProxyConfig.FileName,
     };
     private static readonly string[] presetImposed = [
         nameof(CoreSettings.Language),

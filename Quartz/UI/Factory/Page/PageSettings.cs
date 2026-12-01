@@ -61,6 +61,7 @@ internal static partial class PageSettings {
         CreateBehaviourSection(content, defSet);
         CreateAppearanceSection(content, defSet);
         CreateUpdatesSection(content, defSet);
+        CreateNetworkSection(content);
         CreateFontSection(content, defSet);
     }
 }

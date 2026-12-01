@@ -52,6 +52,8 @@
 
 	<ItemGroup>
 		<Compile Include="../Quartz/Core/SemVer.cs" Link="Source/SemVer.cs" />
+		<Compile Include="../Quartz/Net/ProxyConfig.cs" Link="Source/ProxyConfig.cs" />
+		<Compile Include="../Quartz/Net/ProxyRoute.cs" Link="Source/ProxyRoute.cs" />
 	</ItemGroup>
 
 	<Target Name="AddLibSearchPath" BeforeTargets="ResolveAssemblyReferences">

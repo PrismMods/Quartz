@@ -3,20 +3,21 @@ using System.IO.Compression;
 using System.Net.Http;
 using System.Threading;
 using System.Threading.Tasks;
+using Quartz.Net;
 namespace Quartz.Bootstrap;
 // Last-resort repair when Runtime/ is missing: re-download this bootstrap's own release zip and restore its runtime. Never a different version.
 public static class RecoveryInstaller {
     private const long MaximumPackageBytes = 256L * 1024 * 1024;
     private const long MaximumExtractedBytes = 512L * 1024 * 1024;
     private static readonly TimeSpan DownloadTimeout = TimeSpan.FromSeconds(120);
-    public static bool TryRestore(string runtimeRoot, Action<string> msg, Action<string> warn) {
+    public static bool TryRestore(string runtimeRoot, string dataRoot, Action<string> msg, Action<string> warn) {
         string url = $"https://github.com/{BootstrapInfo.RepoOwner}/{BootstrapInfo.RepoName}"
             + $"/releases/download/v{BootstrapInfo.Version}/{BootstrapInfo.AssetName}";
         string packagePath = Path.Combine(runtimeRoot, "recovery-" + Guid.NewGuid().ToString("N") + ".zip");
         try {
             msg($"restoring the {BootstrapInfo.Version} runtime from {url}");
             Directory.CreateDirectory(runtimeRoot);
-            Download(url, packagePath);
+            Download(url, packagePath, dataRoot);
             InstallArchive(packagePath, runtimeRoot);
             msg("the runtime was restored");
             return true;
@@ -76,9 +77,9 @@ public static class RecoveryInstaller {
             }
         }
     }
-    private static void Download(string url, string destinationPath) {
+    private static void Download(string url, string destinationPath, string dataRoot) {
         using CancellationTokenSource timeout = new(DownloadTimeout);
-        Task operation = Task.Run(() => DownloadAsync(url, destinationPath, timeout.Token));
+        Task operation = Task.Run(() => DownloadAsync(url, destinationPath, dataRoot, timeout.Token));
         if(Task.WhenAny(operation, Task.Delay(DownloadTimeout)).GetAwaiter().GetResult() != operation) {
             timeout.Cancel();
             _ = operation.ContinueWith(
@@ -90,8 +91,9 @@ public static class RecoveryInstaller {
         }
         operation.GetAwaiter().GetResult();
     }
-    private static async Task DownloadAsync(string url, string destinationPath, CancellationToken cancellation) {
-        using HttpClient client = new() { Timeout = Timeout.InfiniteTimeSpan };
+    private static async Task DownloadAsync(string url, string destinationPath, string dataRoot, CancellationToken cancellation) {
+        using HttpClient client = new ProxyRoute(ProxyConfig.Load(dataRoot)).CreateClient();
+        client.Timeout = Timeout.InfiniteTimeSpan;
         client.DefaultRequestHeaders.UserAgent.ParseAdd("Quartz-Bootstrap/" + BootstrapInfo.Version);
         using HttpResponseMessage response = await client
             .GetAsync(url, HttpCompletionOption.ResponseHeadersRead, cancellation).ConfigureAwait(false);

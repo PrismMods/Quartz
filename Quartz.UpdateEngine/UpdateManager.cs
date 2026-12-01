@@ -6,6 +6,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Newtonsoft.Json.Linq;
 using Quartz.Core;
+using Quartz.Net;
 namespace Quartz.UpdateEngine;
 internal sealed class UpdateManager {
     // Runs before the payload loads: the API call gets a short budget, the download a longer one only once a release is confirmed.
@@ -16,9 +17,11 @@ internal sealed class UpdateManager {
     private readonly string failedVersion;
     private readonly string runtimeRoot;
     private readonly string versionsRoot;
+    private readonly string dataRoot;
     public UpdateManager(UpdateRequest request) {
         currentVersion = request.CurrentVersion;
         failedVersion = request.FailedVersion;
+        dataRoot = request.DataRoot;
         runtimeRoot = Path.GetFullPath(request.RuntimeRoot ?? throw new ArgumentException("RuntimeRoot is missing."));
         versionsRoot = Path.Combine(runtimeRoot, "versions");
     }
@@ -113,8 +116,9 @@ internal sealed class UpdateManager {
             && uri.Scheme == Uri.UriSchemeHttps
             && string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase);
     }
-    private static HttpClient CreateClient() {
-        HttpClient client = new() { Timeout = ApiTimeout };
+    private HttpClient CreateClient() {
+        HttpClient client = new ProxyRoute(ProxyConfig.Load(dataRoot)).CreateClient();
+        client.Timeout = ApiTimeout;
         client.DefaultRequestHeaders.UserAgent.ParseAdd("Quartz-Bootstrap/" + EngineInfo.Version);
         client.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
         return client;

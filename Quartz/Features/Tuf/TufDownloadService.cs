@@ -18,11 +18,8 @@ public sealed class TufDownloadService : IDisposable {
         this.resolveRoot = resolveRoot;
         Directory.CreateDirectory(this.levelsRoot);
         MigrateLayout();
-        http = new HttpClient(new HttpClientHandler {
-            AllowAutoRedirect = false
-        }) {
-            Timeout = Timeout.InfiniteTimeSpan
-        };
+        http = Quartz.Net.QuartzHttp.CreateClient(autoRedirect: false);
+        http.Timeout = Timeout.InfiniteTimeSpan;
         http.DefaultRequestHeaders.UserAgent.ParseAdd("Quartz-TUF/1.0");
     }
     private void MigrateLayout() {

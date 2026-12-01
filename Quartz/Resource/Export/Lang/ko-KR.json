@@ -527,6 +527,14 @@
     "FEATURES_LINE": "{1}개 중 {0}개 켜짐",
     "FEATURES_CHIP_ALL": "전체",
     "FEATURES_CHIP_ON": "켜짐",
-    "FEATURES_CHIP_OFF": "꺼짐"
+    "FEATURES_CHIP_OFF": "꺼짐",
+    "NETWORK": "네트워크",
+    "NETWORK_PROXY": "프록시 사용",
+    "DESC_NETWORK_PROXY": "업데이트, TUF, 애드온 확인, CSS 이미지 등 Quartz의 모든 연결을 HTTP 프록시로 보내요. 켜져 있는 동안에는 프록시에 문제가 있어도 직접 연결하지 않아요.",
+    "NETWORK_PROXY_ADDRESS": "프록시 주소",
+    "NETWORK_PROXY_USERNAME": "사용자 이름 (선택)",
+    "NETWORK_PROXY_PASSWORD": "비밀번호 (선택)",
+    "NETWORK_PROXY_HINT": "HTTP 프록시만 host:port 형식으로 쓸 수 있어요 (예: 127.0.0.1:8080). 비밀번호는 암호화 없이 저장돼요.",
+    "NETWORK_PROXY_INVALID": "프록시 주소가 올바르지 않아서 Quartz의 연결을 막았어요."
   }
 }

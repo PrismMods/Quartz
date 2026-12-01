@@ -15,12 +15,9 @@ public sealed class TufPackApiClient : IDisposable {
 #pragma warning disable SYSLIB0014
         try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; } catch(Exception e) { Diag.Ignore(e); }
 #pragma warning restore SYSLIB0014
-        http = new HttpClient(new HttpClientHandler {
-            AllowAutoRedirect = false
-        }) {
-            BaseAddress = ApiOrigin,
-            Timeout = TimeSpan.FromSeconds(20)
-        };
+        http = Quartz.Net.QuartzHttp.CreateClient(autoRedirect: false);
+        http.BaseAddress = ApiOrigin;
+        http.Timeout = TimeSpan.FromSeconds(20);
         http.DefaultRequestHeaders.UserAgent.ParseAdd("Quartz-TUF/1.0");
         http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
     }

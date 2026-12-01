@@ -527,6 +527,14 @@
     "FEATURES_LINE": "{0} of {1} on",
     "FEATURES_CHIP_ALL": "All",
     "FEATURES_CHIP_ON": "On",
-    "FEATURES_CHIP_OFF": "Off"
+    "FEATURES_CHIP_OFF": "Off",
+    "NETWORK": "Network",
+    "NETWORK_PROXY": "Use Proxy",
+    "DESC_NETWORK_PROXY": "Sends every connection Quartz makes through an HTTP proxy: updates, TUF, addon checks and CSS images. While this is on, nothing connects directly, even if the proxy fails.",
+    "NETWORK_PROXY_ADDRESS": "Proxy Address",
+    "NETWORK_PROXY_USERNAME": "Username (optional)",
+    "NETWORK_PROXY_PASSWORD": "Password (optional)",
+    "NETWORK_PROXY_HINT": "HTTP proxies only, as host:port (for example 127.0.0.1:8080). The password is stored as plain text.",
+    "NETWORK_PROXY_INVALID": "The proxy address isn't valid, so Quartz's connections are blocked."
   }
 }
