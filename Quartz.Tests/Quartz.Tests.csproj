@@ -126,6 +126,7 @@
 		<Compile Include="../Quartz/Features/Tuf/TufChartInfo.cs" Link="Source/TufChartInfo.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufCredits.cs" Link="Source/TufCredits.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufPackModels.cs" Link="Source/TufPackModels.cs" />
+		<Compile Include="../Quartz/Features/Tuf/TufApiClient.cs" Link="Source/TufApiClient.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufPackApiClient.cs" Link="Source/TufPackApiClient.cs" />
 		<Compile Include="../Quartz/Features/PlayCount/LevelAngleSignature.cs" Link="Source/LevelAngleSignature.cs" />
 		<Compile Include="../Quartz/Addons/UnityColorJsonConverter.cs" Link="Source/UnityColorJsonConverter.cs" />
