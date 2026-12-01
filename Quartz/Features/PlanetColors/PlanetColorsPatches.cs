@@ -7,6 +7,8 @@ namespace Quartz.Features.PlanetColors;
 public static partial class PlanetColors {
     private static IEnumerable<MethodBase> ExistingMethods(Type type, params string[] names) {
         for(int i = 0; i < names.Length; i++) {
+            // These lists name methods only some game versions have; AccessTools.Method warns about each miss.
+            if(Refl.Method(type, names[i]) == null) continue;
             MethodInfo method = AccessTools.Method(type, names[i]);
             if(method != null) yield return method;
         }
@@ -73,7 +75,9 @@ public static partial class PlanetColors {
     private static class PlanetRendererColorBlockPatch {
         private static IEnumerable<MethodBase> TargetMethods()
             => ExistingMethods(
-                typeof(PlanetRenderer), "SetRainbow", "LoadPlanetColor", "SetColor", "DisableCustomColor");
+                typeof(PlanetRenderer), "SetRainbow", "LoadPlanetColor", "SetColor",
+                // The same reset under its old and current name.
+                "DisableCustomColor", "EnableDefaultFireAndIceColor");
         private static bool Prefix(PlanetRenderer __instance) {
             if(applying || !ShouldRecolor) return true;
             ApplyPlanetRendererColor(__instance);
