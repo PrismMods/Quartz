@@ -1,6 +1,7 @@
 using Quartz.Addons;
 using Quartz.Core;
 using Quartz.Features.Tuf;
+using Quartz.Net;
 using Quartz.Update;
 using UnityEngine;
 using UnityEngine.UI;
@@ -64,7 +65,7 @@ internal sealed class LoadingBorder : MaskableGraphic {
     }
     private static bool Loading() {
         if(UpdateService.Status is UpdateStatus.Checking or UpdateStatus.Installing) return true;
-        if(MainCore.Tr.IsLoading || AddonUpdateCheck.Busy) return true;
+        if(MainCore.Tr.IsLoading || AddonUpdateCheck.Busy || NetworkCheck.Busy) return true;
         TufService tuf = TufService.Instance;
         if(tuf != null && (tuf.State == TufListState.Loading || tuf.LoadingMore || tuf.IsBusy
             || tuf.CheckingUpdates || tuf.MoveState == TufMoveState.Moving)) return true;

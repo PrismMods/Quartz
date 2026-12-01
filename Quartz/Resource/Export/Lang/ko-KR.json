@@ -535,6 +535,17 @@
     "NETWORK_PROXY_USERNAME": "사용자 이름 (선택)",
     "NETWORK_PROXY_PASSWORD": "비밀번호 (선택)",
     "NETWORK_PROXY_HINT": "HTTP 프록시만 host:port 형식으로 쓸 수 있어요 (예: 127.0.0.1:8080). 비밀번호는 암호화 없이 저장돼요.",
-    "NETWORK_PROXY_INVALID": "프록시 주소가 올바르지 않아서 Quartz의 연결을 막았어요."
+    "NETWORK_PROXY_INVALID": "프록시 주소가 올바르지 않아서 Quartz의 연결을 막았어요.",
+    "NETWORK_TEST": "연결 테스트",
+    "DESC_NETWORK_TEST": "위 설정으로 Quartz가 쓰는 서버에 연결해 보고, 각각 응답했는지 보여줘요.",
+    "NETWORK_TESTING": "테스트하고 있어요…",
+    "NETWORK_TEST_OK_PROXY": "{0}: 프록시로 연결됐어요 ({1} ms)",
+    "NETWORK_TEST_OK": "{0}: 프록시 없이 연결됐어요 ({1} ms)",
+    "NETWORK_TEST_BLOCKED": "{0}: 프록시 주소가 올바르지 않아서 막았어요",
+    "NETWORK_TEST_AUTH": "{0}: 프록시가 사용자 이름이나 비밀번호를 거부했어요",
+    "NETWORK_TEST_CERT": "{0}: 믿을 수 없는 인증서예요. 네트워크가 연결을 가로채고 있을 수 있어요",
+    "NETWORK_TEST_TIMEOUT": "{0}: 시간이 초과됐어요",
+    "NETWORK_TEST_HTTP": "{0}: 예상과 다른 응답이에요 ({1})",
+    "NETWORK_TEST_UNREACHABLE": "{0}: 연결하지 못했어요"
   }
 }

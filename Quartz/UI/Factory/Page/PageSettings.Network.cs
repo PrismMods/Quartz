@@ -10,6 +10,9 @@ using UnityEngine.UI;
 namespace Quartz.UI.Factory.Page;
 internal static partial class PageSettings {
     private static GameObject proxyStatusRow;
+    private static UIButton networkTestButton;
+    private static GameObject networkResultRow;
+    private static TextMeshProUGUI networkResultText;
     private static void CreateNetworkSection(RectTransform content) {
         NetworkSettings conf = NetworkConfig.Conf;
         NetworkSettings def = new();
@@ -47,6 +50,19 @@ internal static partial class PageSettings {
             "The proxy address isn't valid, so Quartz's connections are blocked."
         );
         status.color = new Color(1f, 0.72f, 0.35f, 0.9f);
+        networkTestButton = GenerateUI.Button(
+            GenerateUI.Row(content.transform), NetworkCheck.Run, "Test Connection", "network_test");
+        networkTestButton.Rect.AddToolTip(
+            "DESC_NETWORK_TEST",
+            "Connects to the servers Quartz uses with the settings above and shows whether each one answered."
+        );
+        RectTransform resultRow = GenerateUI.Row(content.transform, 60f);
+        networkResultRow = resultRow.gameObject;
+        networkResultText = GenerateUI.AddMutedText(resultRow, 17f, 0.9f);
+        networkResultText.richText = true;
+        NetworkCheck.Changed -= RefreshNetworkCheck;
+        NetworkCheck.Changed += RefreshNetworkCheck;
+        RefreshNetworkCheck();
         RefreshProxyStatus();
     }
     private static UIInput ProxyInput(
@@ -64,7 +80,32 @@ internal static partial class PageSettings {
     }
     private static void CommitProxy() {
         NetworkConfig.Commit();
+        NetworkCheck.Reset();
         RefreshProxyStatus();
+    }
+    private static void RefreshNetworkCheck() {
+        if(networkResultRow == null || networkResultText == null || networkTestButton == null) return;
+        bool busy = NetworkCheck.Busy;
+        networkTestButton.SetBlocked(busy);
+        networkResultText.text = busy
+            ? GenerateUI.Tr("NETWORK_TESTING", "Testing…")
+            : string.Join("\n", NetworkCheck.Results.Select(DescribeProbe));
+        networkResultRow.SetActive(busy || NetworkCheck.Results.Count > 0);
+        if(pageContent != null) LayoutRebuilder.ForceRebuildLayoutImmediate(pageContent);
+    }
+    private static string DescribeProbe(ProbeResult result) {
+        string format = result.Outcome switch {
+            ProbeOutcome.Ok when result.Proxied => GenerateUI.Tr("NETWORK_TEST_OK_PROXY", "{0}: connected through the proxy ({1} ms)"),
+            ProbeOutcome.Ok => GenerateUI.Tr("NETWORK_TEST_OK", "{0}: connected without a proxy ({1} ms)"),
+            ProbeOutcome.Blocked => GenerateUI.Tr("NETWORK_TEST_BLOCKED", "{0}: blocked, the proxy address isn't valid"),
+            ProbeOutcome.ProxyAuth => GenerateUI.Tr("NETWORK_TEST_AUTH", "{0}: the proxy rejected the username or password"),
+            ProbeOutcome.Certificate => GenerateUI.Tr("NETWORK_TEST_CERT", "{0}: untrusted certificate, the network may be intercepting it"),
+            ProbeOutcome.Timeout => GenerateUI.Tr("NETWORK_TEST_TIMEOUT", "{0}: timed out"),
+            ProbeOutcome.HttpError => GenerateUI.Tr("NETWORK_TEST_HTTP", "{0}: unexpected response ({1})"),
+            _ => GenerateUI.Tr("NETWORK_TEST_UNREACHABLE", "{0}: couldn't connect"),
+        };
+        string color = result.Outcome == ProbeOutcome.Ok ? "#9EEBB8" : "#FFB859";
+        return $"<color={color}>{string.Format(format, result.Name, result.Detail)}</color>";
     }
     private static void RefreshProxyStatus() {
         if(proxyStatusRow == null) return;

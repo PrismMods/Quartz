@@ -119,6 +119,7 @@
 		<Compile Include="../Quartz/Net/ProxyConfig.cs" Link="Source/ProxyConfig.cs" />
 		<Compile Include="../Quartz/Net/ProxyRoute.cs" Link="Source/ProxyRoute.cs" />
 		<Compile Include="../Quartz/Net/QuartzHttp.cs" Link="Source/QuartzHttp.cs" />
+		<Compile Include="../Quartz/Net/NetworkProbe.cs" Link="Source/NetworkProbe.cs" />
 		<Compile Include="../Quartz/Net/NetworkSettings.cs" Link="Source/NetworkSettings.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufNetworkPolicy.cs" Link="Source/TufNetworkPolicy.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufArchive.cs" Link="Source/TufArchive.cs" />

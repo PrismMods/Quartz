@@ -98,6 +98,38 @@ static class ProxyTests {
             Assert(Throws(() => CssAssetDownloader.EnsureProxiedHost(host)), "private name rejected: " + host);
         CssAssetDownloader.EnsureProxiedHost("cdn.example.com");
     }
+    public static void TestConnectionProbe() {
+        using FakeProxy open = new();
+        using FakeProxy locked = new() { RequireAuth = "Basic never" };
+        string dead;
+        using(FakeProxy closed = new()) dead = closed.Address;
+        ProbeResult direct = Probe(ProxyConfig.Off, "http://" + open.Address + "/");
+        Assert(direct.Outcome == ProbeOutcome.Ok && !direct.Proxied && direct.Detail >= 0, "direct success");
+        ProbeResult proxied = Probe(ProxyConfig.Create(true, open.Address, null, null), "http://quartz-test.invalid/");
+        Assert(proxied.Outcome == ProbeOutcome.Ok && proxied.Proxied, "success through the proxy");
+        Assert(Probe(ProxyConfig.Create(true, "nope", null, null), "http://" + open.Address + "/").Outcome == ProbeOutcome.Blocked, "bad address");
+        ProxyConfig wrong = ProxyConfig.Create(true, locked.Address, "user", "wrong");
+        Assert(Probe(wrong, "http://quartz-test.invalid/").Outcome == ProbeOutcome.ProxyAuth, "rejected credentials over HTTP");
+        Assert(Probe(wrong, "https://quartz-test.invalid/").Outcome == ProbeOutcome.ProxyAuth, "rejected credentials over HTTPS");
+        Assert(Probe(ProxyConfig.Create(true, dead, null, null), "https://quartz-test.invalid/").Outcome == ProbeOutcome.Unreachable, "dead proxy");
+        TcpListener silent = new(IPAddress.Loopback, 0);
+        silent.Start();
+        try {
+            string mute = "127.0.0.1:" + ((IPEndPoint)silent.LocalEndpoint).Port;
+            Assert(Probe(ProxyConfig.Create(true, mute, null, null), "https://quartz-test.invalid/", 500).Outcome == ProbeOutcome.Timeout, "silent proxy");
+            using CancellationTokenSource stop = new(200);
+            bool canceled = false;
+            try {
+                NetworkProbe.RunAsync(new ProxyRoute(ProxyConfig.Create(true, mute, null, null)), "t", "https://quartz-test.invalid/",
+                    TimeSpan.FromSeconds(20), stop.Token).GetAwaiter().GetResult();
+            } catch(Exception e) when(e is OperationCanceledException or HttpRequestException) { canceled = true; }
+            Assert(canceled, "a canceled test reports no result");
+        } finally { silent.Stop(); }
+        Assert(NetworkProbe.Classify(new HttpRequestException("x", new System.Security.Authentication.AuthenticationException("y")))
+            == ProbeOutcome.Certificate, "an untrusted certificate is told apart");
+    }
+    private static ProbeResult Probe(ProxyConfig config, string url, int limitMs = 8000) =>
+        NetworkProbe.RunAsync(new ProxyRoute(config), "t", url, TimeSpan.FromMilliseconds(limitMs), CancellationToken.None).GetAwaiter().GetResult();
     private static bool Fails(HttpClient client, string url) => Throws(() => client.GetStringAsync(url).GetAwaiter().GetResult());
     private static bool Throws(Action action) {
         try { action(); } catch(Exception e) when(e is HttpRequestException or InvalidDataException or SocketException) { return true; }

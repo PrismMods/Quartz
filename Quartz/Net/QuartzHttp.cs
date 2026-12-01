@@ -8,4 +8,6 @@ internal static class QuartzHttp {
     public static void Apply(ProxyConfig config) => Route.Config = config;
     public static HttpClient CreateClient(bool autoRedirect = true, bool cookies = true) =>
         Route.CreateClient(autoRedirect, cookies);
+    public static Task<ProbeResult[]> ProbeAsync((string Name, string Url)[] targets, TimeSpan limit, CancellationToken token) =>
+        Task.WhenAll(targets.Select(t => NetworkProbe.RunAsync(Route, t.Name, t.Url, limit, token)));
 }

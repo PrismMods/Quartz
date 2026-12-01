@@ -535,6 +535,17 @@
     "NETWORK_PROXY_USERNAME": "Username (optional)",
     "NETWORK_PROXY_PASSWORD": "Password (optional)",
     "NETWORK_PROXY_HINT": "HTTP proxies only, as host:port (for example 127.0.0.1:8080). The password is stored as plain text.",
-    "NETWORK_PROXY_INVALID": "The proxy address isn't valid, so Quartz's connections are blocked."
+    "NETWORK_PROXY_INVALID": "The proxy address isn't valid, so Quartz's connections are blocked.",
+    "NETWORK_TEST": "Test Connection",
+    "DESC_NETWORK_TEST": "Connects to the servers Quartz uses with the settings above and shows whether each one answered.",
+    "NETWORK_TESTING": "Testing…",
+    "NETWORK_TEST_OK_PROXY": "{0}: connected through the proxy ({1} ms)",
+    "NETWORK_TEST_OK": "{0}: connected without a proxy ({1} ms)",
+    "NETWORK_TEST_BLOCKED": "{0}: blocked, the proxy address isn't valid",
+    "NETWORK_TEST_AUTH": "{0}: the proxy rejected the username or password",
+    "NETWORK_TEST_CERT": "{0}: untrusted certificate, the network may be intercepting it",
+    "NETWORK_TEST_TIMEOUT": "{0}: timed out",
+    "NETWORK_TEST_HTTP": "{0}: unexpected response ({1})",
+    "NETWORK_TEST_UNREACHABLE": "{0}: couldn't connect"
   }
 }

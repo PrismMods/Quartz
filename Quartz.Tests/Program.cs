@@ -141,6 +141,7 @@ List<(string Name, Action Run)> tests = [
     ("Proxy changes reach existing clients", ProxyTests.TestChangesReachExistingClients),
     ("An unusable proxy never goes direct", ProxyTests.TestUnusableProxyNeverGoesDirect),
     ("A proxy skips local DNS", ProxyTests.TestLocalDnsIsSkipped),
+    ("The connection test tells failures apart", ProxyTests.TestConnectionProbe),
     ("TUF inputs and download URLs are validated", TufSecurityTests.TestInputAndNetworkPolicy),
     ("TUF archives reject unsafe entries and select charts", TufSecurityTests.TestArchiveSafetyAndSelection),
     ("TUF archives keep the first copy of a duplicate entry", TufSecurityTests.TestDuplicateEntryKeepsFirstCopy),
