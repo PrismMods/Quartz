@@ -75,7 +75,9 @@ public sealed class FeatureState {
                     if(enabled && present) on.Add(prop.Name);
                 }
             }
-            foreach(FeatureService.Handle handle in FeatureService.Features) state.Features[handle.Id] = on.Contains(handle.Id);
+            // A split-out feature follows the module it was part of, which InheritSplits fills in.
+            foreach(FeatureService.Handle handle in FeatureService.Features)
+                if(!FeatureDefaults.IsSplit(handle.Id)) state.Features[handle.Id] = on.Contains(handle.Id);
         } catch(Exception e) {
             MainCore.Log.Wrn($"[Features] couldn't read the old module list, using defaults: {e.Message}");
             return null;

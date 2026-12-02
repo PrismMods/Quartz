@@ -74,6 +74,22 @@ static class FeatureDefaultsTests {
             "a default-off feature starts off");
         Assert(FeatureDefaults.FreshDefault("some-new-feature"), "a feature with no rule starts on");
     }
+    public static void TestSplitFeaturesFollowTheirOrigin() {
+        Dictionary<string, bool> off = new() { ["keylimiter"] = false };
+        Assert(FeatureDefaults.InheritSplits(off) && off["chatterblocker"] == false,
+            "an install that had Key Limiter off keeps the chatter blocker off after the split");
+        Dictionary<string, bool> on = new() { ["keylimiter"] = true };
+        Assert(FeatureDefaults.InheritSplits(on) && on["chatterblocker"], "and on when it was on");
+        Dictionary<string, bool> saved = new() { ["keylimiter"] = true, ["chatterblocker"] = false };
+        Assert(!FeatureDefaults.InheritSplits(saved) && !saved["chatterblocker"], "a saved choice for the split feature wins");
+        Dictionary<string, bool> fresh = [];
+        Assert(!FeatureDefaults.InheritSplits(fresh) && fresh.Count == 0, "a fresh install falls back to the defaults");
+        Assert(FeatureDefaults.FreshDefault("chatterblocker"), "the chatter blocker starts on for a fresh install");
+        FeatureDefaults.Plan plan = FeatureDefaults.Decide(Files(
+            ("KeyLimiter.json", """{"Enabled":false}"""), ("ChatterBlocker.json", """{"Enabled":true}""")));
+        Assert(plan.Enable.Contains("chatterblocker") && !plan.Enable.Contains("keylimiter"),
+            "a 1.x upgrade carries the chatter blocker over on its own setting");
+    }
     public static void TestEveryRuleTargetsAValidFeatureId() {
         foreach(FeatureDefaults.Rule rule in FeatureDefaults.Table) {
             Assert(System.Text.RegularExpressions.Regex.IsMatch(rule.Id, "^[a-z0-9-]+$"), $"'{rule.Id}' is a valid feature id");

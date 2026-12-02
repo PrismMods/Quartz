@@ -13,11 +13,15 @@ public static class ChatterBlocker {
     public static SettingsFile<ChatterBlockerSettings> ConfMgr { get; private set; }
     public static ChatterBlockerSettings Conf => ConfMgr?.Data;
     public static void EnsureConf() => ConfMgr ??= SettingsFile<ChatterBlockerSettings>.Loaded("ChatterBlocker.json");
+    // Set while the chatter blocker feature runs; its settings stay loaded for the page and imports when it doesn't.
+    public static bool FeatureActive { get; internal set; }
     public static void Save() => ConfMgr?.RequestSave();
     private static bool IsActive() {
         EnsureConf();
-        return MainCore.IsModEnabled && Conf.Enabled;
+        return FeatureActive && MainCore.IsModEnabled && Conf.Enabled;
     }
+    // The count patch belongs to neither feature, so it only steps in while one of them runs.
+    internal static bool ShouldFilter() => (FeatureActive || KeyLimiter.FeatureActive) && HasAnyFilter();
     private static bool HasAnyFilter() =>
         IsActive() || KeyLimiter.IsEnabled() || KeyLimiter.IsMenuBlockEnabled()
         || Quartz.Game.InjectedKeys.GuardActive;
@@ -84,7 +88,7 @@ public static class ChatterBlocker {
         overCounterResetFrame = frame;
         GameApi.ResetKeyLimiterOverCounter(controller);
     }
-    private static int CountValidKeysPressed() {
+    internal static int CountValidKeysPressed() {
         // The game calls this twice (probe, then count); replaying stateful filters would change the answer.
         if(inPlayerBatch && evaluatedBatch == injectionBatch) return evaluatedBatchCount;
         scrController controller = scrController.instance;
@@ -261,21 +265,6 @@ public static class ChatterBlocker {
             return GameApi.AsyncKeyboardActive();
         } catch(Exception e) {
             Diag.Ignore(e);
-            return false;
-        }
-    }
-    [HarmonyPatch]
-    private static class SimulatedPlayerControlUpdatePatch {
-        private static MethodBase TargetMethod() => GameApi.PlayerControlUpdateTarget;
-        private static void Prefix() => NotePlayerBatch(true);
-        private static void Postfix() => NotePlayerBatch(false);
-    }
-    [HarmonyPatch]
-    private static class CountValidKeysPressedPatch {
-        private static MethodBase TargetMethod() => GameApi.CountValidKeysPressedTarget;
-        private static bool Prefix(ref int __result) {
-            if(!HasAnyFilter()) return true;
-            __result = CountValidKeysPressed();
             return false;
         }
     }

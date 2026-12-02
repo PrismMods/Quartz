@@ -99,6 +99,7 @@ List<(string Name, Action Run)> tests = [
     ("An unreadable settings file never stops the migration", FeatureDefaultsTests.TestAnUnreadableSettingsFileNeverStopsTheMigration),
     ("Every defaults rule targets a valid feature id", FeatureDefaultsTests.TestEveryRuleTargetsAValidFeatureId),
     ("A fresh install starts each feature on its default", FeatureDefaultsTests.TestFreshInstallUsesEachFeaturesDefault),
+    ("A split-out feature starts where its origin was", FeatureDefaultsTests.TestSplitFeaturesFollowTheirOrigin),
     ("KeyViewer class and inline-style priority round-trip on flat and nested elements", KvDocumentTests.TestClassAndInlinePriorityRoundTrip),
     ("KeyViewer export carries only the selected tab", KvDocumentTests.TestExportKeepsOnlyTheSelectedTab),
     ("KeyViewer tab duplicate copies elements independently", KvDocumentTests.TestDuplicateTabCopiesElementsIndependently),
