@@ -69,7 +69,7 @@ public static partial class KeyViewerOverlay {
         tabubActive = false;
         layoutRebuildPending = false;
         BuildDmNote();
-        KvJsRuntime.Attach(root);
+        Js.KvJs.Attach(root);
         SyncKeysToKeyLimiter();
     }
     public static void RequestLayoutRebuild() {
@@ -293,7 +293,7 @@ public static partial class KeyViewerOverlay {
     }
     public static void Dispose() {
         if(canvasObj == null) return;
-        KvJsRuntime.Detach();
+        Js.KvJs.Detach();
         KvInputQueue.Shutdown();
         keyMap.Clear();
         pollBoxes.Clear();

@@ -18,7 +18,7 @@ public static partial class KeyViewerOverlay {
                 KvImageCacheKey embeddedKey = KvImageCacheKey.Embedded(key, document, contentScope);
                 if(cssImages.TryGetValue(embeddedKey, out Texture2D embedded)) return embedded;
                 return TryDecodeImageBase64(dataBase64, out byte[] bytes)
-                    ? Cache(embeddedKey, LoadTex(bytes))
+                    ? Cache(embeddedKey, DecodeTex(bytes))
                     : null;
             }
             KvImageCacheKey cacheKey = KvImageCacheKey.External(key);
@@ -28,18 +28,18 @@ public static partial class KeyViewerOverlay {
                 int b64 = key.IndexOf("base64", StringComparison.OrdinalIgnoreCase);
                 if(comma > 0 && b64 > 0 && b64 < comma
                     && TryDecodeImageBase64(key.Substring(comma + 1), out byte[] bytes))
-                    return Cache(cacheKey, LoadTex(bytes));
+                    return Cache(cacheKey, DecodeTex(bytes));
                 return null;
             }
             if(key.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
                 || key.StartsWith("https://", StringComparison.OrdinalIgnoreCase)) {
                 string path = ImageCachePath(key);
-                if(File.Exists(path)) return Cache(cacheKey, LoadTex(ReadImageFile(path)));
+                if(File.Exists(path)) return Cache(cacheKey, DecodeTex(ReadImageFile(path)));
                 StartImageDownload(key, path);
                 return null;
             }
             if(KvImageSafety.TryLocalPath(key, out string file) && File.Exists(file))
-                return Cache(cacheKey, LoadTex(ReadImageFile(file)));
+                return Cache(cacheKey, DecodeTex(ReadImageFile(file)));
         } catch(Exception ex) {
             MainCore.Log.Msg("[KeyViewer] CSS image load failed: " + ex.Message);
         }
@@ -66,6 +66,8 @@ public static partial class KeyViewerOverlay {
         if(!info.Exists || info.Length <= 0 || info.Length > KvImageSafety.MaxEncodedBytes) return null;
         return File.ReadAllBytes(path);
     }
+    // No ImageSharp type in here: compiling LoadTex resolves ImageSharp, so the bundled copy has to be loaded first.
+    private static Texture2D DecodeTex(byte[] bytes) => Js.KvJsAssemblies.EnsureLoaded() ? LoadTex(bytes) : null;
     private static Texture2D LoadTex(byte[] bytes) {
         if(!KvImageSafety.TryIdentify(bytes, out _, out SixLabors.ImageSharp.Formats.IImageFormat format))
             return null;

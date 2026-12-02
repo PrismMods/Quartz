@@ -56,6 +56,7 @@
 		<Compile Include="../Quartz/Interop/ImportKeys.cs" Link="Source/ImportKeys.cs" />
 		<Compile Include="../Quartz/Plugins/PluginIdentityResolver.cs" Link="Source/PluginIdentityResolver.cs" />
 		<Compile Include="../Quartz/Plugins/PluginImage.cs" Link="Source/PluginImage.cs" />
+		<Compile Include="../Quartz/Plugins/AssemblyIdentity.cs" Link="Source/AssemblyIdentity.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvMigrationPlan.cs" Link="Source/KvMigrationPlan.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufThumbnail.cs" Link="Source/TufThumbnail.cs" />
 		<Compile Include="../Quartz/Features/Optimizer/DecorationImageScanner.cs" Link="Source/DecorationImageScanner.cs" />

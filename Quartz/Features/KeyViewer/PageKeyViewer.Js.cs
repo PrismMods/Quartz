@@ -20,7 +20,7 @@ internal static partial class PageKeyViewer {
             conf.JsPluginsEnabled,
             value => {
                 conf.JsPluginsEnabled = value;
-                if(KvJsAssemblies.EnsureLoaded()) KvJsRuntime.Reload(conf);
+                KvJs.Reload(conf);
                 KeyViewerOverlay.Save();
                 RefreshStatus();
             },
@@ -39,7 +39,7 @@ internal static partial class PageKeyViewer {
                 body, compact, true, plugin.Enabled,
                 value => {
                     captured.Enabled = value;
-                    KvJsRuntime.Reload(conf);
+                    KvJs.Reload(conf);
                     KeyViewerOverlay.Save();
                     RefreshStatus();
                 },
@@ -51,8 +51,7 @@ internal static partial class PageKeyViewer {
         DmButton(
             body, compact,
             () => {
-                string error = KvJsAssemblies.EnsureLoaded() ? null : "JavaScript engine could not be loaded.";
-                if(error == null && KvJsRuntime.ImportPlugin(conf, out error)) {
+                if(KvJs.ImportPlugin(conf, out string error)) {
                     KeyViewerOverlay.Save();
                     RefreshStatus("Imported. Reopen Settings to see its toggle.");
                 } else if(!string.IsNullOrEmpty(error)) {
@@ -68,7 +67,7 @@ internal static partial class PageKeyViewer {
         DmButton(
             body, compact,
             () => {
-                int count = KvJsRuntime.ReloadFiles(conf, out string error);
+                int count = KvJs.ReloadFiles(conf, out string error);
                 KeyViewerOverlay.Save();
                 RefreshStatus(string.IsNullOrEmpty(error) ? $"Reloaded {count} plugin file(s)." : error);
             },
@@ -78,7 +77,7 @@ internal static partial class PageKeyViewer {
         DmButton(
             body, compact,
             () => {
-                KvJsRuntime.ClearPlugins(conf);
+                KvJs.ClearPlugins(conf);
                 KeyViewerOverlay.Save();
                 foreach((_, UIToggle toggle) in pluginToggles) toggle.SetBlocked(true, true);
                 RefreshStatus("Removed imported plugins. Stored plugin data remains isolated on disk.");
@@ -95,7 +94,7 @@ internal static partial class PageKeyViewer {
         };
 
         void RefreshStatus(string prefix = null) {
-            string value = KvJsRuntime.Status;
+            string value = KvJs.Status;
             status.text = string.IsNullOrEmpty(prefix) ? value : prefix + " " + value;
         }
     }
