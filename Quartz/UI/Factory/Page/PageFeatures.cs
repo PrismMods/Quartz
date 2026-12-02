@@ -236,7 +236,8 @@ internal static class PageFeatures {
         bool lit = handle.Enabled && handle.Error == null;
         bg.color = lit ? UIColors.ObjectButton : UIColors.ObjectBG;
         toggle.Label.color = new Color(1f, 1f, 1f, lit ? 1f : OffAlpha);
-        OpenButton(toggle.Rect, id);
+        // An off feature has no page to open.
+        if(handle.Loaded) OpenButton(toggle.Rect, id);
         if(handle.Error != null) {
             toggle.Label.color = UIColors.SoftRed;
             toggle.Rect.AddToolTip(handle.Error.Length > 900 ? handle.Error[..900] + "…" : handle.Error);
@@ -264,8 +265,11 @@ internal static class PageFeatures {
         icon.color = idle;
         EventTrigger trigger = GenerateUI.AddPress(obj, button => {
             if(button != InputButton.Left) return;
-            int state = FeaturePages.StateFor(id);
-            if(state >= 0) MenuFactory.SetState(state);
+            foreach(NavPage page in NavRegistry.AllVisible()) {
+                if(FeaturePages.FeatureOf(page) != id) continue;
+                MenuFactory.SetState(page.State);
+                return;
+            }
         }, false);
         UnityUtils.AddEvent(EventTriggerType.PointerEnter, _ => icon.color = Color.white, trigger);
         UnityUtils.AddEvent(EventTriggerType.PointerExit, _ => icon.color = idle, trigger);

@@ -208,7 +208,6 @@ public static class MenuFactory {
         layout.childControlHeight = true;
         layout.childForceExpandWidth = false;
         layout.childForceExpandHeight = true;
-        bool stub = FeaturePages.IsStub(page);
         GameObject textObj = new("Text");
         textObj.transform.SetParent(obj.transform, false);
         textObj.AddComponent<RectTransform>();
@@ -223,7 +222,6 @@ public static class MenuFactory {
         label.raycastTarget = false;
         TextCompat.NoWrap(label);
         label.gameObject.AddComponent<TextLocalization>().Init(page.LocaleKey, title);
-        if(stub) label.alpha = 0.5f;
         GameObject lineObj = new("Underline");
         lineObj.transform.SetParent(obj.transform, false);
         lineObj.AddComponent<LayoutElement>().ignoreLayout = true;

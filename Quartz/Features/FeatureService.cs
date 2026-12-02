@@ -155,10 +155,10 @@ public static class FeatureService {
             State.Features[other] = enabled;
         }
         State.Save();
-        string follow = FeaturePages.FeatureOf(Quartz.UI.Nav.NavRegistry.ByState(UICore.CurrentMenuState));
+        string category = Quartz.UI.Nav.NavRegistry.CategoryKeyFor(UICore.CurrentMenuState);
         MainThread.Enqueue(() => {
             Sync();
-            RebuildUI(follow);
+            RebuildUI(category);
         });
     }
     private static void Collect(Handle handle, bool enabled, HashSet<string> into) {
@@ -179,7 +179,6 @@ public static class FeatureService {
         foreach(Handle handle in Features)
             if(handle.Instance == null && handle.Error == null && ShouldRun(handle)) Instantiate(handle);
         ApplyActive();
-        FeaturePages.Sync();
     }
     private static bool ShouldRun(Handle handle) {
         if(!handle.Enabled) return false;
@@ -187,12 +186,12 @@ public static class FeatureService {
             if(Find(dep) is not { Loaded: true }) return false;
         return true;
     }
-    // A page that vanished because its feature flipped hands over to that feature's other tab (real or stub).
-    private static void RebuildUI(string follow) {
+    // A page that vanished with its feature hands over to the next page in the same category.
+    private static void RebuildUI(string category) {
         if(UICore.Pages.Count == 0) return;
         if(Quartz.UI.Nav.NavRegistry.ByState(UICore.CurrentMenuState) == null) {
-            int next = FeaturePages.StateFor(follow);
-            UICore.CurrentMenuState = next >= 0 ? next : Quartz.UI.Nav.NavRegistry.FirstVisibleState();
+            IReadOnlyList<Quartz.UI.Nav.NavPage> siblings = Quartz.UI.Nav.NavRegistry.PagesIn(category);
+            UICore.CurrentMenuState = siblings.Count > 0 ? siblings[0].State : Quartz.UI.Nav.NavRegistry.FirstVisibleState();
         }
         UICore.Rebuild();
     }

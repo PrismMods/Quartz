@@ -11,7 +11,7 @@ public static class PageFactory {
     public static void EnsureBuilt(int state) {
         if(!unbuilt.TryGetValue(state, out (Quartz.UI.Nav.NavPage Def, RectTransform Target) entry)) return;
         unbuilt.Remove(state);
-        if(!Quartz.Features.FeaturePages.IsStub(entry.Def)) switchFor = Quartz.Features.FeaturePages.FeatureOf(entry.Def);
+        switchFor = Quartz.Features.FeaturePages.FeatureOf(entry.Def);
         try {
             if(!entry.Def.OwnScroll && switchFor != null) {
                 Quartz.Features.FeaturePages.AddSwitch(entry.Target, switchFor);
