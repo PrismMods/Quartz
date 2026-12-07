@@ -43,7 +43,7 @@ namespace HarmonyLib {
         public global::HarmonyLib.PatchProcessor CreateProcessor(global::System.Reflection.MethodBase original) => throw null;
         public static global::HarmonyLib.Patches GetPatchInfo(global::System.Reflection.MethodBase method) => throw null;
         public global::System.Collections.Generic.IEnumerable<global::System.Reflection.MethodBase> GetPatchedMethods() => throw null;
-        public global::System.Reflection.MethodInfo Patch(global::System.Reflection.MethodBase original, global::HarmonyLib.HarmonyMethod prefix = default, global::HarmonyLib.HarmonyMethod postfix = default, global::HarmonyLib.HarmonyMethod transpiler = default, global::HarmonyLib.HarmonyMethod finalizer = default, global::HarmonyLib.HarmonyMethod ilmanipulator = default) => throw null;
+        public global::System.Reflection.MethodInfo Patch(global::System.Reflection.MethodBase original, global::HarmonyLib.HarmonyMethod prefix = default, global::HarmonyLib.HarmonyMethod postfix = default, global::HarmonyLib.HarmonyMethod transpiler = default, global::HarmonyLib.HarmonyMethod finalizer = default) => throw null;
         public void PatchAll(global::System.Reflection.Assembly assembly) => throw null;
         public void Unpatch(global::System.Reflection.MethodBase original, global::System.Reflection.MethodInfo patch) => throw null;
         public void Unpatch(global::System.Reflection.MethodBase original, global::HarmonyLib.HarmonyPatchType type, string harmonyID = default) => throw null;
@@ -74,6 +74,10 @@ namespace HarmonyLib {
         Finalizer = 4,
         ReversePatch = 5,
         ILManipulator = 6,
+    }
+    public unsafe partial class HarmonyPriority : global::HarmonyLib.HarmonyAttribute {
+        public HarmonyPriority(int priority) => throw null;
+        protected HarmonyPriority() { }
     }
     public enum MethodType : int {
         Normal = 0,

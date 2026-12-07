@@ -51,7 +51,7 @@
           "HarmonyLib.PatchProcessor HarmonyLib.Harmony::CreateProcessor(System.Reflection.MethodBase)",
           "HarmonyLib.Patches HarmonyLib.Harmony::GetPatchInfo(System.Reflection.MethodBase)",
           "System.Collections.Generic.IEnumerable\u00601\u003CSystem.Reflection.MethodBase\u003E HarmonyLib.Harmony::GetPatchedMethods()",
-          "System.Reflection.MethodInfo HarmonyLib.Harmony::Patch(System.Reflection.MethodBase,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod)",
+          "System.Reflection.MethodInfo HarmonyLib.Harmony::Patch(System.Reflection.MethodBase,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod)",
           "System.String HarmonyLib.Harmony::Id()",
           "System.String HarmonyLib.Harmony::get_Id()",
           "System.Void HarmonyLib.Harmony::.ctor(System.String)",
@@ -93,6 +93,12 @@
           "HarmonyLib.HarmonyPatchType HarmonyLib.HarmonyPatchType::ReversePatch",
           "HarmonyLib.HarmonyPatchType HarmonyLib.HarmonyPatchType::Transpiler",
           "System.Int32 HarmonyLib.HarmonyPatchType::value__"
+        ]
+      },
+      {
+        "type": "HarmonyLib.HarmonyPriority",
+        "members": [
+          "System.Void HarmonyLib.HarmonyPriority::.ctor(System.Int32)"
         ]
       },
       {
@@ -552,6 +558,12 @@
         "members": [
           "System.Boolean AsyncInputManager::get_isActive()",
           "System.Boolean AsyncInputManager::isActive()"
+        ]
+      },
+      {
+        "type": "AsyncInputUtils",
+        "members": [
+          "System.Void AsyncInputUtils::AdjustAngle(scrPlayer,System.Int64)"
         ]
       },
       {
@@ -1029,8 +1041,10 @@
       {
         "type": "PlanetarySystem",
         "members": [
+          "System.Boolean PlanetarySystem::isCW",
           "System.Collections.Generic.List\u00601\u003CscrPlanet\u003E PlanetarySystem::allPlanets",
           "System.Collections.Generic.List\u00601\u003CscrPlanet\u003E PlanetarySystem::planetList",
+          "scrPlanet PlanetarySystem::chosenPlanet",
           "scrPlanet PlanetarySystem::planetBlue",
           "scrPlanet PlanetarySystem::planetRed"
         ]
@@ -1613,9 +1627,11 @@
       {
         "type": "scrCamera",
         "members": [
+          "System.Boolean scrCamera::followMode",
           "System.Single scrCamera::DefaultCameraOrthoSize",
           "System.Void scrCamera::SetCustomFrameRate(System.Boolean,System.Single)",
-          "UnityEngine.Camera scrCamera::Bgcamstatic"
+          "UnityEngine.Camera scrCamera::Bgcamstatic",
+          "UnityEngine.Vector2 scrCamera::topos"
         ]
       },
       {
@@ -1664,6 +1680,7 @@
           "System.Boolean scrController::TogglePauseGame()",
           "System.Boolean scrController::gameworld",
           "System.Boolean scrController::get_paused()",
+          "System.Boolean scrController::noFail",
           "System.Boolean scrController::paused()",
           "System.Collections.Generic.List\u00601\u003CPlanetRenderer\u003E scrController::dummyPlanets",
           "System.Collections.IEnumerator scrController::WaitForStartCo(System.Int32,System.Boolean)",
@@ -1672,6 +1689,7 @@
           "System.Single scrController::boothModeDebounceCooldownTime",
           "System.Single scrController::get_percentComplete()",
           "System.Single scrController::percentComplete()",
+          "System.Single scrController::startVolume",
           "System.Void scrController::EnterLevel(System.String,System.Boolean)",
           "System.Void scrController::FailAction(System.Boolean,System.Boolean,System.String,System.Boolean)",
           "System.Void scrController::OnLandOnPortal(scrPlanet,Portal,System.String)",
@@ -1683,11 +1701,14 @@
           "System.Void scrController::Start_Rewind(System.Int32)",
           "UnityEngine.UI.Text scrController::txtLevelName",
           "VisualQuality scrController::visualQuality",
+          "scrCamera scrController::camy",
           "scrController scrController::get_instance()",
           "scrController scrController::instance()",
           "scrFloor scrController::currFloor()",
           "scrFloor scrController::firstFloor",
-          "scrFloor scrController::get_currFloor()"
+          "scrFloor scrController::get_currFloor()",
+          "scrPlanet scrController::chosenPlanet()",
+          "scrPlanet scrController::get_chosenPlanet()"
         ]
       },
       {
@@ -1717,10 +1738,13 @@
           "FloorRenderer scrFloor::floorRenderer",
           "System.Boolean scrFloor::auto",
           "System.Boolean scrFloor::disableGlow",
+          "System.Boolean scrFloor::isSafe",
           "System.Boolean scrFloor::midSpin",
           "System.Collections.Generic.List\u00601\u003CffxPlusBase\u003E scrFloor::plusEffects",
           "System.Double scrFloor::angleLength",
           "System.Double scrFloor::entryTime",
+          "System.Double scrFloor::entryTimeAfterExtraBeats()",
+          "System.Double scrFloor::get_entryTimeAfterExtraBeats()",
           "System.Double scrFloor::marginScale",
           "System.Int32 scrFloor::SortingOrderOffset",
           "System.Int32 scrFloor::holdLength",
@@ -1743,6 +1767,7 @@
           "UnityEngine.SpriteRenderer scrFloor::outlineSprite",
           "UnityEngine.SpriteRenderer scrFloor::topGlow",
           "scrFloor scrFloor::nextfloor",
+          "scrFloor scrFloor::prevfloor",
           "scrHoldRenderer scrFloor::holdRenderer",
           "scrLetterPress scrFloor::editorNumText"
         ]
@@ -1751,6 +1776,12 @@
         "type": "scrHUDText",
         "members": [
           "System.Boolean scrHUDText::isTitle"
+        ]
+      },
+      {
+        "type": "scrHitErrorMeter",
+        "members": [
+          "System.Void scrHitErrorMeter::AddHit(System.Single,HitMargin,System.Single,scrPlanet,scrFloor)"
         ]
       },
       {
@@ -1796,7 +1827,20 @@
       },
       {
         "type": "scrMisc",
-        "members": []
+        "members": [
+          "HitMargin scrMisc::GetHitMarginInDeg(Difficulty,System.Single,System.Single,System.Boolean,System.Single,System.Single,System.Double)",
+          "HitMargin scrMisc::GetHitMarginInSec(Difficulty,System.Double,System.Single,System.Single,System.Double)",
+          "scrMisc/HitMarginGeneralWithXPerfectValues\u00601\u003CSystem.Double\u003E scrMisc::GetAdjustedAngleBoundaryInDeg(Difficulty,System.Double,System.Double,System.Double)"
+        ]
+      },
+      {
+        "type": "scrMisc/HitMarginGeneralWithXPerfectValues\u00601",
+        "members": [
+          "T scrMisc/HitMarginGeneralWithXPerfectValues\u00601::Counted",
+          "T scrMisc/HitMarginGeneralWithXPerfectValues\u00601::Perfect",
+          "T scrMisc/HitMarginGeneralWithXPerfectValues\u00601::Pure",
+          "T scrMisc/HitMarginGeneralWithXPerfectValues\u00601::XPerfect"
+        ]
       },
       {
         "type": "scrMistakesManager",
@@ -1824,8 +1868,12 @@
         "members": [
           "PlanetRenderer scrPlanet::planetRenderer",
           "PlanetarySystem scrPlanet::planetarySystem",
+          "System.Double scrPlanet::angle",
+          "System.Double scrPlanet::get_targetExitAngle()",
+          "System.Double scrPlanet::targetExitAngle()",
           "System.Int32 scrPlanet::planetIndex",
           "System.Single scrPlanet::basePlanetScale",
+          "scrFloor scrPlanet::currfloor",
           "scrPlanet scrPlanet::SwitchChosen(System.Nullable\u00601\u003CSystem.Int64\u003E)",
           "scrPlayer scrPlanet::player"
         ]
@@ -1833,9 +1881,12 @@
       {
         "type": "scrPlayer",
         "members": [
+          "PlanetarySystem scrPlayer::planetarySystem",
           "System.Double scrPlayer::lastHit",
           "System.Int32 scrPlayer::playerID",
-          "System.Void scrPlayer::Die(System.Boolean,System.Boolean,System.String,System.Boolean)"
+          "System.Void scrPlayer::Die(System.Boolean,System.Boolean,System.String,System.Boolean)",
+          "scrFloor scrPlayer::currFloor()",
+          "scrFloor scrPlayer::get_currFloor()"
         ]
       },
       {
