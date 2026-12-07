@@ -2,10 +2,16 @@ using System;
 using System.Collections.Generic;
 using ADOFAI;
 using Quartz.Core;
+using UnityEngine;
 namespace Quartz.Features.Countdown;
 internal static class CountdownHaywire {
     private static readonly List<StretchedFloorState> ModifiedFloors = [];
     private static List<scrFloor> stretchedFloorsRef;
+    private static scrFloor stretchedCheckpointFloor;
+    private static float originalCheckpointSpeed;
+    private static double stretchFactor = 1.0;
+    private static double controlEntryTime;
+    private static int judgingDepth;
     private static bool audioShiftApplied;
     internal static double TimelineShift { get; private set; }
     internal static bool SpeedOverrideActive { get; private set; }
@@ -31,6 +37,11 @@ internal static class CountdownHaywire {
     internal static void ClearBookkeeping() {
         ModifiedFloors.Clear();
         stretchedFloorsRef = null;
+        stretchedCheckpointFloor = null;
+        originalCheckpointSpeed = 0f;
+        stretchFactor = 1.0;
+        controlEntryTime = 0.0;
+        judgingDepth = 0;
         SpeedOverrideActive = false;
         TimelineShift = 0.0;
         audioShiftApplied = false;
@@ -68,6 +79,8 @@ internal static class CountdownHaywire {
         int firstStretched = Math.Max(1, cp - 5);
         maker.CalculateFloorEntryTimes();
         double firstHitEntryOld = floors[cp + 1].entryTime;
+        double firstTileWindowOld = firstHitEntryOld - cpFloor.entryTimeAfterExtraBeats;
+        float cpOriginalSpeed = cpFloor.speed;
         float heldBeats = 0f;
         double holdBeatDrift = 0.0;
         for(int i = firstStretched; i <= cp; i++) {
@@ -86,8 +99,13 @@ internal static class CountdownHaywire {
         }
         maker.CalculateFloorEntryTimes();
         RebakeFxStartTimes(floors);
-        TimelineShift = floors[cp + 1].entryTime - firstHitEntryOld;
+        double firstHitEntryNew = floors[cp + 1].entryTime;
+        TimelineShift = firstHitEntryNew - firstHitEntryOld;
         stretchedFloorsRef = floors;
+        stretchedCheckpointFloor = cpFloor;
+        originalCheckpointSpeed = cpOriginalSpeed;
+        stretchFactor = factor;
+        controlEntryTime = firstHitEntryNew - firstTileWindowOld;
         SpeedOverrideActive = true;
         audioShiftApplied = false;
         CountdownWorld.Log(
@@ -137,6 +155,81 @@ internal static class CountdownHaywire {
     }
     internal static void OnScrubCompleted() {
         if(SpeedOverrideActive) AttemptPending = false;
+    }
+    private static bool IsStretchedCheckpointFloor(scrFloor floor) =>
+        SpeedOverrideActive && stretchFactor != 1.0 && floor != null && ReferenceEquals(floor, stretchedCheckpointFloor);
+    // Keep the first checkpoint hit judged, metered, and unlocked at the unstretched chart speed.
+    internal static bool BeginJudging(scrPlanet planet) {
+        if(planet == null || !IsStretchedCheckpointFloor(planet.currfloor)) return false;
+        judgingDepth++;
+        return true;
+    }
+    internal static void EndJudging() {
+        if(judgingDepth > 0) judgingDepth--;
+    }
+    internal static void UnstretchFloorBpm(ref float floorBpm) {
+        if(judgingDepth <= 0 || !SpeedOverrideActive || stretchFactor == 1.0) return;
+        floorBpm = (float)(floorBpm / stretchFactor);
+    }
+    internal static void UnstretchHitAngleAndBpm(ref float hitAngle, float refAngle, ref float floorBpm) {
+        if(judgingDepth <= 0 || !SpeedOverrideActive || stretchFactor == 1.0) return;
+        hitAngle = refAngle + (float)((hitAngle - refAngle) / stretchFactor);
+        floorBpm = (float)(floorBpm / stretchFactor);
+    }
+    internal static (scrFloor floor, float speed) BeginErrorMeter(ref float angleDiff, scrPlanet planet, scrFloor hitFloor) {
+        scrFloor floor = hitFloor ?? planet?.player?.currFloor?.prevfloor;
+        if(floor == null || !IsStretchedCheckpointFloor(floor)) return default;
+        float stretched = floor.speed;
+        floor.speed = originalCheckpointSpeed;
+        angleDiff = (float)(angleDiff / stretchFactor);
+        return (floor, stretched);
+    }
+    internal static void EndErrorMeter((scrFloor floor, float speed) state) {
+        if(state.floor != null) state.floor.speed = state.speed;
+    }
+    internal static bool TryCheckStretchedPostHoldFail(scrPlayer player, long? targetTick) {
+        if(player == null || !IsStretchedCheckpointFloor(player.currFloor)) return false;
+        if(targetTick.HasValue) AsyncInputUtils.AdjustAngle(player, targetTick.Value);
+        scrConductor conductor = scrConductor.instance;
+        scrController controller = scrController.instance;
+        scrLevelMaker maker = scrLevelMaker.instance;
+        PlanetarySystem system = player.planetarySystem;
+        scrPlanet chosen = system?.chosenPlanet;
+        if(conductor == null || conductor.song == null || controller == null || maker == null || system == null || chosen == null) return false;
+        double minAngleMargin = scrMisc.GetAdjustedAngleBoundaryInDeg(
+            GCS.difficulty,
+            (float)((double)conductor.bpm * originalCheckpointSpeed),
+            conductor.song.pitch).Counted * 0.01745329238474369;
+        double limit = (controller.noFail || player.currFloor.isSafe)
+            ? minAngleMargin * 1.01
+            : Math.Max(3.1415927410125732, minAngleMargin * 2.0);
+        double angleOver = (chosen.angle - chosen.targetExitAngle) / stretchFactor;
+        if(!system.isCW) angleOver = -angleOver;
+        if(controller.gameworld && maker.listFloors.Count > player.currFloor.seqID + 1 && angleOver > limit)
+            player.Die();
+        return true;
+    }
+    internal static bool TryRunStretchedCheckpointUpdate(scrController controller, double startTime) {
+        if(!SpeedOverrideActive || stretchFactor == 1.0 || controller == null) return false;
+        scrLevelMaker maker = scrLevelMaker.instance;
+        List<scrFloor> floors = maker?.listFloors;
+        if(floors == null || GCS.checkpointNum <= 0 || GCS.checkpointNum >= floors.Count) return false;
+        if(!ReferenceEquals(floors[GCS.checkpointNum], stretchedCheckpointFloor)) return false;
+        scrConductor conductor = scrConductor.instance;
+        if(conductor == null || conductor.song == null) return false;
+        if(ADOBase.isLevelEditor && ADOBase.editor != null && ADOBase.editor.inStrictlyEditingMode) return true;
+        double songPos = conductor.songposition_minusi;
+        double fadeEnd = stretchedCheckpointFloor.entryTimeAfterExtraBeats;
+        double fadeDenom = fadeEnd - startTime;
+        double fadeT = fadeDenom > 0.0 ? (songPos - startTime) / fadeDenom : 1.0;
+        conductor.song.volume = Mathf.Lerp(0f, controller.startVolume, (float)fadeT);
+        if(songPos >= controlEntryTime) controller.ChangeState(States.PlayerControl);
+        if(controller.camy != null && controller.camy.followMode && controller.chosenPlanet != null) {
+            Vector3 pos = controller.chosenPlanet.transform.position;
+            pos.z = controller.camy.transform.position.z;
+            controller.camy.topos = pos;
+        }
+        return true;
     }
     private static void RebakeFxStartTimes(List<scrFloor> floors) {
         scrConductor conductor = scrConductor.instance;
