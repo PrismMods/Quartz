@@ -51,14 +51,18 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
         }
     }
     // The level object itself is in it: rows hold on to theirs, and the rest of what they show never changes on it.
-    private string Signature(TufLevel level) => new StringBuilder()
+    private string Signature(TufLevel level) {
+        sigBuilder.Clear();
+        AppendSignature(sigBuilder, level);
+        return sigBuilder.ToString();
+    }
+    private void AppendSignature(StringBuilder sb, TufLevel level) => sb
         .Append(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(level)).Append(':')
         .Append((int)level.State).Append(',').Append((int)level.UpdateState).Append(',')
         .Append(service.SnapshotCount(level.Id)).Append(',').Append(level.SizeBytes)
         .Append(service.IsBusy && IsInstalled(level) ? 'B' : 'b').Append(service.IsLaunching ? 'L' : 'l')
         .Append(service.ShowPreviews ? 'P' : 'p')
-        .Append(level.InstallFolder == null ? '-' : '+').Append(level.Error)
-        .ToString();
+        .Append(level.InstallFolder == null ? '-' : '+').Append(level.Error);
     private string InstalledFooter() {
         string text = string.Format(Tr("TUF_INSTALLED_COUNT", "{0} level(s) in your library"), service.Levels.Count);
         if(service.LibraryBytes > 0) text += "  ·  " + TufDiskSpace.Describe(service.LibraryBytes);
@@ -92,7 +96,12 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
     private void FlushGridRow(List<TufLevel> chunk) {
         TufLevel[] levels = [.. chunk];
         int columns = gridColumns;
-        list.Add("grid" + levels[0].Id, columns + "|" + string.Join("|", levels.Select(Signature)), GridCardHeight, row => {
+        gridSigBuilder.Clear().Append(columns);
+        for(int i = 0; i < levels.Length; i++) {
+            gridSigBuilder.Append('|');
+            AppendSignature(gridSigBuilder, levels[i]);
+        }
+        list.Add("grid" + levels[0].Id, gridSigBuilder.ToString(), GridCardHeight, row => {
             AddHorizontal(row, GridGap);
             foreach(TufLevel level in levels) AddGridCard(row, level);
             for(int i = levels.Length; i < columns; i++) AddFlexibleSpacer(row);

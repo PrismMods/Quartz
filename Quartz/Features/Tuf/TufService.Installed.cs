@@ -17,39 +17,98 @@ public sealed partial class TufService : IRuntimeService {
         settings?.Data.RememberRoot(Path.GetDirectoryName(Path.GetFullPath(level.InstallFolder)));
         settings?.RequestSave();
     }
-    private void AdoptOrphans() {
-        if(index == null) return;
-        TufInstallRoot root = downloads.ActiveRoot();
-        bool changed = false;
-        try {
-            foreach(string dir in Directory.EnumerateDirectories(root.Path)) {
-                if(!TufInstallPaths.IsLevelFolderName(Path.GetFileName(dir), out int id)) continue;
-                if(index.Data.Find(id) != null) continue;
-                string chart = TufArchive.SelectChart(dir);
-                if(chart == null) continue;
-                long stamp;
-                try { stamp = Directory.GetCreationTimeUtc(dir).Ticks; } catch(Exception e) { Diag.Ignore(e); stamp = 0; }
-                index.Data.Adopt(id, dir, stamp);
-                changed = true;
-            }
-        } catch(Exception e) {
-            MainCore.Log.Wrn("[TUF] could not scan the level library: " + e.Message);
-        }
-        if(!changed) return;
-        index.Data.SortEntries();
-        settings?.Data.RememberRoot(root.Path);
-        settings?.RequestSave();
-        index.RequestSave();
-    }
+    private int installedScanGeneration;
     private void LoadInstalled() {
         if(index == null) return;
-        bool pruned = index.Data.PruneMissing();
-        AdoptOrphans();
-        RefreshSnapshotCounts();
-        if(pruned) index.RequestSave();
         BackfillInstalledInfo();
         ScanSizes();
         RebuildInstalledList();
+        int gen = ++installedScanGeneration;
+        TufInstallRoot activeRoot = downloads.ActiveRoot();
+        string rollbackRoot = RollbackRoot;
+        List<(int Id, string Folder)> known = new(index.Data.Entries.Count);
+        HashSet<int> knownIds = [];
+        foreach(TufInstallEntry entry in index.Data.Entries) {
+            known.Add((entry.Id, entry.Folder));
+            knownIds.Add(entry.Id);
+        }
+        _ = Task.Run(() => {
+            List<(int Id, string Folder)> missing = [];
+            for(int i = 0; i < known.Count; i++) {
+                (int id, string folder) = known[i];
+                bool exists;
+                try { exists = Directory.Exists(folder); }
+                catch(Exception e) { Diag.Ignore(e); exists = false; }
+                if(!exists) missing.Add((id, folder));
+            }
+            List<(int Id, string Folder, long Stamp)> adopted = [];
+            try {
+                if(Directory.Exists(activeRoot.Path)) {
+                    foreach(string dir in Directory.EnumerateDirectories(activeRoot.Path)) {
+                        if(!TufInstallPaths.IsLevelFolderName(Path.GetFileName(dir), out int id)) continue;
+                        if(knownIds.Contains(id)) continue;
+                        if(TufArchive.SelectChart(dir) == null) continue;
+                        long stamp;
+                        try { stamp = Directory.GetCreationTimeUtc(dir).Ticks; }
+                        catch(Exception e) { Diag.Ignore(e); stamp = 0; }
+                        adopted.Add((id, dir, stamp));
+                    }
+                }
+            } catch(Exception e) {
+                MainCore.Log.Wrn("[TUF] could not scan the level library: " + e.Message);
+            }
+            Dictionary<int, int> counts = TufRollback.Counts(rollbackRoot);
+            MainThread.Enqueue(() => ApplyInstalledScan(gen, activeRoot.Path, missing, adopted, counts));
+        });
+    }
+    private void ApplyInstalledScan(int gen, string rootPath, List<(int Id, string Folder)> missing,
+        List<(int Id, string Folder, long Stamp)> adopted, Dictionary<int, int> counts) {
+        if(disposed || index == null || gen != installedScanGeneration) return;
+        bool countsChanged = counts.Count != snapshotCounts.Count;
+        if(!countsChanged) {
+            foreach(KeyValuePair<int, int> pair in counts) {
+                if(!snapshotCounts.TryGetValue(pair.Key, out int existing) || existing != pair.Value) {
+                    countsChanged = true;
+                    break;
+                }
+            }
+        }
+        if(countsChanged) {
+            snapshotCounts.Clear();
+            foreach(KeyValuePair<int, int> pair in counts) snapshotCounts[pair.Key] = pair.Value;
+        }
+        bool pruned = false;
+        for(int i = 0; i < missing.Count; i++) {
+            (int id, string folder) = missing[i];
+            TufInstallEntry entry = index.Data.Find(id);
+            if(entry != null && string.Equals(entry.Folder, folder, TufInstallPaths.PathComparison)) {
+                index.Data.Remove(id);
+                RemoveUpdateState(id);
+                pruned = true;
+            }
+        }
+        bool added = false;
+        for(int i = 0; i < adopted.Count; i++) {
+            (int id, string dir, long stamp) = adopted[i];
+            if(index.Data.Find(id) != null) continue;
+            index.Data.Adopt(id, dir, stamp);
+            added = true;
+        }
+        if(added) {
+            index.Data.SortEntries();
+            settings?.Data.RememberRoot(rootPath);
+            settings?.RequestSave();
+        }
+        if(pruned || added) {
+            index.RequestSave();
+            BackfillInstalledInfo();
+            ScanSizes();
+        }
+        if(pruned || added || countsChanged) {
+            InfoRevision++;
+            if(ShowInstalled) RebuildInstalledList();
+            else Notify();
+        }
     }
     private void BackfillInstalledInfo() {
         if(index == null) return;
@@ -190,6 +249,7 @@ public sealed partial class TufService : IRuntimeService {
             return;
         }
         index.Data.Remove(level.Id);
+        RemoveUpdateState(level.Id);
         index.RequestSave();
         TufRollback.Prune(RollbackRoot, level.Id, 0);
         RefreshSnapshotCounts();

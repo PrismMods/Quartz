@@ -26,6 +26,7 @@ public sealed class TufPackService : IRuntimeService {
     public int QueueCount => actions?.QueueCount ?? 0;
     public int QueuePosition(int id) => actions?.QueuePosition(id) ?? 0;
     public event Action Changed = delegate { };
+    public event Action<TufLevel> ProgressChanged;
     private readonly List<TufPack> packs = [];
     private readonly List<TufPackItem> packItems = [];
     private readonly List<TufLevel> packLevels = [];
@@ -45,7 +46,9 @@ public sealed class TufPackService : IRuntimeService {
         api = new TufPackApiClient();
         TufService tuf = TufService.Instance;
         if(tuf != null) actions = new TufLevelActionRunner(packLevels, tuf.Downloads, tuf.Launcher,
-            Notify, tuf.RecordInstalledLevel);
+            Notify, tuf.RecordInstalledLevel) {
+            ProgressChanged = level => ProgressChanged?.Invoke(level)
+        };
     }
     public void EnsureLoaded() {
         if(ListState == TufPackListState.Idle) RefreshPacks();
@@ -202,8 +205,7 @@ public sealed class TufPackService : IRuntimeService {
         packLevels.Clear();
         TufPackApiClient.FlattenLevels(items, packLevels);
         TufService tuf = TufService.Instance;
-        if(tuf != null)
-            foreach(TufLevel level in packLevels) tuf.MarkIfInstalled(level);
+        tuf?.MarkIfInstalledBatch(packLevels, Notify);
         DetailState = packLevels.Count == 0 ? TufPackListState.Empty : TufPackListState.Ready;
         Notify();
     }
@@ -255,6 +257,7 @@ public sealed class TufPackService : IRuntimeService {
         detailRequest?.Dispose();
         api?.Dispose();
         Changed = delegate { };
+        ProgressChanged = null;
         packs.Clear();
         packItems.Clear();
         packLevels.Clear();

@@ -1,4 +1,5 @@
 #nullable enable
+using System.Buffers;
 using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Net;
@@ -100,15 +101,19 @@ public static class TufPreviewCache {
         }
     }
     private static async Task DownloadAndBlur(string key, TufPreviewSource source, int gen) {
-        await network.WaitAsync().ConfigureAwait(false);
-        byte[]? jpeg;
-        try {
-            jpeg = LoadJpeg(key, source);
-        } catch(Exception e) {
-            MainCore.Log.Msg("[TUF] preview download failed: " + e.Message);
-            jpeg = null;
-        } finally {
-            network.Release();
+        string path = CachePath(key);
+        byte[]? jpeg = TryReadDiskCache(path);
+        if(jpeg == null) {
+            await network.WaitAsync().ConfigureAwait(false);
+            try {
+                if(gen != generation) return;
+                jpeg = await DownloadAndCacheAsync(path, source).ConfigureAwait(false);
+            } catch(Exception e) {
+                MainCore.Log.Msg("[TUF] preview download failed: " + e.Message);
+                jpeg = null;
+            } finally {
+                network.Release();
+            }
         }
         if(jpeg == null) {
             Fail(key, gen);
@@ -117,17 +122,19 @@ public static class TufPreviewCache {
         byte[] bytes = jpeg;
         mainQueue.Enqueue(() => DecodeOnMain(key, bytes, gen));
     }
-    private static byte[]? LoadJpeg(string key, TufPreviewSource source) {
-        string path = CachePath(key);
+    private static byte[]? TryReadDiskCache(string path) {
         try {
             if(File.Exists(path)) {
                 byte[] cached = File.ReadAllBytes(path);
                 if(cached.Length > 0) return cached;
             }
         } catch(Exception e) { Diag.Ignore(e); }
-        Uri? image = ResolveImageUri(source);
+        return null;
+    }
+    private static async Task<byte[]?> DownloadAndCacheAsync(string path, TufPreviewSource source) {
+        Uri? image = await ResolveImageUriAsync(source).ConfigureAwait(false);
         if(image == null) return null;
-        byte[]? data = Download(image, MaxJpegBytes, TrustedImageHost);
+        byte[]? data = await DownloadAsync(image, MaxJpegBytes, TrustedImageHost).ConfigureAwait(false);
         if(data == null || data.Length == 0) return null;
         try {
             Directory.CreateDirectory(Path.GetDirectoryName(path)!);
@@ -135,29 +142,32 @@ public static class TufPreviewCache {
         } catch(Exception e) { Diag.Ignore(e); }
         return data;
     }
-    private static Uri? ResolveImageUri(TufPreviewSource source) {
+    private static async Task<Uri?> ResolveImageUriAsync(TufPreviewSource source) {
         if(source.IconUrl != null) return NormalizeIconUrl(source.IconUrl);
-        string? videoLink = source.LevelId > 0 ? ResolveLevelVideoLink(source.LevelId) : source.VideoLink;
-        return ResolveVideoUri(videoLink);
+        string? videoLink = source.LevelId > 0
+            ? await ResolveLevelVideoLinkAsync(source.LevelId).ConfigureAwait(false)
+            : source.VideoLink;
+        return await ResolveVideoUriAsync(videoLink).ConfigureAwait(false);
     }
-    private static Uri? ResolveVideoUri(string? videoLink) {
+    private static Task<Uri?> ResolveVideoUriAsync(string? videoLink) {
         TufVideoRef reference = Resolve(videoLink);
         switch(reference.Kind) {
             case TufVideoKind.YouTube:
                 string url = ThumbnailUrlForId(reference.Id, MediumRes);
-                return Uri.TryCreate(url, UriKind.Absolute, out Uri? yt)
-                    && yt.Scheme == Uri.UriSchemeHttps && yt.Host == Host ? yt : null;
+                Uri? yt = Uri.TryCreate(url, UriKind.Absolute, out Uri? parsed)
+                    && parsed.Scheme == Uri.UriSchemeHttps && parsed.Host == Host ? parsed : null;
+                return Task.FromResult(yt);
             case TufVideoKind.Bilibili:
-                return ResolveBilibiliCover(reference.Id);
+                return ResolveBilibiliCoverAsync(reference.Id);
             default:
-                return null;
+                return Task.FromResult<Uri?>(null);
         }
     }
-    private static string? ResolveLevelVideoLink(int levelId) {
+    private static async Task<string?> ResolveLevelVideoLinkAsync(int levelId) {
         string api = "https://api.tuforums.com/v2/database/levels/byId/" + levelId;
         if(!Uri.TryCreate(api, UriKind.Absolute, out Uri? apiUri)
             || apiUri.Scheme != Uri.UriSchemeHttps || !IsTufHost(apiUri.Host)) return null;
-        byte[]? json = Download(apiUri, MaxApiJsonBytes, null);
+        byte[]? json = await DownloadAsync(apiUri, MaxApiJsonBytes, null).ConfigureAwait(false);
         if(json == null || json.Length == 0) return null;
         try {
             return JObject.Parse(System.Text.Encoding.UTF8.GetString(json)).Value<string>("videoLink");
@@ -173,11 +183,11 @@ public static class TufPreviewCache {
         string url = "https://" + uri.Host + path;
         return Uri.TryCreate(url, UriKind.Absolute, out Uri? normalized) ? normalized : null;
     }
-    private static Uri? ResolveBilibiliCover(string bv) {
+    private static async Task<Uri?> ResolveBilibiliCoverAsync(string bv) {
         string api = "https://" + BilibiliApiHost + "/x/web-interface/view?bvid=" + Uri.EscapeDataString(bv);
         if(!Uri.TryCreate(api, UriKind.Absolute, out Uri? apiUri)
             || apiUri.Scheme != Uri.UriSchemeHttps || apiUri.Host != BilibiliApiHost) return null;
-        byte[]? json = Download(apiUri, MaxApiJsonBytes, null);
+        byte[]? json = await DownloadAsync(apiUri, MaxApiJsonBytes, null).ConfigureAwait(false);
         if(json == null || json.Length == 0) return null;
         string? pic;
         try {
@@ -199,10 +209,10 @@ public static class TufPreviewCache {
         uri.Host == Host
         || uri.Host.EndsWith(BilibiliImageHostSuffix, StringComparison.Ordinal)
         || IsTufHost(uri.Host);
-    private static byte[]? Download(Uri uri, int maxBytes, Func<Uri, bool>? allowRedirectHost) {
+    private static async Task<byte[]?> DownloadAsync(Uri uri, int maxBytes, Func<Uri, bool>? allowRedirectHost) {
         for(int hop = 0; ; hop++) {
-            using HttpResponseMessage response = Client()
-                .GetAsync(uri, HttpCompletionOption.ResponseHeadersRead).GetAwaiter().GetResult();
+            using HttpResponseMessage response = await Client()
+                .GetAsync(uri, HttpCompletionOption.ResponseHeadersRead).ConfigureAwait(false);
             int code = (int)response.StatusCode;
             if(code is >= 300 and < 400 && allowRedirectHost != null && hop < MaxRedirects) {
                 Uri? location = response.Headers.Location;
@@ -214,18 +224,23 @@ public static class TufPreviewCache {
             }
             if(!response.IsSuccessStatusCode) return null;
             if(response.Content.Headers.ContentLength > maxBytes) return null;
-            return ReadBounded(response.Content.ReadAsStreamAsync().GetAwaiter().GetResult(), maxBytes);
+            using Stream stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
+            return await ReadBoundedAsync(stream, maxBytes).ConfigureAwait(false);
         }
     }
-    private static byte[] ReadBounded(Stream stream, int max) {
+    private static async Task<byte[]> ReadBoundedAsync(Stream stream, int max) {
         using MemoryStream output = new();
-        byte[] buffer = new byte[32768];
-        int read;
-        while((read = stream.Read(buffer, 0, buffer.Length)) > 0) {
-            if(output.Length + read > max) throw new InvalidDataException("preview too large");
-            output.Write(buffer, 0, read);
+        byte[] buffer = ArrayPool<byte>.Shared.Rent(32768);
+        try {
+            int read;
+            while((read = await stream.ReadAsync(buffer, 0, buffer.Length).ConfigureAwait(false)) > 0) {
+                if(output.Length + read > max) throw new InvalidDataException("preview too large");
+                output.Write(buffer, 0, read);
+            }
+            return output.ToArray();
+        } finally {
+            ArrayPool<byte>.Shared.Return(buffer);
         }
-        return output.ToArray();
     }
     private static void DecodeOnMain(string key, byte[] jpeg, int gen) {
         if(gen != generation) return;
@@ -323,19 +338,28 @@ public static class TufPreviewCache {
             w = dw; h = dh;
         }
         int n = w * h;
-        float[] r = new float[n], g = new float[n], b = new float[n], tmp = new float[n];
-        for(int i = 0; i < n; i++) {
-            r[i] = src[i].r; g[i] = src[i].g; b[i] = src[i].b;
+        ArrayPool<float> pool = ArrayPool<float>.Shared;
+        float[] r = pool.Rent(n), g = pool.Rent(n), b = pool.Rent(n), tmp = pool.Rent(n), colSum = pool.Rent(w);
+        try {
+            for(int i = 0; i < n; i++) {
+                r[i] = src[i].r; g[i] = src[i].g; b[i] = src[i].b;
+            }
+            float sigma = Mathf.Max(0.5f, BlurPx * w / NominalCardWidth);
+            int[] radii = BoxRadiiForGauss(sigma, 3);
+            BoxBlur(r, tmp, colSum, w, h, radii);
+            BoxBlur(g, tmp, colSum, w, h, radii);
+            BoxBlur(b, tmp, colSum, w, h, radii);
+            Color32[] output = new Color32[n];
+            for(int i = 0; i < n; i++)
+                output[i] = new Color32(ToByte(r[i]), ToByte(g[i]), ToByte(b[i]), 255);
+            return output;
+        } finally {
+            pool.Return(r);
+            pool.Return(g);
+            pool.Return(b);
+            pool.Return(tmp);
+            pool.Return(colSum);
         }
-        float sigma = Mathf.Max(0.5f, BlurPx * w / NominalCardWidth);
-        int[] radii = BoxRadiiForGauss(sigma, 3);
-        BoxBlur(r, tmp, w, h, radii);
-        BoxBlur(g, tmp, w, h, radii);
-        BoxBlur(b, tmp, w, h, radii);
-        Color32[] output = new Color32[n];
-        for(int i = 0; i < n; i++)
-            output[i] = new Color32(ToByte(r[i]), ToByte(g[i]), ToByte(b[i]), 255);
-        return output;
     }
     private static Color32[] Downscale(Color32[] src, int sw, int sh, int dw, int dh) {
         Color32[] dst = new Color32[dw * dh];
@@ -356,14 +380,15 @@ public static class TufPreviewCache {
         }
         return dst;
     }
-    private static void BoxBlur(float[] channel, float[] scratch, int w, int h, int[] radii) {
+    private static void BoxBlur(float[] channel, float[] scratch, float[] colSum, int w, int h, int[] radii) {
+        int n = w * h;
         foreach(int radius in radii) {
-            BoxBlurH(channel, scratch, w, h, radius);
-            BoxBlurV(scratch, channel, w, h, radius);
+            BoxBlurH(channel, scratch, w, h, n, radius);
+            BoxBlurV(scratch, channel, colSum, w, h, n, radius);
         }
     }
-    private static void BoxBlurH(float[] src, float[] dst, int w, int h, int radius) {
-        if(radius < 1) { Array.Copy(src, dst, src.Length); return; }
+    private static void BoxBlurH(float[] src, float[] dst, int w, int h, int n, int radius) {
+        if(radius < 1) { Array.Copy(src, dst, n); return; }
         float norm = 1f / (2 * radius + 1);
         for(int y = 0; y < h; y++) {
             int row = y * w;
@@ -376,16 +401,27 @@ public static class TufPreviewCache {
             }
         }
     }
-    private static void BoxBlurV(float[] src, float[] dst, int w, int h, int radius) {
-        if(radius < 1) { Array.Copy(src, dst, src.Length); return; }
+    private static void BoxBlurV(float[] src, float[] dst, float[] colSum, int w, int h, int n, int radius) {
+        if(radius < 1) { Array.Copy(src, dst, n); return; }
         float norm = 1f / (2 * radius + 1);
-        for(int x = 0; x < w; x++) {
-            float sum = 0f;
-            for(int k = -radius; k <= radius; k++) sum += src[Mathf.Clamp(k, 0, h - 1) * w + x];
-            for(int y = 0; y < h; y++) {
-                dst[y * w + x] = sum * norm;
-                sum += src[Mathf.Clamp(y + radius + 1, 0, h - 1) * w + x]
-                    - src[Mathf.Clamp(y - radius, 0, h - 1) * w + x];
+        float topWeight = radius + 1;
+        for(int x = 0; x < w; x++) colSum[x] = src[x] * topWeight;
+        for(int k = 1; k <= radius; k++) {
+            int row = (k < h ? k : h - 1) * w;
+            for(int x = 0; x < w; x++) colSum[x] += src[row + x];
+        }
+        for(int y = 0; y < h; y++) {
+            int dstRow = y * w;
+            int addY = y + radius + 1;
+            if(addY >= h) addY = h - 1;
+            int addRow = addY * w;
+            int subY = y - radius;
+            if(subY < 0) subY = 0;
+            int subRow = subY * w;
+            for(int x = 0; x < w; x++) {
+                float s = colSum[x];
+                dst[dstRow + x] = s * norm;
+                colSum[x] = s + src[addRow + x] - src[subRow + x];
             }
         }
     }

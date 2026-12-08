@@ -102,6 +102,15 @@ internal sealed partial class TufPacksView : MonoBehaviour {
     }
     private IReadOnlyList<TufPackItem> SortItems(IReadOnlyList<TufPackItem> items) {
         if(service.LevelSort == TufPackLevelSort.PackOrder) return items;
+        if(!ReferenceEquals(cachedSortPack, service.SelectedPack) || cachedSort != service.LevelSort
+            || cachedSortAsc != service.LevelAscending || cachedSortCount != service.PackItems.Count) {
+            sortedItemsCache.Clear();
+            cachedSortPack = service.SelectedPack;
+            cachedSort = service.LevelSort;
+            cachedSortAsc = service.LevelAscending;
+            cachedSortCount = service.PackItems.Count;
+        }
+        if(sortedItemsCache.TryGetValue(items, out IReadOnlyList<TufPackItem> cached)) return cached;
         List<TufPackItem> result = [.. items];
         List<int> slots = [];
         List<TufPackItem> levels = [];
@@ -118,6 +127,7 @@ internal sealed partial class TufPacksView : MonoBehaviour {
         };
         int slot = 0;
         foreach(TufPackItem item in sorted) result[slots[slot++]] = item;
+        sortedItemsCache[items] = result;
         return result;
     }
     private static int RankOf(TufPackItem item) => item.Level?.DifficultyRank ?? 0;
@@ -136,15 +146,16 @@ internal sealed partial class TufPacksView : MonoBehaviour {
         }
     }
     private void RenderLevel(TufLevel level, float indent) {
-        list.Add("level" + level.Id, Signature(level) + indent, 94f, row => BuildLevelCard(Indented(row, indent), level));
+        list.Add("level" + level.Id, Signature(level, indent), 94f, row => BuildLevelCard(Indented(row, indent), level));
         if(level.State == TufItemState.ChooseChart && level.Charts != null) AddChartChooser(level, indent);
     }
     // Rows hold on to the object they show, so a new one means a new row.
     private static string Identity(object item) =>
         System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(item).ToString();
-    private string Signature(TufLevel level) => new StringBuilder()
-        .Append(Identity(level)).Append(':').Append((int)level.State)
+    private string Signature(TufLevel level, float indent) => sigBuilder.Clear()
+        .Append(System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(level)).Append(':').Append((int)level.State)
         .Append(service.IsLaunching ? 'L' : 'l').Append(ShowPreviews ? 'P' : 'p').Append(level.Error).Append('|')
+        .Append(indent)
         .ToString();
     private void RefreshControls() {
         foreach((TufPackSort sort, Image image) in sortChips)

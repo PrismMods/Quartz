@@ -52,8 +52,16 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
     private int gridColumns = 2;
     private bool built;
     private bool pendingRebuild;
+    private readonly StringBuilder sigBuilder = new(96);
+    private readonly StringBuilder gridSigBuilder = new(256);
     // One refill per frame, however many changes land in it; none while the page is hidden.
     private void OnChanged() => pendingRebuild = true;
+    private void OnProgressChanged(TufLevel level) {
+        if(!built || pendingRebuild || level == null) return;
+        if(!cardLabels.TryGetValue(level.Id, out TMP_Text label) || label == null) return;
+        string text = ActionLabel(level);
+        if(label.text != text) label.text = text;
+    }
     public void Build(RectTransform parent) {
         service = TufService.Instance;
         if(service == null) return;
@@ -74,6 +82,7 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
         built = true;
         previews = new TufPreviewGroup();
         service.Changed += OnChanged;
+        service.ProgressChanged += OnProgressChanged;
         service.EnsureLoaded();
         Rebuild();
     }
@@ -93,7 +102,10 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
         if(max <= 0f || content.anchoredPosition.y >= max - 400f) service.LoadMore();
     }
     private void OnDestroy() {
-        if(service != null) service.Changed -= OnChanged;
+        if(service != null) {
+            service.Changed -= OnChanged;
+            service.ProgressChanged -= OnProgressChanged;
+        }
         previews?.Dispose();
         filterLayoutSeq?.Kill();
         specialArrowSeq?.Kill();

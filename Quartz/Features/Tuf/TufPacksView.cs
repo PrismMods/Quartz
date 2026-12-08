@@ -36,8 +36,20 @@ internal sealed partial class TufPacksView : MonoBehaviour {
     private float listScrollY;
     private bool built;
     private bool pendingRebuild;
+    private readonly StringBuilder sigBuilder = new(64);
+    private readonly Dictionary<IReadOnlyList<TufPackItem>, IReadOnlyList<TufPackItem>> sortedItemsCache = [];
+    private TufPack cachedSortPack;
+    private TufPackLevelSort cachedSort;
+    private bool cachedSortAsc;
+    private int cachedSortCount = -1;
     // One refill per frame, however many changes land in it; none while the page is hidden.
     private void OnChanged() => pendingRebuild = true;
+    private void OnProgressChanged(TufLevel level) {
+        if(!built || pendingRebuild || level == null) return;
+        if(!cardLabels.TryGetValue(level.Id, out TMP_Text label) || label == null) return;
+        string text = ActionLabel(level);
+        if(label.text != text) label.text = text;
+    }
     public void Build(RectTransform parent) {
         service = TufPackService.Instance;
         if(service == null) return;
@@ -56,6 +68,7 @@ internal sealed partial class TufPacksView : MonoBehaviour {
         built = true;
         previews = new TufPreviewGroup();
         service.Changed += OnChanged;
+        service.ProgressChanged += OnProgressChanged;
         service.EnsureLoaded();
         Rebuild();
     }
@@ -137,6 +150,9 @@ internal sealed partial class TufPacksView : MonoBehaviour {
     private void OnDestroy() {
         viewSwitchSeq?.Kill();
         previews?.Dispose();
-        if(service != null) service.Changed -= OnChanged;
+        if(service != null) {
+            service.Changed -= OnChanged;
+            service.ProgressChanged -= OnProgressChanged;
+        }
     }
 }

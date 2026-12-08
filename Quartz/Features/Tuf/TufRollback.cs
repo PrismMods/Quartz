@@ -46,7 +46,7 @@ public static partial class TufRollback {
             MainCore.Log.Wrn($"[TUF] could not describe the rollback copy of level {id}: {e.Message}");
         }
     }
-    public static List<TufSnapshot> List(string? levelsRoot, int id) {
+    public static List<TufSnapshot> List(string? levelsRoot, int id, bool includeSizes = true) {
         List<TufSnapshot> snapshots = [];
         if(string.IsNullOrWhiteSpace(levelsRoot) || id <= 0) return snapshots;
         try {
@@ -57,7 +57,7 @@ public static partial class TufRollback {
                 string folder = Path.Combine(stampDir, id.ToString());
                 if(!Directory.Exists(folder)) continue;
                 TufSnapshot snapshot = new() { Stamp = stamp, Id = id, Folder = folder };
-                ReadMeta(Path.Combine(stampDir, id + ".json"), snapshot);
+                ReadMeta(Path.Combine(stampDir, id + ".json"), snapshot, includeSizes);
                 snapshots.Add(snapshot);
             }
         } catch(Exception e) {
@@ -100,7 +100,7 @@ public static partial class TufRollback {
         }
     }
     public static int Prune(string levelsRoot, int id, int keep = KeepPerLevel) {
-        List<TufSnapshot> snapshots = List(levelsRoot, id);
+        List<TufSnapshot> snapshots = List(levelsRoot, id, includeSizes: false);
         int removed = 0;
         for(int i = keep; i < snapshots.Count; i++)
             if(Delete(levelsRoot, snapshots[i].Stamp, id)) removed++;
@@ -116,7 +116,7 @@ public static partial class TufRollback {
             return null;
         }
         TufSnapshot snapshot = new() { Stamp = stamp, Id = id, Folder = folder };
-        ReadMeta(MetaFile(levelsRoot, stamp, id), snapshot);
+        ReadMeta(MetaFile(levelsRoot, stamp, id), snapshot, includeSizes: false);
         try {
             string target = Path.GetFullPath(installFolder);
             archivedStamp = Archive(target, levelsRoot, id);
@@ -173,8 +173,8 @@ public static partial class TufRollback {
             return false;
         }
     }
-    private static void ReadMeta(string path, TufSnapshot snapshot) {
-        snapshot.SizeBytes = TufUpdateCheck.FolderSize(snapshot.Folder);
+    private static void ReadMeta(string path, TufSnapshot snapshot, bool includeSizes = true) {
+        if(includeSizes) snapshot.SizeBytes = TufUpdateCheck.FolderSize(snapshot.Folder);
         try {
             if(!File.Exists(path)) return;
             JObject meta = JObject.Parse(File.ReadAllText(path));

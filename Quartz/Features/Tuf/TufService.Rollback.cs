@@ -15,7 +15,7 @@ public sealed partial class TufService : IRuntimeService {
     internal void LabelNewSnapshot(int id, string fileId, string song, long installedAtUtc, bool hadInstall) {
         if(disposed || !hadInstall) return;
         string root = RollbackRoot;
-        foreach(TufSnapshot snapshot in TufRollback.List(root, id)) {
+        foreach(TufSnapshot snapshot in TufRollback.List(root, id, includeSizes: false)) {
             if(snapshot.HasMeta) continue;
             TufRollback.WriteMeta(root, snapshot.Stamp, id, fileId, song, installedAtUtc);
             break;
@@ -52,9 +52,9 @@ public sealed partial class TufService : IRuntimeService {
         level.SizeBytes = 0;
         level.Error = "";
         string remote = TufUpdateCheck.FileIdOf(entry.DownloadUrl);
-        updateStates[level.Id] = entry.FileId.Length > 0 && remote.Length > 0
+        SetUpdateState(level.Id, entry.FileId.Length > 0 && remote.Length > 0
             && !string.Equals(entry.FileId, remote, StringComparison.Ordinal)
-            ? TufUpdateState.Available : TufUpdateState.Unknown;
+            ? TufUpdateState.Available : TufUpdateState.Unknown);
         TufRollback.Prune(root, level.Id);
         RefreshSnapshotCounts();
         ApplyUpdateStates();
