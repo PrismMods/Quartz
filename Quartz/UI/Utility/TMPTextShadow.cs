@@ -1,4 +1,5 @@
-using System.Text.RegularExpressions;
+using System.Runtime.CompilerServices;
+using System.Text;
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
@@ -7,6 +8,7 @@ using Quartz.Compat.Game;
 namespace Quartz.UI.Utility;
 public static class TMPTextShadow {
     private const string RootName = "__QuartzTextShadow";
+    private static readonly ConditionalWeakTable<TextMeshProUGUI, ShadowRoot> rootCache = new();
     public static bool UseMaterialUnderlay;
     public static float UnderlayOffsetScale = 6f;
     public static void Apply(
@@ -19,12 +21,31 @@ public static class TMPTextShadow {
         bool isolateCanvas = false
     ) {
         if(text == null) return;
+        bool on = enabled && color.a > 0.001f && text.gameObject.activeSelf;
+        if(!on) {
+            if(!rootCache.TryGetValue(text, out ShadowRoot existing)) return;
+            if(existing == null || existing.Rect == null) {
+                rootCache.Remove(text);
+                return;
+            }
+            if(UseMaterialUnderlay && !isolateCanvas) {
+                if(existing.Rect.gameObject.activeSelf) existing.Rect.gameObject.SetActive(false);
+                ApplyUnderlay(text, existing, false, offsetX, offsetY, softness, color);
+                return;
+            }
+            DisableUnderlay(text, existing);
+            if(existing.Group != null) {
+                if(existing.Group.alpha != 0f) existing.Group.alpha = 0f;
+            } else if(existing.Rect.gameObject.activeSelf) {
+                existing.Rect.gameObject.SetActive(false);
+            }
+            return;
+        }
         ShadowRoot root = GetOrCreateRoot(text);
         if(root == null) return;
-        bool on = enabled && text.gameObject.activeSelf && color.a > 0.001f;
         if(UseMaterialUnderlay && !isolateCanvas) {
-            root.Rect.gameObject.SetActive(false);
-            ApplyUnderlay(text, root, on, offsetX, offsetY, softness, color);
+            if(root.Rect.gameObject.activeSelf) root.Rect.gameObject.SetActive(false);
+            ApplyUnderlay(text, root, true, offsetX, offsetY, softness, color);
             return;
         }
         DisableUnderlay(text, root);
@@ -38,25 +59,29 @@ public static class TMPTextShadow {
             root.Group.blocksRaycasts = false;
         }
         if(!shadowRoot.gameObject.activeSelf) shadowRoot.gameObject.SetActive(true);
-        float wantAlpha = on ? 1f : 0f;
-        if(root.Group.alpha != wantAlpha) root.Group.alpha = wantAlpha;
-        if(!on) return;
+        if(root.Group.alpha != 1f) root.Group.alpha = 1f;
         SyncRootRect(text.rectTransform, shadowRoot);
         KeepRootBehindTarget(text, shadowRoot);
         float soft = Mathf.Clamp(softness, 0f, 50f);
         int layerCount = soft > 0.001f ? 9 : 1;
-        EnsureLayerCount(root, layerCount);
         string srcText = text.text;
         if(!ReferenceEquals(srcText, root.LastSourceText)) {
+            bool same = string.Equals(srcText, root.LastSourceText, StringComparison.Ordinal);
             root.LastSourceText = srcText;
-            root.StrippedText = StripColorKeepAlpha(srcText);
+            if(!same) root.StrippedText = StripColorKeepAlpha(srcText);
         }
+        ShadowState state = ShadowState.Capture(text, root.StrippedText, layerCount, offsetX, offsetY, soft, color);
+        if(root.HasSynced && root.Layers.Count >= layerCount && root.Layers[0] != null && root.Synced.Matches(in state))
+            return;
+        int prevLayerCount = root.HasSynced ? root.Synced.LayerCount : 0;
+        bool wrapChanged = !root.HasSynced || root.Synced.Wrap != state.Wrap;
+        EnsureLayerCount(root, layerCount);
         Vector2 baseOffset = new(offsetX, offsetY);
         float spread = soft * 0.25f;
         List<TextMeshProUGUI> layers = root.Layers;
-        bool sourceWrap = TextCompat.GetWrap(text);
         for(int i = 0; i < layers.Count; i++) {
             TextMeshProUGUI layer = layers[i];
+            if(layer == null) continue;
             bool active = i < layerCount;
             if(layer.gameObject.activeSelf != active) layer.gameObject.SetActive(active);
             if(!active) continue;
@@ -66,19 +91,29 @@ public static class TMPTextShadow {
                 layerOffset += SoftnessOffset(i - 1, spread);
                 layerColor.a *= 0.28f;
             }
-            SyncLayer(text, layer, layerColor, layerOffset, root.StrippedText, sourceWrap);
+            SyncLayer(layer, layerColor, layerOffset, in state, wrapChanged || i >= prevLayerCount);
         }
+        root.HasSynced = true;
+        root.Synced = state;
     }
     public static void Remove(TextMeshProUGUI text) {
         if(text == null) return;
+        rootCache.Remove(text);
         ShadowLink link = text.GetComponent<ShadowLink>();
         if(link == null) return;
         if(link.Root != null) Object.Destroy(link.Root.gameObject);
         Object.Destroy(link);
     }
     private static ShadowRoot GetOrCreateRoot(TextMeshProUGUI text) {
+        if(rootCache.TryGetValue(text, out ShadowRoot cached)) {
+            if(cached != null && cached.Rect != null) return cached;
+            rootCache.Remove(text);
+        }
         ShadowLink link = text.GetComponent<ShadowLink>();
-        if(link != null && link.Root != null && link.Root.Rect != null) return link.Root;
+        if(link != null && link.Root != null && link.Root.Rect != null) {
+            rootCache.AddOrUpdate(text, link.Root);
+            return link.Root;
+        }
         Transform parent = text.transform.parent;
         if(parent == null) return null;
         ShadowRoot root = null;
@@ -104,10 +139,12 @@ public static class TMPTextShadow {
         }
         if(link == null) link = text.gameObject.AddComponent<ShadowLink>();
         link.Root = root;
+        rootCache.AddOrUpdate(text, root);
         return root;
     }
     private static void RebuildLayerCache(ShadowRoot root) {
         root.Layers.Clear();
+        root.HasSynced = false;
         for(int i = 0; i < root.Rect.childCount; i++) {
             TextMeshProUGUI tmp = root.Rect.GetChild(i).GetComponent<TextMeshProUGUI>();
             if(tmp != null) root.Layers.Add(tmp);
@@ -120,6 +157,8 @@ public static class TMPTextShadow {
             RectTransform rect = obj.AddComponent<RectTransform>();
             rect.anchorMin = Vector2.zero;
             rect.anchorMax = Vector2.one;
+            rect.localScale = Vector3.one;
+            rect.localRotation = Quaternion.identity;
             rect.offsetMin = Vector2.zero;
             rect.offsetMax = Vector2.zero;
             TextMeshProUGUI tmp = obj.AddComponent<TextMeshProUGUI>();
@@ -150,60 +189,83 @@ public static class TMPTextShadow {
         v = source.offsetMax;
         if(root.offsetMax != v) root.offsetMax = v;
     }
-    private static void SyncLayer(
-        TextMeshProUGUI source,
-        TextMeshProUGUI layer,
-        Color color,
-        Vector2 offset,
-        string strippedText,
-        bool sourceWrap
-    ) {
+    private static void SyncLayer(TextMeshProUGUI layer, Color color, Vector2 offset, in ShadowState state, bool syncWrap) {
         RectTransform rect = layer.rectTransform;
         if(rect.anchorMin != Vector2.zero) rect.anchorMin = Vector2.zero;
         if(rect.anchorMax != Vector2.one) rect.anchorMax = Vector2.one;
-        Vector2 pivot = source.rectTransform.pivot;
-        if(rect.pivot != pivot) rect.pivot = pivot;
+        if(rect.pivot != state.Pivot) rect.pivot = state.Pivot;
         if(rect.localScale != Vector3.one) rect.localScale = Vector3.one;
         if(!rect.localRotation.Equals(Quaternion.identity)) rect.localRotation = Quaternion.identity;
         if(rect.offsetMin != offset) rect.offsetMin = offset;
         if(rect.offsetMax != offset) rect.offsetMax = offset;
-        if(layer.font != source.font) layer.font = source.font;
-        if(!ReferenceEquals(layer.text, strippedText)) layer.text = strippedText;
-        if(layer.fontSize != source.fontSize) layer.fontSize = source.fontSize;
-        if(layer.fontStyle != source.fontStyle) layer.fontStyle = source.fontStyle;
-        if(layer.alignment != source.alignment) layer.alignment = source.alignment;
+        if(layer.font != state.Font) layer.font = state.Font;
+        if(!ReferenceEquals(layer.text, state.StrippedText)) layer.text = state.StrippedText;
+        if(layer.fontSize != state.FontSize) layer.fontSize = state.FontSize;
+        if(layer.fontStyle != state.FontStyle) layer.fontStyle = state.FontStyle;
+        if(layer.alignment != state.Alignment) layer.alignment = state.Alignment;
         if(layer.color != color) layer.color = color;
-        if(layer.lineSpacing != source.lineSpacing) layer.lineSpacing = source.lineSpacing;
-        if(layer.characterSpacing != source.characterSpacing) layer.characterSpacing = source.characterSpacing;
-        if(layer.wordSpacing != source.wordSpacing) layer.wordSpacing = source.wordSpacing;
-        if(layer.paragraphSpacing != source.paragraphSpacing) layer.paragraphSpacing = source.paragraphSpacing;
-        if(layer.richText != source.richText) layer.richText = source.richText;
-        if(TextCompat.GetWrap(layer) != sourceWrap) TextCompat.SetWrap(layer, sourceWrap);
-        if(layer.overflowMode != source.overflowMode) layer.overflowMode = source.overflowMode;
-        if(layer.enableAutoSizing != source.enableAutoSizing) layer.enableAutoSizing = source.enableAutoSizing;
-        if(layer.fontSizeMin != source.fontSizeMin) layer.fontSizeMin = source.fontSizeMin;
-        if(layer.fontSizeMax != source.fontSizeMax) layer.fontSizeMax = source.fontSizeMax;
-        if(layer.margin != source.margin) layer.margin = source.margin;
+        if(layer.lineSpacing != state.LineSpacing) layer.lineSpacing = state.LineSpacing;
+        if(layer.characterSpacing != state.CharacterSpacing) layer.characterSpacing = state.CharacterSpacing;
+        if(layer.wordSpacing != state.WordSpacing) layer.wordSpacing = state.WordSpacing;
+        if(layer.paragraphSpacing != state.ParagraphSpacing) layer.paragraphSpacing = state.ParagraphSpacing;
+        if(layer.richText != state.RichText) layer.richText = state.RichText;
+        if(syncWrap && TextCompat.GetWrap(layer) != state.Wrap) TextCompat.SetWrap(layer, state.Wrap);
+        if(layer.overflowMode != state.OverflowMode) layer.overflowMode = state.OverflowMode;
+        if(layer.enableAutoSizing != state.AutoSizing) layer.enableAutoSizing = state.AutoSizing;
+        if(layer.fontSizeMin != state.FontSizeMin) layer.fontSizeMin = state.FontSizeMin;
+        if(layer.fontSizeMax != state.FontSizeMax) layer.fontSizeMax = state.FontSizeMax;
+        if(layer.margin != state.Margin) layer.margin = state.Margin;
         if(layer.raycastTarget) layer.raycastTarget = false;
     }
-    private static readonly Regex ColorTagRegex =
-        new(@"</?color[^>]*>", RegexOptions.IgnoreCase);
-    private static string StripColorKeepAlpha(string s) =>
-        string.IsNullOrEmpty(s) || s.IndexOf("color", System.StringComparison.OrdinalIgnoreCase) < 0
-            ? s
-            : ColorTagRegex.Replace(s, m => ColorTagToAlpha(m.Value));
-    private static string ColorTagToAlpha(string tag) {
-        int eq = tag.IndexOf('=');
-        if(eq < 0) return "<alpha=#FF>";
-        string val = tag.Substring(eq + 1, tag.Length - eq - 2).Trim().Trim('"', '\'');
-        if(val.Length == 0 || val[0] != '#') return "<alpha=#FF>";
-        string hex = val.Substring(1);
-        string aa = hex.Length switch {
-            >= 8 => hex.Substring(6, 2),
-            4 or 5 => $"{hex[3]}{hex[3]}",
-            _ => "FF",
-        };
-        return $"<alpha=#{aa}>";
+    private static string StripColorKeepAlpha(string s) {
+        if(string.IsNullOrEmpty(s)) return s;
+        int i = s.IndexOf('<');
+        if(i < 0) return s;
+        int len = s.Length;
+        StringBuilder sb = null;
+        int copyFrom = 0;
+        while(i >= 0) {
+            int p = i + 1;
+            if(p < len && s[p] == '/') p++;
+            if(p + 5 <= len
+                && (s[p] | 0x20) == 'c' && (s[p + 1] | 0x20) == 'o' && (s[p + 2] | 0x20) == 'l'
+                && (s[p + 3] | 0x20) == 'o' && (s[p + 4] | 0x20) == 'r') {
+                int close = s.IndexOf('>', p + 5);
+                if(close < 0) break;
+                sb ??= new StringBuilder(len);
+                if(i > copyFrom) sb.Append(s, copyFrom, i - copyFrom);
+                AppendColorTagAlpha(sb, s, i, close);
+                copyFrom = close + 1;
+                i = s.IndexOf('<', copyFrom);
+            } else {
+                i = s.IndexOf('<', i + 1);
+            }
+        }
+        if(sb == null) return s;
+        if(copyFrom < len) sb.Append(s, copyFrom, len - copyFrom);
+        return sb.ToString();
+    }
+    private static void AppendColorTagAlpha(StringBuilder sb, string s, int tagStart, int tagEnd) {
+        int eq = s.IndexOf('=', tagStart, tagEnd - tagStart);
+        if(eq < 0) {
+            sb.Append("<alpha=#FF>");
+            return;
+        }
+        int start = eq + 1, end = tagEnd;
+        while(start < end && char.IsWhiteSpace(s[start])) start++;
+        while(end > start && char.IsWhiteSpace(s[end - 1])) end--;
+        while(start < end && (s[start] == '"' || s[start] == '\'')) start++;
+        while(end > start && (s[end - 1] == '"' || s[end - 1] == '\'')) end--;
+        if(start >= end || s[start] != '#') {
+            sb.Append("<alpha=#FF>");
+            return;
+        }
+        int hexStart = start + 1, hexLen = end - hexStart;
+        if(hexLen >= 8) sb.Append("<alpha=#").Append(s[hexStart + 6]).Append(s[hexStart + 7]).Append('>');
+        else if(hexLen is 4 or 5) {
+            char a = s[hexStart + 3];
+            sb.Append("<alpha=#").Append(a).Append(a).Append('>');
+        } else sb.Append("<alpha=#FF>");
     }
     private static Vector2 SoftnessOffset(int index, float spread) {
         if(spread <= 0.001f) return Vector2.zero;
@@ -227,13 +289,7 @@ public static class TMPTextShadow {
         return mat;
     }
     private static void ApplyUnderlay(
-        TextMeshProUGUI text,
-        ShadowRoot root,
-        bool on,
-        float offsetX,
-        float offsetY,
-        float softness,
-        Color color
+        TextMeshProUGUI text, ShadowRoot root, bool on, float offsetX, float offsetY, float softness, Color color
     ) {
         Material shared = text.fontSharedMaterial;
         if(shared == null) return;
@@ -298,23 +354,49 @@ public static class TMPTextShadow {
         root.UnderlayAppliedMat = null;
         root.UnderlayKeywordMat = null;
     }
+    private struct ShadowState {
+        public int LayerCount;
+        public float OffsetX, OffsetY, Softness, FontSize, LineSpacing, CharacterSpacing, WordSpacing, ParagraphSpacing, FontSizeMin, FontSizeMax;
+        public Color Color;
+        public Vector2 Pivot;
+        public TMP_FontAsset Font;
+        public string StrippedText;
+        public FontStyles FontStyle;
+        public TextAlignmentOptions Alignment;
+        public bool RichText, Wrap, AutoSizing;
+        public TextOverflowModes OverflowMode;
+        public Vector4 Margin;
+        public static ShadowState Capture(
+            TextMeshProUGUI text, string strippedText, int layerCount, float offsetX, float offsetY, float soft, Color color
+        ) => new() {
+            LayerCount = layerCount, OffsetX = offsetX, OffsetY = offsetY, Softness = soft, Color = color,
+            Pivot = text.rectTransform.pivot, Font = text.font, StrippedText = strippedText,
+            FontSize = text.fontSize, FontStyle = text.fontStyle, Alignment = text.alignment,
+            LineSpacing = text.lineSpacing, CharacterSpacing = text.characterSpacing,
+            WordSpacing = text.wordSpacing, ParagraphSpacing = text.paragraphSpacing,
+            RichText = text.richText, Wrap = TextCompat.GetWrap(text), OverflowMode = text.overflowMode,
+            AutoSizing = text.enableAutoSizing, FontSizeMin = text.fontSizeMin, FontSizeMax = text.fontSizeMax,
+            Margin = text.margin,
+        };
+        public readonly bool Matches(in ShadowState o) =>
+            LayerCount == o.LayerCount && OffsetX == o.OffsetX && OffsetY == o.OffsetY && Softness == o.Softness
+            && Color == o.Color && Pivot == o.Pivot && ReferenceEquals(Font, o.Font)
+            && ReferenceEquals(StrippedText, o.StrippedText) && FontSize == o.FontSize && FontStyle == o.FontStyle
+            && Alignment == o.Alignment && LineSpacing == o.LineSpacing && CharacterSpacing == o.CharacterSpacing
+            && WordSpacing == o.WordSpacing && ParagraphSpacing == o.ParagraphSpacing && RichText == o.RichText
+            && Wrap == o.Wrap && OverflowMode == o.OverflowMode && AutoSizing == o.AutoSizing
+            && FontSizeMin == o.FontSizeMin && FontSizeMax == o.FontSizeMax && Margin == o.Margin;
+    }
     private sealed class ShadowRoot : MonoBehaviour {
         public TextMeshProUGUI Target;
         public RectTransform Rect;
-        public Material UnderlayDisabledMat;
-        public Material UnderlayAppliedMat;
-        public Material UnderlayKeywordMat;
-        public Material MatInstance;
-        public float UnderlayAppliedX;
-        public float UnderlayAppliedY;
-        public float UnderlayPaddedX;
-        public float UnderlayPaddedY;
-        public float UnderlayAppliedSoftness;
-        public float UnderlayPaddedSoftness;
+        public Material UnderlayDisabledMat, UnderlayAppliedMat, UnderlayKeywordMat, MatInstance;
+        public float UnderlayAppliedX, UnderlayAppliedY, UnderlayPaddedX, UnderlayPaddedY, UnderlayAppliedSoftness, UnderlayPaddedSoftness;
         public Color UnderlayAppliedColor;
         public CanvasGroup Group;
-        public string LastSourceText;
-        public string StrippedText;
+        public string LastSourceText, StrippedText;
+        public bool HasSynced;
+        public ShadowState Synced;
         public readonly List<TextMeshProUGUI> Layers = new();
     }
     private sealed class ShadowLink : MonoBehaviour {
