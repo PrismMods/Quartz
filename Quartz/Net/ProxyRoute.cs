@@ -43,7 +43,8 @@ internal sealed class ProxyRoute : IWebProxy {
             AllowAutoRedirect = autoRedirect,
             UseCookies = cookies,
             UseProxy = true,
-            Proxy = this
+            Proxy = this,
+            AutomaticDecompression = DecompressionMethods.GZip | DecompressionMethods.Deflate
         }));
     // Runtimes differ in what they do with a throwing IWebProxy; failing first never lets a request out.
     private sealed class Guard : DelegatingHandler {

@@ -26,24 +26,36 @@ public static class StringUtils {
     }
     public static string Normalize(string input) {
         if(string.IsNullOrEmpty(input)) return string.Empty;
-        char[] chars = [.. input.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant)];
-        return new string(chars);
-    }
-    private static readonly string[] ChosungTable = [
-        "ㄱ", "ㄲ", "ㄴ", "ㄷ", "ㄸ", "ㄹ", "ㅁ", "ㅂ", "ㅃ", "ㅅ",
-        "ㅆ", "ㅇ", "ㅈ", "ㅉ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"
-    ];
-    public static string NormalizeToHangulChosung(string input) {
-        if(string.IsNullOrEmpty(input)) return input;
-        var result = new System.Text.StringBuilder();
-        foreach(char c in input) {
-            if(c >= 0xAC00 && c <= 0xD7A3) {
-                int index = (c - 0xAC00) / 588;
-                result.Append(ChosungTable[index]);
+        Span<char> buffer = input.Length <= 256 ? stackalloc char[input.Length] : new char[input.Length];
+        int count = 0;
+        bool changed = false;
+        for(int i = 0; i < input.Length; i++) {
+            char c = input[i];
+            if(char.IsLetterOrDigit(c)) {
+                char lower = char.ToLowerInvariant(c);
+                if(lower != c) changed = true;
+                buffer[count++] = lower;
             } else {
-                result.Append(c);
+                changed = true;
             }
         }
-        return result.ToString();
+        if(count == 0) return string.Empty;
+        return changed ? new string(buffer[..count]) : input;
+    }
+    private const string ChosungTable = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+    public static string NormalizeToHangulChosung(string input) {
+        if(string.IsNullOrEmpty(input)) return input;
+        Span<char> buffer = input.Length <= 256 ? stackalloc char[input.Length] : new char[input.Length];
+        bool changed = false;
+        for(int i = 0; i < input.Length; i++) {
+            char c = input[i];
+            if(c >= 0xAC00 && c <= 0xD7A3) {
+                buffer[i] = ChosungTable[(c - 0xAC00) / 588];
+                changed = true;
+            } else {
+                buffer[i] = c;
+            }
+        }
+        return changed ? new string(buffer) : input;
     }
 }
