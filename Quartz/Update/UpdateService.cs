@@ -175,12 +175,7 @@ public static class UpdateService {
         string hex = digest.Substring(prefix.Length);
         return hex.Length == 64 ? hex.ToLowerInvariant() : null;
     }
-    private static string HashFileSha256(string path) {
-        using SHA256 sha = SHA256.Create();
-        using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.Read);
-        byte[] hash = sha.ComputeHash(stream);
-        return System.BitConverter.ToString(hash).Replace("-", "").ToLowerInvariant();
-    }
+
     public static async void Install(UpdateInfo info) {
         if(!MainCore.Host.SupportsSelfUpdate) return;
         if(info == null || Status == UpdateStatus.Installing) return;
@@ -230,10 +225,12 @@ public static class UpdateService {
         string staging = Path.Combine(MainCore.Paths.TempPath, "Update");
         if(Directory.Exists(staging)) Directory.Delete(staging, true);
         Directory.CreateDirectory(staging);
+        if(string.IsNullOrEmpty(info.AssetSha256))
+            throw new InvalidDataException($"no checksum available for {info.Tag}");
         if(info.AssetIsZip) {
             string stagedZip = Path.Combine(staging, "Quartz.zip");
-            await DownloadFile(info.AssetUrl, stagedZip, 0f, 1f);
-            VerifyChecksum(stagedZip, info);
+            string actual = await DownloadFile(info.AssetUrl, stagedZip, 0f, 1f);
+            VerifyChecksum(actual, info);
             string installRoot = MainCore.Host.UpdateExtractRoot;
             if(string.IsNullOrEmpty(installRoot)) throw new System.Exception("couldn't resolve update extract root");
             string payloadRoot = Path.Combine(staging, "Payload");
@@ -259,8 +256,8 @@ public static class UpdateService {
             if(state is StagedInstallFile shipped) StageRuntime(shipped, version);
         } else {
             string stagedQuartz = Path.Combine(staging, "Quartz.dll");
-            await DownloadFile(info.AssetUrl, stagedQuartz, 0f, 1f);
-            VerifyChecksum(stagedQuartz, info);
+            string actual = await DownloadFile(info.AssetUrl, stagedQuartz, 0f, 1f);
+            VerifyChecksum(actual, info);
             UpdateInstallTransaction.Commit([
                 new StagedInstallFile(stagedQuartz, Path.Combine(MainCore.Host.ModsPath, "Quartz.dll"))
             ], staging, MainCore.Host.ModsPath);
@@ -284,10 +281,9 @@ public static class UpdateService {
             File.Copy(shipped.Source, shipped.Destination, true);
         }
     }
-    private static void VerifyChecksum(string path, UpdateInfo info) {
+    private static void VerifyChecksum(string actual, UpdateInfo info) {
         if(string.IsNullOrEmpty(info.AssetSha256))
             throw new InvalidDataException($"no checksum available for {info.Tag}");
-        string actual = HashFileSha256(path);
         if(!string.Equals(actual, info.AssetSha256, System.StringComparison.OrdinalIgnoreCase)) {
             throw new System.Exception(
                 $"checksum mismatch for {info.Tag}: expected {info.AssetSha256}, got {actual}");
@@ -326,20 +322,23 @@ public static class UpdateService {
         }
     }
     private static int lastPercent = -1;
-    private static async Task DownloadFile(string url, string path, float from, float to) {
+    private static async Task<string> DownloadFile(string url, string path, float from, float to) {
         using HttpResponseMessage resp = await Http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead);
         resp.EnsureSuccessStatusCode();
         long total = resp.Content.Headers.ContentLength ?? -1;
         using Stream src = await resp.Content.ReadAsStreamAsync();
-        using FileStream dst = new(path, FileMode.Create, FileAccess.Write, FileShare.None);
+        using FileStream dst = new(path, FileMode.Create, FileAccess.Write, FileShare.None, 64 * 1024, true);
+        using IncrementalHash hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         byte[] buffer = new byte[64 * 1024];
         long done = 0;
         int n;
         while((n = await src.ReadAsync(buffer, 0, buffer.Length)) > 0) {
-            dst.Write(buffer, 0, n);
+            hasher.AppendData(buffer, 0, n);
+            await dst.WriteAsync(buffer, 0, n);
             done += n;
             if(total > 0) ReportProgress(from + ((to - from) * done / total));
         }
+        return System.BitConverter.ToString(hasher.GetHashAndReset()).Replace("-", "").ToLowerInvariant();
     }
     private static void ReportProgress(float value) {
         int percent = (int)(value * 100f);

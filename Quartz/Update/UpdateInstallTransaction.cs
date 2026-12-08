@@ -34,6 +34,8 @@ internal static class UpdateInstallTransaction {
         EnsureRootDirectory(stageFull, "stage");
         List<StagedInstallFile> files = [];
         HashSet<string> destinations = new(PathComparer);
+        HashSet<string> createdDirs = new(PathComparer) { stageFull };
+        byte[] buffer = new byte[65536];
         long extractedBytes = 0;
         using ZipArchive archive = ZipFile.OpenRead(zipPath);
         if(archive.Entries.Count > MaxEntries) throw new InvalidDataException("Update ZIP has too many entries.");
@@ -58,12 +60,13 @@ internal static class UpdateInstallTransaction {
             string staged = ContainedPath(stageFull, stagePrefix, relative, "stage");
             string? parent = Path.GetDirectoryName(staged);
             if(string.IsNullOrEmpty(parent)) throw new InvalidDataException("Update ZIP entry has no parent directory.");
-            CreateSafeDirectories(stageFull, parent, "stage");
+            if(createdDirs.Add(parent)) CreateSafeDirectories(stageFull, parent, "stage");
             EnsureNoReparsePoints(stageFull, staged, "staged update path");
             using(Stream input = entry.Open())
             using(FileStream output = new(staged, FileMode.CreateNew, FileAccess.Write, FileShare.None)) {
-                input.CopyTo(output);
-                output.Flush(true);
+                int read;
+                while((read = input.Read(buffer, 0, buffer.Length)) > 0)
+                    output.Write(buffer, 0, read);
                 if(output.Length != entry.Length)
                     throw new InvalidDataException($"Update ZIP entry length changed while extracting: {entry.FullName}");
             }

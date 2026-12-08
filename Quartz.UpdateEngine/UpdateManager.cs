@@ -31,18 +31,22 @@ internal sealed class UpdateManager {
         if(!prefs.Enabled) return new UpdateResult { Outcome = UpdateOutcomes.None, Message = "auto-update is disabled in update.json" };
         using CancellationTokenSource timeout = new(TotalTimeout);
         Task<UpdateResult> operation = Task.Run(() => ResolveAsync(prefs, timeout.Token));
-        if(Task.WhenAny(operation, Task.Delay(TotalTimeout)).GetAwaiter().GetResult() != operation) {
+        try {
+            if(Task.WhenAny(operation, Task.Delay(TotalTimeout, timeout.Token)).GetAwaiter().GetResult() != operation) {
+                timeout.Cancel();
+                _ = operation.ContinueWith(
+                    completed => _ = completed.Exception,
+                    CancellationToken.None,
+                    TaskContinuationOptions.OnlyOnFaulted,
+                    TaskScheduler.Default);
+                throw new TimeoutException($"the update check timed out after {TotalTimeout.TotalSeconds:0}s");
+            }
+            UpdateResult result = operation.GetAwaiter().GetResult();
+            if(prefs.Message != null) result.Message = result.Message == null ? prefs.Message : prefs.Message + "; " + result.Message;
+            return result;
+        } finally {
             timeout.Cancel();
-            _ = operation.ContinueWith(
-                completed => _ = completed.Exception,
-                CancellationToken.None,
-                TaskContinuationOptions.OnlyOnFaulted,
-                TaskScheduler.Default);
-            throw new TimeoutException($"the update check timed out after {TotalTimeout.TotalSeconds:0}s");
         }
-        UpdateResult result = operation.GetAwaiter().GetResult();
-        if(prefs.Message != null) result.Message = result.Message == null ? prefs.Message : prefs.Message + "; " + result.Message;
-        return result;
     }
     private async Task<UpdateResult> ResolveAsync(UpdatePrefs prefs, CancellationToken cancellation) {
         if(!SemVer.TryParse(currentVersion, out SemVer current))
@@ -56,8 +60,9 @@ internal sealed class UpdateManager {
         Directory.CreateDirectory(runtimeRoot);
         string packagePath = Path.Combine(runtimeRoot, "download-" + Guid.NewGuid().ToString("N") + ".zip");
         try {
-            await DownloadFileAsync(client, best.Url, packagePath, cancellation).ConfigureAwait(false);
-            VerifyChecksum(packagePath, best.Sha256);
+            if(best.Sha256 == null) throw new InvalidDataException("the release asset has no checksum");
+            string actual = await DownloadFileAsync(client, best.Url, packagePath, cancellation).ConfigureAwait(false);
+            VerifyChecksumHash(actual, best.Sha256);
             string runtimePath = PackageInstaller.Install(packagePath, runtimeRoot, best.Version.ToString());
             return Candidate(best, runtimePath);
         } finally {
@@ -130,10 +135,12 @@ internal sealed class UpdateManager {
         response.EnsureSuccessStatusCode();
         using Stream stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
         using MemoryStream buffer = new();
-        await CopyWithLimitAsync(stream, buffer, maximumBytes, cancellation).ConfigureAwait(false);
-        return Encoding.UTF8.GetString(buffer.ToArray());
+        await CopyWithLimitAsync(stream, buffer, maximumBytes, null, cancellation).ConfigureAwait(false);
+        return buffer.TryGetBuffer(out ArraySegment<byte> seg)
+            ? Encoding.UTF8.GetString(seg.Array, seg.Offset, seg.Count)
+            : Encoding.UTF8.GetString(buffer.ToArray());
     }
-    private static async Task DownloadFileAsync(
+    private static async Task<string> DownloadFileAsync(
         HttpClient client, string url, string destinationPath, CancellationToken cancellation) {
         // Timeout only bounds time-to-headers; the body is bounded by the caller's token and the byte cap.
         using HttpResponseMessage response = await client
@@ -141,10 +148,12 @@ internal sealed class UpdateManager {
         response.EnsureSuccessStatusCode();
         using Stream source = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
         using FileStream destination = new(destinationPath, FileMode.CreateNew, FileAccess.Write, FileShare.None, 81920, true);
-        await CopyWithLimitAsync(source, destination, MaximumPackageBytes, cancellation).ConfigureAwait(false);
+        using IncrementalHash hasher = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+        await CopyWithLimitAsync(source, destination, MaximumPackageBytes, hasher, cancellation).ConfigureAwait(false);
+        return BitConverter.ToString(hasher.GetHashAndReset()).Replace("-", "").ToLowerInvariant();
     }
     private static async Task CopyWithLimitAsync(
-        Stream source, Stream destination, long maximumBytes, CancellationToken cancellation) {
+        Stream source, Stream destination, long maximumBytes, IncrementalHash hasher, CancellationToken cancellation) {
         byte[] buffer = new byte[81920];
         long total = 0;
         while(true) {
@@ -152,14 +161,12 @@ internal sealed class UpdateManager {
             if(read == 0) return;
             total += read;
             if(total > maximumBytes) throw new InvalidDataException("the downloaded update asset is too large");
+            hasher?.AppendData(buffer, 0, read);
             await destination.WriteAsync(buffer, 0, read, cancellation).ConfigureAwait(false);
         }
     }
-    private static void VerifyChecksum(string path, string expected) {
+    private static void VerifyChecksumHash(string actual, string expected) {
         if(expected == null) throw new InvalidDataException("the release asset has no checksum");
-        using SHA256 sha256 = SHA256.Create();
-        using FileStream stream = File.OpenRead(path);
-        string actual = BitConverter.ToString(sha256.ComputeHash(stream)).Replace("-", "").ToLowerInvariant();
         if(!string.Equals(actual, expected, StringComparison.OrdinalIgnoreCase))
             throw new InvalidDataException($"checksum mismatch: expected {expected}, got {actual}");
     }
