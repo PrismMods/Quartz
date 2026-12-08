@@ -47,12 +47,19 @@ namespace Quartz.Game.Stats
         }
         private static int Hits(int[] counts, HitKind k) => HitKinds.Count(counts, k);
         private static readonly Refl.Member EditorStartFloor = new(typeof(scnEditor), "selectedFloorCached");
+        private static readonly Func<scnEditor, int> EditorStartFloorFast =
+            EditorStartFloor.BindAnyGetter<scnEditor, int>();
+        private static int cachedXScore = int.MinValue;
+        private static int cachedXScoreLost = int.MinValue;
+        private static string cachedXScoreText;
         private static int EditorSkippedXScore()
         {
             if (!ADOBase.isLevelEditor || scnEditor.instance == null) return 0;
             List<scrFloor> floors = scrLevelMaker.instance != null ? scrLevelMaker.instance.listFloors : null;
             if (floors == null || floors.Count == 0) return 0;
-            int start = EditorStartFloor.Get(scnEditor.instance, 0);
+            int start = EditorStartFloorFast != null
+                ? EditorStartFloorFast(scnEditor.instance)
+                : EditorStartFloor.Get(scnEditor.instance, 0);
             if (start <= 0 || start >= floors.Count) return 0;
             EnsurePrefix(floors);
             scrFloor f0 = floors[0];
@@ -68,7 +75,14 @@ namespace Quartz.Game.Stats
             if (t == null) return null;
             int x = GameApi.XScore(t);
             int lost = Math.Max(0, GameApi.MaxXScore(t) - x - 2 * RemainingHittable() - EditorSkippedXScore());
-            return x.ToString(System.Globalization.CultureInfo.InvariantCulture) + " (MAX-" + lost.ToString(System.Globalization.CultureInfo.InvariantCulture) + ")";
+            if (cachedXScoreText == null || x != cachedXScore || lost != cachedXScoreLost)
+            {
+                cachedXScore = x;
+                cachedXScoreLost = lost;
+                cachedXScoreText = x.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    + " (MAX-" + lost.ToString(System.Globalization.CultureInfo.InvariantCulture) + ")";
+            }
+            return cachedXScoreText;
         }
         internal static float MaxRatio() => MaxRatio(0);
         internal static float MaxRatio(int playerID)

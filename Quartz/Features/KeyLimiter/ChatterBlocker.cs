@@ -117,7 +117,7 @@ public static class ChatterBlocker {
                 if(ConsumeLateReportOfInjected(normalized, now)) continue;
                 if(KeyLimiter.ShouldBlockKey(key)) continue;
                 if(IsCrossSourceDuplicate(normalized, InputSource.Unity, now)) continue;
-                RecordKeyStats(controller, key);
+                RecordKeyStats(controller, value);
                 if(AcceptNormalKey(normalized, now, threshold, chatterActive)) count++;
             } else if(value is AsyncKeyCode asyncKey) {
                 KeyCode physical = KeyCodes.Normalize(
@@ -132,7 +132,7 @@ public static class ChatterBlocker {
                 if(ConsumeLateReportOfInjected(physical, now)) continue;
                 if(KeyLimiter.ShouldBlockAsyncKeyFromHook(asyncKey.key, asyncKey.label)) continue;
                 if(IsCrossSourceDuplicate(physical, InputSource.Async, now)) continue;
-                RecordKeyStats(controller, asyncKey);
+                RecordKeyStats(controller, value);
                 if(physical != KeyCode.None) {
                     if(AcceptNormalKey(physical, now, threshold, chatterActive)) count++;
                 } else if(AcceptAsyncKey(asyncKey.key, now, threshold, chatterActive)) {
