@@ -66,15 +66,23 @@ public static partial class KeyViewerOverlay {
         ApplyPseudoState(box.AfterLayer, pressed ? spec.ActiveAfter : spec.IdleAfter);
         if(box.FillGrad != null) {
             CssAnimGradient fg = pressed ? spec.ActiveFillGradient : spec.FillGradient;
-            box.FillGrad.enabled = fg != null;
-            if(box.FillGradMask != null) box.FillGradMask.showMaskGraphic = fg == null;
-            if(fg != null) ApplySurfaceGradient(box.FillGrad, fg, spec.W, spec.H);
+            bool on = fg != null;
+            if(box.FillGrad.enabled != on) box.FillGrad.enabled = on;
+            if(box.FillGradMask != null && box.FillGradMask.showMaskGraphic == on) box.FillGradMask.showMaskGraphic = !on;
+            if(fg != null && !ReferenceEquals(fg, box.LastFillGrad)) {
+                ApplySurfaceGradient(box.FillGrad, fg, spec.W, spec.H);
+                box.LastFillGrad = fg;
+            }
         }
         if(box.BorderGradMask != null) {
             CssAnimGradient border = pressed ? spec.ActiveBorderGradient : spec.BorderGradient;
-            box.BorderGradMask.SetActive(border != null);
-            if(box.Border != null) box.Border.enabled = border == null;
-            if(border != null) ApplySurfaceGradient(box.BorderGrad, border, spec.W, spec.H);
+            bool on = border != null;
+            if(box.BorderGradMask.activeSelf != on) box.BorderGradMask.SetActive(on);
+            if(box.Border != null && box.Border.enabled == on) box.Border.enabled = !on;
+            if(border != null && !ReferenceEquals(border, box.LastBorderGrad)) {
+                ApplySurfaceGradient(box.BorderGrad, border, spec.W, spec.H);
+                box.LastBorderGrad = border;
+            }
         }
         if(spec.TransitionSec > 0.01f) box.TransStart = KvClock.Now;
     }

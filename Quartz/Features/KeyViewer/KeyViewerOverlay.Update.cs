@@ -87,7 +87,7 @@ public static partial class KeyViewerOverlay {
             return 3f * inv * inv * p1 + 6f * inv * s * (p2 - p1) + 3f * s * s * (1f - p2);
         }
         private void Update() {
-            Js.KvJs.Tick(KvClock.Now);
+            if(Js.KvJs.Active) Js.KvJs.Tick(KvClock.Now);
             if(root == null) return;
             float now = KvClock.Now;
             bool inGame = GameStats.InGame;

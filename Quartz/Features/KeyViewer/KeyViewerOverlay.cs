@@ -115,6 +115,8 @@ public static partial class KeyViewerOverlay {
         public string GradValueText;
         public CssAnimGradient GradLabelApplied;
         public CssAnimGradient GradValueApplied;
+        public CssAnimGradient LastFillGrad;
+        public CssAnimGradient LastBorderGrad;
         public float TransStart = -1f;
         public TextMeshProUGUI Label;
         public TextMeshProUGUI Value;
@@ -275,6 +277,7 @@ public static partial class KeyViewerOverlay {
         public float[] Positions;
         public float Period;
         public float AngleDeg;
+        public Texture2D CachedTex;
     }
     internal sealed class CssLayerRt {
         public Color[] GradStops;

@@ -52,6 +52,7 @@ public static partial class KeyViewerOverlay {
         boxes.Clear();
         counterBounces.Clear();
         cssFx.Clear();
+        cachedGradOwners.Clear();
         cssGlowLayer = null;
         dragObj = null;
         dragRect = null;

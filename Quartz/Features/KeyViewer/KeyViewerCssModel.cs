@@ -115,21 +115,34 @@ public sealed class CssGraphStyle {
     public bool Any => Bg.Has || BorderWidth.HasValue || BorderColor.Has || Radius.HasValue || Color.Has;
 }
 internal sealed class CssBucket {
+    private static readonly Dictionary<string, string> EmptyDecls = new(StringComparer.OrdinalIgnoreCase);
     public readonly Dictionary<string, string> Global = new(StringComparer.OrdinalIgnoreCase);
-    public readonly List<(string[] classes, Dictionary<string, string> decls)> Classes = new();
+    public readonly List<(string[] classes, Dictionary<string, string> decls, int order)> Classes = new();
+    public bool IsEmpty => Global.Count == 0 && Classes.Count == 0;
+    public bool HasAnyFor(HashSet<string> keyClasses) =>
+        Global.Count > 0 || (Classes.Count > 0 && keyClasses.Count > 0);
     public void Add(string[]? classes, Dictionary<string, string> decls) {
         if(classes == null || classes.Length == 0) {
             KeyViewerStylesheet.Overlay(Global, decls);
         } else {
-            Classes.Add((classes, decls));
+            Classes.Add((classes, decls, Classes.Count));
+        }
+    }
+    public void Sort() {
+        if(Classes.Count > 1) {
+            Classes.Sort(static (a, b) => {
+                int cmp = a.classes.Length.CompareTo(b.classes.Length);
+                return cmp != 0 ? cmp : a.order.CompareTo(b.order);
+            });
         }
     }
     public Dictionary<string, string> Flatten(HashSet<string> keyClasses) {
+        if(!HasAnyFor(keyClasses)) return EmptyDecls;
+        if(Classes.Count == 0 || keyClasses.Count == 0) return Global;
         var merged = new Dictionary<string, string>(Global, StringComparer.OrdinalIgnoreCase);
-        if(Classes.Count > 0) {
-            foreach((string[] classes, Dictionary<string, string> decls) in Classes.OrderBy(c => c.classes.Length)) {
-                if(AllPresent(classes, keyClasses)) { KeyViewerStylesheet.Overlay(merged, decls); }
-            }
+        for(int i = 0; i < Classes.Count; i++) {
+            (string[] classes, Dictionary<string, string> decls, _) = Classes[i];
+            if(AllPresent(classes, keyClasses)) { KeyViewerStylesheet.Overlay(merged, decls); }
         }
         return merged;
     }

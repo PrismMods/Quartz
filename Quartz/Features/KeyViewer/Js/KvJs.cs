@@ -5,29 +5,85 @@ namespace Quartz.Features.KeyViewer.Js;
 // Viewer keeps working; a failed runtime type stays failed for the session, so nothing retries it.
 internal static class KvJs {
     private static string failure;
-    internal static string Status => failure ?? Call(static () => KvJsRuntime.Status) ?? "";
-    internal static void Reload(KeyViewerSettings settings) => Run(static s => KvJsRuntime.Reload(s), settings);
-    internal static void Attach(RectTransform parent) => Run(static p => KvJsRuntime.Attach(p), parent);
-    internal static void Detach() => Run(static _ => KvJsRuntime.Detach(), 0);
-    internal static void Tick(float time) => Run(static t => KvJsRuntime.Tick(t), time);
-    internal static void OnKeyEvent(KeyCode key, bool down) => Run(static e => KvJsRuntime.OnKeyEvent(e.key, e.down), (key, down));
-    internal static void ClearPlugins(KeyViewerSettings settings) => Run(static s => KvJsRuntime.ClearPlugins(s), settings);
+    private static volatile bool active;
+    private static RectTransform attachedParent;
+    internal static bool Active => active;
+    internal static string Status => failure
+        ?? (KvJsAssemblies.Loaded ? Call(static () => KvJsRuntime.Status) ?? "" : "0 plugin(s), 0 panel(s)");
+    internal static void Reload(KeyViewerSettings settings) {
+        bool want = HasActivePlugins(settings);
+        if(!want) {
+            active = false;
+            if(!KvJsAssemblies.Loaded) return;
+            Run(static s => KvJsRuntime.Reload(s), settings);
+            return;
+        }
+        bool wasActive = active;
+        Run(static s => KvJsRuntime.Reload(s), settings);
+        active = failure == null && KvJsAssemblies.Loaded;
+        if(active && !wasActive && attachedParent != null)
+            Run(static p => KvJsRuntime.Attach(p), attachedParent);
+    }
+    internal static void Attach(RectTransform parent) {
+        attachedParent = parent;
+        if(!active) return;
+        Run(static p => KvJsRuntime.Attach(p), parent);
+    }
+    internal static void Detach() {
+        attachedParent = null;
+        if(!active) return;
+        Run(static _ => KvJsRuntime.Detach(), 0);
+    }
+    internal static void Tick(float time) {
+        if(!active) return;
+        Run(static t => KvJsRuntime.Tick(t), time);
+    }
+    internal static void OnKeyEvent(KeyCode key, bool down) {
+        if(!active) return;
+        Run(static e => KvJsRuntime.OnKeyEvent(e.key, e.down), (key, down));
+    }
+    internal static void ClearPlugins(KeyViewerSettings settings) {
+        active = false;
+        if(!KvJsAssemblies.Loaded) {
+            settings?.JsPlugins.Clear();
+            return;
+        }
+        Run(static s => KvJsRuntime.ClearPlugins(s), settings);
+    }
     // Shutdown runs even after a failure: the runtime type may have initialised fine and failed later.
     internal static void Shutdown() {
+        active = false;
+        attachedParent = null;
         if(!KvJsAssemblies.Loaded) return;
         try { KvJsRuntime.Shutdown(); } catch(Exception e) when(IsLoadFailure(e)) { Diag.Ignore(e); }
     }
     internal static bool ImportPlugin(KeyViewerSettings settings, out string error) {
+        bool wasActive = active;
         string message = null;
         bool ok = Call(() => KvJsRuntime.ImportPlugin(settings, out message));
+        active = failure == null && KvJsAssemblies.Loaded && HasActivePlugins(settings);
+        if(active && !wasActive && attachedParent != null)
+            Run(static p => KvJsRuntime.Attach(p), attachedParent);
         error = failure ?? message;
         return ok;
     }
     internal static int ReloadFiles(KeyViewerSettings settings, out string error) {
+        bool wasActive = active;
         string message = null;
         int count = Call(() => KvJsRuntime.ReloadFiles(settings, out message));
+        active = failure == null && KvJsAssemblies.Loaded && HasActivePlugins(settings);
+        if(active && !wasActive && attachedParent != null)
+            Run(static p => KvJsRuntime.Attach(p), attachedParent);
         error = failure ?? message;
         return count;
+    }
+    private static bool HasActivePlugins(KeyViewerSettings settings) {
+        if(settings is not { JsPluginsEnabled: true } || settings.JsPlugins == null) return false;
+        for(int i = 0; i < settings.JsPlugins.Count; i++) {
+            KvJsPluginRecord plugin = settings.JsPlugins[i];
+            if(plugin is { Enabled: true } && !string.IsNullOrWhiteSpace(plugin.Content)) return true;
+        }
+        return false;
     }
     private static void Run<T>(Action<T> action, T arg) {
         if(!Ready()) return;
@@ -46,6 +102,7 @@ internal static class KvJs {
     }
     private static bool IsLoadFailure(Exception e) => Quartz.Plugins.AssemblyIdentity.IsLoadFailure(e);
     private static void Fail(Exception e) {
+        active = false;
         failure = MainCore.Tr.Get("KEYVIEWER_JS_UNAVAILABLE", "JavaScript plugins are unavailable: the engine could not be loaded.");
         MainCore.Log.Wrn("[KeyViewerJS] the JavaScript engine failed to load; plugins are off for this session, the Key Viewer keeps running: " + e);
     }

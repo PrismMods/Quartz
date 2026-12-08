@@ -7,6 +7,7 @@ using System.Text;
 using Quartz.Core;
 namespace Quartz.Features.KeyViewer;
 public sealed partial class KeyViewerStylesheet {
+    private static readonly char[] RgbSep = [',', '/'];
     public static bool TryParseColor(string v, out CssColor color) {
         color = CssColor.Unset;
         string s = v.Trim();
@@ -23,7 +24,7 @@ public sealed partial class KeyViewerStylesheet {
             int lp = s.IndexOf('(');
             int rp = lp >= 0 ? s.IndexOf(')', lp) : -1;
             if(lp < 0 || rp < 0) { return false; }
-            string[] parts = s.Substring(lp + 1, rp - lp - 1).Split(new[] { ',', '/' }, StringSplitOptions.RemoveEmptyEntries);
+            string[] parts = s.Substring(lp + 1, rp - lp - 1).Split(RgbSep, StringSplitOptions.RemoveEmptyEntries);
             if(parts.Length < 3) { return false; }
             color = new CssColor(Comp(parts[0], 255f), Comp(parts[1], 255f), Comp(parts[2], 255f),
                 parts.Length >= 4 ? Alpha(parts[3]) : 1f);
@@ -33,7 +34,7 @@ public sealed partial class KeyViewerStylesheet {
             int lp = s.IndexOf('(');
             int rp = lp >= 0 ? s.IndexOf(')', lp) : -1;
             if(lp < 0 || rp < 0) { return false; }
-            string[] parts = s.Substring(lp + 1, rp - lp - 1).Split(new[] { ',', '/' }, StringSplitOptions.RemoveEmptyEntries);
+            string[] parts = s.Substring(lp + 1, rp - lp - 1).Split(RgbSep, StringSplitOptions.RemoveEmptyEntries);
             if(parts.Length < 3) { return false; }
             float h = float.TryParse(parts[0].Trim().Replace("deg", ""), NumberStyles.Float, CultureInfo.InvariantCulture, out float hv) ? hv : 0f;
             float sl = Pct(parts[1]);
@@ -43,26 +44,26 @@ public sealed partial class KeyViewerStylesheet {
             color = new CssColor(r, g, b, a);
             return true;
         }
-        string h2 = s.TrimStart('#');
-        try {
-            switch(h2.Length) {
-                case 3:
-                case 4:
-                    color = new CssColor(Hex(h2[0]) / 15f, Hex(h2[1]) / 15f, Hex(h2[2]) / 15f,
-                        h2.Length == 4 ? Hex(h2[3]) / 15f : 1f);
-                    return true;
-                case 6:
-                case 8:
-                    color = new CssColor(
-                        Convert.ToInt32(h2.Substring(0, 2), 16) / 255f,
-                        Convert.ToInt32(h2.Substring(2, 2), 16) / 255f,
-                        Convert.ToInt32(h2.Substring(4, 2), 16) / 255f,
-                        h2.Length == 8 ? Convert.ToInt32(h2.Substring(6, 2), 16) / 255f : 1f);
-                    return true;
-            }
-        } catch(Exception e) {
-            Diag.Ignore(e);
-            return false;
+        int start = 0;
+        while(start < s.Length && s[start] == '#') start++;
+        int len = s.Length - start;
+        if(len is 3 or 4) {
+            if(!TryHexNibble(s[start], out int r)
+                || !TryHexNibble(s[start + 1], out int g)
+                || !TryHexNibble(s[start + 2], out int b)) { return false; }
+            int a = 15;
+            if(len == 4 && !TryHexNibble(s[start + 3], out a)) { return false; }
+            color = new CssColor(r / 15f, g / 15f, b / 15f, a / 15f);
+            return true;
+        }
+        if(len is 6 or 8) {
+            if(!TryHexByte(s, start, out int r)
+                || !TryHexByte(s, start + 2, out int g)
+                || !TryHexByte(s, start + 4, out int b)) { return false; }
+            int a = 255;
+            if(len == 8 && !TryHexByte(s, start + 6, out a)) { return false; }
+            color = new CssColor(r / 255f, g / 255f, b / 255f, a / 255f);
+            return true;
         }
         return false;
     }
@@ -86,7 +87,22 @@ public sealed partial class KeyViewerStylesheet {
         if(t < 2f / 3f) { return p + (q - p) * (2f / 3f - t) * 6f; }
         return p;
     }
-    private static int Hex(char c) => Convert.ToInt32(c.ToString(), 16);
+    private static bool TryHexNibble(char c, out int nibble) {
+        uint d = (uint)(c - '0');
+        if(d <= 9u) { nibble = (int)d; return true; }
+        uint l = (uint)((c | 0x20) - 'a');
+        if(l <= 5u) { nibble = (int)l + 10; return true; }
+        nibble = 0;
+        return false;
+    }
+    private static bool TryHexByte(string s, int index, out int value) {
+        if(TryHexNibble(s[index], out int hi) && TryHexNibble(s[index + 1], out int lo)) {
+            value = (hi << 4) | lo;
+            return true;
+        }
+        value = 0;
+        return false;
+    }
     internal static float Comp(string s, float scale) {
         string t = s.Trim();
         if(t.EndsWith("%", StringComparison.Ordinal)) {

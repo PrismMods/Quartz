@@ -16,6 +16,7 @@ public static partial class KeyViewerOverlay {
     private static Sprite glowSprite;
     private static RectTransform cssGlowLayer;
     private static readonly Dictionary<string, Texture2D> gradTex = [];
+    private static readonly List<CssAnimGradient> cachedGradOwners = [];
     private static readonly Dictionary<string, TMP_FontAsset> cssFonts = new(StringComparer.OrdinalIgnoreCase);
     private static readonly HashSet<string> cssFontPending = new(StringComparer.OrdinalIgnoreCase);
     private static volatile bool cssDownloadArrived;
@@ -41,8 +42,9 @@ public static partial class KeyViewerOverlay {
                     continue;
                 }
                 InlineStyleSnapshot inline = new(spec);
-                ApplyKeyStyle(spec, sheet.ResolveKey(spec.ClassName));
-                ApplyCounterStyle(spec, sheet.ResolveCounter(spec.ClassName));
+                sheet.ResolveKeyAndCounter(spec.ClassName, out CssKeyStyleSet keyStyle, out CssCounterStyleSet counterStyle);
+                ApplyKeyStyle(spec, keyStyle);
+                ApplyCounterStyle(spec, counterStyle);
                 if(spec.KeyInlineStyles) inline.Restore(spec);
             }
         } catch(Exception ex) {
@@ -82,27 +84,34 @@ public static partial class KeyViewerOverlay {
     internal static Color SampleDmGradient(CssAnimGradient gradient, float p) =>
         SampleGradient(gradient, p);
     private static Texture2D GradientTexture(CssAnimGradient gradient, float blur) {
+        if(blur == 0f && gradient.CachedTex != null) return gradient.CachedTex;
         string key = GradKey(gradient, blur);
-        if(gradTex.TryGetValue(key, out Texture2D cached) && cached != null) return cached;
-        const int w = 256, h = 8;
+        if(gradTex.TryGetValue(key, out Texture2D cached) && cached != null) {
+            if(blur == 0f) CacheGradientOwner(gradient, cached);
+            return cached;
+        }
+        const int w = 256, h = 1;
         Color[] row = new Color[w];
         for(int x = 0; x < w; x++) row[x] = SampleGradient(gradient, (float)x / (w - 1));
         if(blur > 0.5f) row = BoxBlur(row, Mathf.Clamp(Mathf.RoundToInt(blur * 2f), 1, 32));
-        Color[] px = new Color[w * h];
-        for(int y = 0; y < h; y++) Array.Copy(row, 0, px, y * w, w);
         Texture2D tex = new(w, h, TextureFormat.RGBA32, false) {
             wrapMode = gradient.Period > 0.01f ? TextureWrapMode.Repeat : TextureWrapMode.Clamp,
             filterMode = FilterMode.Bilinear,
         };
-        tex.SetPixels(px);
+        tex.SetPixels(row);
         tex.Apply(false, false);
         gradTex[key] = tex;
+        if(blur == 0f) CacheGradientOwner(gradient, tex);
         return tex;
+    }
+    private static void CacheGradientOwner(CssAnimGradient gradient, Texture2D tex) {
+        if(gradient.CachedTex == null) cachedGradOwners.Add(gradient);
+        gradient.CachedTex = tex;
     }
     private static Texture2D GradientTexture(Color[] stops, float blur) {
         string key = GradKey(stops, blur);
         if(gradTex.TryGetValue(key, out Texture2D cached) && cached != null) return cached;
-        const int w = 256, h = 8;
+        const int w = 256, h = 1;
         Color[] row = new Color[w];
         int n = stops.Length;
         for(int x = 0; x < w; x++) {
@@ -112,13 +121,11 @@ public static partial class KeyViewerOverlay {
             row[x] = Color.Lerp(stops[idx], stops[next], p - Mathf.Floor(p));
         }
         if(blur > 0.5f) row = BoxBlur(row, Mathf.Clamp(Mathf.RoundToInt(blur * 2f), 1, 32));
-        Color[] px = new Color[w * h];
-        for(int y = 0; y < h; y++) Array.Copy(row, 0, px, y * w, w);
         Texture2D tex = new(w, h, TextureFormat.RGBA32, false) {
             wrapMode = TextureWrapMode.Repeat,
             filterMode = FilterMode.Bilinear,
         };
-        tex.SetPixels(px);
+        tex.SetPixels(row);
         tex.Apply(false, false);
         gradTex[key] = tex;
         return tex;
@@ -180,6 +187,8 @@ public static partial class KeyViewerOverlay {
         return t * t * (3f - 2f * t);
     }
     private static void DisposeCssRenderCaches() {
+        for(int i = 0; i < cachedGradOwners.Count; i++) cachedGradOwners[i].CachedTex = null;
+        cachedGradOwners.Clear();
         foreach(Texture2D tex in gradTex.Values)
             if(tex != null) UnityEngine.Object.Destroy(tex);
         gradTex.Clear();

@@ -145,22 +145,37 @@ internal sealed class RainGraphic : MaskableGraphic {
     private static void EmitSpan(VertexHelper vh, RawRain raw, float dNear, float dFar,
         float xMin, float xMax, float yMin, float yMax, float yOrigin, float height,
         Color tint, bool tinted) {
-        Color cMin = BodyColor(raw, dNear, dFar, (xMin + xMax) * 0.5f, yMin, yOrigin, height, tint, tinted);
-        Color cMax = BodyColor(raw, dNear, dFar, (xMin + xMax) * 0.5f, yMax, yOrigin, height, tint, tinted);
         if(raw.BodyGradient != null && !tinted) {
-            int slices = Mathf.Clamp(raw.BodyGradient.Stops.Length * 2, 4, 16);
+            KeyViewerOverlay.CssAnimGradient gradient = raw.BodyGradient;
+            int slices = Mathf.Clamp(gradient.Stops.Length * 2, 4, 16);
+            float angle = gradient.AngleDeg * Mathf.Deg2Rad;
+            float sin = Mathf.Sin(angle);
+            float cos = Mathf.Cos(angle);
+            float invTrackH = 1f / Mathf.Max(raw.TrackHeight, 0.0001f);
+            float invLine = 1f / Mathf.Max(Mathf.Abs(raw.Width * sin) + Mathf.Abs(raw.TrackHeight * cos), 0.0001f);
+            float localXMin = xMin - raw.AnchorX;
+            float localXMax = xMax - raw.AnchorX;
+            float invSlices = 1f / slices;
             float previousY = yMin;
+            float d0 = DistanceForY(raw, dNear, dFar, previousY, yOrigin, height);
+            float a0 = FadeAtD(raw, d0);
+            Color prevL = GradientAtPrecomp(gradient, localXMin, d0, a0, raw.TrackHeight, invTrackH, sin, cos, invLine);
+            Color prevR = GradientAtPrecomp(gradient, localXMax, d0, a0, raw.TrackHeight, invTrackH, sin, cos, invLine);
             for(int i = 1; i <= slices; i++) {
-                float nextY = Mathf.Lerp(yMin, yMax, (float)i / slices);
-                Color bl = BodyColor(raw, dNear, dFar, xMin, previousY, yOrigin, height, tint, false);
-                Color br = BodyColor(raw, dNear, dFar, xMax, previousY, yOrigin, height, tint, false);
-                Color tr = BodyColor(raw, dNear, dFar, xMax, nextY, yOrigin, height, tint, false);
-                Color tl = BodyColor(raw, dNear, dFar, xMin, nextY, yOrigin, height, tint, false);
-                AddQuad4(vh, xMin, previousY, xMax, nextY, bl, br, tr, tl);
+                float nextY = Mathf.Lerp(yMin, yMax, i * invSlices);
+                float d1 = DistanceForY(raw, dNear, dFar, nextY, yOrigin, height);
+                float a1 = FadeAtD(raw, d1);
+                Color nextL = GradientAtPrecomp(gradient, localXMin, d1, a1, raw.TrackHeight, invTrackH, sin, cos, invLine);
+                Color nextR = GradientAtPrecomp(gradient, localXMax, d1, a1, raw.TrackHeight, invTrackH, sin, cos, invLine);
+                AddQuad4(vh, xMin, previousY, xMax, nextY, prevL, prevR, nextR, nextL);
                 previousY = nextY;
+                prevL = nextL;
+                prevR = nextR;
             }
             return;
         }
+        Color cMin = BodyColor(raw, dNear, dFar, (xMin + xMax) * 0.5f, yMin, yOrigin, height, tint, tinted);
+        Color cMax = BodyColor(raw, dNear, dFar, (xMin + xMax) * 0.5f, yMax, yOrigin, height, tint, tinted);
         if(raw.FadePx > 0.5f && raw.TrackHeight > 0.5f) {
             float fadeStartD = raw.TrackHeight - raw.FadePx;
             float span = dFar - dNear;
@@ -290,13 +305,18 @@ internal sealed class RainGraphic : MaskableGraphic {
             : 1f;
     private static Color GradientAt(RawRain raw, KeyViewerOverlay.CssAnimGradient gradient,
         float worldX, float d, float alpha) {
-        float localX = worldX - raw.AnchorX;
         float angle = gradient.AngleDeg * Mathf.Deg2Rad;
         float sin = Mathf.Sin(angle);
         float cos = Mathf.Cos(angle);
-        float py = (0.5f - d / Mathf.Max(raw.TrackHeight, 0.0001f)) * raw.TrackHeight;
-        float line = Mathf.Max(Mathf.Abs(raw.Width * sin) + Mathf.Abs(raw.TrackHeight * cos), 0.0001f);
-        float t = Mathf.Clamp01(0.5f + (localX * sin - py * cos) / line);
+        float invTrackH = 1f / Mathf.Max(raw.TrackHeight, 0.0001f);
+        float invLine = 1f / Mathf.Max(Mathf.Abs(raw.Width * sin) + Mathf.Abs(raw.TrackHeight * cos), 0.0001f);
+        return GradientAtPrecomp(gradient, worldX - raw.AnchorX, d, alpha, raw.TrackHeight, invTrackH, sin, cos, invLine);
+    }
+    private static Color GradientAtPrecomp(KeyViewerOverlay.CssAnimGradient gradient,
+        float localX, float d, float alpha, float trackHeight, float invTrackH,
+        float sin, float cos, float invLine) {
+        float py = (0.5f - d * invTrackH) * trackHeight;
+        float t = Mathf.Clamp01(0.5f + (localX * sin - py * cos) * invLine);
         Color color = KeyViewerOverlay.SampleDmGradient(gradient, t);
         color.a *= alpha;
         return color;

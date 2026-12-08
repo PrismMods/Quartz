@@ -20,9 +20,10 @@ internal static class KvJsAssemblies {
             Assembly self = typeof(KvJsAssemblies).Assembly;
             Dictionary<string, AssemblyName> wanted = new(StringComparer.Ordinal);
             Expect(self, wanted);
+            SnapshotLoaded(out List<Assembly> loadedAssemblies, out List<AssemblyName> loadedNames);
             foreach(string name in Names) {
                 wanted.TryGetValue(name, out AssemblyName want);
-                Assembly chosen = FindLoaded(name, want, out Assembly other);
+                Assembly chosen = FindLoaded(loadedAssemblies, loadedNames, name, want, out Assembly other);
                 if(chosen == null) {
                     chosen = LoadEmbedded(self, name);
                     if(chosen == null) {
@@ -46,15 +47,18 @@ internal static class KvJsAssemblies {
     }
     private static void Expect(Assembly assembly, Dictionary<string, AssemblyName> wanted) =>
         AssemblyIdentity.Expect(assembly.GetReferencedAssemblies(), Names, wanted);
-    private static Assembly FindLoaded(string name, AssemblyName want, out Assembly other) {
-        List<Assembly> assemblies = [];
-        List<AssemblyName> names = [];
+    private static void SnapshotLoaded(out List<Assembly> assemblies, out List<AssemblyName> names) {
+        assemblies = [];
+        names = [];
         foreach(Assembly assembly in AppDomain.CurrentDomain.GetAssemblies()) {
             try {
                 names.Add(assembly.GetName());
                 assemblies.Add(assembly);
             } catch(Exception e) { Diag.Ignore(e); }
         }
+    }
+    private static Assembly FindLoaded(List<Assembly> assemblies, List<AssemblyName> names,
+        string name, AssemblyName want, out Assembly other) {
         int pick = AssemblyIdentity.Pick(names, name, want, out int passed);
         other = passed >= 0 ? assemblies[passed] : null;
         return pick >= 0 ? assemblies[pick] : null;

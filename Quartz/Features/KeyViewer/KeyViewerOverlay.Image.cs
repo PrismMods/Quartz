@@ -87,15 +87,28 @@ public static partial class KeyViewerOverlay {
         byte[] bytes, SixLabors.ImageSharp.Formats.IImageFormat format
     ) {
         try {
-            using SixLabors.ImageSharp.Image image = KvImageSafety.LoadFirstFrame(bytes, format);
-            using MemoryStream png = new();
-            image.Save(png, new SixLabors.ImageSharp.Formats.Png.PngEncoder());
-            var tex = new Texture2D(2, 2, TextureFormat.RGBA32, false) {
+            using SixLabors.ImageSharp.Image<SixLabors.ImageSharp.PixelFormats.Rgba32> image =
+                KvImageSafety.LoadFirstFrameRgba32(bytes, format);
+            int w = image.Width;
+            int h = image.Height;
+            Color32[] pixels = new Color32[w * h];
+            image.ProcessPixelRows(accessor => {
+                for(int y = 0; y < h; y++) {
+                    ReadOnlySpan<SixLabors.ImageSharp.PixelFormats.Rgba32> row = accessor.GetRowSpan(y);
+                    int dstRow = (h - 1 - y) * w;
+                    for(int x = 0; x < w; x++) {
+                        SixLabors.ImageSharp.PixelFormats.Rgba32 px = row[x];
+                        pixels[dstRow + x] = new Color32(px.R, px.G, px.B, px.A);
+                    }
+                }
+            });
+            var tex = new Texture2D(w, h, TextureFormat.RGBA32, false, false) {
                 wrapMode = TextureWrapMode.Clamp,
                 filterMode = FilterMode.Bilinear,
             };
-            if(tex.LoadImage(png.ToArray())) return tex;
-            UnityEngine.Object.Destroy(tex);
+            tex.SetPixels32(pixels);
+            tex.Apply(false, false);
+            return tex;
         } catch(Exception ex) {
             MainCore.Log.Msg("[KeyViewer] Extended image decode failed: " + ex.Message);
         }
