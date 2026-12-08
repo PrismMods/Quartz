@@ -41,21 +41,32 @@ internal static partial class KvStore {
         nameof(KeyViewerSettings.DmCssText),
         nameof(KeyViewerSettings.DmCssPath),
     ];
-    internal static string BuildExportJson(KvExportFormat format) {
+    internal static string BuildExportJson(KvExportFormat format) => BuildExportJson(format, out _);
+    internal static string BuildExportJson(KvExportFormat format, out List<string> dmNoteGaps) {
         JObject root = ExportRoot();
         foreach(string note in KvExportEmbedding.EmbedLocalImages(root)) Msg(note);
+        dmNoteGaps = format == KvExportFormat.DmNote ? SafeDetectDmNoteGaps(root) : null;
         KvExportShaping.Shape(root, format);
         if(format == KvExportFormat.Quartz) AttachSettings(root);
         return root.ToString(Formatting.Indented);
     }
     private static JObject ExportRoot() {
-        JObject root = JObject.Parse(Current.ToJson(true));
-        KvExportShaping.KeepOnlyTab(root, Current.SelectedTab, Current.SelectedFootTab);
+        JObject root;
+        string selectedTab;
+        string selectedFootTab;
+        lock(sync) {
+            KvDocument doc = Current;
+            root = doc.CloneRoot();
+            selectedTab = doc.SelectedTab;
+            selectedFootTab = doc.SelectedFootTab;
+        }
+        KvExportShaping.KeepOnlyTab(root, selectedTab, selectedFootTab);
         return root;
     }
-    internal static List<string> DmNoteGaps() {
+    internal static List<string> DmNoteGaps() => SafeDetectDmNoteGaps(ExportRoot());
+    private static List<string> SafeDetectDmNoteGaps(JObject root) {
         try {
-            return KvExportShaping.DetectDmNoteGaps(ExportRoot());
+            return KvExportShaping.DetectDmNoteGaps(root);
         } catch(Exception e) {
             Msg("DM Note compatibility scan failed: " + e.Message);
             return [];

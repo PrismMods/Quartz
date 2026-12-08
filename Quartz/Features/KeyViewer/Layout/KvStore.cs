@@ -249,13 +249,11 @@ internal static partial class KvStore {
             return false;
         }
         try {
-            AtomicFile.WriteAllText(path, BuildExportJson(format));
+            AtomicFile.WriteAllText(path, BuildExportJson(format, out List<string> gaps));
             Msg("Exported tab '" + Current.TabName(Current.SelectedTab) + "' to " + path
                 + " as " + (format == KvExportFormat.Quartz ? ".qkv" : "DM Note .json"));
-            if(format == KvExportFormat.DmNote) {
-                List<string> gaps = DmNoteGaps();
-                if(gaps.Count > 0) Msg("Not carried into the DM Note export: " + string.Join(", ", gaps));
-            }
+            if(gaps is { Count: > 0 })
+                Msg("Not carried into the DM Note export: " + string.Join(", ", gaps));
             return true;
         } catch(Exception e) {
             error = "Export failed: " + e.Message;

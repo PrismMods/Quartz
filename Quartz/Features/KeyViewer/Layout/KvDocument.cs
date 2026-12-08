@@ -394,6 +394,10 @@ internal sealed partial class KvDocument {
             : el.Raw;
         return parent;
     }
+    internal JObject CloneRoot() {
+        Flush();
+        return (JObject)Root.DeepClone();
+    }
     internal string ToJson(bool pretty = false) {
         Flush();
         return Root.ToString(pretty ? Formatting.Indented : Formatting.None);

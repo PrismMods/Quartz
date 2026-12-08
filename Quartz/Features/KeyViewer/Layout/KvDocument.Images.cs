@@ -44,6 +44,9 @@ internal readonly struct KvEmbeddedImageWarning {
     }
 }
 internal sealed partial class KvDocument {
+    private JArray embeddedImageSource;
+    private int embeddedImageCount = -1;
+    private Dictionary<string, JObject> embeddedImageIndex;
     internal bool TryEmbeddedImage(string reference, out string dataBase64, out string extension) {
         return TryEmbeddedImage(reference, out dataBase64, out extension, out _);
     }
@@ -54,18 +57,33 @@ internal sealed partial class KvDocument {
         contentScope = null;
         if(!TryImageId(reference, out string id) || Root["embeddedLocalImages"] is not JArray images)
             return false;
-        foreach(JToken token in images) {
-            if(token is not JObject image
-                || !string.Equals(image["imageId"]?.ToString(), id, StringComparison.Ordinal)) continue;
-            JToken dataToken = image["dataBase64"];
-            string data = dataToken?.ToString();
-            if(string.IsNullOrWhiteSpace(data)) return false;
-            dataBase64 = data;
-            extension = image["extension"]?.ToString();
-            contentScope = dataToken;
-            return true;
+        Dictionary<string, JObject> index = EmbeddedImageIndex(images);
+        if(!index.TryGetValue(id, out JObject image)) return false;
+        if(image.Parent != images || !string.Equals(image["imageId"]?.ToString(), id, StringComparison.Ordinal)) {
+            embeddedImageSource = null;
+            index = EmbeddedImageIndex(images);
+            if(!index.TryGetValue(id, out image)) return false;
         }
-        return false;
+        JToken dataToken = image["dataBase64"];
+        string data = dataToken?.ToString();
+        if(string.IsNullOrWhiteSpace(data)) return false;
+        dataBase64 = data;
+        extension = image["extension"]?.ToString();
+        contentScope = dataToken;
+        return true;
+    }
+    private Dictionary<string, JObject> EmbeddedImageIndex(JArray images) {
+        if(ReferenceEquals(embeddedImageSource, images) && embeddedImageCount == images.Count && embeddedImageIndex != null)
+            return embeddedImageIndex;
+        Dictionary<string, JObject> index = new(images.Count, StringComparer.Ordinal);
+        foreach(JToken token in images) {
+            if(token is JObject image && image["imageId"]?.ToString() is { Length: > 0 } id)
+                index.TryAdd(id, image);
+        }
+        embeddedImageSource = images;
+        embeddedImageCount = images.Count;
+        embeddedImageIndex = index;
+        return index;
     }
     private static HashSet<string> ReferencedEmbeddedImages(KvDocument document, IEnumerable<string> sourceTabs) {
         HashSet<string> result = new(StringComparer.Ordinal);
@@ -116,10 +134,7 @@ internal sealed partial class KvDocument {
             }
             string destinationId = sourceId;
             if(existing.TryGetValue(sourceId, out JObject sameId)) {
-                if(string.Equals(
-                    sameId.ToString(Formatting.None), sourceImage.ToString(Formatting.None),
-                    StringComparison.Ordinal
-                )) {
+                if(TokensEqual(sameId, sourceImage)) {
                     remap[sourceId] = sourceId;
                     rejections.Remove(sourceId);
                     continue;
@@ -136,6 +151,7 @@ internal sealed partial class KvDocument {
             }
             if(destination == null) Root["embeddedLocalImages"] = destination = [];
             destination.Add(copy);
+            embeddedImageSource = null;
             existing[destinationId] = copy;
             usedBytes += copyBytes;
             remap[sourceId] = destinationId;
@@ -163,9 +179,86 @@ internal sealed partial class KvDocument {
             else position.Remove(field);
         }
     }
+    private static bool TokensEqual(JToken a, JToken b) {
+        if(ReferenceEquals(a, b)) return true;
+        if(a == null || b == null || a.Type != b.Type) return false;
+        switch(a) {
+            case JObject oa: {
+                JObject ob = (JObject)b;
+                if(oa.Count != ob.Count) return false;
+                using IEnumerator<JProperty> ea = oa.Properties().GetEnumerator();
+                using IEnumerator<JProperty> eb = ob.Properties().GetEnumerator();
+                while(ea.MoveNext() && eb.MoveNext()) {
+                    if(!string.Equals(ea.Current.Name, eb.Current.Name, StringComparison.Ordinal)
+                        || !TokensEqual(ea.Current.Value, eb.Current.Value)) return false;
+                }
+                return true;
+            }
+            case JArray aa: {
+                JArray ab = (JArray)b;
+                if(aa.Count != ab.Count) return false;
+                for(int i = 0; i < aa.Count; i++)
+                    if(!TokensEqual(aa[i], ab[i])) return false;
+                return true;
+            }
+            case JValue va:
+                return Equals(va.Value, ((JValue)b).Value);
+            default:
+                return string.Equals(a.ToString(Formatting.None), b.ToString(Formatting.None), StringComparison.Ordinal);
+        }
+    }
     internal static long StoredTokenBytes(JToken token) {
-        try { return System.Text.Encoding.UTF8.GetByteCount(token.ToString(Formatting.None)); }
+        try { return CountTokenUtf8Bytes(token); }
         catch(Exception e) { Diag.Ignore(e); return long.MaxValue; }
+    }
+    private static long CountTokenUtf8Bytes(JToken token) {
+        if(token == null || token.Type == JTokenType.Null) return 4;
+        switch(token) {
+            case JObject obj: {
+                long total = 2;
+                bool first = true;
+                foreach(JProperty prop in obj.Properties()) {
+                    if(!first) total = SaturatingAdd(total, 1);
+                    first = false;
+                    total = SaturatingAdd(total, CountJsonStringUtf8Bytes(prop.Name));
+                    total = SaturatingAdd(total, 1);
+                    total = SaturatingAdd(total, CountTokenUtf8Bytes(prop.Value));
+                }
+                return total;
+            }
+            case JArray arr: {
+                long total = 2;
+                for(int i = 0; i < arr.Count; i++) {
+                    if(i > 0) total = SaturatingAdd(total, 1);
+                    total = SaturatingAdd(total, CountTokenUtf8Bytes(arr[i]));
+                }
+                return total;
+            }
+            case JValue val when val.Type == JTokenType.String:
+                return CountJsonStringUtf8Bytes((string)val);
+            case JValue val when val.Type == JTokenType.Boolean:
+                return (bool)val ? 4 : 5;
+            default:
+                return System.Text.Encoding.UTF8.GetByteCount(token.ToString(Formatting.None));
+        }
+    }
+    private static long CountJsonStringUtf8Bytes(string value) {
+        if(value == null) return 4;
+        long total = 2;
+        for(int i = 0; i < value.Length; i++) {
+            char c = value[i];
+            if(c is '"' or '\\' or '\b' or '\f' or '\n' or '\r' or '\t') total += 2;
+            else if(c < 0x20) total += 6;
+            else if(c <= 0x7F) total += 1;
+            else if(c <= 0x7FF) total += 2;
+            else if(char.IsHighSurrogate(c) && i + 1 < value.Length && char.IsLowSurrogate(value[i + 1])) {
+                total += 4;
+                i++;
+            } else {
+                total += 3;
+            }
+        }
+        return total;
     }
     internal static long SaturatingAdd(long left, long right) =>
         right >= long.MaxValue - left ? long.MaxValue : left + right;
