@@ -23,6 +23,10 @@ public static class FeatureService {
     private static readonly string[] KeyViewerIds = ["overlay", "keyviewer"];
     private static List<Handle> all;
     private static List<Handle> features;
+    private static List<Type> allPatchClasses;
+    private static List<Type> unownedPatchClasses;
+    private static Dictionary<FeatureAttribute, List<Type>> patchesByFeature;
+    private static (string Exact, string Prefix)[][] ownerPrefixes;
     private static List<Handle> All => all ??= Scan();
     public static IReadOnlyList<Handle> Features => features ??= All.FindAll(h => !Info.KeyViewerOnly || Array.IndexOf(KeyViewerIds, h.Id) >= 0);
     private static FeatureState state;
@@ -40,9 +44,12 @@ public static class FeatureService {
     }
     private static List<Handle> Scan() {
         List<Handle> found = [];
+        List<Type> patchTypes = [];
         foreach(Type type in AccessTools.GetTypesFromAssembly(MainCore.Asm)) {
+            if(Core.Service.HarmonyService.IsPatchClass(type)) patchTypes.Add(type);
+            if(!typeof(QuartzFeature).IsAssignableFrom(type)) continue;
             FeatureAttribute info = type.GetCustomAttribute<FeatureAttribute>(false);
-            if(info == null || !typeof(QuartzFeature).IsAssignableFrom(type)) continue;
+            if(info == null) continue;
             info.Patches ??= [type.Namespace];
             found.Add(new Handle { Info = info, Entry = type });
         }
@@ -68,22 +75,68 @@ public static class FeatureService {
                 ordered.Add(handle);
             }
         }
+        var prefixes = new (string Exact, string Prefix)[ordered.Count][];
+        var byFeature = new Dictionary<FeatureAttribute, List<Type>>(ordered.Count);
+        var perHandleLists = new List<Type>[ordered.Count];
+        for(int i = 0; i < ordered.Count; i++) {
+            prefixes[i] = BuildPrefixes(ordered[i].Info.Patches);
+            List<Type> list = [];
+            perHandleLists[i] = list;
+            byFeature[ordered[i].Info] = list;
+        }
+        List<Type> unowned = [];
+        for(int p = 0; p < patchTypes.Count; p++) {
+            Type patchType = patchTypes[p];
+            string ns = patchType.Namespace ?? "";
+            bool claimed = false;
+            for(int i = 0; i < prefixes.Length; i++) {
+                if(!MatchesNamespaces(ns, prefixes[i])) continue;
+                perHandleLists[i].Add(patchType);
+                claimed = true;
+            }
+            if(!claimed) unowned.Add(patchType);
+        }
+        allPatchClasses = patchTypes;
+        ownerPrefixes = prefixes;
+        patchesByFeature = byFeature;
+        unownedPatchClasses = unowned;
         return ordered;
     }
-    private static bool InNamespaces(Type type, string[] namespaces) {
-        string ns = type.Namespace ?? "";
-        foreach(string owned in namespaces)
-            if(ns == owned || ns.StartsWith(owned + ".", StringComparison.Ordinal)) return true;
+    private static (string Exact, string Prefix)[] BuildPrefixes(string[] namespaces) {
+        if(namespaces == null || namespaces.Length == 0) return [];
+        var rules = new (string Exact, string Prefix)[namespaces.Length];
+        for(int i = 0; i < namespaces.Length; i++) {
+            string owned = namespaces[i];
+            rules[i] = (owned, owned + ".");
+        }
+        return rules;
+    }
+    private static bool MatchesNamespaces(string ns, (string Exact, string Prefix)[] rules) {
+        for(int i = 0; i < rules.Length; i++)
+            if(ns == rules[i].Exact || ns.StartsWith(rules[i].Prefix, StringComparison.Ordinal)) return true;
         return false;
     }
     internal static bool OwnsPatchClass(Type type) {
-        foreach(Handle handle in All)
-            if(InNamespaces(type, handle.Info.Patches)) return true;
+        _ = All;
+        string ns = type.Namespace ?? "";
+        for(int i = 0; i < ownerPrefixes.Length; i++)
+            if(MatchesNamespaces(ns, ownerPrefixes[i])) return true;
         return false;
     }
+    internal static IReadOnlyList<Type> UnownedPatchClasses() {
+        _ = All;
+        return unownedPatchClasses;
+    }
     internal static IEnumerable<Type> PatchClasses(FeatureAttribute info) {
-        foreach(Type type in AccessTools.GetTypesFromAssembly(MainCore.Asm))
-            if(InNamespaces(type, info.Patches) && Core.Service.HarmonyService.IsPatchClass(type)) yield return type;
+        _ = All;
+        if(patchesByFeature.TryGetValue(info, out List<Type> list)) return list;
+        List<Type> matched = [];
+        (string Exact, string Prefix)[] rules = BuildPrefixes(info.Patches);
+        for(int i = 0; i < allPatchClasses.Count; i++) {
+            Type type = allPatchClasses[i];
+            if(MatchesNamespaces(type.Namespace ?? "", rules)) matched.Add(type);
+        }
+        return matched;
     }
     private static void Initialize() {
         if(initialized) return;

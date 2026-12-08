@@ -1,8 +1,11 @@
 using System;
+using System.Reflection;
 using HarmonyLib;
 using Quartz.Compat.Interface;
 namespace Quartz.Core.Service;
 public sealed class HarmonyService : IRuntimeService, IRuntimeTick {
+    private const BindingFlags DeclaredAll = BindingFlags.DeclaredOnly | BindingFlags.Instance
+        | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
     public HarmonyLib.Harmony Harmony { get; private set; }
     private bool patchesApplied;
     public void Initialize() => Harmony = new HarmonyLib.Harmony(Info.Name);
@@ -14,9 +17,7 @@ public sealed class HarmonyService : IRuntimeService, IRuntimeTick {
         MainCore.Log.Msg($"[Harmony] applied patches (deferred to first tick) in {sw.ElapsedMilliseconds} ms");
     }
     private void PatchAllResilient() {
-        foreach(Type type in AccessTools.GetTypesFromAssembly(MainCore.Asm)) {
-            // Feature patches go on and off with their feature (FeatureContext.PatchAll).
-            if(Quartz.Features.FeatureService.OwnsPatchClass(type) || !IsPatchClass(type)) continue;
+        foreach(Type type in Quartz.Features.FeatureService.UnownedPatchClasses()) {
             try {
                 Harmony.CreateClassProcessor(type).Patch();
             } catch(Exception e) {
@@ -25,9 +26,10 @@ public sealed class HarmonyService : IRuntimeService, IRuntimeTick {
         }
     }
     internal static bool IsPatchClass(Type type) {
-        if(type.GetCustomAttributes(typeof(HarmonyPatch), true).Length > 0) return true;
-        foreach(System.Reflection.MethodInfo m in AccessTools.GetDeclaredMethods(type))
-            if(m.GetCustomAttributes(typeof(HarmonyPatch), true).Length > 0) return true;
+        if(Attribute.IsDefined(type, typeof(HarmonyPatch), true)) return true;
+        MethodInfo[] methods = type.GetMethods(DeclaredAll);
+        for(int i = 0; i < methods.Length; i++)
+            if(Attribute.IsDefined(methods[i], typeof(HarmonyPatch), true)) return true;
         return false;
     }
     public void Dispose() {
