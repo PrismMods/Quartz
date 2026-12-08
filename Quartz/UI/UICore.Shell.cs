@@ -66,8 +66,9 @@ public static partial class UICore {
         get;
         set {
             field = value;
-            canvasScaler.referenceResolution =
-                new Vector2(ReferenceResolution.x, ReferenceResolution.y) / field;
+            if(canvasScaler != null)
+                canvasScaler.referenceResolution =
+                    new Vector2(ReferenceResolution.x, ReferenceResolution.y) / field;
         }
     } = 1f;
     // Shows the rail this much, slid out of the window by the rest of inPlace; the page takes the room it leaves.

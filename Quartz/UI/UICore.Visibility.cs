@@ -106,8 +106,8 @@ public static partial class UICore {
         }
     }
     public static void HandleUpdate() {
-        if(canvasObj == null) return;
-        HandleResolutionChange();
+        if(!initialized) return;
+        if(canvasObj != null) HandleResolutionChange();
         Keybind.KeyModifier mod = (Keybind.KeyModifier)MainCore.Conf.ToggleModifier;
         KeyCode key = (KeyCode)MainCore.Conf.ToggleKey;
         bool modHeld = Keybind.ModifierHeld(mod);
@@ -127,15 +127,16 @@ public static partial class UICore {
         if(!held) holdingToggle = false;
         if(isOpen && !editing && !Keybind.Capturing) HandleShortcuts();
         ToggleBinds.HandleUpdate();
-        Quartz.UI.Search.SettingsSearch.Tick();
-        if(!canvasObj.activeSelf) {
+        if(canvasObj == null || !canvasObj.activeSelf) {
             if(canvasWasVisible) {
                 canvasWasVisible = false;
+                Quartz.UI.Search.SettingsSearch.HidePopup();
                 UIObject.NotifyHidden();
             }
             return;
         }
         canvasWasVisible = true;
+        Quartz.UI.Search.SettingsSearch.Tick();
         UIObject.TickAll();
         LoadingBorder.Tick();
         ScrollIndicator.Tick();
@@ -201,7 +202,9 @@ public static partial class UICore {
         };
     }
     public static void Open(bool noAnimate = false) {
-        if(isOpen || Panel == null) return;
+        if(isOpen) return;
+        EnsureBuilt();
+        if(Panel == null || canvasObj == null) return;
         isOpen = true;
         Panel.gameObject.SetActive(true);
         if(panelCanvasGroup != null) {
@@ -258,20 +261,23 @@ public static partial class UICore {
         refreshedAtlasCount = font?.atlasTextures?.Length ?? 0;
     }
     public static void Close(bool noAnimate = false) {
-        if(!isOpen) return;
+        if(!isOpen || Panel == null || canvasObj == null) return;
         // From the hub the panel is invisible; sliding it out would flash it back in.
         if(IsReorganizing) noAnimate = true;
         ExitReorganize();
         Credits.CreditsIntro.Abort();
+        Quartz.UI.Search.SettingsSearch.HidePopup();
         isOpen = false;
         LastPanelPosition = Panel.anchoredPosition;
         LastPanelSize = Panel.sizeDelta;
-        CloseImage.color = new Color(
-            CloseImage.color.r,
-            CloseImage.color.g,
-            CloseImage.color.b,
-            0f
-        );
+        if(CloseImage != null) {
+            CloseImage.color = new Color(
+                CloseImage.color.r,
+                CloseImage.color.g,
+                CloseImage.color.b,
+                0f
+            );
+        }
         panelTweener.CompleteAndKill();
         resetSequence.CompleteAndKill();
         if(noAnimate) {
@@ -282,7 +288,9 @@ public static partial class UICore {
         panelTweener = Panel
             .GTAnchorPos(targetPos, 0.25f)
             .SetEasing(Easing.OutExpo)
-            .OnComplete(() => canvasObj.SetActive(false));
+            .OnComplete(() => {
+                if(canvasObj != null) canvasObj.SetActive(false);
+            });
         MainCore.TC.Play(panelTweener);
     }
     // The panel's X: settings opened from the hub closes back to the hub, not out of the UI.
@@ -307,6 +315,7 @@ public static partial class UICore {
         MainCore.ConfMgr.RequestSave();
         panelTweener?.Kill();
         resetSequence?.Kill();
+        if(Panel == null) return;
         if(noAnimate) {
             Panel.anchoredPosition = LastPanelPosition;
             Panel.sizeDelta = LastPanelSize;
@@ -324,7 +333,7 @@ public static partial class UICore {
     private static Vector2 MenuOpenPosition => new(0f, -TOP_BAR_HEIGHT * 0.5f);
     private static Vector2 MenuClosedPosition => new(-MENU_WIDTH, -TOP_BAR_HEIGHT * 0.5f);
     public static void OpenMenu() {
-        if(ShellNavHidden) return;
+        if(ShellNavHidden || Menu == null || menuCanvasGroup == null) return;
         isMenuOpen = true;
         Menu.anchoredPosition = MenuClosedPosition;
         menuCanvasGroup.interactable = true;
@@ -332,6 +341,7 @@ public static partial class UICore {
         ApplyShellLayout(true, 0.6f);
     }
     public static void CloseMenu() {
+        if(Menu == null || menuCanvasGroup == null) return;
         SetRailExpanded(false);
         menuCanvasGroup.interactable = false;
         menuCanvasGroup.blocksRaycasts = false;

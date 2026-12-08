@@ -40,14 +40,15 @@ public static class UpdateToast {
     private static GTween moveSeq;
     private static GTween hoverSeq;
     private static GTween autoHideSeq;
+    private static bool initialized;
     private static bool visible;
     private static string shownTag;
     private static string shownName;
     private static string dismissedTag;
     private static Action<string> _onLanguageChanged;
     public static void Initialize() {
-        if(canvasObj != null) return;
-        Build();
+        if(initialized) return;
+        initialized = true;
         UpdateService.OnChanged += Refresh;
         _onLanguageChanged = _ => RenderText();
         MainCore.Tr.OnLanguageChanged += _onLanguageChanged;
@@ -239,7 +240,7 @@ public static class UpdateToast {
         RenderText();
     }
     private static void Refresh() {
-        if(canvasObj == null) return;
+        if(!initialized) return;
         UpdateStatus status = UpdateService.Status;
         UpdateInfo info = UpdateService.Available;
         if(status == UpdateStatus.Idle) dismissedTag = null;
@@ -251,6 +252,10 @@ public static class UpdateToast {
     }
     private static void Show(string tag, string name, bool restart) {
         if(visible && shownTag == tag) return;
+        if(canvasObj == null) {
+            if(MainCore.Root == null) return;
+            Build();
+        }
         shownTag = tag;
         shownName = name;
         restartMode = restart;
@@ -328,6 +333,7 @@ public static class UpdateToast {
             : shownName;
     }
     public static void Dispose() {
+        initialized = false;
         UpdateService.OnChanged -= Refresh;
         if(_onLanguageChanged != null) {
             MainCore.Tr.OnLanguageChanged -= _onLanguageChanged;

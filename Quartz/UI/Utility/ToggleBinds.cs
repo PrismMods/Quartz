@@ -54,6 +54,7 @@ public static class ToggleBinds {
     }
     private static void Fire(string id) {
         if(!live.TryGetValue(id, out List<UIToggle> list)) {
+            UICore.EnsureBuilt();
             Quartz.UI.Factory.PageFactory.EnsureAllBuilt();
             if(!live.TryGetValue(id, out list)) return;
         }

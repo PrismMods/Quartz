@@ -5,30 +5,35 @@ using UnityEngine.UI;
 namespace Quartz.UI.Factory;
 public static class PageFactory {
     public static RectTransform PagesContaner;
-    private static readonly Dictionary<int, (Quartz.UI.Nav.NavPage Def, RectTransform Target)> unbuilt = [];
+    private static readonly Dictionary<int, Quartz.UI.Nav.NavPage> unbuilt = [];
     // Set while a feature's page builds; its first scroll page gets the feature's on/off row on top.
     private static string switchFor;
+    internal static void Clear() {
+        unbuilt.Clear();
+        PagesContaner = null;
+    }
     public static void EnsureBuilt(int state) {
-        if(!unbuilt.TryGetValue(state, out (Quartz.UI.Nav.NavPage Def, RectTransform Target) entry)) return;
+        if(PagesContaner == null) return;
+        if(!unbuilt.TryGetValue(state, out Quartz.UI.Nav.NavPage def)) return;
         unbuilt.Remove(state);
-        switchFor = Quartz.Features.FeaturePages.FeatureOf(entry.Def);
+        RectTransform page = CreatePageBase(state);
+        page.gameObject.SetActive(state == UICore.CurrentMenuState);
+        switchFor = Quartz.Features.FeaturePages.FeatureOf(def);
+        RectTransform target = null;
         try {
-            if(!entry.Def.OwnScroll && switchFor != null) {
-                Quartz.Features.FeaturePages.AddSwitch(entry.Target, switchFor);
-                switchFor = null;
-            }
-            entry.Def.Build(entry.Target);
+            target = def.OwnScroll ? page : CreateScrollablePage(page);
+            def.Build(target);
         } catch(Exception e) {
-            string owner = entry.Def.OwnerId == null ? "UI" : "Addon:" + entry.Def.OwnerId;
-            Quartz.Core.MainCore.Log.Err($"[{owner}] page '{entry.Def.Key}' build threw: {e}");
-            RectTransform fallback = entry.Def.OwnScroll ? CreateScrollablePage(entry.Target) : entry.Target;
-            GenerateUI.AddMutedText(GenerateUI.Row(fallback, 40f)).text = $"'{entry.Def.Title}' failed to build — see log";
+            string owner = def.OwnerId == null ? "UI" : "Addon:" + def.OwnerId;
+            Quartz.Core.MainCore.Log.Err($"[{owner}] page '{def.Key}' build threw: {e}");
+            RectTransform fallback = def.OwnScroll || target == null ? CreateScrollablePage(page) : target;
+            GenerateUI.AddMutedText(GenerateUI.Row(fallback, 40f)).text = $"'{def.Title}' failed to build — see log";
         } finally {
             switchFor = null;
         }
     }
     public static void EnsureAllBuilt() {
-        if(unbuilt.Count == 0) return;
+        if(unbuilt.Count == 0 || PagesContaner == null) return;
         int[] states = new int[unbuilt.Count];
         unbuilt.Keys.CopyTo(states, 0);
         for(int i = 0; i < states.Length; i++) EnsureBuilt(states[i]);
@@ -47,18 +52,18 @@ public static class PageFactory {
         PagesContaner.offsetMin = Vector2.zero;
         PagesContaner.offsetMax = new Vector2(0, -60);
         Quartz.UI.Nav.CorePages.EnsureRegistered();
-        foreach(Quartz.UI.Nav.NavPage def in Quartz.UI.Nav.NavRegistry.AllVisible()) {
-            RectTransform page = CreatePageBase(def.State);
-            unbuilt[def.State] = (def, def.OwnScroll ? page : CreateScrollablePage(page));
-        }
-        if(!UICore.Pages.ContainsKey(UICore.CurrentMenuState))
+        foreach(Quartz.UI.Nav.NavPage def in Quartz.UI.Nav.NavRegistry.AllVisible())
+            unbuilt[def.State] = def;
+        if(!unbuilt.ContainsKey(UICore.CurrentMenuState))
             UICore.CurrentMenuState = Quartz.UI.Nav.NavRegistry.FirstVisibleState();
         EnsureBuilt(UICore.CurrentMenuState);
-        UICore.Pages[UICore.CurrentMenuState].GetComponent<CanvasGroup>().alpha = 1f;
-        UICore.Pages[UICore.CurrentMenuState].GetComponent<CanvasGroup>().interactable = true;
-        UICore.Pages[UICore.CurrentMenuState].GetComponent<CanvasGroup>().blocksRaycasts = true;
-        foreach(var kv in UICore.Pages)
-            kv.Value.gameObject.SetActive(kv.Key == UICore.CurrentMenuState);
+        if(UICore.Pages.TryGetValue(UICore.CurrentMenuState, out RectTransform activePage)) {
+            CanvasGroup cg = activePage.GetComponent<CanvasGroup>();
+            cg.alpha = 1f;
+            cg.interactable = true;
+            cg.blocksRaycasts = true;
+            activePage.gameObject.SetActive(true);
+        }
         return PagesContaner;
     }
     public static RectTransform CreateScrollablePage(RectTransform parent) =>
@@ -104,6 +109,8 @@ public static class PageFactory {
     public static RectTransform CreatePageBase(int num) {
         GameObject obj = new($"Page{num}");
         obj.transform.SetParent(PagesContaner, false);
+        // Keep InactiveOverlay as the last sibling on top of lazily built pages.
+        obj.transform.SetAsFirstSibling();
         RectTransform rt = obj.AddComponent<RectTransform>();
         rt.anchorMin = Vector2.zero;
         rt.anchorMax = Vector2.one;

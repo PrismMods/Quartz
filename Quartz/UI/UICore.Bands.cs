@@ -201,8 +201,9 @@ public static partial class UICore {
             bandCanvasGroup.alpha = Mathf.Clamp01(h / full);
         }
     }
-    private static float ClampBand(float h) =>
-        Mathf.Clamp(h, BandMinHeight, Mathf.Min(BandMaxHeight, Panel.sizeDelta.y - 2f - TOP_BAR_HEIGHT - MinPageHeight));
+    private static float ClampBand(float h) => Panel == null
+        ? Mathf.Clamp(h, BandMinHeight, BandMaxHeight)
+        : Mathf.Clamp(h, BandMinHeight, Mathf.Min(BandMaxHeight, Panel.sizeDelta.y - 2f - TOP_BAR_HEIGHT - MinPageHeight));
     private static GTween shellSeq;
     private static float subTabShown;
     private static float railShown;
@@ -246,6 +247,7 @@ public static partial class UICore {
         Page.offsetMax = new Vector2(Page.offsetMax.x, -TOP_BAR_HEIGHT - h);
     }
     private static void ApplyShellLayout(bool animate, float duration = 0f) {
+        if(Menu == null || Page == null || SubMenu == null || BottomBand == null) return;
         shellSeq?.Kill();
         if(!animate) {
             SnapShellLayout();
@@ -291,6 +293,7 @@ public static partial class UICore {
         BottomBand.offsetMax = new Vector2(0f, BottomBand.offsetMax.y);
     }
     private static void SnapShellLayout() {
+        if(Menu == null || Page == null || SubMenu == null || BottomBand == null) return;
         Vector2 menuTarget = isMenuOpen ? MenuOpenPosition : MenuClosedPosition;
         bool subVisible = isMenuOpen && subMenuHasChildren;
         float leftInset = isMenuOpen ? RailInset : 0f;
