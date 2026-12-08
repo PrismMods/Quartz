@@ -92,6 +92,13 @@ if [[ -n "$GAMEDIR" ]] && [[ -f "$GAMEDIR/Mods/Quartz/Info.json" || -f "$GAMEDIR
     UMM_FORCE=(-p:UmmAutoInstall=true)
 fi
 
+case "$TARGET" in
+    ML|UMM|both) ;;
+    *) echo "ERROR: unknown target '$TARGET' (use ML | UMM | both)"; exit 1 ;;
+esac
+
+dotnet restore Quartz/Quartz.csproj -v quiet --nologo
+
 build_one() {
     local loader="$1"
     local extra=()
@@ -99,14 +106,22 @@ build_one() {
     # under `set -u` aborts with "unbound variable" (fixed in bash 4.4).
     [[ "$loader" == "UMM" ]] && extra=(${UMM_FORCE[@]+"${UMM_FORCE[@]}"})
     echo ">> building Quartz/Quartz.csproj ($CONFIG, LoaderTarget=$loader)..."
-    dotnet build Quartz/Quartz.csproj -c "$CONFIG" -p:AutoInstall=true -p:LoaderTarget="$loader" ${extra[@]+"${extra[@]}"}
+    dotnet build Quartz/Quartz.csproj --no-restore -c "$CONFIG" -p:AutoInstall=true -p:LoaderTarget="$loader" ${extra[@]+"${extra[@]}"}
 }
 
 case "$TARGET" in
-    ML)   build_one ML ;;
-    UMM)  build_one UMM ;;
-    both) build_one ML; build_one UMM ;;
-    *)    echo "ERROR: unknown target '$TARGET' (use ML | UMM | both)"; exit 1 ;;
+    ML)  build_one ML ;;
+    UMM) build_one UMM ;;
+    both)
+        build_one ML &
+        pid_ml=$!
+        build_one UMM &
+        pid_umm=$!
+        rc=0
+        wait "$pid_ml"  || rc=$?
+        wait "$pid_umm" || rc=$?
+        (( rc == 0 )) || exit "$rc"
+        ;;
 esac
 
 echo ">> done."

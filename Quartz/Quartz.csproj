@@ -54,7 +54,8 @@
 		<LibDir Condition="'$(LibDir)' == ''">$(MSBuildProjectDirectory)/../lib</LibDir>
 
 		<DistDir>$(MSBuildProjectDirectory)/../dist</DistDir>
-		<PackageStageRoot>$(BaseIntermediateOutputPath)dist-stage</PackageStageRoot>
+		<IntermediateOutputPath>obj/$(Configuration)/</IntermediateOutputPath>
+		<PackageStageRoot>$(IntermediateOutputPath)dist-stage</PackageStageRoot>
 		<PackageStageModsDir>$(PackageStageRoot)/Mods</PackageStageModsDir>
 		<PackageStageDataDir>$(PackageStageRoot)/UserData/Quartz</PackageStageDataDir>
 		<DistZipPath>$(DistDir)/Quartz.zip</DistZipPath>
@@ -325,6 +326,11 @@
 		<Message Importance="high" Text="BuildInfo: $(QuartzVersion) $(QuartzChannel) build $(QuartzBuild)" />
 	</Target>
 
+	<!-- Declared at evaluation time so incremental zip targets can list @(ExportFiles) in Inputs. -->
+	<ItemGroup>
+		<ExportFiles Include="Resource/Export/**/*.*" Exclude="Resource/Export/**/.DS_Store;Resource/Export/**/.claude-flow/**;Resource/Export/FAQ.json" />
+	</ItemGroup>
+
 	<!-- Auto-install: drop the bootstrap into Mods, the payload + update engine
 	     into the versioned runtime store under UserData/Quartz/Runtime, export
 	     language files to UserData/Quartz, and package the same install layout
@@ -335,7 +341,6 @@
 		<Error Condition="'$(TargetPath)' != '' And !Exists('$(QuartzBootstrapDll)')" Text="$(QuartzBootstrapDll) missing — the Quartz.Bootstrap project did not build." />
 		<Error Condition="'$(TargetPath)' != '' And !Exists('$(QuartzEngineDll)')" Text="$(QuartzEngineDll) missing — the Quartz.UpdateEngine project did not build." />
 		<PropertyGroup>
-			<_StageVersionDir>$(PackageStageDataDir)/Runtime/versions/$(QuartzDisplayVersion)</_StageVersionDir>
 			<_MlVersionDir>$(MlDataRoot)/Runtime/versions/$(QuartzDisplayVersion)</_MlVersionDir>
 		</PropertyGroup>
 		<MakeDir Directories="$(GamePath)/Mods" Condition="'$(AutoInstall)' == 'true' And '$(TargetPath)' != ''" />
@@ -346,26 +351,31 @@
 		     two-DLL layout. -->
 		<Delete Condition="'$(AutoInstall)' == 'true' And '$(TargetPath)' != ''" Files="$(GamePath)/Mods/$(TargetFileName);$(GamePath)/Mods/Koren.dll;$(GamePath)/Mods/Quartz.Loader.ML.dll;$(GamePath)/UserLibs/Quartz.dll" TreatErrorsAsWarnings="true" />
 
-		<ItemGroup>
-			<ExportFiles Include="Resource/Export/**/*.*" Exclude="Resource/Export/**/.DS_Store;Resource/Export/**/.claude-flow/**;Resource/Export/FAQ.json" />
-		</ItemGroup>
-
 		<MakeDir Condition="'$(AutoInstall)' == 'true' And '$(TargetPath)' != ''" Directories="$(MlDataRoot);$(_MlVersionDir)" />
 		<Copy Condition="'$(AutoInstall)' == 'true' And '$(TargetPath)' != ''" SourceFiles="@(ExportFiles)" DestinationFiles="@(ExportFiles->'$(MlDataRoot)/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
 		<Copy Condition="'$(AutoInstall)' == 'true' And '$(TargetPath)' != ''" SourceFiles="$(TargetPath);$(QuartzEngineDll)" DestinationFolder="$(_MlVersionDir)" SkipUnchangedFiles="true" />
-		<WriteLinesToFile Condition="'$(AutoInstall)' == 'true' And '$(TargetPath)' != ''" File="$(_MlVersionDir)/runtime.json" Lines="$(QuartzRuntimeMarkerJson)" Overwrite="true" />
-		<WriteLinesToFile Condition="'$(AutoInstall)' == 'true' And '$(TargetPath)' != ''" File="$(MlDataRoot)/Runtime/state.json" Lines="$(QuartzStateJson)" Overwrite="true" />
+		<WriteLinesToFile Condition="'$(AutoInstall)' == 'true' And '$(TargetPath)' != ''" File="$(_MlVersionDir)/runtime.json" Lines="$(QuartzRuntimeMarkerJson)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+		<WriteLinesToFile Condition="'$(AutoInstall)' == 'true' And '$(TargetPath)' != ''" File="$(MlDataRoot)/Runtime/state.json" Lines="$(QuartzStateJson)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+	</Target>
 
-		<RemoveDir Directories="$(PackageStageRoot)" Condition="'$(TargetPath)' != ''" />
-		<MakeDir Directories="$(DistDir);$(PackageStageModsDir);$(PackageStageDataDir);$(_StageVersionDir)" Condition="'$(TargetPath)' != ''" />
-		<Copy Condition="'$(TargetPath)' != ''" SourceFiles="$(QuartzBootstrapDll)" DestinationFolder="$(PackageStageModsDir)" />
-		<Copy Condition="'$(TargetPath)' != ''" SourceFiles="$(TargetPath);$(QuartzEngineDll)" DestinationFolder="$(_StageVersionDir)" />
-		<WriteLinesToFile Condition="'$(TargetPath)' != ''" File="$(_StageVersionDir)/runtime.json" Lines="$(QuartzRuntimeMarkerJson)" Overwrite="true" />
-		<WriteLinesToFile Condition="'$(TargetPath)' != ''" File="$(PackageStageDataDir)/Runtime/state.json" Lines="$(QuartzStateJson)" Overwrite="true" />
-		<Copy Condition="'$(TargetPath)' != ''" SourceFiles="@(ExportFiles)" DestinationFiles="@(ExportFiles->'$(PackageStageDataDir)/%(RecursiveDir)%(Filename)%(Extension)')" />
-		<Delete Files="$(DistZipPath)" Condition="'$(TargetPath)' != ''" TreatErrorsAsWarnings="true" />
-		<ZipDirectory SourceDirectory="$(PackageStageRoot)" DestinationFile="$(DistZipPath)" Condition="'$(TargetPath)' != ''" />
-		<Message Importance="high" Text="Zip: $(DistZipPath)" Condition="'$(TargetPath)' != ''" />
+	<Target Name="PackageZip"
+	        AfterTargets="PostBuild"
+	        Condition="'$(LoaderTarget)' != 'UMM' And '$(TargetPath)' != '' And '$(QuartzSkipPackaging)' != 'true'"
+	        Inputs="$(TargetPath);$(QuartzBootstrapDll);$(QuartzEngineDll);@(ExportFiles);$(MSBuildProjectDirectory)/Resource/Umm/Info.json;$(MSBuildProjectDirectory)/../build.json"
+	        Outputs="$(DistZipPath)">
+		<PropertyGroup>
+			<_StageVersionDir>$(PackageStageDataDir)/Runtime/versions/$(QuartzDisplayVersion)</_StageVersionDir>
+		</PropertyGroup>
+		<RemoveDir Directories="$(PackageStageRoot)" />
+		<MakeDir Directories="$(DistDir);$(PackageStageModsDir);$(PackageStageDataDir);$(_StageVersionDir)" />
+		<Copy SourceFiles="$(QuartzBootstrapDll)" DestinationFolder="$(PackageStageModsDir)" SkipUnchangedFiles="true" />
+		<Copy SourceFiles="$(TargetPath);$(QuartzEngineDll)" DestinationFolder="$(_StageVersionDir)" SkipUnchangedFiles="true" />
+		<WriteLinesToFile File="$(_StageVersionDir)/runtime.json" Lines="$(QuartzRuntimeMarkerJson)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+		<WriteLinesToFile File="$(PackageStageDataDir)/Runtime/state.json" Lines="$(QuartzStateJson)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+		<Copy SourceFiles="@(ExportFiles)" DestinationFiles="@(ExportFiles->'$(PackageStageDataDir)/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+		<Delete Files="$(DistZipPath)" TreatErrorsAsWarnings="true" />
+		<ZipDirectory SourceDirectory="$(PackageStageRoot)" DestinationFile="$(DistZipPath)" />
+		<Message Importance="high" Text="Zip: $(DistZipPath)" />
 	</Target>
 
 	<!-- UnityModManager packaging (UMM build only). Produces a self-contained mod
@@ -379,7 +389,7 @@
 		<Error Condition="!Exists('$(QuartzBootstrapDll)')" Text="$(QuartzBootstrapDll) missing — the Quartz.Bootstrap project did not build." />
 		<Error Condition="!Exists('$(QuartzEngineDll)')" Text="$(QuartzEngineDll) missing — the Quartz.UpdateEngine project did not build." />
 		<!-- Stamp Info.json's Version from build/Version.targets. -->
-		<PropertyGroup>
+		<PropertyGroup Condition="'$(UmmAutoInstall)' == 'true'">
 			<_InfoTemplate>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/Resource/Umm/Info.json'))</_InfoTemplate>
 			<_InfoJson>$(_InfoTemplate.Replace('__VERSION__', '$(QuartzDisplayVersion)'))</_InfoJson>
 			<!-- Id and assembly follow the flavour: UMM keys installs off Info.json's
@@ -388,41 +398,48 @@
 			     versioned runtime store beside it. -->
 			<_InfoJson>$(_InfoJson.Replace('__ID__', '$(UmmModFolderName)'))</_InfoJson>
 			<_InfoJson>$(_InfoJson.Replace('__ASSEMBLY__', '$(QuartzBootstrapName).dll'))</_InfoJson>
-			<_UmmStageVersionDir>$(UmmStageModDir)/Runtime/versions/$(QuartzDisplayVersion)</_UmmStageVersionDir>
 			<_UmmModVersionDir>$(UmmModDir)/Runtime/versions/$(QuartzDisplayVersion)</_UmmModVersionDir>
 		</PropertyGroup>
-
-		<ItemGroup>
-			<ExportFiles Include="Resource/Export/**/*.*" Exclude="Resource/Export/**/.DS_Store;Resource/Export/**/.claude-flow/**;Resource/Export/FAQ.json" />
-		</ItemGroup>
-
-		<!-- Stage: $(PackageStageRoot)/Quartz/ (mod folder at zip root). -->
-		<RemoveDir Directories="$(PackageStageRoot)" />
-		<MakeDir Directories="$(DistDir);$(UmmStageModDir);$(UmmStageDataDir);$(_UmmStageVersionDir)" />
-		<Copy SourceFiles="$(QuartzBootstrapDll)" DestinationFolder="$(UmmStageModDir)" />
-		<Copy SourceFiles="$(TargetPath);$(QuartzEngineDll)" DestinationFolder="$(_UmmStageVersionDir)" />
-		<WriteLinesToFile File="$(_UmmStageVersionDir)/runtime.json" Lines="$(QuartzRuntimeMarkerJson)" Overwrite="true" />
-		<WriteLinesToFile File="$(UmmStageModDir)/Runtime/state.json" Lines="$(QuartzStateJson)" Overwrite="true" />
-		<WriteLinesToFile File="$(UmmStageModDir)/Info.json" Lines="$(_InfoJson)" Overwrite="true" />
-		<Copy SourceFiles="@(ExportFiles)" DestinationFiles="@(ExportFiles->'$(UmmStageDataDir)/%(RecursiveDir)%(Filename)%(Extension)')" />
-
-		<Delete Files="$(DistZipPath)" TreatErrorsAsWarnings="true" />
-		<ZipDirectory SourceDirectory="$(PackageStageRoot)" DestinationFile="$(DistZipPath)" />
-		<Message Importance="high" Text="Zip: $(DistZipPath)" />
 
 		<!-- Local install for testing: UMMMods/Quartz (or Mods/Quartz). Skipped when
 		     MelonLoader is present (the ML build already covers this game). -->
 		<MakeDir Directories="$(UmmModDir);$(UmmModDataDir);$(_UmmModVersionDir)" Condition="'$(UmmAutoInstall)' == 'true'" />
 		<Copy Condition="'$(UmmAutoInstall)' == 'true'" SourceFiles="$(QuartzBootstrapDll)" DestinationFolder="$(UmmModDir)" SkipUnchangedFiles="true" />
 		<Copy Condition="'$(UmmAutoInstall)' == 'true'" SourceFiles="$(TargetPath);$(QuartzEngineDll)" DestinationFolder="$(_UmmModVersionDir)" SkipUnchangedFiles="true" />
-		<WriteLinesToFile Condition="'$(UmmAutoInstall)' == 'true'" File="$(_UmmModVersionDir)/runtime.json" Lines="$(QuartzRuntimeMarkerJson)" Overwrite="true" />
-		<WriteLinesToFile Condition="'$(UmmAutoInstall)' == 'true'" File="$(UmmModDir)/Runtime/state.json" Lines="$(QuartzStateJson)" Overwrite="true" />
+		<WriteLinesToFile Condition="'$(UmmAutoInstall)' == 'true'" File="$(_UmmModVersionDir)/runtime.json" Lines="$(QuartzRuntimeMarkerJson)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+		<WriteLinesToFile Condition="'$(UmmAutoInstall)' == 'true'" File="$(UmmModDir)/Runtime/state.json" Lines="$(QuartzStateJson)" Overwrite="true" WriteOnlyWhenDifferent="true" />
 		<!-- The pre-bootstrap layout had the payload at the mod folder root. -->
 		<Delete Condition="'$(UmmAutoInstall)' == 'true'" Files="$(UmmModDir)/$(TargetFileName)" TreatErrorsAsWarnings="true" />
-		<WriteLinesToFile File="$(UmmModDir)/Info.json" Lines="$(_InfoJson)" Overwrite="true" Condition="'$(UmmAutoInstall)' == 'true'" />
+		<WriteLinesToFile File="$(UmmModDir)/Info.json" Lines="$(_InfoJson)" Overwrite="true" WriteOnlyWhenDifferent="true" Condition="'$(UmmAutoInstall)' == 'true'" />
 		<Copy Condition="'$(UmmAutoInstall)' == 'true'" SourceFiles="@(ExportFiles)" DestinationFiles="@(ExportFiles->'$(UmmModDataDir)/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
 		<Message Importance="high" Text="UMM installed: $(UmmModDir)" Condition="'$(UmmAutoInstall)' == 'true'" />
 		<Message Importance="high" Text="UMM build NOT auto-installed (MelonLoader present); QuartzUmm.zip still written to $(DistDir)." Condition="'$(AutoInstall)' == 'true' And '$(MelonLoaderPresent)' == 'true'" />
+	</Target>
+
+	<Target Name="PackageZipUmm"
+	        AfterTargets="PostBuildUmm"
+	        Condition="'$(LoaderTarget)' == 'UMM' And '$(TargetPath)' != '' And '$(QuartzSkipPackaging)' != 'true'"
+	        Inputs="$(TargetPath);$(QuartzBootstrapDll);$(QuartzEngineDll);@(ExportFiles);$(MSBuildProjectDirectory)/Resource/Umm/Info.json;$(MSBuildProjectDirectory)/../build.json"
+	        Outputs="$(DistZipPath)">
+		<PropertyGroup>
+			<_InfoTemplate>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/Resource/Umm/Info.json'))</_InfoTemplate>
+			<_InfoJson>$(_InfoTemplate.Replace('__VERSION__', '$(QuartzDisplayVersion)'))</_InfoJson>
+			<_InfoJson>$(_InfoJson.Replace('__ID__', '$(UmmModFolderName)'))</_InfoJson>
+			<_InfoJson>$(_InfoJson.Replace('__ASSEMBLY__', '$(QuartzBootstrapName).dll'))</_InfoJson>
+			<_UmmStageVersionDir>$(UmmStageModDir)/Runtime/versions/$(QuartzDisplayVersion)</_UmmStageVersionDir>
+		</PropertyGroup>
+		<!-- Stage: $(PackageStageRoot)/Quartz/ (mod folder at zip root). -->
+		<RemoveDir Directories="$(PackageStageRoot)" />
+		<MakeDir Directories="$(DistDir);$(UmmStageModDir);$(UmmStageDataDir);$(_UmmStageVersionDir)" />
+		<Copy SourceFiles="$(QuartzBootstrapDll)" DestinationFolder="$(UmmStageModDir)" SkipUnchangedFiles="true" />
+		<Copy SourceFiles="$(TargetPath);$(QuartzEngineDll)" DestinationFolder="$(_UmmStageVersionDir)" SkipUnchangedFiles="true" />
+		<WriteLinesToFile File="$(_UmmStageVersionDir)/runtime.json" Lines="$(QuartzRuntimeMarkerJson)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+		<WriteLinesToFile File="$(UmmStageModDir)/Runtime/state.json" Lines="$(QuartzStateJson)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+		<WriteLinesToFile File="$(UmmStageModDir)/Info.json" Lines="$(_InfoJson)" Overwrite="true" WriteOnlyWhenDifferent="true" />
+		<Copy SourceFiles="@(ExportFiles)" DestinationFiles="@(ExportFiles->'$(UmmStageDataDir)/%(RecursiveDir)%(Filename)%(Extension)')" SkipUnchangedFiles="true" />
+		<Delete Files="$(DistZipPath)" TreatErrorsAsWarnings="true" />
+		<ZipDirectory SourceDirectory="$(PackageStageRoot)" DestinationFile="$(DistZipPath)" />
+		<Message Importance="high" Text="Zip: $(DistZipPath)" />
 	</Target>
 
 	<!-- Publish the addon SDK: copy the reference assembly (public surface only,

@@ -26,16 +26,31 @@ if [[ "$AUTOINSTALL" == "1" ]]; then
     INSTALL_ARGS=(-p:AutoInstall=true)
 fi
 
+case "$TARGET" in
+    ML|UMM|both) ;;
+    *) echo "ERROR: unknown target '$TARGET' (use ML | UMM | both)"; exit 1 ;;
+esac
+
+dotnet restore Quartz/Quartz.csproj -v quiet --nologo
+
 build_one() {
     echo ">> building QuartzKeyViewer ($CONFIG, LoaderTarget=$1)..."
-    dotnet build Quartz/Quartz.csproj -c "$CONFIG" -p:Flavor=KeyViewer -p:LoaderTarget="$1" "${INSTALL_ARGS[@]}"
+    dotnet build Quartz/Quartz.csproj --no-restore -c "$CONFIG" -p:Flavor=KeyViewer -p:LoaderTarget="$1" "${INSTALL_ARGS[@]}"
 }
 
 case "$TARGET" in
-    ML)   build_one ML ;;
-    UMM)  build_one UMM ;;
-    both) build_one ML; build_one UMM ;;
-    *)    echo "ERROR: unknown target '$TARGET' (use ML | UMM | both)"; exit 1 ;;
+    ML)  build_one ML ;;
+    UMM) build_one UMM ;;
+    both)
+        build_one ML &
+        pid_ml=$!
+        build_one UMM &
+        pid_umm=$!
+        rc=0
+        wait "$pid_ml"  || rc=$?
+        wait "$pid_umm" || rc=$?
+        (( rc == 0 )) || exit "$rc"
+        ;;
 esac
 
 echo ">> done."
