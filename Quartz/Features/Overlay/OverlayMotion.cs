@@ -51,6 +51,8 @@ public static class OverlayMotion {
     private static readonly List<Layer> layers = [];
     private static readonly List<RectTransform> scratch = [];
     private static GameObject runnerObject;
+    private static OverlayMotionRunner runner;
+    private static bool disabledClean;
     private static int rootChildCount = -1;
     private static int generation;
     private static Phase phase = Phase.Shown;
@@ -63,9 +65,10 @@ public static class OverlayMotion {
     private static EasingDelegate ease = PresetEasingDelegateFactory.GetEaseDelegate(Easing.OutCubic);
     public static void Attach() {
         if(runnerObject != null || MainCore.Root == null) return;
+        disabledClean = false;
         runnerObject = new GameObject("QuartzOverlayMotion");
         runnerObject.transform.SetParent(MainCore.Root.transform, false);
-        runnerObject.AddComponent<OverlayMotionRunner>();
+        runner = runnerObject.AddComponent<OverlayMotionRunner>();
     }
     public static void Detach() {
         UnwrapAll();
@@ -76,8 +79,20 @@ public static class OverlayMotion {
         fraction = 0f;
         hasLastState = false;
         lastState = null;
+        disabledClean = false;
         if(runnerObject != null) Object.Destroy(runnerObject);
         runnerObject = null;
+        runner = null;
+    }
+    internal static void SyncEnabled() {
+        if(runner == null) return;
+        OverlaySettings conf = OverlaySwitch.Conf;
+        if(conf != null && conf.PopEnabled) {
+            disabledClean = false;
+            if(!runner.enabled) runner.enabled = true;
+        } else if(!disabledClean && !runner.enabled) {
+            runner.enabled = true;
+        }
     }
     internal static void UnwrapAll() {
         for(int i = 0; i < layers.Count; i++) {
@@ -115,13 +130,18 @@ public static class OverlayMotion {
     internal static void Drive() {
         OverlaySettings conf = OverlaySwitch.Conf;
         if(conf == null || !conf.PopEnabled) {
-            UnwrapAll();
-            ShowAll();
-            phase = Phase.Shown;
-            fraction = 0f;
-            hasLastState = false;
+            if(!disabledClean) {
+                UnwrapAll();
+                ShowAll();
+                phase = Phase.Shown;
+                fraction = 0f;
+                hasLastState = false;
+                disabledClean = true;
+            }
+            if(runner != null && runner.enabled) runner.enabled = false;
             return;
         }
+        disabledClean = false;
         PollState(conf);
         Advance(conf);
         Apply(conf);

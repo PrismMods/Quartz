@@ -32,5 +32,6 @@ public sealed class OverlaySettings : ISettingsFile {
             OverlayMotion.MinSeconds,
             OverlayMotion.MaxSeconds
         );
+        if(ReferenceEquals(OverlaySwitch.Conf, this)) OverlayMotion.SyncEnabled();
     }
 }

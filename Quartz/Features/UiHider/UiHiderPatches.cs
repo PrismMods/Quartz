@@ -92,7 +92,7 @@ public static partial class UiHider {
             if(!ShouldHideHitErrorMeter()) return;
             scrController controller = scrController.instance;
             if(controller == null || !controller.gameworld) return;
-            GameObject errorMeter = GetGameObject(GetMemberValueCached(controller, "errorMeter"));
+            GameObject errorMeter = GetErrorMeter(controller);
             if(errorMeter != null && errorMeter.activeSelf) errorMeter.SetActive(false);
         }
         [HarmonyPatch(typeof(scrController), "paused", MethodType.Setter)]

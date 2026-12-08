@@ -127,9 +127,7 @@ public static partial class VisualTweaks {
     }
     [HarmonyPatch(typeof(PlanetRenderer), "LateUpdate")]
     private static class PlanetRendererLateUpdatePatch {
-        private static void Postfix(PlanetRenderer __instance) {
-            if(ShouldRemoveBallCoreParticles) ApplyBallCoreParticlesTweak(__instance);
-        }
+        private static void Postfix(PlanetRenderer __instance) => FastCheckBallCoreParticles(__instance);
     }
     [HarmonyPatch(typeof(PlanetRenderer), "SetCoreColor")]
     private static class PlanetRendererSetCoreColorPatch {

@@ -51,5 +51,6 @@ public sealed class AutoDeafenSettings : ISettingsFile {
         ShortcutKey = IOUtils.Read(token, nameof(ShortcutKey), ShortcutKey);
         DiscordClientId = IOUtils.Read(token, nameof(DiscordClientId), DiscordClientId);
         LegacyDiscordAccessToken = IOUtils.Read(token, nameof(DiscordAccessToken), "");
+        if(ReferenceEquals(AutoDeafen.Conf, this)) AutoDeafen.SyncTicker();
     }
 }

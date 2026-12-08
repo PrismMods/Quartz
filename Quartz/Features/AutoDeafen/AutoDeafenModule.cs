@@ -7,6 +7,7 @@ public sealed class AutoDeafenModule : QuartzFeature {
             Context.RegisterTranslations(typeof(AutoDeafenModule), $"Quartz.Features.AutoDeafen.Lang.{lang}.json");
         AutoDeafen.EnsureConf();
         FeatureMasters.Claim(AutoDeafen.ConfMgr, AutoDeafen.Conf.Enabled, static c => c.Enabled = true);
+        AutoDeafen.SyncTicker();
         Context.AddPage(new NavPage {
             Key = "gameplay.autodeafen",
             CategoryKey = "gameplay",
@@ -18,6 +19,7 @@ public sealed class AutoDeafenModule : QuartzFeature {
         });
         Context.RegisterInjectedKeySource(AutoDeafen.IsInjectedKey, () => AutoDeafen.InjectGuardActive);
         Context.PatchAll();
+        Context.OnModEnable("AutoDeafen", AutoDeafen.SyncTicker);
         Context.OnModDisable("AutoDeafen", AutoDeafen.Stop);
     }
     public override void OnUnload() => AutoDeafen.Stop();

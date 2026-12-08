@@ -18,6 +18,9 @@ public static class AutoDeafen {
     private static bool suppressUntilRestart;
     private static bool runStartCaptured;
     private static bool startedFromFirstTile;
+    private static bool stopped;
+    private static string cachedRawToken;
+    private static string cachedTrimmedToken = "";
     private const string TutorialUrl = "https://www.youtube.com/watch?v=1q4gB0ArypQ";
     private const int MaxTokenLength = 4096;
     private static string TokenPath => Path.Combine(MainCore.Paths.RootPath, "DiscordAccessToken.secret");
@@ -27,7 +30,10 @@ public static class AutoDeafen {
         LoadAccessToken();
         EnsureTicker();
     }
-    public static void Save() => ConfMgr?.RequestSave();
+    public static void Save() {
+        SyncTicker();
+        ConfMgr?.RequestSave();
+    }
     public static bool ShortcutSupported =>
         Application.platform == RuntimePlatform.WindowsPlayer
         || Application.platform == RuntimePlatform.WindowsEditor;
@@ -44,7 +50,7 @@ public static class AutoDeafen {
             if(EffectiveMode == AutoDeafenSettings.ModeDiscord) return "discord: " + VoiceDeafen.Status;
             string rpcStatus = rpc != null ? rpc.Status : status;
             string oauthStatus = DiscordOAuthServer.Status;
-            if(!string.IsNullOrEmpty(Trim(Conf?.DiscordAccessToken)) && !DiscordOAuthServer.Running) oauthStatus = "authorized";
+            if(TrimmedToken().Length > 0 && !DiscordOAuthServer.Running) oauthStatus = "authorized";
             string combined = oauthStatus + " / " + rpcStatus;
             return desiredDeaf ? combined + " / deaf" : combined;
         }
@@ -64,20 +70,22 @@ public static class AutoDeafen {
         if(!MainCore.IsModEnabled || !Conf.Enabled) {
             Stop();
             status = "off";
+            if(ticker != null && ticker.enabled) ticker.enabled = false;
             return;
         }
+        stopped = false;
         Conf.DeafenAtPercent = Mathf.Clamp(Conf.DeafenAtPercent, 0f, 100f);
         if(EffectiveMode != AutoDeafenSettings.ModeBot) {
             if(rpc != null) StopRpc();
             if(DiscordOAuthServer.Running) DiscordOAuthServer.Stop();
         } else {
-            if(string.IsNullOrWhiteSpace(Conf.DiscordAccessToken)) {
+            string token = TrimmedToken();
+            if(token.Length == 0) {
                 StopRpc();
                 status = "waiting for authorization";
                 return;
             }
             string clientId = DiscordOAuthServer.ClientId;
-            string token = Trim(Conf.DiscordAccessToken);
             if(rpc == null
                || !string.Equals(configClientId, clientId, StringComparison.Ordinal)
                || !string.Equals(configToken, token, StringComparison.Ordinal)) {
@@ -147,6 +155,9 @@ public static class AutoDeafen {
         try { ApplyDeaf(false); } catch(Exception e) { Diag.Ignore(e); }
     }
     public static void Stop() {
+        if(ticker != null && ticker.enabled) ticker.enabled = false;
+        if(stopped) return;
+        stopped = true;
         Undeafen();
         if(rpc != null) StopRpc();
         DiscordOAuthServer.Stop();
@@ -159,15 +170,18 @@ public static class AutoDeafen {
     }
     public static void OpenAuthorizeUrl() {
         EnsureConf();
+        stopped = false;
         DiscordOAuthServer.OpenAuthorizeUrl();
     }
     public static void OpenTutorial() => DiscordOAuthServer.OpenUrl(TutorialUrl);
     public static string AuthorizeUrl() {
         EnsureConf();
+        stopped = false;
         return DiscordOAuthServer.AuthorizeUrl();
     }
     public static void CopyAuthorizeUrl() {
         EnsureConf();
+        stopped = false;
         DiscordOAuthServer.CopyAuthorizeUrl();
     }
     public static void Unlink() {
@@ -214,6 +228,7 @@ public static class AutoDeafen {
             try {
                 AtomicFile.WriteAllText(TokenPath, token);
                 Conf.DiscordAccessToken = token;
+                SyncTicker();
             } catch(Exception e) {
                 MainCore.Log.Err("[AutoDeafen] couldn't store Discord token: " + e.Message);
             }
@@ -247,10 +262,32 @@ public static class AutoDeafen {
         }
     }
     private static string Trim(string value) => (value ?? "").Trim();
+    private static string TrimmedToken() {
+        string raw = Conf?.DiscordAccessToken;
+        if(ReferenceEquals(raw, cachedRawToken)) return cachedTrimmedToken;
+        cachedRawToken = raw;
+        return cachedTrimmedToken = Trim(raw);
+    }
     private static Ticker ticker;
     private static void EnsureTicker() {
-        if(ticker != null || MainCore.Root == null) return;
-        ticker = MainCore.Root.AddComponent<Ticker>();
+        if(ticker == null && MainCore.Root != null)
+            ticker = MainCore.Root.AddComponent<Ticker>();
+        if(ticker != null) {
+            bool want = MainCore.IsModEnabled && Conf != null && Conf.Enabled;
+            if(ticker.enabled != want) ticker.enabled = want;
+        }
+    }
+    internal static void SyncTicker() {
+        EnsureTicker();
+        if(ticker == null) return;
+        bool want = MainCore.IsModEnabled && Conf != null && Conf.Enabled;
+        if(ticker.enabled != want) ticker.enabled = want;
+        if(want) {
+            stopped = false;
+        } else {
+            Stop();
+            status = "off";
+        }
     }
     private sealed class Ticker : MonoBehaviour {
         private void Update() {

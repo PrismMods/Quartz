@@ -6,7 +6,7 @@ internal static class CalibrationFloatOffset {
     private static class GetCalibrationIPatch {
         private static bool Prefix(ref float __result) {
             if(!Calibration.FloatOffsetEnabled) return true;
-            __result = Calibration.GetOffsetMs() / 1000f;
+            __result = Calibration.GetOffsetSeconds();
             return false;
         }
     }
