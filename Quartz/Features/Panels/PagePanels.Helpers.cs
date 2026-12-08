@@ -54,7 +54,7 @@ internal static partial class PagePanels {
     private static void BuildImageEntryInput(Transform bg, StatEntry entry, Action save) =>
         BuildEntryInput(
             bg, "ImageInput", "PANEL_IMAGE_PLACEHOLDER", "Image file or full path…", 260,
-            entry.Image, v => entry.Image = v, save);
+            entry.Image, v => { entry.Image = v; PanelsOverlay.MarkImagesDirty(); }, save);
     private static void BuildEntryInput(
         Transform bg, string name, string placeholderKey, string placeholderText,
         int limit, string value, Action<string> onChanged, Action save

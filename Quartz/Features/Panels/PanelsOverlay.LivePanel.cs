@@ -22,6 +22,9 @@ public static partial class PanelsOverlay {
         public TextMeshProUGUI Text;
         public string LastBody;
         public bool Dirty = true;
+        public bool SizeStale = true;
+        public bool ImagesDirty = true;
+        public int LastLineCount = -1;
         public string SeparatorSource;
         public string Separator;
         public Func<string, string> ResolveToken;
@@ -38,21 +41,30 @@ public static partial class PanelsOverlay {
         private float nextTextRefresh;
         private bool lastShow;
         private bool lastReorganizing;
+        private bool lastUseUnderlay = TMPTextShadow.UseMaterialUnderlay;
+        private float lastUnderlayScale = TMPTextShadow.UnderlayOffsetScale;
         private void Update() {
             updaterRan = true;
             bool isReorganizing = UICore.IsReorganizing;
             bool show = ShouldShow();
             if(raycaster != null && raycaster.enabled != isReorganizing) raycaster.enabled = isReorganizing;
+            bool useUnderlay = TMPTextShadow.UseMaterialUnderlay;
+            float underlayScale = TMPTextShadow.UnderlayOffsetScale;
+            bool shadowModeChanged = useUnderlay != lastUseUnderlay || underlayScale != lastUnderlayScale;
+            if(shadowModeChanged) {
+                lastUseUnderlay = useUnderlay;
+                lastUnderlayScale = underlayScale;
+            }
             float now = Time.unscaledTime;
             bool stateChanged = show != lastShow || isReorganizing != lastReorganizing;
-            bool refreshText = stateChanged || now >= nextTextRefresh;
+            bool refreshText = stateChanged || shadowModeChanged || now >= nextTextRefresh;
             if(refreshText) nextTextRefresh = now + TextRefreshInterval;
             lastShow = show;
             lastReorganizing = isReorganizing;
             foreach(LivePanel p in panels)
-                UpdatePanel(p, show, isReorganizing, refreshText || p.Dirty);
+                UpdatePanel(p, show, isReorganizing, refreshText || p.Dirty, shadowModeChanged);
         }
-        private void UpdatePanel(LivePanel p, bool show, bool isReorganizing, bool refreshText) {
+        private void UpdatePanel(LivePanel p, bool show, bool isReorganizing, bool refreshText, bool shadowModeChanged) {
             if(p?.Text == null || p.Rect == null) return;
             if(p.DragObj != null && p.DragObj.activeSelf != isReorganizing) p.DragObj.SetActive(isReorganizing);
             if(!show) {
@@ -127,19 +139,33 @@ public static partial class PanelsOverlay {
             TMP_FontAsset font = FontManager.For(FontKey);
             bool fontChanged = p.Text.font != font;
             if(fontChanged) p.Text.font = font;
-            if(fontChanged || p.Dirty || body != p.LastBody) {
-                p.Text.text = body;
-                Vector2 pref = p.Text.GetPreferredValues();
-                Vector2 size = new(pref.x + PadX * 2f, pref.y + PadY * 2f);
-                if(p.Rect.sizeDelta != size) p.Rect.sizeDelta = size;
-                TMPTextShadow.Apply(
-                    p.Text,
-                    p.Config.TextShadowEnabled,
-                    p.Config.TextShadowX,
-                    p.Config.TextShadowY,
-                    p.Config.TextShadowSoftness,
-                    p.Config.GetTextShadowColor()
-                );
+            bool bodyChanged = body != p.LastBody;
+            bool styleChanged = fontChanged || p.Dirty || shadowModeChanged;
+            bool needBoxSize = p.Config.BackgroundEnabled || isReorganizing;
+            if(styleChanged || bodyChanged || (p.SizeStale && needBoxSize)) {
+                if(bodyChanged || p.Dirty) p.Text.text = body;
+                int lines = CountLines(body);
+                bool needResize = needBoxSize || styleChanged
+                    || (p.Rect.pivot.y != 1f && lines != p.LastLineCount);
+                if(needResize) {
+                    Vector2 pref = p.Text.GetPreferredValues();
+                    Vector2 size = new(pref.x + PadX * 2f, pref.y + PadY * 2f);
+                    if(p.Rect.sizeDelta != size) p.Rect.sizeDelta = size;
+                    p.SizeStale = false;
+                    p.LastLineCount = lines;
+                } else {
+                    p.SizeStale = true;
+                }
+                if(styleChanged || !TMPTextShadow.UseMaterialUnderlay) {
+                    TMPTextShadow.Apply(
+                        p.Text,
+                        p.Config.TextShadowEnabled,
+                        p.Config.TextShadowX,
+                        p.Config.TextShadowY,
+                        p.Config.TextShadowSoftness,
+                        p.Config.GetTextShadowColor()
+                    );
+                }
                 p.LastBody = body;
                 p.Dirty = false;
             }
@@ -172,6 +198,13 @@ public static partial class PanelsOverlay {
         private static void AppendHexByte(StringBuilder sb, byte b) {
             const string hex = "0123456789ABCDEF";
             sb.Append(hex[b >> 4]).Append(hex[b & 0xF]);
+        }
+        private static int CountLines(string s) {
+            if(string.IsNullOrEmpty(s)) return 0;
+            int lines = 1;
+            for(int i = 0; i < s.Length; i++)
+                if(s[i] == '\n') lines++;
+            return lines;
         }
         private static int TrimmedBodyLength(StringBuilder sb) {
             int len = sb.Length;

@@ -194,7 +194,13 @@ public static partial class PanelsOverlay {
         Apply();
         Save();
     }
-    public static void Save() => ConfMgr?.RequestSave();
+    public static void Save() {
+        MarkImagesDirty();
+        ConfMgr?.RequestSave();
+    }
+    internal static void MarkImagesDirty() {
+        for(int i = 0; i < panels.Count; i++) panels[i].ImagesDirty = true;
+    }
     public static void Initialize(GameObject root) {
         if(canvasObj != null) return;
         EnsureConf();
@@ -262,6 +268,8 @@ public static partial class PanelsOverlay {
                 p.Config.GetTextShadowColor()
             );
             p.Dirty = true;
+            p.SizeStale = true;
+            p.ImagesDirty = true;
         }
         if(p.Background != null) {
             p.Background.enabled = p.Config.BackgroundEnabled;
@@ -335,6 +343,7 @@ public static partial class PanelsOverlay {
         };
         text.color = Color.white;
         text.raycastTarget = false;
+        text.overflowMode = TextOverflowModes.Overflow;
         text.text = "";
         Quartz.Compat.Game.TextCompat.NoWrap(text);
         LivePanel panel = new() {

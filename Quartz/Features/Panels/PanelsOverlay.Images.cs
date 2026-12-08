@@ -68,8 +68,10 @@ public static partial class PanelsOverlay {
     }
     private static void SyncPanelImages(LivePanel p) {
         if(p?.Config == null) return;
-        int signature = ImageSignature(p.Config);
         float now = Time.unscaledTime;
+        if(!p.ImagesDirty && (p.ImageRetryAt <= 0f || now < p.ImageRetryAt)) return;
+        p.ImagesDirty = false;
+        int signature = ImageSignature(p.Config);
         if(signature == p.ImageSignature && (p.ImageRetryAt <= 0f || now < p.ImageRetryAt)) return;
         p.ImageSignature = signature;
         p.ImageRetryAt = 0f;

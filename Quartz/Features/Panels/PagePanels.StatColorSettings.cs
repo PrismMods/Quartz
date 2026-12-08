@@ -158,7 +158,7 @@ internal static partial class PagePanels {
             parent, "Image Size", idp + "_image_size",
             1f, PanelsOverlay.MinImageScale, PanelsOverlay.MaxImageScale, entry.ImageScale,
             "0.00'x'", 0.05f,
-            v => entry.ImageScale = v, null, save
+            v => { entry.ImageScale = v; PanelsOverlay.MarkImagesDirty(); }, null, save
         ).Rect.AddToolTip(
             "DESC_PANEL_IMAGE_SIZE",
             "Image height as a multiple of this panel's font size."

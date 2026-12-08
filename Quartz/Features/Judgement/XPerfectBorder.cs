@@ -36,18 +36,23 @@ internal static class XPerfectBorder {
             border.transform.SetSiblingIndex(target.transform.GetSiblingIndex() + 1);
         RectTransform src = target.rectTransform;
         RectTransform dst = border.rectTransform;
-        dst.anchorMin = src.anchorMin;
-        dst.anchorMax = src.anchorMax;
-        dst.pivot = src.pivot;
-        dst.offsetMin = src.offsetMin;
-        dst.offsetMax = src.offsetMax;
+        Vector2 v = src.anchorMin;
+        if(dst.anchorMin != v) dst.anchorMin = v;
+        v = src.anchorMax;
+        if(dst.anchorMax != v) dst.anchorMax = v;
+        v = src.pivot;
+        if(dst.pivot != v) dst.pivot = v;
+        v = src.offsetMin;
+        if(dst.offsetMin != v) dst.offsetMin = v;
+        v = src.offsetMax;
+        if(dst.offsetMax != v) dst.offsetMax = v;
         if(border.font != target.font) {
             border.font = target.font;
             border.fontSharedMaterial = BuildMaterial(GameApi.FontMaterial(target.font) ?? target.fontSharedMaterial);
         }
         if(border.fontSize != target.fontSize) border.fontSize = target.fontSize;
         if(border.alignment != target.alignment) border.alignment = target.alignment;
-        if(!ReferenceEquals(border.text, text)) border.text = text;
+        if(!string.Equals(border.text, text, System.StringComparison.Ordinal)) border.text = text;
     }
     private static Material BuildMaterial(Material source) {
         if(material != null) UnityEngine.Object.Destroy(material);

@@ -234,6 +234,18 @@ public static class JudgementOverlay {
         dragObj = null;
         updater = null;
     }
+    private static int DigitCount(int n) {
+        if(n < 0) n = n == int.MinValue ? int.MaxValue : -n;
+        if(n < 10) return 1;
+        if(n < 100) return 2;
+        if(n < 1000) return 3;
+        if(n < 10000) return 4;
+        if(n < 100000) return 5;
+        if(n < 1000000) return 6;
+        if(n < 10000000) return 7;
+        if(n < 100000000) return 8;
+        return n < 1000000000 ? 9 : 10;
+    }
     private sealed class Updater : MonoBehaviour {
         private readonly int[] cached = new int[Judgement.Slots];
         private int cachedPlus = -1;
@@ -245,6 +257,8 @@ public static class JudgementOverlay {
         private float lastRowSpacing = float.NaN;
         private string lastGap;
         private float lastGapSpacing = float.NaN;
+        private bool lastUseUnderlay = TMPTextShadow.UseMaterialUnderlay;
+        private float lastUnderlayScale = TMPTextShadow.UnderlayOffsetScale;
         private void Update() {
             updaterRan = true;
             if(root == null) return;
@@ -265,48 +279,90 @@ public static class JudgementOverlay {
             else UpdateMultiLabel(font, fontSize);
         }
         private void UpdateMultiLabel(TMP_FontAsset font, float fontSize) {
-            rowLayout.spacing = RowSpacing();
+            float rowSpacing = RowSpacing();
+            bool spacingChanged = rowSpacing != lastRowSpacing;
+            if(spacingChanged) {
+                rowLayout.spacing = rowSpacing;
+                lastRowSpacing = rowSpacing;
+            }
+            bool useUnderlay = TMPTextShadow.UseMaterialUnderlay;
+            float underlayScale = TMPTextShadow.UnderlayOffsetScale;
+            bool shadowModeChanged = useUnderlay != lastUseUnderlay || underlayScale != lastUnderlayScale;
+            if(shadowModeChanged) {
+                lastUseUnderlay = useUnderlay;
+                lastUnderlayScale = underlayScale;
+            }
             bool xpMode = Conf.ShowXPerfect && XPerfectBridge.Active;
             bool xpModeChanged = xpMode != lastXpMode;
-            bool changed = !cacheValid || fontSize != lastFontSize || font != lastFont || xpModeChanged;
+            bool styleChanged = !cacheValid || fontSize != lastFontSize || font != lastFont
+                || xpModeChanged || shadowModeChanged;
+            bool layoutChanged = styleChanged || spacingChanged;
+            int changedMask = 0;
             for(int i = 0; i < labels.Length; i++) {
                 TextMeshProUGUI label = labels[i];
                 if(label.font != font) label.font = font;
                 if(label.fontSize != fontSize) label.fontSize = fontSize;
                 int count = i == PerfectSlot && xpMode ? XPerfectBridge.XCount() : Judgement.SlotCount(i);
                 if(!cacheValid || count != cached[i] || xpModeChanged) {
+                    if(!cacheValid || DigitCount(count) != DigitCount(cached[i])) layoutChanged = true;
                     cached[i] = count;
                     UnityUtils.SetCount(label, count);
-                    changed = true;
+                    changedMask |= 1 << i;
                 }
             }
-            UpdateXPerfectLabels(xpMode, xpModeChanged, font, fontSize, ref changed);
+            UpdateXPerfectLabels(xpMode, xpModeChanged, font, fontSize, ref layoutChanged, out bool plusChanged, out bool minusChanged);
             if(xpModeChanged) labels[PerfectSlot].color = xpMode ? XColor() : Judgement.SlotColors[PerfectSlot];
             cacheValid = true;
             lastFontSize = fontSize;
             lastFont = font;
             lastXpMode = xpMode;
-            if(changed) {
-                LayoutRebuilder.ForceRebuildLayoutImmediate(root);
-                SyncBorder(labels[PerfectSlot], xpMode && XPerfectBridge.Native, cached[PerfectSlot].ToString(CultureInfo.InvariantCulture));
+            if(layoutChanged) LayoutRebuilder.ForceRebuildLayoutImmediate(root);
+            if(layoutChanged || (changedMask & (1 << PerfectSlot)) != 0 || xpModeChanged) {
+                bool showBorder = xpMode && XPerfectBridge.Native;
+                SyncBorder(
+                    labels[PerfectSlot],
+                    showBorder,
+                    showBorder ? cached[PerfectSlot].ToString(CultureInfo.InvariantCulture) : null
+                );
+            }
+            if(styleChanged || (layoutChanged && !useUnderlay)) {
                 for(int i = 0; i < labels.Length; i++) ApplyTextStyle(labels[i], fontSize);
                 if(xpMode) {
                     ApplyTextStyle(xPlusLabel, fontSize);
                     ApplyTextStyle(xMinusLabel, fontSize);
                 }
+            } else if(!useUnderlay) {
+                if(changedMask != 0) {
+                    for(int i = 0; i < labels.Length; i++) {
+                        if((changedMask & (1 << i)) != 0) ApplyTextStyle(labels[i], fontSize);
+                    }
+                }
+                if(xpMode && plusChanged) ApplyTextStyle(xPlusLabel, fontSize);
+                if(xpMode && minusChanged) ApplyTextStyle(xMinusLabel, fontSize);
             }
         }
         private void UpdateCompact(TMP_FontAsset font, float fontSize) {
             if(rowLabel.font != font) rowLabel.font = font;
             if(rowLabel.fontSize != fontSize) rowLabel.fontSize = fontSize;
             float rowSpacing = RowSpacing();
+            bool useUnderlay = TMPTextShadow.UseMaterialUnderlay;
+            float underlayScale = TMPTextShadow.UnderlayOffsetScale;
+            bool shadowModeChanged = useUnderlay != lastUseUnderlay || underlayScale != lastUnderlayScale;
+            if(shadowModeChanged) {
+                lastUseUnderlay = useUnderlay;
+                lastUnderlayScale = underlayScale;
+            }
             bool xpMode = Conf.ShowXPerfect && XPerfectBridge.Active;
             bool xpModeChanged = xpMode != lastXpMode;
-            bool changed = !cacheValid || fontSize != lastFontSize || font != lastFont
-                || xpModeChanged || rowSpacing != lastRowSpacing;
+            bool styleChanged = !cacheValid || fontSize != lastFontSize || font != lastFont
+                || xpModeChanged || shadowModeChanged;
+            bool spacingChanged = rowSpacing != lastRowSpacing;
+            bool layoutChanged = styleChanged || spacingChanged;
+            bool changed = layoutChanged;
             for(int i = 0; i < Judgement.Slots; i++) {
                 int count = i == PerfectSlot && xpMode ? XPerfectBridge.XCount() : Judgement.SlotCount(i);
                 if(!cacheValid || count != cached[i] || xpModeChanged) {
+                    if(!cacheValid || DigitCount(count) != DigitCount(cached[i])) layoutChanged = true;
                     cached[i] = count;
                     changed = true;
                 }
@@ -314,11 +370,13 @@ public static class JudgementOverlay {
             if(xpMode) {
                 int plus = XPerfectBridge.EarlyCount();
                 if(!cacheValid || plus != cachedPlus || xpModeChanged) {
+                    if(!cacheValid || DigitCount(plus) != DigitCount(cachedPlus)) layoutChanged = true;
                     cachedPlus = plus;
                     changed = true;
                 }
                 int minus = XPerfectBridge.LateCount();
                 if(!cacheValid || minus != cachedMinus || xpModeChanged) {
+                    if(!cacheValid || DigitCount(minus) != DigitCount(cachedMinus)) layoutChanged = true;
                     cachedMinus = minus;
                     changed = true;
                 }
@@ -333,8 +391,8 @@ public static class JudgementOverlay {
             bool border = xpMode && XPerfectBridge.Native;
             StringBuilder sb = rowBuilder;
             sb.Clear();
-            StringBuilder bb = borderBuilder;
-            bb.Clear();
+            StringBuilder bb = border ? borderBuilder : null;
+            bb?.Clear();
             if(lastGap == null || rowSpacing != lastGapSpacing) {
                 lastGap = rowSpacing.ToString("0.##", CultureInfo.InvariantCulture);
                 lastGapSpacing = rowSpacing;
@@ -353,26 +411,29 @@ public static class JudgementOverlay {
                 }
             }
             rowLabel.text = sb.ToString();
-            LayoutRebuilder.ForceRebuildLayoutImmediate(root);
-            SyncBorder(rowLabel, border, border ? bb.ToString() : null);
-            ApplyTextStyle(rowLabel, fontSize);
+            if(layoutChanged) LayoutRebuilder.ForceRebuildLayoutImmediate(root);
+            SyncBorder(rowLabel, border, bb?.ToString());
+            if(styleChanged || !useUnderlay) ApplyTextStyle(rowLabel, fontSize);
         }
         private static void AppendGap(StringBuilder sb, StringBuilder bb, string gap) {
             sb.Append("<space=").Append(gap).Append("px>");
-            bb.Append("<space=").Append(gap).Append("px>");
+            bb?.Append("<space=").Append(gap).Append("px>");
         }
         private static void AppendCount(StringBuilder sb, StringBuilder bb, string hex, int count, bool border) {
             sb.Append("<color=#").Append(hex).Append('>').Append(count).Append("</color>");
-            bb.Append(border ? "<alpha=#FF>" : "<alpha=#00>").Append(count);
+            bb?.Append(border ? "<alpha=#FF>" : "<alpha=#00>").Append(count);
         }
         private void UpdateXPerfectLabels(
-            bool xpMode, bool xpModeChanged, TMP_FontAsset font, float fontSize, ref bool changed
+            bool xpMode, bool xpModeChanged, TMP_FontAsset font, float fontSize,
+            ref bool layoutChanged, out bool plusChanged, out bool minusChanged
         ) {
+            plusChanged = false;
+            minusChanged = false;
             if(xPlusLabel == null || xMinusLabel == null) return;
             if(xPlusLabel.gameObject.activeSelf != xpMode) {
                 xPlusLabel.gameObject.SetActive(xpMode);
                 xMinusLabel.gameObject.SetActive(xpMode);
-                changed = true;
+                layoutChanged = true;
             }
             if(!xpMode) return;
             if(xPlusLabel.font != font) xPlusLabel.font = font;
@@ -381,15 +442,17 @@ public static class JudgementOverlay {
             if(xMinusLabel.fontSize != fontSize) xMinusLabel.fontSize = fontSize;
             int plus = XPerfectBridge.EarlyCount();
             if(!cacheValid || plus != cachedPlus || xpModeChanged) {
+                if(!cacheValid || DigitCount(plus) != DigitCount(cachedPlus)) layoutChanged = true;
                 cachedPlus = plus;
                 UnityUtils.SetCount(xPlusLabel, plus);
-                changed = true;
+                plusChanged = true;
             }
             int minus = XPerfectBridge.LateCount();
             if(!cacheValid || minus != cachedMinus || xpModeChanged) {
+                if(!cacheValid || DigitCount(minus) != DigitCount(cachedMinus)) layoutChanged = true;
                 cachedMinus = minus;
                 UnityUtils.SetCount(xMinusLabel, minus);
-                changed = true;
+                minusChanged = true;
             }
         }
     }
