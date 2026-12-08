@@ -269,7 +269,7 @@ public sealed class QuartzRuntime {
     public void SetModEnabled(bool enabled, bool isDispose) {
         if(State.IsEnabled == enabled) return;
         State.IsEnabled = enabled;
-        if(!isDispose) {
+        if(!isDispose && Config.Data.Active != enabled) {
             Config.Data.Active = enabled;
             Config.RequestSave();
         }

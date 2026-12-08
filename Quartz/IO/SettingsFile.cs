@@ -71,12 +71,17 @@ public sealed class SettingsFile<T> : ISettingsHandle where T : class, ISettings
     }
     public bool Load() {
         try {
-            if(!File.Exists(Path)) return false;
+            if(!File.Exists(Path)) {
+                lock(saveLock) lastPersistedJson = null;
+                return false;
+            }
             string json = File.ReadAllText(Path);
             JToken token = JToken.Parse(json);
             Data.Deserialize(token);
+            lock(saveLock) lastPersistedJson = json;
             return true;
         } catch(Exception e) {
+            lock(saveLock) lastPersistedJson = null;
             MainCore.Log.Err($"[{nameof(SettingsFile<>)}] Failed to load settings '{Path}': {e}");
             // keep the user's file before the next Save overwrites it with defaults
             try {
@@ -104,6 +109,7 @@ public sealed class SettingsFile<T> : ISettingsHandle where T : class, ISettings
     }
     private long saveSeq;
     private long lastWrittenSeq;
+    private string lastPersistedJson;
     private bool SaveCore() {
         if(!TrySerialize(out string json, out long seq)) return false;
         return WriteJson(json, seq);
@@ -123,10 +129,15 @@ public sealed class SettingsFile<T> : ISettingsHandle where T : class, ISettings
     private bool WriteJson(string json, long seq) {
         lock(saveLock) {
             if(seq < lastWrittenSeq) return true;
+            if(json == lastPersistedJson && File.Exists(Path)) {
+                lastWrittenSeq = seq;
+                return true;
+            }
             try {
                 string dir = System.IO.Path.GetDirectoryName(Path);
                 if(!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
                 AtomicFile.WriteAllText(Path, json);
+                lastPersistedJson = json;
                 lastWrittenSeq = seq;
                 return true;
             } catch(Exception e) {
