@@ -236,10 +236,10 @@ static class Program {
         		<MSBuild Projects="@(StubProject)" Targets="Build" Properties="Configuration=$(Configuration)" BuildInParallel="true" />
         	</Target>
         	<Target Name="Restore">
-        		<MSBuild Projects="@(StubProject)" Targets="Restore" Properties="Configuration=$(Configuration)" />
+        		<MSBuild Projects="@(StubProject)" Targets="Restore" Properties="Configuration=$(Configuration)" BuildInParallel="true" />
         	</Target>
         	<Target Name="Clean">
-        		<MSBuild Projects="@(StubProject)" Targets="Clean" Properties="Configuration=$(Configuration)" />
+        		<MSBuild Projects="@(StubProject)" Targets="Clean" Properties="Configuration=$(Configuration)" BuildInParallel="true" />
         	</Target>
         </Project>
 
