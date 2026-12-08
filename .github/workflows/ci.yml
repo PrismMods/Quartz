@@ -50,28 +50,31 @@ jobs:
       - name: Build reference stubs
         run: dotnet build stubs/Stubs.proj -c Release
 
+      - name: Restore mod dependencies
+        run: dotnet restore Quartz/Quartz.csproj -p:UseStubs=true -p:GamePath= -p:GameData=
+
       # GamePath/GameData are cleared explicitly so a stray auto-detect can never
       # make this job pass against a real install instead of the stubs.
       - name: Compile the mod (MelonLoader)
         run: >
-          dotnet build Quartz/Quartz.csproj -c Release
+          dotnet build Quartz/Quartz.csproj --no-restore -c Release
           -p:UseStubs=true -p:GamePath= -p:GameData=
 
       - name: Compile the mod (UnityModManager)
         run: >
-          dotnet build Quartz/Quartz.csproj -c Release -p:LoaderTarget=UMM
+          dotnet build Quartz/Quartz.csproj --no-restore -c Release -p:LoaderTarget=UMM
           -p:UseStubs=true -p:GamePath= -p:GameData=
 
       # Standalone uses different compile symbols, assembly names, resources,
       # loaders, and packaging. A successful full build does not cover that path.
       - name: Compile standalone Key Viewer (MelonLoader)
         run: >
-          dotnet build Quartz/Quartz.csproj -c Release -p:Flavor=KeyViewer
+          dotnet build Quartz/Quartz.csproj --no-restore -c Release -p:Flavor=KeyViewer
           -p:UseStubs=true -p:GamePath= -p:GameData= -p:AutoInstall=false
 
       - name: Compile standalone Key Viewer (UnityModManager)
         run: >
-          dotnet build Quartz/Quartz.csproj -c Release -p:Flavor=KeyViewer -p:LoaderTarget=UMM
+          dotnet build Quartz/Quartz.csproj --no-restore -c Release -p:Flavor=KeyViewer -p:LoaderTarget=UMM
           -p:UseStubs=true -p:GamePath= -p:GameData= -p:AutoInstall=false
 
       # The generator is what keeps stubs/ honest, so it must not be allowed to rot.
