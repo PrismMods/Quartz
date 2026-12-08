@@ -23,17 +23,36 @@ public static partial class EffectRemover {
             if(!Conf.SimpleFilterExcludeList.Contains(__instance.filter)) __0 = false;
         }
     }
+    private static readonly AccessTools.FieldRef<scrVfxPlus, Dictionary<Filter, MonoBehaviour>> FilterToCompFast =
+        BindFilterToComp();
+    private static readonly Refl.Member FilterToCompFallback = new(typeof(scrVfxPlus), "filterToComp");
+    private static AccessTools.FieldRef<scrVfxPlus, Dictionary<Filter, MonoBehaviour>> BindFilterToComp() {
+        try {
+            return AccessTools.FieldRefAccess<scrVfxPlus, Dictionary<Filter, MonoBehaviour>>("filterToComp");
+        } catch(Exception e) {
+            Diag.Ignore(e);
+            return null;
+        }
+    }
     [HarmonyPatch(typeof(scrController), "WaitForStartCo")]
     private static class SimpleFilterStartPatch {
         private static bool Prepare() => AccessTools.Method(typeof(scrController), "WaitForStartCo") != null;
         private static void Postfix() {
             if(!SimpleFilterActive) return;
             try {
-                object vfx = scrVfxPlus.instance;
+                scrVfxPlus vfx = scrVfxPlus.instance;
                 if(vfx == null) return;
-                if(Traverse.Create(vfx).Field("filterToComp").GetValue() is IDictionary map) {
-                    foreach(object v in map.Values) {
-                        if(v is Behaviour b) b.enabled = false;
+                if(FilterToCompFast != null) {
+                    Dictionary<Filter, MonoBehaviour> map = FilterToCompFast(vfx);
+                    if(map == null) return;
+                    foreach(MonoBehaviour b in map.Values) {
+                        if(b != null && b.enabled) b.enabled = false;
+                    }
+                    return;
+                }
+                if(FilterToCompFallback.Get(vfx) is IDictionary fallbackMap) {
+                    foreach(object v in fallbackMap.Values) {
+                        if(v is Behaviour b && b.enabled) b.enabled = false;
                     }
                 }
             } catch(Exception e) {
@@ -74,12 +93,21 @@ public static partial class EffectRemover {
         private static bool Prepare() => AccessTools.Method(typeof(ffxShakeScreenPlus), "StartEffect") != null;
         private static bool Prefix() => !SimpleShakeActive;
     }
+    private static class CamBehaviourCache<T> where T : Behaviour {
+        private static scrCamera cachedCam;
+        private static T cachedComp;
+        internal static T Get(scrCamera cam) {
+            if(ReferenceEquals(cam, cachedCam) && cachedComp != null) return cachedComp;
+            cachedCam = cam;
+            return cachedComp = cam.GetComponent<T>();
+        }
+    }
     private static void ForceDisableCamBehaviour<T>(ffxPlusBase fx) where T : Behaviour {
         try {
             scrCamera cam = fx?.cam ?? GameApi.Camera;
             if(cam == null) return;
-            T comp = cam.GetComponent<T>();
-            if(comp != null) comp.enabled = false;
+            T comp = CamBehaviourCache<T>.Get(cam);
+            if(comp != null && comp.enabled) comp.enabled = false;
         } catch(Exception e) {
             MainCore.Log.Wrn($"[EffectRemover] simple screen-tile disable failed: {e.Message}");
         }
