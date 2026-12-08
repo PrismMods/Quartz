@@ -9,7 +9,12 @@ public static class AprilFools {
     private static volatile bool primed;
     private static int checkedAt;
     public static bool DevForced { get; private set; }
-    public static void SetDevForced(bool on) => DevForced = on;
+    internal static event Action OnDevForcedEnabled;
+    public static void SetDevForced(bool on) {
+        bool was = DevForced;
+        DevForced = on;
+        if(on && !was && Active) OnDevForcedEnabled?.Invoke();
+    }
     public static bool Active => (Info.IsDev && DevForced) || OnCalendar;
     private static bool OnCalendar {
         get {
