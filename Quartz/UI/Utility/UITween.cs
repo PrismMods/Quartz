@@ -1,5 +1,6 @@
 using GTweens.Easings;
 using GTweens.Extensions;
+using GTweens.Tweeners;
 using GTweens.Tweens;
 using Quartz.Core;
 using UnityEngine;
@@ -8,10 +9,10 @@ namespace Quartz.UI.Utility;
 // O5Kit's tween surface on GTweens: starts at once, OutSine unless told otherwise.
 internal static class UITween {
     internal static GTween Float(
-        Func<float> getter, Action<float> setter, float to, float duration,
+        Tweener<float>.Getter getter, Tweener<float>.Setter setter, float to, float duration,
         Easing ease = Easing.OutSine, Action onComplete = null
     ) {
-        GTween tween = GTweenExtensions.Tween(() => getter(), v => setter(v), to, duration).SetEasing(ease);
+        GTween tween = GTweenExtensions.Tween(getter, setter, to, duration).SetEasing(ease);
         if(onComplete != null) tween.OnComplete(onComplete);
         MainCore.TC.Play(tween);
         return tween;

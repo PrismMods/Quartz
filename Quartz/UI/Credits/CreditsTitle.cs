@@ -11,7 +11,7 @@ internal sealed class CreditsTitle : MonoBehaviour {
     private TextMeshProUGUI label;
     private RectTransform logo;
     private CanvasGroup logoGroup;
-    private float shown = 1f, rest;
+    private float shown = 1f, appliedShown = 1f, rest;
     private int takenFrame = -10, clearedFrame = -10;
     // 1 is the rail as usual; going out it only fades, coming back it also slides in.
     private float rail = 1f;
@@ -66,8 +66,10 @@ internal sealed class CreditsTitle : MonoBehaviour {
         MoveRail();
         bool away = Time.frameCount - takenFrame <= 1;
         shown = Mathf.MoveTowards(shown, away ? 0f : 1f, Time.unscaledDeltaTime / FadeSeconds);
+        if(shown == appliedShown) return;
+        appliedShown = shown;
         float eased = CreditsKit.OutExpo(shown), alpha = rest * eased;
-        if(logoGroup != null) logoGroup.alpha = eased;
+        if(logoGroup != null && !Mathf.Approximately(logoGroup.alpha, eased)) logoGroup.alpha = eased;
         if(!Mathf.Approximately(label.alpha, alpha)) label.alpha = alpha;
     }
     private void MoveRail() {

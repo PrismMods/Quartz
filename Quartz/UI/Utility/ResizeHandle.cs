@@ -32,29 +32,46 @@ public class ResizeHandle : MonoBehaviour {
         _ => ResizeCursorShape.DiagNWSE,
     };
     private void Awake() {
+        enabled = false;
         var trigger = gameObject.AddComponent<EventTrigger>();
-        UnityUtils.AddEvent(EventTriggerType.PointerDown, _ => { dragging = true; OnPointerDownInternal(); }, trigger);
+        UnityUtils.AddEvent(EventTriggerType.PointerDown, _ => {
+            dragging = true;
+            enabled = true;
+            OnPointerDownInternal();
+        }, trigger);
         UnityUtils.AddEvent(EventTriggerType.Drag, _ => OnDragInternal(), trigger);
         UnityUtils.AddEvent(EventTriggerType.PointerUp, _ => {
             dragging = false;
+            if(!hovered) {
+                enabled = false;
+                NativeCursor.Reset();
+            }
             if(Panel != null && Panel.sizeDelta != startSize) {
                 UICore.SavePanelSize();
             }
-            if(!hovered) NativeCursor.Reset();
         }, trigger);
-        UnityUtils.AddEvent(EventTriggerType.PointerEnter, _ => { hovered = true; NativeCursor.Apply(Shape); }, trigger);
+        UnityUtils.AddEvent(EventTriggerType.PointerEnter, _ => {
+            hovered = true;
+            enabled = true;
+            NativeCursor.Apply(Shape);
+        }, trigger);
         UnityUtils.AddEvent(EventTriggerType.PointerExit, _ => {
             hovered = false;
-            if(!dragging) NativeCursor.Reset();
+            if(!dragging) {
+                enabled = false;
+                NativeCursor.Reset();
+            }
         }, trigger);
     }
     private void Update() {
         if(hovered || dragging) NativeCursor.Apply(Shape);
+        else enabled = false;
     }
     private void OnDisable() {
         if(hovered || dragging) {
             hovered = false;
             dragging = false;
+            enabled = false;
             NativeCursor.Reset();
         }
     }
@@ -247,13 +264,15 @@ public sealed class ResizeFrame : MonoBehaviour {
             hasApplied = true;
         }
         if(Handles == null || Group == null) return;
-        bool show = Panel.gameObject.activeInHierarchy && UICore.PanelInteractive;
+        bool active = Panel.gameObject.activeInHierarchy;
+        bool show = active && UICore.PanelInteractive;
         // A window that is gone takes them along; one that is only busy lets them fade.
-        Group.alpha = Panel.gameObject.activeInHierarchy
+        float nextAlpha = active
             ? Mathf.MoveTowards(Group.alpha, show ? 1f : 0f, Time.unscaledDeltaTime / FadeSeconds)
             : 0f;
-        Group.blocksRaycasts = show;
-        bool visible = show || Group.alpha > 0f;
+        if(Group.alpha != nextAlpha) Group.alpha = nextAlpha;
+        if(Group.blocksRaycasts != show) Group.blocksRaycasts = show;
+        bool visible = show || nextAlpha > 0f;
         if(Handles.activeSelf != visible) Handles.SetActive(visible);
     }
 }

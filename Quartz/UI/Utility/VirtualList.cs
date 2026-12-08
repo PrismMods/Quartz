@@ -11,7 +11,7 @@ internal sealed class VirtualList : MonoBehaviour {
     private const double BuildMillis = 4.0;
     private sealed class Row {
         public string Key, Signature;
-        public float Height, Top;
+        public float Height, Top, PlacedExtent;
         public Action<RectTransform> Build;
         public RectTransform Rect;
         public LayoutElement Size;
@@ -22,8 +22,14 @@ internal sealed class VirtualList : MonoBehaviour {
     private RectTransform content, viewport;
     private float spacing;
     private List<Row> rows = [], previous = [];
+    private readonly List<Row> liveRows = [];
     private readonly Dictionary<string, Row> byKey = new(StringComparer.Ordinal);
     private readonly HashSet<string> taken = new(StringComparer.Ordinal);
+    private bool dirty;
+    private bool hasPending;
+    private float lastScrollY = float.NaN;
+    private float lastViewHeight = -1f;
+    private float lastViewWidth = -1f;
     internal static VirtualList Attach(RectTransform content, RectTransform viewport, float spacing) {
         VirtualList list = content.gameObject.AddComponent<VirtualList>();
         list.content = content;
@@ -47,7 +53,13 @@ internal sealed class VirtualList : MonoBehaviour {
             byKey.Remove(unique);
             row.Rect = old.Rect;
             row.Size = old.Size;
+            row.PlacedExtent = old.PlacedExtent;
             row.Stale = old.Rect != null && (old.Stale || old.Signature != signature);
+            if(old.Rect != null) {
+                int idx = liveRows.IndexOf(old);
+                if(idx >= 0) liveRows[idx] = row;
+                else liveRows.Add(row);
+            }
         }
         rows.Add(row);
     }
@@ -55,19 +67,40 @@ internal sealed class VirtualList : MonoBehaviour {
         foreach(Row gone in byKey.Values) Drop(gone);
         byKey.Clear();
         previous.Clear();
+        dirty = true;
         Place();
         Sync();
     }
     private void LateUpdate() {
-        Place();
+        if(content == null || viewport == null) return;
+        Rect viewRect = viewport.rect;
+        float scrollY = content.anchoredPosition.y;
+        bool needsPlace = dirty || LiveHeightChanged();
+        bool needsSync = needsPlace || hasPending
+            || scrollY != lastScrollY
+            || viewRect.height != lastViewHeight
+            || viewRect.width != lastViewWidth;
+        if(!needsSync) return;
+        if(needsPlace) Place();
         Sync();
     }
+    private bool LiveHeightChanged() {
+        for(int i = 0; i < liveRows.Count; i++) {
+            Row row = liveRows[i];
+            if(row.Rect != null && !Mathf.Approximately(row.Extent, row.PlacedExtent)) return true;
+        }
+        return false;
+    }
     private void Place() {
+        dirty = false;
         float top = 0f;
         foreach(Row row in rows) {
             float extent = row.Extent;
             row.Top = top;
-            if(row.Rect != null) Position(row, extent);
+            if(row.Rect != null) {
+                row.PlacedExtent = extent;
+                Position(row, extent);
+            }
             top += extent + spacing;
         }
         float total = Mathf.Max(0f, top - spacing);
@@ -79,9 +112,16 @@ internal sealed class VirtualList : MonoBehaviour {
         if(row.Rect.sizeDelta != size) row.Rect.sizeDelta = size;
     }
     private void Sync() {
-        float view = viewport.rect.height;
-        if(view <= 1f) return;
-        float top = Mathf.Clamp(content.anchoredPosition.y, 0f, Mathf.Max(0f, content.sizeDelta.y - view));
+        Rect viewRect = viewport.rect;
+        float view = viewRect.height;
+        lastScrollY = content.anchoredPosition.y;
+        lastViewHeight = view;
+        lastViewWidth = viewRect.width;
+        if(view <= 1f) {
+            hasPending = rows.Count > 0;
+            return;
+        }
+        float top = Mathf.Clamp(lastScrollY, 0f, Mathf.Max(0f, content.sizeDelta.y - view));
         float bottom = top + view;
         long started = Stopwatch.GetTimestamp();
         Row ahead = null;
@@ -104,6 +144,7 @@ internal sealed class VirtualList : MonoBehaviour {
         }
         // One row ahead per frame, once everything in view is up.
         if(ahead != null && Stopwatch.GetTimestamp() - started < Stopwatch.Frequency / 1000) Create(ahead);
+        hasPending = waiting || ahead != null;
     }
     private void Create(Row row) {
         Drop(row);
@@ -115,12 +156,15 @@ internal sealed class VirtualList : MonoBehaviour {
         row.Rect.pivot = new Vector2(0.5f, 1f);
         row.Size = obj.AddComponent<LayoutElement>();
         row.Size.minHeight = row.Size.preferredHeight = row.Height;
+        row.PlacedExtent = row.Height;
+        liveRows.Add(row);
         Position(row, row.Height);
         row.Build(row.Rect);
     }
-    private static void Drop(Row row) {
+    private void Drop(Row row) {
         row.Stale = false;
         if(row.Rect == null) return;
+        liveRows.Remove(row);
         // Destroy waits for the end of the frame; the row must not be drawn until then.
         row.Rect.gameObject.SetActive(false);
         Destroy(row.Rect.gameObject);

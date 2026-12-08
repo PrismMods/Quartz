@@ -18,12 +18,29 @@ internal static class ScrollIndicator {
     private static readonly List<UIScrollController> scrollers = [];
     private static float rescanAt, alpha;
     private static float targetFrac, targetSize = 1f, shownFrac, shownSize = 1f;
+    private static float lastAppliedSize = -1f;
+    private static float lastAppliedY = float.NaN;
+    private static Color lastAppliedColor;
+    private static bool hasAppliedColor;
+    private static UIScrollController lastHovered;
+    private static bool hoverCacheValid;
+    private static Vector2 lastHoverMouse;
+    private static bool lastHoverMouseDown;
+    private static int lastHoverState = -1;
+    private static Vector2 lastHoverPanelPos;
+    private static Vector2 lastHoverPanelSize;
     internal static void Create(RectTransform window, float top) {
         panel = window;
         topInset = top;
         scrollers.Clear();
         rescanAt = 0f;
         alpha = 0f;
+        lastAppliedSize = -1f;
+        lastAppliedY = float.NaN;
+        hasAppliedColor = false;
+        lastHovered = null;
+        hoverCacheValid = false;
+        lastHoverState = -1;
         GameObject obj = new("ScrollIndicator");
         obj.transform.SetParent(window, false);
         obj.AddComponent<ThemeExempt>();
@@ -41,8 +58,15 @@ internal static class ScrollIndicator {
         if(Time.unscaledTime >= rescanAt) {
             rescanAt = Time.unscaledTime + RescanSeconds;
             panel.GetComponentsInChildren(false, scrollers);
+            hoverCacheValid = false;
         }
-        UIScrollController view = LoadingBorder.Active || Credits.CreditsIntro.Busy ? null : Hovered();
+        UIScrollController view;
+        if(LoadingBorder.Active || Credits.CreditsIntro.Busy) {
+            hoverCacheValid = false;
+            view = null;
+        } else {
+            view = Hovered();
+        }
         if(view == null && alpha <= 0f) return;
         if(view != null) {
             targetSize = Mathf.Clamp01(view.viewport.rect.height / Mathf.Max(1f, view.content.rect.height));
@@ -63,6 +87,20 @@ internal static class ScrollIndicator {
     private static UIScrollController Hovered() {
         foreach(UIScrollController s in scrollers)
             if(Scrollable(s) && s.DragScrolling) return s;
+        Vector2 mouse = Input.mousePosition;
+        bool mouseDown = Input.GetMouseButton(0);
+        int state = UICore.CurrentMenuState;
+        Vector2 panelPos = panel.anchoredPosition;
+        Vector2 panelSize = panel.sizeDelta;
+        if(hoverCacheValid
+            && mouse == lastHoverMouse
+            && mouseDown == lastHoverMouseDown
+            && state == lastHoverState
+            && panelPos == lastHoverPanelPos
+            && panelSize == lastHoverPanelSize
+            && (lastHovered == null || Scrollable(lastHovered))) {
+            return lastHovered;
+        }
         UIScrollController best = null;
         Transform top = null;
         bool topKnown = false;
@@ -76,6 +114,13 @@ internal static class ScrollIndicator {
             if(top != null && !top.IsChildOf(s.transform) && DrawsAfter(top, s.transform)) continue;
             if(best == null || DrawsAfter(s.transform, best.transform)) best = s;
         }
+        lastHovered = best;
+        lastHoverMouse = mouse;
+        lastHoverMouseDown = mouseDown;
+        lastHoverState = state;
+        lastHoverPanelPos = panelPos;
+        lastHoverPanelSize = panelSize;
+        hoverCacheValid = true;
         return best;
     }
     private static bool Scrollable(UIScrollController s) =>
@@ -114,11 +159,26 @@ internal static class ScrollIndicator {
     private static void Apply() {
         float track = Mathf.Max(0f, panel.rect.height - topInset - Corner);
         float size = Mathf.Min(track, Mathf.Max(MinThumb, track * shownSize));
-        thumb.sizeDelta = new Vector2(UICore.OUTLINE_WIDTH, size);
-        thumb.anchoredPosition = new Vector2(0f, -topInset - ((track - size) * shownFrac));
+        float y = -topInset - ((track - size) * shownFrac);
+        if(Mathf.Abs(size - lastAppliedSize) > 0.05f) {
+            lastAppliedSize = size;
+            thumb.sizeDelta = new Vector2(UICore.OUTLINE_WIDTH, size);
+        }
+        if(float.IsNaN(lastAppliedY) || Mathf.Abs(y - lastAppliedY) > 0.05f) {
+            lastAppliedY = y;
+            thumb.anchoredPosition = new Vector2(0f, y);
+        }
         Color c = UIColors.ObjectActive;
         c.a = alpha;
-        thumbImage.color = c;
+        if(!hasAppliedColor
+            || Mathf.Abs(c.r - lastAppliedColor.r) > 0.001f
+            || Mathf.Abs(c.g - lastAppliedColor.g) > 0.001f
+            || Mathf.Abs(c.b - lastAppliedColor.b) > 0.001f
+            || Mathf.Abs(c.a - lastAppliedColor.a) > 0.001f) {
+            lastAppliedColor = c;
+            hasAppliedColor = true;
+            thumbImage.color = c;
+        }
         bool visible = alpha > 0f;
         if(thumb.gameObject.activeSelf != visible) thumb.gameObject.SetActive(visible);
     }

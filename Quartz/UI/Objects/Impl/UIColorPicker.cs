@@ -48,9 +48,9 @@ public sealed partial class UIColorPicker : UIObject {
     private readonly TextMeshProUGUI oklchModeLabel;
     private readonly Action<Color> onChanged;
     private readonly Action<Color> onComplete;
-    private readonly Texture2D texture;
-    private readonly Sprite textureSprite;
-    private readonly Color32[] texturePixels;
+    private static readonly Color32[] sharedPixels = new Color32[TextureSize * TextureSize];
+    private Texture2D texture;
+    private Sprite textureSprite;
     private readonly float popupWidth;
     private readonly float popupHeight;
     private float hue;
@@ -140,14 +140,7 @@ public sealed partial class UIColorPicker : UIObject {
         GenerateUI.AddPress(popupBlocker, button => {
             if(button == PointerEventData.InputButton.Left) SetExpanded(false);
         }, false);
-        texture = new Texture2D(TextureSize, TextureSize, TextureFormat.RGBA32, false) {
-            name = $"ColorPicker_{id}",
-            filterMode = FilterMode.Bilinear,
-            wrapMode = TextureWrapMode.Clamp
-        };
-        texturePixels = new Color32[TextureSize * TextureSize];
-        textureSprite = Sprite.Create(texture, new Rect(0f, 0f, TextureSize, TextureSize), new Vector2(0.5f, 0.5f), 100f);
-        wheelRect.GetComponent<Image>().sprite = textureSprite;
+        // Texture and sprite are allocated lazily on first expand.
         Set(value, false);
         SetMode(UIColorMode.Rgb);
         SetExpanded(false, true);
@@ -185,6 +178,7 @@ public sealed partial class UIColorPicker : UIObject {
             popupCanvas.interactable = true;
             popupCanvas.blocksRaycasts = true;
             body.SetActive(true);
+            EnsureTexture();
             Canvas.ForceUpdateCanvases();
             LayoutRebuilder.ForceRebuildLayoutImmediate(bodyRect);
             UpdateTexture();
@@ -465,8 +459,14 @@ public sealed partial class UIColorPicker : UIObject {
         popupTween = null;
         foreach(UISlider slider in sliders) slider?.Dispose();
         hexInput?.Dispose();
-        if(textureSprite != null) UnityEngine.Object.Destroy(textureSprite);
-        if(texture != null) UnityEngine.Object.Destroy(texture);
+        if(textureSprite != null) {
+            UnityEngine.Object.Destroy(textureSprite);
+            textureSprite = null;
+        }
+        if(texture != null) {
+            UnityEngine.Object.Destroy(texture);
+            texture = null;
+        }
         base.Dispose();
     }
 }

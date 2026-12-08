@@ -22,29 +22,46 @@ public sealed class PaneDivider : MonoBehaviour {
     private ResizeCursorShape CursorShape =>
         Axis == PaneDividerAxis.Horizontal ? ResizeCursorShape.Horizontal : ResizeCursorShape.Vertical;
     private void Awake() {
+        enabled = false;
         var trigger = gameObject.AddComponent<EventTrigger>();
-        UnityUtils.AddEvent(EventTriggerType.PointerDown, _ => { dragging = true; OnPointerDownInternal(); }, trigger);
+        UnityUtils.AddEvent(EventTriggerType.PointerDown, _ => {
+            dragging = true;
+            enabled = true;
+            OnPointerDownInternal();
+        }, trigger);
         UnityUtils.AddEvent(EventTriggerType.Drag, _ => OnDragInternal(), trigger);
         UnityUtils.AddEvent(EventTriggerType.PointerUp, _ => {
             dragging = false;
+            if(!hovered) {
+                enabled = false;
+                NativeCursor.Reset();
+            }
             if(Target != null && !Mathf.Approximately(CurrentSize(), startSize)) {
                 OnResizeEnd?.Invoke(CurrentSize());
             }
-            if(!hovered) NativeCursor.Reset();
         }, trigger);
-        UnityUtils.AddEvent(EventTriggerType.PointerEnter, _ => { hovered = true; NativeCursor.Apply(CursorShape); }, trigger);
+        UnityUtils.AddEvent(EventTriggerType.PointerEnter, _ => {
+            hovered = true;
+            enabled = true;
+            NativeCursor.Apply(CursorShape);
+        }, trigger);
         UnityUtils.AddEvent(EventTriggerType.PointerExit, _ => {
             hovered = false;
-            if(!dragging) NativeCursor.Reset();
+            if(!dragging) {
+                enabled = false;
+                NativeCursor.Reset();
+            }
         }, trigger);
     }
     private void Update() {
         if(hovered || dragging) NativeCursor.Apply(CursorShape);
+        else enabled = false;
     }
     private void OnDisable() {
         if(hovered || dragging) {
             hovered = false;
             dragging = false;
+            enabled = false;
             NativeCursor.Reset();
         }
     }

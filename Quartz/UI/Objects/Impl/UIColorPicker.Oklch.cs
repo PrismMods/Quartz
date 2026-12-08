@@ -15,7 +15,7 @@ public sealed partial class UIColorPicker {
     private const float OklchHueCorner = 0.025f;
     private static readonly byte[] linearToSrgb = BuildSrgbLut();
     private static readonly Color32[] hueStrip = BuildHueStrip();
-    private readonly float[] maxChromaByX = new float[TextureSize];
+    private static readonly float[] maxChromaByX = new float[TextureSize];
     private float oklchL, oklchC, oklchH;
     // Kept apart from Value: a gamut-clipped or grey colour would lose its chroma and hue.
     private void SyncOklch() {
@@ -64,8 +64,8 @@ public sealed partial class UIColorPicker {
         colorHandle.anchoredPosition = new Vector2(
             (OklchPadX + (Mathf.Clamp01(oklchL) * span) - 0.5f) * size, (chartV - 0.5f) * size);
     }
-    private void RenderOklch() {
-        Array.Clear(texturePixels, 0, texturePixels.Length);
+    private void RenderOklch(Texture2D tex) {
+        Array.Clear(sharedPixels, 0, sharedPixels.Length);
         const float uMin = OklchPadX;
         const float uMax = 1f - OklchPadX;
         const float spanX = uMax - uMin;
@@ -93,12 +93,12 @@ public sealed partial class UIColorPicker {
                 if(bar) {
                     Color32 strip = hueStrip[x];
                     strip.a = (byte)Mathf.RoundToInt(255f * mask);
-                    texturePixels[row + x] = strip;
+                    sharedPixels[row + x] = strip;
                     continue;
                 }
                 float maxC = maxChromaByX[x];
                 if(rawC > maxC + aaC) {
-                    texturePixels[row + x] = new Color32((byte)bgR, (byte)bgG, (byte)bgB, (byte)Mathf.RoundToInt(bgA * mask));
+                    sharedPixels[row + x] = new Color32((byte)bgR, (byte)bgG, (byte)bgB, (byte)Mathf.RoundToInt(bgA * mask));
                     continue;
                 }
                 float l = Mathf.Clamp01((u - uMin) / spanX);
@@ -112,15 +112,15 @@ public sealed partial class UIColorPicker {
                     b = Mathf.RoundToInt(b + ((255f - b) * edge));
                 }
                 float cover = rawC <= maxC ? 1f : Mathf.Clamp01(1f - ((rawC - maxC) / aaC));
-                texturePixels[row + x] = new Color32(
+                sharedPixels[row + x] = new Color32(
                     (byte)Mathf.RoundToInt(bgR + ((r - bgR) * cover)),
                     (byte)Mathf.RoundToInt(bgG + ((g - bgG) * cover)),
                     (byte)Mathf.RoundToInt(bgB + ((b - bgB) * cover)),
                     (byte)Mathf.RoundToInt((bgA + ((255f - bgA) * cover)) * mask));
             }
         }
-        texture.SetPixels32(texturePixels);
-        texture.Apply(false, false);
+        tex.SetPixels32(sharedPixels);
+        tex.Apply(false, false);
     }
     private static float RoundedRect(float u, float v, float xMin, float xMax, float yMin, float yMax, float radius, float aa) {
         float dx = Mathf.Max(Mathf.Abs(u - ((xMin + xMax) * 0.5f)) - (((xMax - xMin) * 0.5f) - radius), 0f);
