@@ -116,8 +116,8 @@ static class ProxyTests {
         silent.Start();
         try {
             string mute = "127.0.0.1:" + ((IPEndPoint)silent.LocalEndpoint).Port;
-            Assert(Probe(ProxyConfig.Create(true, mute, null, null), "https://quartz-test.invalid/", 500).Outcome == ProbeOutcome.Timeout, "silent proxy");
-            using CancellationTokenSource stop = new(200);
+            Assert(Probe(ProxyConfig.Create(true, mute, null, null), "https://quartz-test.invalid/", 120).Outcome == ProbeOutcome.Timeout, "silent proxy");
+            using CancellationTokenSource stop = new(50);
             bool canceled = false;
             try {
                 NetworkProbe.RunAsync(new ProxyRoute(ProxyConfig.Create(true, mute, null, null)), "t", "https://quartz-test.invalid/",
