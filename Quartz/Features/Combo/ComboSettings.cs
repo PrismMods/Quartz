@@ -8,6 +8,7 @@ public sealed class ComboSettings : ISettingsFile {
     public bool Enabled = true;
     public bool CountAuto = true;
     public bool XPerfectComboEnabled = false;
+    public ComboBreakCondition BreakCondition = ComboBreakCondition.NonPerfect;
     public float FontSize = 56f;
     public float MasterSize = 1f;
     public float CaptionScale = 0.35f;
@@ -62,6 +63,7 @@ public sealed class ComboSettings : ISettingsFile {
             [nameof(Enabled)] = Enabled,
             [nameof(CountAuto)] = CountAuto,
             [nameof(XPerfectComboEnabled)] = XPerfectComboEnabled,
+            [nameof(BreakCondition)] = ComboRule.SerializeBreakCondition(BreakCondition),
             [nameof(FontSize)] = FontSize,
             [nameof(MasterSize)] = MasterSize,
             [nameof(CaptionScale)] = CaptionScale,
@@ -115,6 +117,7 @@ public sealed class ComboSettings : ISettingsFile {
         Enabled = IOUtils.Read(token, nameof(Enabled), Enabled);
         CountAuto = IOUtils.Read(token, nameof(CountAuto), CountAuto);
         XPerfectComboEnabled = IOUtils.Read(token, nameof(XPerfectComboEnabled), XPerfectComboEnabled);
+        BreakCondition = ComboRule.ParseBreakCondition(token, nameof(BreakCondition), BreakCondition);
         FontSize = IOUtils.Read(token, nameof(FontSize), FontSize);
         MasterSize = IOUtils.Read(token, nameof(MasterSize), MasterSize);
         CaptionScale = IOUtils.Read(token, nameof(CaptionScale), CaptionScale);

@@ -32,6 +32,12 @@
     "COMBO_SOLIDCOLOR": "Solid Color",
     "COMBO_XPERFECT": "XPerfect Combo (X Only)",
     "SECTION_COMBO": "Combo",
-    "COMBO_RESETPOS": "Reset Position"
+    "COMBO_RESETPOS": "Reset Position",
+    "COMBO_BREAK_LABEL": "Break Combo On",
+    "DESC_COMBO_BREAK": "Choose which judgement breaks the combo. Hits better than this keep building the combo. XPerfect Combo (X Only) overrides this while active.",
+    "COMBO_BREAK_NONPERFECT": "Non-Perfect",
+    "COMBO_BREAK_EARLYLATE": "Early / Late or worse",
+    "COMBO_BREAK_TOOEARLYLATE": "Too Early / Too Late or worse",
+    "COMBO_BREAK_MISSORDEATH": "Miss / Death"
   }
 }
