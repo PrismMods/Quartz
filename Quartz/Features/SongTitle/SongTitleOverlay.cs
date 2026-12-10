@@ -1,6 +1,4 @@
 using System.Collections.Generic;
-using System.Text;
-using System.Text.RegularExpressions;
 using HarmonyLib;
 using Quartz.Core;
 using Quartz.Game.Stats;
@@ -191,45 +189,8 @@ public static class SongTitleOverlay {
         bbResult = result;
         return result;
     }
-    private static string Render(string s, bool strip) =>
-        strip ? StripFormatting(s) : NormalizeColorTags(s);
-    private static readonly Regex RichTagRegex = new(@"</?[a-zA-Z#][^<>]*>", RegexOptions.None);
-    internal static string StripFormatting(string s) {
-        if(string.IsNullOrEmpty(s)) return s;
-        if(s.IndexOf('<') >= 0) s = RichTagRegex.Replace(s, string.Empty);
-        s = s.Replace("\\n", " ").Replace("\\r", " ");
-        StringBuilder sb = new(s.Length);
-        bool pendingSpace = false;
-        foreach(char c in s) {
-            if(char.IsWhiteSpace(c)) {
-                if(sb.Length > 0) pendingSpace = true;
-                continue;
-            }
-            if(pendingSpace) {
-                sb.Append(' ');
-                pendingSpace = false;
-            }
-            sb.Append(c);
-        }
-        return sb.ToString();
-    }
-    private static readonly Regex HexColorTagRegex =
-        new(@"<color=#([0-9a-fA-F]+)>", RegexOptions.IgnoreCase);
-    private static string NormalizeColorTags(string s) {
-        if(string.IsNullOrEmpty(s) || s.IndexOf("<color=#", System.StringComparison.OrdinalIgnoreCase) < 0) return s;
-        return HexColorTagRegex.Replace(s, m => {
-            string hex = m.Groups[1].Value;
-            int valid = hex.Length switch {
-                >= 8 => 8,
-                6 or 7 => 6,
-                4 or 5 => 4,
-                3 => 3,
-                _ => 0,
-            };
-            if(valid == 0) return string.Empty;
-            return valid == hex.Length ? m.Value : $"<color=#{hex.Substring(0, valid)}>";
-        });
-    }
+    private static string Render(string s, bool strip) => SongTitleFormatting.Render(s, strip);
+    internal static string StripFormatting(string s) => SongTitleFormatting.StripFormatting(s);
     private sealed class Updater : MonoBehaviour {
         private string lastBody;
         private void Update() {
