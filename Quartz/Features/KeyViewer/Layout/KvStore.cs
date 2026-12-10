@@ -47,13 +47,17 @@ internal static partial class KvStore {
         SettingsRegistry.Unregister(handle);
         handle = null;
     }
+    internal static event Action Reloaded;
     internal static void Load() {
         lock(sync) current = Read();
+        if(KeyViewerOverlay.Conf != null) KvMigration.RunOnce(KeyViewerOverlay.Conf);
+        Reloaded?.Invoke();
     }
     internal static void Replace(KvDocument doc) {
         if(doc == null) return;
         lock(sync) current = doc;
         RequestSave();
+        Reloaded?.Invoke();
     }
     private static KvDocument Read() {
         string path;

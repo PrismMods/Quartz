@@ -37,6 +37,7 @@ public static partial class KeyViewerOverlay {
             if(sheet.IsEmpty) return;
             EnsureFontFaces(sheet);
             foreach(DmNoteSpec spec in specs) {
+                if(spec.IsImage) continue;
                 if(spec.IsGraph) {
                     if(!spec.GraphInlineStyles) ApplyGraphCss(spec, sheet.ResolveGraph(spec.ClassName));
                     continue;

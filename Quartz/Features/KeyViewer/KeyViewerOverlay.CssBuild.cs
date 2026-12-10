@@ -101,7 +101,7 @@ public static partial class KeyViewerOverlay {
         ApplySurfaceGradient(ri, g, spec.W, spec.H);
         box.LastBorderGrad = g;
     }
-    private static void ApplySurfaceGradient(RawImage image, CssAnimGradient gradient, float width, float height) {
+    internal static void ApplySurfaceGradient(RawImage image, CssAnimGradient gradient, float width, float height) {
         if(image == null || gradient == null) return;
         RectTransform rt = image.rectTransform;
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);

@@ -3,7 +3,7 @@ using Quartz.Core;
 namespace Quartz.Features.KeyViewer.Layout;
 internal static class KvExportEmbedding {
     private static readonly string[] PositionTables = [
-        "keyPositions", "statPositions", "graphPositions", "knobPositions",
+        "keyPositions", "statPositions", "graphPositions", "knobPositions", "quartzImagePositions",
     ];
     private static readonly string[] ImageFields = ["inactiveImage", "activeImage"];
     internal static List<string> EmbedLocalImages(JObject root) {

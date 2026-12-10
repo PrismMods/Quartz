@@ -83,6 +83,11 @@ public sealed class KeyViewerImport : IImportHandler {
             if(kv.HasEnabled) { target.Enabled = kv.Enabled; }
             if(kv.HasSync) { target.SyncToKeyLimiter = kv.SyncToKeyLimiter; }
         }
+        if(count > 0) {
+            KvStore.Replace(KvMigration.FromLegacy(target));
+            KvStore.Save();
+            target.Mode = KeyViewerSettings.ModeEditor;
+        }
         return count;
     }
 }

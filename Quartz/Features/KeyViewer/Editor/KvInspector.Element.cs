@@ -13,6 +13,12 @@ internal sealed partial class KvInspector {
     private void BuildElementTab(RectTransform root, List<UIObject> tracked, KvElement[] batch) {
         KvElement first = batch[0];
         bool single = batch.Length == 1;
+        if(AllImages(batch)) {
+            BuildHiddenFlag(root, tracked);
+            BuildImageElement(root, tracked, batch);
+            BuildGeometrySection(root, tracked, batch, first, single);
+            return;
+        }
         if(single && first.Kind == KvElementKind.Key) BuildBinding(root, tracked, first);
         else if(AllOf(batch, KvElementKind.Stat)) {
             Header(root, "KVI_SEC_STAT", "Stat");
@@ -20,43 +26,51 @@ internal sealed partial class KvInspector {
         }
         else if(AllGraphs(batch)) BuildGraph(root, tracked, batch);
         BuildHiddenFlag(root, tracked);
-        Header(root, "KVI_SEC_LABEL", "Label");
-        Flag(
-            root, tracked, "Show Label", "kvi_label_enabled", true,
-            batch, el => el.LabelEnabled, (el, v) => el.LabelEnabled = v, rebuild: true
-        ).Rect.AddToolTip(
-            "DESC_KVI_LABEL_ENABLED",
-            "Draw this element's label. With it off the counter spreads over the whole box, and the box, border and rain are untouched."
-        );
-        bool anyLabel = false;
-        foreach(KvElement el in batch)
-            if(el.LabelEnabled) anyLabel = true;
-        bool allKeys = AllOf(batch, KvElementKind.Key);
-        if(anyLabel) {
-            TextField(root, tracked, batch, "kvi_display", "Label (empty = automatic)",
-                el => el.DisplayText, (el, v) => el.DisplayText = v);
+        KvElement[] labelable = NonImages(batch);
+        if(labelable.Length > 0) {
+            Header(root, "KVI_SEC_LABEL", "Label");
+            Flag(
+                root, tracked, "Show Label", "kvi_label_enabled", true,
+                labelable, el => el.LabelEnabled, (el, v) => el.LabelEnabled = v, rebuild: true
+            ).Rect.AddToolTip(
+                "DESC_KVI_LABEL_ENABLED",
+                "Draw this element's label. With it off the counter spreads over the whole box, and the box, border and rain are untouched."
+            );
+            bool anyLabel = false;
+            foreach(KvElement el in labelable)
+                if(el.LabelEnabled) anyLabel = true;
+            bool allKeys = AllOf(batch, KvElementKind.Key);
+            if(anyLabel) {
+                TextField(root, tracked, labelable, "kvi_display", "Label (empty = automatic)",
+                    el => el.DisplayText, (el, v) => el.DisplayText = v);
+                if(allKeys) {
+                    TextField(root, tracked, labelable, "kvi_display_pressed", "Label While Pressed (empty = same)",
+                        el => el.PressedText, (el, v) => el.PressedText = v);
+                }
+            }
             if(allKeys) {
-                TextField(root, tracked, batch, "kvi_display_pressed", "Label While Pressed (empty = same)",
-                    el => el.PressedText, (el, v) => el.PressedText = v);
+                Header(root, "KVI_SEC_COUNT", "Press Count");
+                Flag(
+                    root, tracked, "Count Toward Total", "kvi_countintotal", true,
+                    batch, el => el.CountInTotal, (el, v) => el.CountInTotal = v
+                ).Rect.AddToolTip(
+                    "DESC_KVI_COUNTINTOTAL",
+                    "Include this key's presses in the Total stat. Turn it off for foot keys and anything you do not want counted."
+                );
+                if(single) NumField(root, tracked, "Presses", "kvi_count", first.Count, v => first.Count = Mathf.RoundToInt(v));
+                Btn(root, tracked, "Reset Count", "kvi_count_reset", () => {
+                    Edit(() => {
+                        foreach(KvElement el in batch) el.Count = 0;
+                    });
+                    Push();
+                }).SetDanger();
             }
         }
-        if(allKeys) {
-            Header(root, "KVI_SEC_COUNT", "Press Count");
-            Flag(
-                root, tracked, "Count Toward Total", "kvi_countintotal", true,
-                batch, el => el.CountInTotal, (el, v) => el.CountInTotal = v
-            ).Rect.AddToolTip(
-                "DESC_KVI_COUNTINTOTAL",
-                "Include this key's presses in the Total stat. Turn it off for foot keys and anything you do not want counted."
-            );
-            if(single) NumField(root, tracked, "Presses", "kvi_count", first.Count, v => first.Count = Mathf.RoundToInt(v));
-            Btn(root, tracked, "Reset Count", "kvi_count_reset", () => {
-                Edit(() => {
-                    foreach(KvElement el in batch) el.Count = 0;
-                });
-                Push();
-            }).SetDanger();
-        }
+        BuildGeometrySection(root, tracked, batch, first, single);
+    }
+    private void BuildGeometrySection(
+        RectTransform root, List<UIObject> tracked, KvElement[] batch, KvElement first, bool single
+    ) {
         Header(root, "KVI_SEC_GEOMETRY", "Position and Size");
         if(single) {
             NumField(root, tracked, "X", "kvi_x", first.X, v => first.X = v);
@@ -71,6 +85,28 @@ internal sealed partial class KvInspector {
                 batch, el => el.H, (el, v) => el.H = v);
         }
         if(!single) BuildArrange(root, tracked, batch);
+    }
+    private static KvElement[] NonImages(KvElement[] batch) {
+        List<KvElement> hits = [];
+        foreach(KvElement el in batch)
+            if(el.Kind != KvElementKind.Image) hits.Add(el);
+        return [.. hits];
+    }
+    private void BuildImageElement(RectTransform root, List<UIObject> tracked, KvElement[] batch) {
+        Header(root, "KVI_SEC_IMAGE", "Image");
+        ImageField(root, tracked, batch, "kvi_image_idle", "Image (path or URL)", "inactiveImage")
+            .Rect.AddToolTip(
+                "DESC_KVI_IMAGE_IDLE",
+                "Absolute file path, file:// or http(s):// URL, or data: URI. Web images download once and are cached. The image is clipped to the element's shape."
+            );
+        Btn(root, tracked, "Pick Image File", "kvi_image_pick", () => PickImageInto(batch, "inactiveImage"));
+        Btn(root, tracked, "Clear Image", "kvi_image_clear", () => {
+            Edit(() => {
+                foreach(KvElement el in batch) el.Raw.Remove("inactiveImage");
+            });
+            Push();
+        }).SetDanger();
+        ImageFitSegments(root, batch, "contain");
     }
     private void StatSegments(RectTransform root, KvElement[] batch) => Segments(
         root, StatTypes, StatName, StatKey,

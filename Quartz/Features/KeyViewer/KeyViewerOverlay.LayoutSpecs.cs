@@ -38,6 +38,14 @@ public static partial class KeyViewerOverlay {
                 result.Add(spec);
                 ExtendDmBounds(spec, ref minX, ref minY, ref maxX, ref maxY);
             }
+            foreach(KvElement el in doc.Elements(tab, KvElementKind.Image)) {
+                if(el.Hidden) continue;
+                DmNoteSpec spec = ParseImageSpec(el.Raw);
+                spec.ZIndex = el.Z;
+                spec.ClassName = el.ClassName;
+                result.Add(spec);
+                ExtendDmBounds(spec, ref minX, ref minY, ref maxX, ref maxY);
+            }
             if(result.Count > 0) {
                 if(!doc.TryGetRenderAnchor(tab, out float anchorCx, out float anchorMinY)) {
                     anchorCx = (minX + maxX) * 0.5f;

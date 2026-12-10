@@ -12,7 +12,12 @@ internal sealed partial class KvCanvas {
         internal KvElement El;
         internal RectTransform Rect;
         internal Image Fill;
+        internal Mask FillMask;
+        internal RawImage FillGrad;
         internal Image Border;
+        internal GameObject BorderGradMask;
+        internal Image BorderGradMaskImage;
+        internal RawImage BorderGrad;
         internal Image Outline;
         internal RawImage KeyImage;
         internal TextMeshProUGUI Label;

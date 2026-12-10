@@ -60,8 +60,13 @@ internal static partial class PageKeyViewer {
             KeyViewerOverlay.RequestLayoutRebuild();
         }
         void RebindIfStale() {
-            if(!ReferenceEquals(canvas.Document, KvStore.Current)) Rebind();
+            if(!ReferenceEquals(canvas.Document, KvStore.Current)) {
+                Rebind();
+                RefreshStatus();
+                refreshSettings?.Invoke();
+            }
         }
+        KvStore.Reloaded += RebindIfStale;
         canvas.Changed += () => {
             KvStore.RequestSave();
             KeyViewerOverlay.RequestLayoutRebuild();
@@ -81,6 +86,7 @@ internal static partial class PageKeyViewer {
         RectTransform panelScroll = (RectTransform)panel.Scroll.transform.parent;
         RectTransform divider = split.Divider;
         body.gameObject.AddComponent<KvCanvasTeardown>().OnDestroyed = () => {
+            KvStore.Reloaded -= RebindIfStale;
             inspector.Dispose();
             canvas.Dispose();
             UIScrollController.RemoveInputCapture(panelScroll);
@@ -139,6 +145,7 @@ internal static partial class PageKeyViewer {
             KvExportShaping.GapFootRows => MainCore.Tr.Get("KEYVIEWER_DMGAP_FOOT", "foot-row markers"),
             KvExportShaping.GapPressScale => MainCore.Tr.Get("KEYVIEWER_DMGAP_PRESS_SCALE", "press scaling"),
             KvExportShaping.GapNoteShadows => MainCore.Tr.Get("KEYVIEWER_DMGAP_NOTE_SHADOW", "note shadows"),
+            KvExportShaping.GapImages => MainCore.Tr.Get("KEYVIEWER_DMGAP_IMAGES", "standalone images"),
             _ => MainCore.Tr.Get("KEYVIEWER_DMGAP_OTHER", "other Quartz-only settings"),
         };
         void Import() {

@@ -44,9 +44,9 @@ internal static partial class KvStore {
     internal static string BuildExportJson(KvExportFormat format) => BuildExportJson(format, out _);
     internal static string BuildExportJson(KvExportFormat format, out List<string> dmNoteGaps) {
         JObject root = ExportRoot();
-        foreach(string note in KvExportEmbedding.EmbedLocalImages(root)) Msg(note);
         dmNoteGaps = format == KvExportFormat.DmNote ? SafeDetectDmNoteGaps(root) : null;
         KvExportShaping.Shape(root, format);
+        foreach(string note in KvExportEmbedding.EmbedLocalImages(root)) Msg(note);
         if(format == KvExportFormat.Quartz) AttachSettings(root);
         return root.ToString(Formatting.Indented);
     }

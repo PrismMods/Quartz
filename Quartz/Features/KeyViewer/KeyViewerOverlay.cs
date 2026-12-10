@@ -230,6 +230,8 @@ public static partial class KeyViewerOverlay {
         public float IdleBackdrop, ActiveBackdrop;
         public CssLayerRt IdleBefore, ActiveBefore, IdleAfter, ActiveAfter;
         public bool IsGraph;
+        public bool IsImage;
+        public float ImageOpacity = 1f;
         public string GraphType = "line";
         public string GraphStat = "kps";
         public float GraphSpeed = 1000f;

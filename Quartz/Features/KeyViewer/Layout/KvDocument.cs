@@ -15,6 +15,7 @@ internal sealed partial class KvDocument {
         ("statPositions", KvElementKind.Stat),
         ("graphPositions", KvElementKind.Graph),
         ("knobPositions", KvElementKind.Knob),
+        ("quartzImagePositions", KvElementKind.Image),
     ];
     private static readonly string[] EmbeddedImageFields = ["inactiveImage", "activeImage"];
     // Caps growth across repeated imports; never drops existing records.
@@ -372,7 +373,7 @@ internal sealed partial class KvDocument {
             JObject byTab = Root[table] as JObject;
             bool any = false;
             foreach(string tab in tabs.Keys) if(Bucket(tab, kind).Count > 0) any = true;
-            if(!any && byTab == null && kind == KvElementKind.Knob) continue;
+            if(!any && byTab == null && kind is KvElementKind.Knob or KvElementKind.Image) continue;
             if(byTab == null) Root[table] = byTab = [];
             foreach(string tab in tabs.Keys) {
                 List<KvElement> list = Bucket(tab, kind);

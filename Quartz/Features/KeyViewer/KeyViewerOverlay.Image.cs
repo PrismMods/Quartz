@@ -1,3 +1,4 @@
+using Newtonsoft.Json.Linq;
 using Quartz.Core;
 using Quartz.Features.KeyViewer.Layout;
 using UnityEngine;
@@ -138,12 +139,102 @@ public static partial class KeyViewerOverlay {
         if(spec.IdleTex == null && spec.ActiveTex == null) return;
         Mask mask = box.Fill.GetComponent<Mask>() ?? box.Fill.gameObject.AddComponent<Mask>();
         mask.showMaskGraphic = true;
+        box.FillGradMask = mask;
         GameObject obj = new("KeyImage");
         obj.transform.SetParent(box.Fill.transform, false);
         RawImage ri = obj.AddComponent<RawImage>();
         ri.raycastTarget = false;
         obj.transform.SetAsFirstSibling();
         box.KeyImage = ri;
+    }
+    private static DmNoteSpec ParseImageSpec(JObject p) {
+        DmNoteSpec spec = new() {
+            IsImage = true,
+            X = JFloat(p, "dx", 0f),
+            Y = JFloat(p, "dy", 0f),
+            W = Mathf.Max(1f, JFloat(p, "width", 120f)),
+            H = Mathf.Max(1f, JFloat(p, "height", 120f)),
+            Bg = HexToColor(JStr(p, "backgroundColor", "rgba(0, 0, 0, 0)"), 0f),
+            Outline = HexToColor(JStr(p, "borderColor", "rgba(255, 255, 255, 0)"), 0f),
+            FillGradient = ParseDmGradient(p["backgroundGradient"]),
+            BorderGradient = ParseDmGradient(p["borderGradient"]),
+            BorderRadius = Mathf.Clamp(JFloat(p, "borderRadius", 0f), 0f, 100f),
+            BoxBorderWidth = Mathf.Clamp(JFloat(p, "borderWidth", 0f), 0f, 20f),
+            InactiveImage = JOptionalString(p, "inactiveImage") ?? "",
+            ImageFitDefault = JStr(p, "imageFit", "contain"),
+            ImageOpacity = Mathf.Clamp01(JFloat(p, "imageOpacity", 100f) / 100f),
+            LabelEnabled = false,
+            CounterEnabled = false,
+            NoteEnabled = false,
+            CountKey = "image",
+            DisplayText = "",
+        };
+        if(spec.BoxBorderWidth <= 0.01f) spec.Outline.a = 0f;
+        return spec;
+    }
+    private static void AddDmNoteImage(int index, DmNoteSpec spec) {
+        (Image fill, Image border) = NewBoxVisual(
+            "DmNoteImage_" + index, buildRoot, spec.X, spec.Y, spec.W, spec.H,
+            spec.BorderRadius, spec.BoxBorderWidth);
+        fill.color = spec.Bg;
+        bool hasBorder = spec.BoxBorderWidth > 0.01f;
+        border.color = hasBorder
+            ? spec.Outline
+            : new Color(spec.Outline.r, spec.Outline.g, spec.Outline.b, 0f);
+        Mask mask = null;
+        if(spec.FillGradient != null) {
+            mask = fill.GetComponent<Mask>() ?? fill.gameObject.AddComponent<Mask>();
+            mask.showMaskGraphic = false;
+            fill.color = Color.white;
+            GameObject gradObj = new("ImageFillGrad");
+            gradObj.transform.SetParent(fill.transform, false);
+            gradObj.AddComponent<RectTransform>();
+            RawImage ri = gradObj.AddComponent<RawImage>();
+            ri.raycastTarget = false;
+            gradObj.transform.SetAsFirstSibling();
+            ApplySurfaceGradient(ri, spec.FillGradient, spec.W, spec.H);
+        }
+        Texture2D tex = ResolveImage(spec.InactiveImage);
+        if(tex != null) {
+            mask ??= fill.GetComponent<Mask>() ?? fill.gameObject.AddComponent<Mask>();
+            if(spec.FillGradient == null && spec.Bg.a <= 0.002f) {
+                mask.showMaskGraphic = false;
+                fill.color = Color.white;
+            } else if(spec.FillGradient == null) {
+                mask.showMaskGraphic = true;
+            }
+            GameObject imgObj = new("StandaloneImage");
+            imgObj.transform.SetParent(fill.transform, false);
+            RawImage ri = imgObj.AddComponent<RawImage>();
+            ri.raycastTarget = false;
+            string fit = spec.ImageFitDefault.Length > 0 ? spec.ImageFitDefault : "contain";
+            ApplyImageFit(ri, tex, fit, spec.W, spec.H);
+            ri.color = new Color(1f, 1f, 1f, spec.ImageOpacity);
+        }
+        if(hasBorder && spec.BorderGradient != null) {
+            border.enabled = false;
+            GameObject maskObj = new("ImageBorderGradientMask");
+            maskObj.transform.SetParent(fill.transform, false);
+            RectTransform maskRt = maskObj.AddComponent<RectTransform>();
+            maskRt.anchorMin = Vector2.zero;
+            maskRt.anchorMax = Vector2.one;
+            maskRt.offsetMin = Vector2.zero;
+            maskRt.offsetMax = Vector2.zero;
+            Image maskImg = maskObj.AddComponent<Image>();
+            maskImg.sprite = MainCore.Spr.GetRing(
+                Mathf.Max(0.5f, spec.BorderRadius), Mathf.Max(0.1f, spec.BoxBorderWidth));
+            maskImg.type = Image.Type.Sliced;
+            maskImg.raycastTarget = false;
+            maskObj.AddComponent<Mask>().showMaskGraphic = false;
+            GameObject gradObj = new("ImageBorderGradient");
+            gradObj.transform.SetParent(maskObj.transform, false);
+            gradObj.AddComponent<RectTransform>();
+            RawImage ri = gradObj.AddComponent<RawImage>();
+            ri.raycastTarget = false;
+            ApplySurfaceGradient(ri, spec.BorderGradient, spec.W, spec.H);
+        } else {
+            border.transform.SetAsLastSibling();
+        }
     }
     private static void BuildGraphImage(RectTransform parent, DmNoteSpec spec) {
         if(!spec.HasImage) return;

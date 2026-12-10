@@ -18,6 +18,7 @@ public static partial class KeyViewerOverlay {
     public static void Initialize(GameObject rootObject) {
         if(canvasObj != null) return;
         EnsureConf();
+        Layout.KvMigration.RunOnce(Conf);
         canvasObj = new GameObject("QuartzKeyViewerCanvas");
         canvasObj.transform.SetParent(rootObject.transform, false);
         Canvas canvas = canvasObj.AddComponent<Canvas>();

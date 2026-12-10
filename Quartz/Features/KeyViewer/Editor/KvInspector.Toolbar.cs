@@ -12,6 +12,8 @@ internal sealed partial class KvInspector {
     private const float StatH = 30f;
     private const float GraphW = 200f;
     private const float GraphH = 100f;
+    private const float ImageW = 120f;
+    private const float ImageH = 120f;
     private const float ChevronScale = 2f;
     private UIButton undoButton;
     private UIButton redoButton;
@@ -22,7 +24,7 @@ internal sealed partial class KvInspector {
         RectTransform create = KvToolbar.Pill(bar);
         UIButton add = KvToolbar.Icon(
             create, UISprite.Layer128, "kvi_add", null,
-            "DESC_KVI_ADD", "Add a key, a readout or a KPS graph to the middle of the view."
+            "DESC_KVI_ADD", "Add a key, a readout, a KPS graph or an image to the middle of the view."
         );
         add.OnClick = () => KvPopup.Show(
             host, add.Rect,
@@ -30,10 +32,12 @@ internal sealed partial class KvInspector {
                 ("KVI_ADD_KEY", "Add Key"),
                 ("KVI_ADD_STAT", "Add Stat"),
                 ("KVI_ADD_GRAPH", "Add Graph"),
+                ("KVI_ADD_IMAGE", "Add Image"),
             ],
             index => canvas.AddElement(NewElement(index switch {
                 1 => KvElementKind.Stat,
                 2 => KvElementKind.Graph,
+                3 => KvElementKind.Image,
                 _ => KvElementKind.Key,
             }))
         );
@@ -134,6 +138,21 @@ internal sealed partial class KvInspector {
     private void Scoped(UIObject obj) => selectionScoped.Add(obj);
     private KvElement NewElement(KvElementKind kind) {
         Vector2 at = canvas.ViewCenter();
+        if(kind == KvElementKind.Image) {
+            Newtonsoft.Json.Linq.JObject raw = new() {
+                ["dx"] = Mathf.Round(at.x - (ImageW * 0.5f)),
+                ["dy"] = Mathf.Round(at.y - (ImageH * 0.5f)),
+                ["width"] = ImageW,
+                ["height"] = ImageH,
+                ["backgroundColor"] = "rgba(0, 0, 0, 0)",
+                ["borderColor"] = "rgba(255, 255, 255, 0)",
+                ["borderRadius"] = 0f,
+                ["borderWidth"] = 0f,
+                ["imageFit"] = "contain",
+                ["imageOpacity"] = 100,
+            };
+            return KvElement.Wrap(raw, KvElementKind.Image);
+        }
         float w = kind switch {
             KvElementKind.Graph => GraphW,
             KvElementKind.Stat => StatW,
