@@ -45,4 +45,20 @@ static class FeatureToggleTests {
         Assert(!state.SetActive("restriction", false), "pausing a hidden feature is a no-op");
         Assert(!state.Active.ContainsKey("restriction"), "rejected SetActive leaves no stale entry");
     }
+    public static void TestFreshInstallStartsOptInFeaturesOffAndKeepsCoreOn() {
+        FeatureState fresh = FeatureState.Parse(FeatureState.CreateFresh().ToJson());
+        foreach(string id in new[] {
+            "restriction", "deathlimit", "keylimiter", "chatterblocker", "countdown",
+            "effectremover", "hidejudgements", "planetcolors", "ottoicon", "visualtweaks",
+            "calibration", "mainmenu", "uihider", "practice", "autodeafen", "tilearc",
+        }) {
+            Assert(!fresh.IsEnabled(id) && !fresh.IsActive(id), $"fresh install starts '{id}' off");
+        }
+        foreach(string id in new[] {
+            "overlay", "keyviewer", "panels", "combo", "progressbar", "songtitle",
+            "judgement", "tweaks", "optimizer", "specialdays", "editor", "tuf",
+        }) {
+            Assert(fresh.IsEnabled(id) && fresh.IsActive(id), $"fresh install keeps core feature '{id}' on");
+        }
+    }
 }

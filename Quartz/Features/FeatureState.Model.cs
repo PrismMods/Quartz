@@ -5,6 +5,27 @@ public sealed partial class FeatureState {
     public readonly Dictionary<string, bool> Features = new(StringComparer.Ordinal);
     public readonly Dictionary<string, bool> Active = new(StringComparer.Ordinal);
     public readonly Dictionary<string, bool> Categories = new(StringComparer.Ordinal);
+    // Opt-in features switched off on a brand-new install. Pinned in the first Features.json rather than
+    // FeatureDefaults: existing installs omit untouched ids, so changing defaults would flip them off too.
+    public static readonly string[] FreshOff = [
+        "restriction",
+        "deathlimit",
+        "keylimiter",
+        "chatterblocker",
+        "countdown",
+        "effectremover",
+        "hidejudgements",
+        "planetcolors",
+        "ottoicon",
+        "visualtweaks",
+        "calibration",
+        "mainmenu",
+    ];
+    public static FeatureState CreateFresh() {
+        FeatureState state = new();
+        foreach(string id in FreshOff) state.Features[id] = false;
+        return state;
+    }
     // Loaded / visible in the sidebar (controlled from the Features tab).
     // A feature added after this file was written gets its fresh-install default.
     public bool IsEnabled(string id) =>

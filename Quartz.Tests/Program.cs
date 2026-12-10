@@ -229,6 +229,7 @@ List<(string Name, Action Run)> tests = [
     ("Switching a feature off in its tab keeps it enabled and round-trips", FeatureToggleTests.TestInTabOffKeepsFeatureEnabledAndRoundTrips),
     ("Switching a feature in Features clears any paused override", FeatureToggleTests.TestFeaturesTabSwitchClearsPausedState),
     ("SetActive rejects hidden features and Parse ignores non-boolean active entries", FeatureToggleTests.TestSetActiveRejectsHiddenFeaturesAndIgnoresBadJson),
+    ("Fresh install starts opt-in features off and keeps core features on", FeatureToggleTests.TestFreshInstallStartsOptInFeaturesOffAndKeepsCoreOn),
     ("EffectRemover reopen after disable restores save and buttons", EffectRemoverSaveGuardTests.TestReopenAfterDisableRestoresSaveAndButtons),
     ("EffectRemover new editor scene clears prior stripped state", EffectRemoverSaveGuardTests.TestNewEditorSceneClearsPriorStrippedState),
     ("EffectRemover same editor LoadGameScene preserves stripped state", EffectRemoverSaveGuardTests.TestSameEditorLoadGameScenePreservesStrippedState),
