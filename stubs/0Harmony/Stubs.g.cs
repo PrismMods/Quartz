@@ -36,7 +36,7 @@ namespace HarmonyLib {
     public static unsafe partial class CodeInstructionExtensions {
         public static global::HarmonyLib.CodeInstruction MoveLabelsFrom(this global::HarmonyLib.CodeInstruction code, global::HarmonyLib.CodeInstruction other) => throw null;
     }
-    public unsafe partial class Harmony : global::System.IDisposable {
+    public unsafe partial class Harmony {
         public string Id { get => throw null; }
         public Harmony(string id) => throw null;
         public global::HarmonyLib.PatchClassProcessor CreateClassProcessor(global::System.Type type) => throw null;
@@ -47,7 +47,6 @@ namespace HarmonyLib {
         public void Unpatch(global::System.Reflection.MethodBase original, global::System.Reflection.MethodInfo patch) => throw null;
         public void Unpatch(global::System.Reflection.MethodBase original, global::HarmonyLib.HarmonyPatchType type, string harmonyID = default) => throw null;
         protected Harmony() { }
-        void global::System.IDisposable.Dispose() => throw null;
     }
     public unsafe partial class HarmonyAttribute : global::System.Attribute {
         protected HarmonyAttribute() { }
@@ -72,7 +71,8 @@ namespace HarmonyLib {
         Transpiler = 3,
         Finalizer = 4,
         ReversePatch = 5,
-        ILManipulator = 6,
+        InnerPrefix = 6,
+        InnerPostfix = 7,
     }
     public unsafe partial class HarmonyPriority : global::HarmonyLib.HarmonyAttribute {
         public HarmonyPriority(int priority) => throw null;
@@ -85,6 +85,37 @@ namespace HarmonyLib {
         Constructor = 3,
         StaticConstructor = 4,
         Enumerator = 5,
+        Async = 6,
+        Finalizer = 7,
+        EventAdd = 8,
+        EventRemove = 9,
+        OperatorImplicit = 10,
+        OperatorExplicit = 11,
+        OperatorUnaryPlus = 12,
+        OperatorUnaryNegation = 13,
+        OperatorLogicalNot = 14,
+        OperatorOnesComplement = 15,
+        OperatorIncrement = 16,
+        OperatorDecrement = 17,
+        OperatorTrue = 18,
+        OperatorFalse = 19,
+        OperatorAddition = 20,
+        OperatorSubtraction = 21,
+        OperatorMultiply = 22,
+        OperatorDivision = 23,
+        OperatorModulus = 24,
+        OperatorBitwiseAnd = 25,
+        OperatorBitwiseOr = 26,
+        OperatorExclusiveOr = 27,
+        OperatorLeftShift = 28,
+        OperatorRightShift = 29,
+        OperatorEquality = 30,
+        OperatorInequality = 31,
+        OperatorGreaterThan = 32,
+        OperatorLessThan = 33,
+        OperatorGreaterThanOrEqual = 34,
+        OperatorLessThanOrEqual = 35,
+        OperatorComma = 36,
     }
     public unsafe partial class Patch {
         public readonly string[] after;

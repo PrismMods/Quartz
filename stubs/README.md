@@ -16,7 +16,7 @@ resources, and no types the mod never touches.
 
 | Assembly | Types | Members |
 |---|---:|---:|
-| `0Harmony` | 16 | 70 |
+| `0Harmony` | 16 | 102 |
 | `Assembly-CSharp` | 133 | 1116 |
 | `Assembly-CSharp-firstpass` | 2 | 12 |
 | `DOTween` | 0 | 0 |
@@ -40,7 +40,7 @@ resources, and no types the mod never touches.
 | `UnityEngine.UnityWebRequestTextureModule` | 4 | 9 |
 | `UnityModManager` | 4 | 12 |
 
-**468 types, 3560 members.**
+**468 types, 3592 members.**
 
 ## How it is used
 
