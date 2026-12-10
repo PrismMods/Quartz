@@ -16,7 +16,7 @@ resources, and no types the mod never touches.
 
 | Assembly | Types | Members |
 |---|---:|---:|
-| `0Harmony` | 17 | 73 |
+| `0Harmony` | 16 | 70 |
 | `Assembly-CSharp` | 133 | 1116 |
 | `Assembly-CSharp-firstpass` | 2 | 12 |
 | `DOTween` | 0 | 0 |
@@ -33,14 +33,14 @@ resources, and no types the mod never touches.
 | `UnityEngine.ParticleSystemModule` | 9 | 53 |
 | `UnityEngine.TextCoreFontEngineModule` | 4 | 54 |
 | `UnityEngine.TextRenderingModule` | 3 | 20 |
-| `UnityEngine.UI` | 98 | 386 |
+| `UnityEngine.UI` | 98 | 387 |
 | `UnityEngine.UIElementsModule` | 13 | 7 |
 | `UnityEngine.UIModule` | 7 | 42 |
 | `UnityEngine.UnityWebRequestModule` | 4 | 19 |
 | `UnityEngine.UnityWebRequestTextureModule` | 4 | 9 |
 | `UnityModManager` | 4 | 12 |
 
-**469 types, 3562 members.**
+**468 types, 3560 members.**
 
 ## How it is used
 

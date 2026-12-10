@@ -48,7 +48,6 @@
         "type": "HarmonyLib.Harmony",
         "members": [
           "HarmonyLib.PatchClassProcessor HarmonyLib.Harmony::CreateClassProcessor(System.Type)",
-          "HarmonyLib.PatchProcessor HarmonyLib.Harmony::CreateProcessor(System.Reflection.MethodBase)",
           "HarmonyLib.Patches HarmonyLib.Harmony::GetPatchInfo(System.Reflection.MethodBase)",
           "System.Collections.Generic.IEnumerable\u00601\u003CSystem.Reflection.MethodBase\u003E HarmonyLib.Harmony::GetPatchedMethods()",
           "System.Reflection.MethodInfo HarmonyLib.Harmony::Patch(System.Reflection.MethodBase,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod)",
@@ -128,13 +127,6 @@
         "type": "HarmonyLib.PatchClassProcessor",
         "members": [
           "System.Collections.Generic.List\u00601\u003CSystem.Reflection.MethodInfo\u003E HarmonyLib.PatchClassProcessor::Patch()"
-        ]
-      },
-      {
-        "type": "HarmonyLib.PatchProcessor",
-        "members": [
-          "HarmonyLib.PatchProcessor HarmonyLib.PatchProcessor::AddPrefix(HarmonyLib.HarmonyMethod)",
-          "System.Reflection.MethodInfo HarmonyLib.PatchProcessor::Patch()"
         ]
       },
       {
@@ -5488,6 +5480,7 @@
       {
         "type": "UnityEngine.UI.Mask",
         "members": [
+          "System.Boolean UnityEngine.UI.Mask::get_showMaskGraphic()",
           "System.Boolean UnityEngine.UI.Mask::showMaskGraphic()",
           "System.Void UnityEngine.UI.Mask::set_showMaskGraphic(System.Boolean)"
         ]

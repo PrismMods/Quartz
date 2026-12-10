@@ -40,7 +40,6 @@ namespace HarmonyLib {
         public string Id { get => throw null; }
         public Harmony(string id) => throw null;
         public global::HarmonyLib.PatchClassProcessor CreateClassProcessor(global::System.Type type) => throw null;
-        public global::HarmonyLib.PatchProcessor CreateProcessor(global::System.Reflection.MethodBase original) => throw null;
         public static global::HarmonyLib.Patches GetPatchInfo(global::System.Reflection.MethodBase method) => throw null;
         public global::System.Collections.Generic.IEnumerable<global::System.Reflection.MethodBase> GetPatchedMethods() => throw null;
         public global::System.Reflection.MethodInfo Patch(global::System.Reflection.MethodBase original, global::HarmonyLib.HarmonyMethod prefix = default, global::HarmonyLib.HarmonyMethod postfix = default, global::HarmonyLib.HarmonyMethod transpiler = default, global::HarmonyLib.HarmonyMethod finalizer = default) => throw null;
@@ -98,11 +97,6 @@ namespace HarmonyLib {
     public unsafe partial class PatchClassProcessor {
         public global::System.Collections.Generic.List<global::System.Reflection.MethodInfo> Patch() => throw null;
         protected PatchClassProcessor() { }
-    }
-    public unsafe partial class PatchProcessor {
-        public global::HarmonyLib.PatchProcessor AddPrefix(global::HarmonyLib.HarmonyMethod prefix) => throw null;
-        public global::System.Reflection.MethodInfo Patch() => throw null;
-        protected PatchProcessor() { }
     }
     public unsafe partial class Patches {
         public readonly global::System.Collections.ObjectModel.ReadOnlyCollection<global::HarmonyLib.Patch> Finalizers;
