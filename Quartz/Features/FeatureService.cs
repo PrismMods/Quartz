@@ -48,6 +48,9 @@ public static class FeatureService {
         List<Type> patchTypes = [];
         foreach(Type type in AccessTools.GetTypesFromAssembly(MainCore.Asm)) {
             if(Core.Service.HarmonyService.IsPatchClass(type)) patchTypes.Add(type);
+            // Check the attribute before IsAssignableFrom: Mono's IsAssignableFrom runs mono_class_init,
+            // which resolves field types from lazily-loaded bundles (Jint, ImageSharp) on non-feature types.
+            if(!Attribute.IsDefined(type, typeof(FeatureAttribute), false)) continue;
             if(!typeof(QuartzFeature).IsAssignableFrom(type)) continue;
             FeatureAttribute info = type.GetCustomAttribute<FeatureAttribute>(false);
             if(info == null) continue;
