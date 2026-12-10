@@ -10,6 +10,7 @@ public static class PageFactory {
     private static string switchFor;
     internal static void Clear() {
         unbuilt.Clear();
+        Quartz.Features.FeaturePages.ClearSwitches();
         PagesContaner = null;
     }
     public static void EnsureBuilt(int state) {
@@ -41,6 +42,7 @@ public static class PageFactory {
     public static RectTransform CreatePages(GameObject panel) {
         GenerateUI.ClearSections();
         ToggleBinds.ClearLive();
+        Quartz.Features.FeaturePages.ClearSwitches();
         UICore.Pages.Clear();
         unbuilt.Clear();
         GameObject pagesContainer = new("PagesContainer");

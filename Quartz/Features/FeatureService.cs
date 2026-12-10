@@ -12,6 +12,7 @@ public static class FeatureService {
         public string Id => Info.Id;
         public string Name => Info.Name;
         public bool Enabled;
+        public bool Paused;
         public string Error;
         public QuartzFeature Instance;
         internal FeatureContext Context;
@@ -145,7 +146,10 @@ public static class FeatureService {
         RegisterBuiltinTranslations();
         bool split = FeatureDefaults.InheritSplits(state.Features);
         if(FeatureMasters.Migrate(state, FeatureMasters.ReadFile) | split) state.Save();
-        foreach(Handle handle in Features) handle.Enabled = state.IsEnabled(handle.Id);
+        foreach(Handle handle in Features) {
+            handle.Enabled = state.IsEnabled(handle.Id);
+            handle.Paused = handle.Enabled && !state.IsActive(handle.Id);
+        }
         modChangedHandler = (_, isDispose) => ApplyActive(!isDispose);
         MainCore.OnModEnabledChanged += modChangedHandler;
         Sync();
@@ -193,7 +197,8 @@ public static class FeatureService {
             if(handle.Id == id) return handle;
         return null;
     }
-    public static bool IsEnabled(string id) => Find(id) is { Enabled: true };
+    public static bool IsEnabled(string id) => Find(id) is { Enabled: true, Paused: false };
+    public static bool IsActive(string id) => Find(id) is { Enabled: true, Paused: false };
     // On also enables dependencies; off also disables dependents.
     public static void SetEnabled(string id, bool enabled) {
         Handle handle = Find(id);
@@ -204,14 +209,31 @@ public static class FeatureService {
             Handle target = Find(other);
             if(target == null) continue;
             target.Enabled = enabled;
+            target.Paused = false;
             if(enabled) target.Error = null;
-            State.Features[other] = enabled;
+            State.SetEnabled(other, enabled);
         }
         State.Save();
         string category = Quartz.UI.Nav.NavRegistry.CategoryKeyFor(UICore.CurrentMenuState);
         MainThread.Enqueue(() => {
             Sync();
             RebuildUI(category);
+        });
+    }
+    // Switches a loaded feature on or off without unloading it or hiding its tab.
+    public static void SetActive(string id, bool active) {
+        Handle handle = Find(id);
+        if(handle == null || !handle.Enabled) return;
+        bool paused = !active;
+        if(handle.Paused == paused && (!active || handle.Error == null)) return;
+        handle.Paused = paused;
+        if(active) handle.Error = null;
+        State.SetActive(id, active);
+        State.Save();
+        FeaturePages.SyncSwitches(id, active);
+        MainThread.Enqueue(static () => {
+            ApplyActive();
+            Quartz.Game.KeyBindSync.Raise();
         });
     }
     private static void Collect(Handle handle, bool enabled, HashSet<string> into) {
@@ -256,6 +278,8 @@ public static class FeatureService {
             handle.Instance = instance;
             handle.Ticks = handle.Entry.GetMethod(nameof(QuartzFeature.OnTick))?.DeclaringType != typeof(QuartzFeature);
             instance.OnLoad();
+            // Unwind eager OnLoad side effects (e.g. Optimizer, AutoDeafen, ChartKeyLimiter) when loaded paused.
+            if(!ShouldBeActive(handle)) StopInactive(handle);
         } catch(Exception e) {
             handle.Error = $"OnLoad threw: {e}";
             MainCore.Log.Err($"[Feature:{handle.Id}] {handle.Error}");
@@ -265,9 +289,11 @@ public static class FeatureService {
             handle.Ticks = false;
         }
     }
+    private static bool ShouldBeActive(Handle handle) =>
+        MainCore.IsModEnabled && handle.Enabled && handle.Loaded && !handle.Paused;
     private static void ApplyActive(bool unpatchOnDisable = true) {
         foreach(Handle handle in Features) {
-            bool should = MainCore.IsModEnabled && handle.Enabled && handle.Loaded;
+            bool should = ShouldBeActive(handle);
             if(should == handle.Active) continue;
             if(should) {
                 try {
@@ -290,13 +316,17 @@ public static class FeatureService {
     private static void SafeDisable(Handle handle, bool unpatch = true) {
         if(!handle.Active) return;
         handle.Active = false;
+        // Unpatch before disable steps so live refreshes (e.g. TileArc) rebuild vanilla state.
+        if(unpatch) handle.Context?.RemovePatches();
+        StopInactive(handle);
+    }
+    private static void StopInactive(Handle handle) {
         try {
             handle.Context?.RunDisableSteps();
-            handle.Instance.OnDisable();
+            handle.Instance?.OnDisable();
         } catch(Exception e) {
             MainCore.Log.Err($"[Feature:{handle.Id}] OnDisable threw: {e}");
         }
-        if(unpatch) handle.Context?.RemovePatches();
     }
     private static void Teardown(Handle handle) {
         SafeDisable(handle);

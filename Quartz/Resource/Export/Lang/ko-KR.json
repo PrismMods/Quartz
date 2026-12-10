@@ -513,6 +513,7 @@
     "DESC_KEYVIEWER_EDITOR_TAB_DUPLICATE": "편집 중인 손 탭을 요소째로 새 탭에 복사해요.",
     "DESC_KEYVIEWER_EDITOR_FOOT_DUPLICATE": "열어 둔 발키 탭을 요소째로 새 발키 탭에 복사해요.",
     "FEATURE_PAGE_ENABLE": "이 기능 사용",
+    "DESC_FEATURE_PAGE_ENABLE": "이 탭을 그대로 둔 채 기능만 켜거나 꺼요. 탭 자체를 숨기려면 기능 탭에서 꺼 주세요.",
     "SCROLL_SENSITIVITY": "스크롤 감도",
     "DESC_SCROLL_SENSITIVITY": "Shift를 누른 채 드래그해 스크롤할 때 화면이 마우스를 따라가는 정도입니다.",
     "SCROLL_EASING": "부드러운 스크롤",

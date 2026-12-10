@@ -513,6 +513,7 @@
     "DESC_KEYVIEWER_EDITOR_TAB_DUPLICATE": "Copies the hand tab you are editing, with every element on it, into a new tab.",
     "DESC_KEYVIEWER_EDITOR_FOOT_DUPLICATE": "Copies the foot tab you have open, with every element on it, into a new foot tab.",
     "FEATURE_PAGE_ENABLE": "Use this feature",
+    "DESC_FEATURE_PAGE_ENABLE": "Turns this feature on or off while keeping this tab visible. To hide the tab, switch it off in Features.",
     "SCROLL_SENSITIVITY": "Scroll Sensitivity",
     "DESC_SCROLL_SENSITIVITY": "How far the page follows the mouse when you drag to scroll with Shift held.",
     "SCROLL_EASING": "Scroll Easing",
