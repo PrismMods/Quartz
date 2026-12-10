@@ -1,5 +1,4 @@
 using ADOFAI;
-using ADOFAI.Editor.Actions;
 using HarmonyLib;
 using Quartz.Core;
 using Quartz.IO;
@@ -12,15 +11,19 @@ public static partial class EffectRemover {
     public static EffectRemoverSettings Conf => ConfMgr?.Data;
     public static void EnsureConf() => ConfMgr ??= SettingsFile<EffectRemoverSettings>.Loaded("EffectRemover.json");
     public static void Save() => ConfMgr?.RequestSave();
+    internal static bool FeatureActive;
+    private static readonly EffectRemoverSaveGuardState SaveGuard = new();
     private static bool Enabled {
         get {
+            if(!FeatureActive || !MainCore.IsModEnabled) return false;
             EnsureConf();
-            return MainCore.IsModEnabled && Conf.On;
+            return Conf.On;
         }
     }
-    public static bool EditorSaveEnabled => !EnhancedActive || Conf.EnableSave;
+    public static bool EditorSaveEnabled => EditorSaveEnabledFor(scnEditor.instance);
     private static bool EnhancedActive => Enabled && Conf.IsEnhanced;
     internal static bool SimpleActive => Enabled && Conf.IsSimple;
+    private static bool AllowSave => Conf?.EnableSave ?? false;
     private static readonly string[] ConditionalTagKeys = [
         "perfectTag",
         "hitTag",
@@ -35,20 +38,29 @@ public static partial class EffectRemover {
         "lossTag",
     ];
     private static LevelEventType Event(int value) => (LevelEventType)value;
-    public static void RefreshEditorSaveButtons() => SetEditorSaveButtons(scnEditor.instance, EditorSaveEnabled);
-    public static void RestoreEditorSaveButtons() => SetEditorSaveButtons(scnEditor.instance, !StrippedSaveBlocked);
-    // The open level was decoded with effects stripped; saving it would write them out of the file.
-    // Cleared by StrippedLevelSaveGuard on the next decode, so it outlives this feature's own patches.
-    internal static bool LevelStripped;
-    internal static bool StrippedSaveBlocked => LevelStripped && !(Conf?.EnableSave ?? false);
+    public static void RefreshEditorSaveButtons() => SyncEditorSaveButtons(scnEditor.instance);
+    public static void RestoreEditorSaveButtons() => SyncEditorSaveButtons(scnEditor.instance);
+    internal static bool LevelStripped => SaveGuard.LevelStripped;
+    internal static bool StrippedSaveBlocked => !AllowSave && SaveGuard.IsStrippedFor(LiveEditor(scnEditor.instance));
+    internal static void OnLevelDecodeStart() => SaveGuard.OnDecodeStart();
+    internal static void OnEditorLoadGameScene(scnEditor editor) {
+        SaveGuard.OnEditorSceneLoaded(LiveEditor(editor));
+        SyncEditorSaveButtons(editor);
+    }
+    private static object LiveEditor(scnEditor editor) => editor != null ? editor : null;
+    private static bool EditorSaveEnabledFor(scnEditor editor)
+        => SaveGuard.CanSave(EnhancedActive, AllowSave, LiveEditor(editor));
+    private static void SyncEditorSaveButtons(scnEditor editor)
+        => SetEditorSaveButtons(editor, EditorSaveEnabledFor(editor));
     private static void SetEditorSaveButtons(scnEditor editor, bool enabled) {
         if(editor == null || SceneManager.GetActiveScene().name != "scnEditor") return;
+        if(!SaveGuard.ShouldUpdateButtons(editor, enabled)) return;
         if(editor.popupUnsavedChangesSave != null) editor.popupUnsavedChangesSave.interactable = enabled;
         if(editor.buttonSave != null) editor.buttonSave.interactable = enabled;
     }
     internal static void Remove(LevelData levelData) {
-        LevelStripped = true;
         if(!Enabled || levelData == null) return;
+        SaveGuard.OnLevelStripped(LiveEditor(scnEditor.instance));
         EffectRemoverSettings conf = Conf;
         List<LevelEventType> events = [];
         if(conf.Decorations) RemoveDecorations(levelData, conf);
@@ -259,13 +271,5 @@ public static partial class EffectRemover {
         private static void Postfix(LevelData __instance) {
             if(EnhancedActive) Remove(__instance);
         }
-    }
-    [HarmonyPatch(typeof(SaveLevelEditorAction), "Execute")]
-    private static class SaveLevelEditorActionPatch {
-        private static bool Prefix() => EditorSaveEnabled;
-    }
-    [HarmonyPatch(typeof(scnEditor), "LoadGameScene")]
-    private static class EditorLoadGameScenePatch {
-        private static void Postfix(scnEditor __instance) => SetEditorSaveButtons(__instance, EditorSaveEnabled);
     }
 }

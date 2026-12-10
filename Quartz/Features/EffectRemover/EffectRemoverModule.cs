@@ -18,8 +18,17 @@ public sealed class EffectRemoverModule : QuartzFeature {
         });
         Context.RegisterImportHandler(new EffectRemoverImport());
         Context.PatchAll();
-        Context.OnModEnable("EffectRemover", EffectRemover.RefreshEditorSaveButtons);
-        Context.OnModDisable("EffectRemover", EffectRemover.RestoreEditorSaveButtons);
     }
-    public override void OnUnload() => EffectRemover.RestoreEditorSaveButtons();
+    public override void OnEnable() {
+        EffectRemover.FeatureActive = true;
+        EffectRemover.RefreshEditorSaveButtons();
+    }
+    public override void OnDisable() {
+        EffectRemover.FeatureActive = false;
+        EffectRemover.RefreshEditorSaveButtons();
+    }
+    public override void OnUnload() {
+        EffectRemover.FeatureActive = false;
+        EffectRemover.RefreshEditorSaveButtons();
+    }
 }
