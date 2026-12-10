@@ -45,8 +45,13 @@ detect_gamepath() {
 
 resolve_managed() {
     local gp="$1"
+    if [[ -f Directory.Build.props ]]; then
+        local fromprops
+        fromprops="$(grep -oE '<GameData>[^<]+' Directory.Build.props | sed 's/<GameData>//' || true)"
+        [[ -n "$fromprops" && -f "$gp/$fromprops/Managed/Assembly-CSharp.dll" ]] && { echo "$gp/$fromprops/Managed"; return; }
+    fi
     for d in "ADanceOfFireAndIce.app/Contents/Resources/Data" "A Dance of Fire and Ice_Data" "ADanceOfFireAndIce_Data"; do
-        [[ -d "$gp/$d/Managed" ]] && { echo "$gp/$d/Managed"; return; }
+        [[ -f "$gp/$d/Managed/Assembly-CSharp.dll" ]] && { echo "$gp/$d/Managed"; return; }
     done
     return 1
 }
