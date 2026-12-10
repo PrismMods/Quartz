@@ -1,11 +1,8 @@
 using System;
-using System.Reflection;
 using HarmonyLib;
 using Quartz.Compat.Interface;
 namespace Quartz.Core.Service;
 public sealed class HarmonyService : IRuntimeService, IRuntimeTick {
-    private const BindingFlags DeclaredAll = BindingFlags.DeclaredOnly | BindingFlags.Instance
-        | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
     public HarmonyLib.Harmony Harmony { get; private set; }
     private bool patchesApplied;
     public void Initialize() => Harmony = new HarmonyLib.Harmony(Info.Name);
@@ -25,13 +22,9 @@ public sealed class HarmonyService : IRuntimeService, IRuntimeTick {
             }
         }
     }
-    internal static bool IsPatchClass(Type type) {
-        if(Attribute.IsDefined(type, typeof(HarmonyPatch), true)) return true;
-        MethodInfo[] methods = type.GetMethods(DeclaredAll);
-        for(int i = 0; i < methods.Length; i++)
-            if(Attribute.IsDefined(methods[i], typeof(HarmonyPatch), true)) return true;
-        return false;
-    }
+    // Harmony's CreateClassProcessor only patches types with [HarmonyPatch] on the type itself;
+    // scanning methods forces Mono to resolve signatures referencing lazily-loaded bundles (ImageSharp, Jint).
+    internal static bool IsPatchClass(Type type) => Attribute.IsDefined(type, typeof(HarmonyPatch), true);
     public void Dispose() {
         Quartz.Compat.HarmonyCompat.UnpatchOwn(Harmony);
         Harmony = null;
