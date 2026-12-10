@@ -1,7 +1,7 @@
 using Quartz.Compat.Game;
+using Quartz.Resource;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 namespace Quartz.Features.Judgement;
 internal static class XPerfectBorder {
     private const float OutlineWidth = 0.405f;
@@ -18,10 +18,17 @@ internal static class XPerfectBorder {
     private static Material material;
     internal static TextMeshProUGUI Create(TextMeshProUGUI target) {
         GameObject obj = new("XPerfectBorder");
-        obj.transform.SetParent(target.transform.parent, false);
+        obj.transform.SetParent(target.transform, false);
         obj.AddComponent<RectTransform>();
-        obj.AddComponent<LayoutElement>().ignoreLayout = true;
+        obj.AddComponent<FontExempt>();
         TextMeshProUGUI border = obj.AddComponent<TextMeshProUGUI>();
+        // Stretch to target so layout rebuilds keep the border aligned without manual rect copying.
+        RectTransform rect = border.rectTransform;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
         border.raycastTarget = false;
         border.richText = true;
         border.color = Color.white;
@@ -32,21 +39,7 @@ internal static class XPerfectBorder {
         return border;
     }
     internal static void Sync(TextMeshProUGUI target, TextMeshProUGUI border, string text) {
-        if(border.transform.GetSiblingIndex() != target.transform.GetSiblingIndex() + 1)
-            border.transform.SetSiblingIndex(target.transform.GetSiblingIndex() + 1);
-        RectTransform src = target.rectTransform;
-        RectTransform dst = border.rectTransform;
-        Vector2 v = src.anchorMin;
-        if(dst.anchorMin != v) dst.anchorMin = v;
-        v = src.anchorMax;
-        if(dst.anchorMax != v) dst.anchorMax = v;
-        v = src.pivot;
-        if(dst.pivot != v) dst.pivot = v;
-        v = src.offsetMin;
-        if(dst.offsetMin != v) dst.offsetMin = v;
-        v = src.offsetMax;
-        if(dst.offsetMax != v) dst.offsetMax = v;
-        if(border.font != target.font) {
+        if(border.font != target.font || material == null || border.fontSharedMaterial != material) {
             border.font = target.font;
             border.fontSharedMaterial = BuildMaterial(GameApi.FontMaterial(target.font) ?? target.fontSharedMaterial);
         }

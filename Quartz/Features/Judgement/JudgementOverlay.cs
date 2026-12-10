@@ -316,7 +316,9 @@ public static class JudgementOverlay {
             lastFontSize = fontSize;
             lastFont = font;
             lastXpMode = xpMode;
-            if(layoutChanged) LayoutRebuilder.ForceRebuildLayoutImmediate(root);
+            bool anyChanged = changedMask != 0 || plusChanged || minusChanged;
+            bool syncShadow = anyChanged && !useUnderlay && Conf.TextShadowEnabled;
+            if(layoutChanged || syncShadow) LayoutRebuilder.ForceRebuildLayoutImmediate(root);
             if(layoutChanged || (changedMask & (1 << PerfectSlot)) != 0 || xpModeChanged) {
                 bool showBorder = xpMode && XPerfectBridge.Native;
                 SyncBorder(
@@ -325,7 +327,7 @@ public static class JudgementOverlay {
                     showBorder ? cached[PerfectSlot].ToString(CultureInfo.InvariantCulture) : null
                 );
             }
-            if(styleChanged || (layoutChanged && !useUnderlay)) {
+            if(styleChanged || ((layoutChanged || syncShadow) && !useUnderlay)) {
                 for(int i = 0; i < labels.Length; i++) ApplyTextStyle(labels[i], fontSize);
                 if(xpMode) {
                     ApplyTextStyle(xPlusLabel, fontSize);
@@ -411,7 +413,8 @@ public static class JudgementOverlay {
                 }
             }
             rowLabel.text = sb.ToString();
-            if(layoutChanged) LayoutRebuilder.ForceRebuildLayoutImmediate(root);
+            if(layoutChanged || (!useUnderlay && Conf.TextShadowEnabled))
+                LayoutRebuilder.ForceRebuildLayoutImmediate(root);
             SyncBorder(rowLabel, border, bb?.ToString());
             if(styleChanged || !useUnderlay) ApplyTextStyle(rowLabel, fontSize);
         }
