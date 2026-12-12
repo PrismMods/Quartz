@@ -104,7 +104,8 @@ internal static class CountdownHaywire {
         stretchedFloorsRef = floors;
         stretchedCheckpointFloor = cpFloor;
         originalCheckpointSpeed = cpOriginalSpeed;
-        stretchFactor = factor;
+        // Practice starts keep a slower countdown's wider window. Authored checkpoints always use chart timing.
+        stretchFactor = factor < 1.0 && cpFloor.GetComponent<ffxCheckpoint>() == null ? 1.0 : factor;
         controlEntryTime = firstHitEntryNew - firstTileWindowOld;
         SpeedOverrideActive = true;
         audioShiftApplied = false;
@@ -158,7 +159,6 @@ internal static class CountdownHaywire {
     }
     private static bool IsStretchedCheckpointFloor(scrFloor floor) =>
         SpeedOverrideActive && stretchFactor != 1.0 && floor != null && ReferenceEquals(floor, stretchedCheckpointFloor);
-    // Keep the first checkpoint hit judged, metered, and unlocked at the unstretched chart speed.
     internal static bool BeginJudging(scrPlanet planet) {
         if(planet == null || !IsStretchedCheckpointFloor(planet.currfloor)) return false;
         judgingDepth++;
