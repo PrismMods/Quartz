@@ -15,14 +15,24 @@
 </div>
 
 > [!NOTE]
-> 릴리스에는 두 가지 빌드가 포함되어 있습니다. **`Quartz.zip`** 은 MelonLoader 빌드이고 (추천). **`QuartzUmm.zip`** 이 UnityModManager 빌드입니다 (이미 UMM을 사용하고 있을 시에만 이 빌드를 사용하는 것을 추천합니다). 두 빌드 모두 같은 인게임 uGUI 메뉴를 탑재하고 있으며 **UMM 전용 빌드는 IMGUI 설정 패널을 사용하지 않습니다**.
+> 릴리스에는 두 가지 빌드가 포함되어 있습니다. **`Quartz.zip`** 은 MelonLoader 빌드이고, **`QuartzUmm.zip`** 은 UnityModManager 빌드입니다 (NeoUMM도 이 빌드를 사용합니다). 두 빌드 모두 같은 인게임 uGUI 메뉴를 탑재하고 있으며 **UMM 전용 빌드는 IMGUI 설정 패널을 사용하지 않습니다**.
 
-## 설치 — MelonLoader (추천)
+## 설치
 
 > [!NOTE]
 > 막히는 단계가 있다면 게임 폴더를 찾는 방법까지 자세히 설명한 [설치 가이드(영어)](https://quartzz.xyz/docs/install/)를 확인하세요.
 
 ### 윈도우
+
+1. 게임을 종료하고 [NeoUMM](https://github.com/modlist-org/NeoUMM/releases/latest/download/NeoUMM-Setup-windows-x64.exe)을 다운로드해 실행하세요. 'Windows의 PC 보호' 창이 뜨면 **추가 정보**, **실행**을 차례로 누르세요.
+2. NeoUMM을 열고 A Dance of Fire and Ice 옆의 **이 게임**을 누르세요.
+3. 바뀌는 내용을 확인하고 동의란에 체크한 뒤 **NeoUMM으로 옮기기**를 누르세요.
+4. **모드 관리로**를 누르고 **탐색**에서 Quartz를 검색해 **설치**를 누르세요.
+5. 스팀에서 게임을 실행하고 `Alt+K`를 누르세요.
+
+### 윈도우 (MelonLoader)
+
+MelonLoader를 쓰고 싶을 때만 이 방법을 사용하세요. NeoUMM이 더 쉽습니다.
 
 1. [MelonLoader 설치 프로그램](https://github.com/LavaGang/MelonLoader.Installer/releases/latest)을 실행하고 A Dance of Fire and Ice를 누른 뒤 **Install**을 누르세요.
 2. [`Quartz.zip`](https://github.com/PrismMods/Quartz/releases/download/latest-stable/Quartz.zip)을 다운로드하고 여세요.

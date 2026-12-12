@@ -15,14 +15,24 @@
 </div>
 
 > [!NOTE]
-> Releases ship two zips. **`Quartz.zip`** is the MelonLoader build (recommended). **`QuartzUmm.zip`** is the UnityModManager build — only grab this one if you already run UMM. Both share the same in-game uGUI menu; the UMM build does **not** use UMM's IMGUI settings panel.
+> Releases ship two zips. **`Quartz.zip`** is the MelonLoader build. **`QuartzUmm.zip`** is the UnityModManager build, which NeoUMM uses too. Both share the same in-game uGUI menu; the UMM build does **not** use UMM's IMGUI settings panel.
 
-## Install — MelonLoader (Recommended)
+## Install
 
 > [!NOTE]
 > Stuck on a step? The [install guide](https://quartzz.xyz/docs/install/) explains each one, including how to find your game folder.
 
 ### Windows
+
+1. Close the game. Download [NeoUMM](https://github.com/modlist-org/NeoUMM/releases/latest/download/NeoUMM-Setup-windows-x64.exe) and run it. If Windows says it protected your PC, press **More info**, then **Run anyway**.
+2. Open NeoUMM. Next to A Dance of Fire and Ice, press **Use this**.
+3. Read what it will change, tick the box to agree and press **Move to NeoUMM**.
+4. Press **Go to my mods**, open **Explore**, search for Quartz and press **Install**.
+5. Start the game from Steam and press `Alt+K`.
+
+### Windows, with MelonLoader
+
+Use this if you want MelonLoader. NeoUMM is easier.
 
 1. Run the [MelonLoader installer](https://github.com/LavaGang/MelonLoader.Installer/releases/latest), click A Dance of Fire and Ice and press **Install**.
 2. Download [`Quartz.zip`](https://github.com/PrismMods/Quartz/releases/download/latest-stable/Quartz.zip) and open it.
