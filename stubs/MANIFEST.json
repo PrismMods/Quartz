@@ -3295,6 +3295,12 @@
         ]
       },
       {
+        "type": "UnityEngine.Debug",
+        "members": [
+          "System.Void UnityEngine.Debug::Log(System.Object)"
+        ]
+      },
+      {
         "type": "UnityEngine.EntityId",
         "members": [
           "System.Int32 UnityEngine.EntityId::m_Data"

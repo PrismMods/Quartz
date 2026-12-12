@@ -29,6 +29,8 @@ public static class MainCore {
     public static bool IsModEnabled => Runtime?.State.IsEnabled ?? false;
     public static void Initialize(IQuartzHost host) {
         if(Runtime != null) return;
+        // 7th Beat Games' modding rules: the game's own log must say it is modded.
+        UnityEngine.Debug.Log($"This game is modded ({Info.Name} {Info.Version}).");
         Runtime = new QuartzRuntime(host);
         try {
             Runtime.Initialize();

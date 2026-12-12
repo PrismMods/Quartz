@@ -157,6 +157,10 @@ namespace UnityEngine {
         Auto = 0,
         ForceSoftware = 1,
     }
+    public unsafe partial class Debug {
+        public static void Log(object message) => throw null;
+        protected Debug() { }
+    }
     public unsafe partial struct EntityId : global::System.IEquatable<global::UnityEngine.EntityId>, global::System.IComparable<global::UnityEngine.EntityId> {
         private int m_Data;
         int global::System.IComparable<global::UnityEngine.EntityId>.CompareTo(global::UnityEngine.EntityId other) => throw null;
