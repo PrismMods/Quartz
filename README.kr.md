@@ -20,22 +20,25 @@
 ## 설치 — MelonLoader (추천)
 
 > [!NOTE]
-> 맥 사용자는 [딸깍설치기](https://github.com/sbrothers7/UMMInstall/releases/latest)를 통해 쉽게 설치할 수 있습니다.
+> 막히는 단계가 있다면 게임 폴더를 찾는 방법까지 자세히 설명한 [설치 가이드(영어)](https://quartzz.xyz/docs/install/)를 확인하세요.
 
-0. [modlist.org app](https://github.com/modlist-org/modlist_org_app/releases/latest)과 [Quartz](https://github.com/PrismMods/Quartz/releases/latest) 다운로드
-1. MelonLoader가 설치되어 있지 않다면, modlist.org app을 이용해 설치해주세요.
-2. '파일에서 모드 설치' 아이콘 클릭 후 zip파일(Quartz.zip)을 선택하세요.
-3. 끝!
+### 윈도우
 
-> [!NOTE]
-> 맥 사용자라면 modlist.org app에서 '설치 관리' 탭에서 '네이티브 시작 옵션 복사' 클릭 후 스팀 시작 옵션에 붙여넣어야 MelonLoader가 적용됩니다.
+1. [MelonLoader 설치 프로그램](https://github.com/LavaGang/MelonLoader.Installer/releases/latest)을 실행하고 A Dance of Fire and Ice를 누른 뒤 **Install**을 누르세요.
+2. [`Quartz.zip`](https://github.com/PrismMods/Quartz/releases/download/latest-stable/Quartz.zip)을 다운로드하고 여세요.
+3. 스팀에서 게임을 우클릭하고 **관리 → 로컬 파일 보기**를 누르세요. 게임 폴더가 열립니다.
+4. zip 안의 `Mods`와 `UserData` 폴더를 게임 폴더로 끌어다 놓으세요.
+5. 스팀에서 게임을 실행하고 `Alt+K`를 누르세요.
 
-## 설치 — MelonLoader (수동)
+### 맥, 리눅스
 
-0. MelonLoader가 설치되어 있는지 확인하세요 (그렇지 않다면: [추천](https://github.com/PrismMods/Quartz#install--melonloader-recommended))
-1. [최신 릴리스](https://github.com/PrismMods/Quartz/releases/latest)에서 `Quartz.zip`을 다운로드 하세요.
-2. 압축 해제 후 Quartz 폴더 안 항목을 얼불춤 폴더 안에 넣으세요 (맥OS 유저: 아래 경고문을 참고하세요).
-3. 끝!
+1. [Celestine Client](https://github.com/sbrothers7/CelestineClient/releases/latest)를 다운로드하고 여세요. 맥에서는 처음 열 때 차단됩니다. **완료**를 누른 뒤 **시스템 설정 → 개인정보 보호 및 보안**에서 **그래도 열기**를 누르세요.
+2. **MelonLoader**를 누르세요. 스팀 시작 옵션도 함께 설정됩니다.
+3. **Browse Mods**를 누르고 Quartz를 찾아 **Install**을 누르세요.
+4. 스팀에서 게임을 실행하고 `Alt+K`(맥은 `Option+K`)를 누르세요.
+
+> [!WARNING]
+> 맥에서는 폴더를 직접 끌어다 놓지 마세요. Finder에서 **대치**를 누르면 폴더 전체가 교체되어 다른 모드가 사라집니다. [설치 가이드](https://quartzz.xyz/docs/install/#add-the-zip-by-hand-on-macos-or-linux)에 Quartz만 추가하는 명령어가 있습니다.
 
 ## 설치 — UnityModManager
 
