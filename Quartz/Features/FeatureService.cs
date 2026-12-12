@@ -12,6 +12,7 @@ public static class FeatureService {
         public string Id => Info.Id;
         public string Name => Info.Name;
         public bool Enabled;
+        public bool Paused;
         public string Error;
         public QuartzFeature Instance;
         internal FeatureContext Context;
@@ -23,6 +24,10 @@ public static class FeatureService {
     private static readonly string[] KeyViewerIds = ["overlay", "keyviewer"];
     private static List<Handle> all;
     private static List<Handle> features;
+    private static List<Type> allPatchClasses;
+    private static List<Type> unownedPatchClasses;
+    private static Dictionary<FeatureAttribute, List<Type>> patchesByFeature;
+    private static (string Exact, string Prefix)[][] ownerPrefixes;
     private static List<Handle> All => all ??= Scan();
     public static IReadOnlyList<Handle> Features => features ??= All.FindAll(h => !Info.KeyViewerOnly || Array.IndexOf(KeyViewerIds, h.Id) >= 0);
     private static FeatureState state;
@@ -40,9 +45,15 @@ public static class FeatureService {
     }
     private static List<Handle> Scan() {
         List<Handle> found = [];
+        List<Type> patchTypes = [];
         foreach(Type type in AccessTools.GetTypesFromAssembly(MainCore.Asm)) {
+            if(Core.Service.HarmonyService.IsPatchClass(type)) patchTypes.Add(type);
+            // Check the attribute before IsAssignableFrom: Mono's IsAssignableFrom runs mono_class_init,
+            // which resolves field types from lazily-loaded bundles (Jint, ImageSharp) on non-feature types.
+            if(!Attribute.IsDefined(type, typeof(FeatureAttribute), false)) continue;
+            if(!typeof(QuartzFeature).IsAssignableFrom(type)) continue;
             FeatureAttribute info = type.GetCustomAttribute<FeatureAttribute>(false);
-            if(info == null || !typeof(QuartzFeature).IsAssignableFrom(type)) continue;
+            if(info == null) continue;
             info.Patches ??= [type.Namespace];
             found.Add(new Handle { Info = info, Entry = type });
         }
@@ -68,30 +79,80 @@ public static class FeatureService {
                 ordered.Add(handle);
             }
         }
+        var prefixes = new (string Exact, string Prefix)[ordered.Count][];
+        var byFeature = new Dictionary<FeatureAttribute, List<Type>>(ordered.Count);
+        var perHandleLists = new List<Type>[ordered.Count];
+        for(int i = 0; i < ordered.Count; i++) {
+            prefixes[i] = BuildPrefixes(ordered[i].Info.Patches);
+            List<Type> list = [];
+            perHandleLists[i] = list;
+            byFeature[ordered[i].Info] = list;
+        }
+        List<Type> unowned = [];
+        for(int p = 0; p < patchTypes.Count; p++) {
+            Type patchType = patchTypes[p];
+            string ns = patchType.Namespace ?? "";
+            bool claimed = false;
+            for(int i = 0; i < prefixes.Length; i++) {
+                if(!MatchesNamespaces(ns, prefixes[i])) continue;
+                perHandleLists[i].Add(patchType);
+                claimed = true;
+            }
+            if(!claimed) unowned.Add(patchType);
+        }
+        allPatchClasses = patchTypes;
+        ownerPrefixes = prefixes;
+        patchesByFeature = byFeature;
+        unownedPatchClasses = unowned;
         return ordered;
     }
-    private static bool InNamespaces(Type type, string[] namespaces) {
-        string ns = type.Namespace ?? "";
-        foreach(string owned in namespaces)
-            if(ns == owned || ns.StartsWith(owned + ".", StringComparison.Ordinal)) return true;
+    private static (string Exact, string Prefix)[] BuildPrefixes(string[] namespaces) {
+        if(namespaces == null || namespaces.Length == 0) return [];
+        var rules = new (string Exact, string Prefix)[namespaces.Length];
+        for(int i = 0; i < namespaces.Length; i++) {
+            string owned = namespaces[i];
+            rules[i] = (owned, owned + ".");
+        }
+        return rules;
+    }
+    private static bool MatchesNamespaces(string ns, (string Exact, string Prefix)[] rules) {
+        for(int i = 0; i < rules.Length; i++)
+            if(ns == rules[i].Exact || ns.StartsWith(rules[i].Prefix, StringComparison.Ordinal)) return true;
         return false;
     }
     internal static bool OwnsPatchClass(Type type) {
-        foreach(Handle handle in All)
-            if(InNamespaces(type, handle.Info.Patches)) return true;
+        _ = All;
+        string ns = type.Namespace ?? "";
+        for(int i = 0; i < ownerPrefixes.Length; i++)
+            if(MatchesNamespaces(ns, ownerPrefixes[i])) return true;
         return false;
     }
+    internal static IReadOnlyList<Type> UnownedPatchClasses() {
+        _ = All;
+        return unownedPatchClasses;
+    }
     internal static IEnumerable<Type> PatchClasses(FeatureAttribute info) {
-        foreach(Type type in AccessTools.GetTypesFromAssembly(MainCore.Asm))
-            if(InNamespaces(type, info.Patches) && Core.Service.HarmonyService.IsPatchClass(type)) yield return type;
+        _ = All;
+        if(patchesByFeature.TryGetValue(info, out List<Type> list)) return list;
+        List<Type> matched = [];
+        (string Exact, string Prefix)[] rules = BuildPrefixes(info.Patches);
+        for(int i = 0; i < allPatchClasses.Count; i++) {
+            Type type = allPatchClasses[i];
+            if(MatchesNamespaces(type.Namespace ?? "", rules)) matched.Add(type);
+        }
+        return matched;
     }
     private static void Initialize() {
         if(initialized) return;
         initialized = true;
         state = FeatureState.Load();
         RegisterBuiltinTranslations();
-        if(FeatureMasters.Migrate(state, FeatureMasters.ReadFile)) state.Save();
-        foreach(Handle handle in Features) handle.Enabled = state.IsEnabled(handle.Id);
+        bool split = FeatureDefaults.InheritSplits(state.Features);
+        if(FeatureMasters.Migrate(state, FeatureMasters.ReadFile) | split) state.Save();
+        foreach(Handle handle in Features) {
+            handle.Enabled = state.IsEnabled(handle.Id);
+            handle.Paused = handle.Enabled && !state.IsActive(handle.Id);
+        }
         modChangedHandler = (_, isDispose) => ApplyActive(!isDispose);
         MainCore.OnModEnabledChanged += modChangedHandler;
         Sync();
@@ -139,7 +200,8 @@ public static class FeatureService {
             if(handle.Id == id) return handle;
         return null;
     }
-    public static bool IsEnabled(string id) => Find(id) is { Enabled: true };
+    public static bool IsEnabled(string id) => Find(id) is { Enabled: true, Paused: false };
+    public static bool IsActive(string id) => Find(id) is { Enabled: true, Paused: false };
     // On also enables dependencies; off also disables dependents.
     public static void SetEnabled(string id, bool enabled) {
         Handle handle = Find(id);
@@ -150,14 +212,31 @@ public static class FeatureService {
             Handle target = Find(other);
             if(target == null) continue;
             target.Enabled = enabled;
+            target.Paused = false;
             if(enabled) target.Error = null;
-            State.Features[other] = enabled;
+            State.SetEnabled(other, enabled);
         }
         State.Save();
-        string follow = FeaturePages.FeatureOf(Quartz.UI.Nav.NavRegistry.ByState(UICore.CurrentMenuState));
+        string category = Quartz.UI.Nav.NavRegistry.CategoryKeyFor(UICore.CurrentMenuState);
         MainThread.Enqueue(() => {
             Sync();
-            RebuildUI(follow);
+            RebuildUI(category);
+        });
+    }
+    // Switches a loaded feature on or off without unloading it or hiding its tab.
+    public static void SetActive(string id, bool active) {
+        Handle handle = Find(id);
+        if(handle == null || !handle.Enabled) return;
+        bool paused = !active;
+        if(handle.Paused == paused && (!active || handle.Error == null)) return;
+        handle.Paused = paused;
+        if(active) handle.Error = null;
+        State.SetActive(id, active);
+        State.Save();
+        FeaturePages.SyncSwitches(id, active);
+        MainThread.Enqueue(static () => {
+            ApplyActive();
+            Quartz.Game.KeyBindSync.Raise();
         });
     }
     private static void Collect(Handle handle, bool enabled, HashSet<string> into) {
@@ -178,7 +257,6 @@ public static class FeatureService {
         foreach(Handle handle in Features)
             if(handle.Instance == null && handle.Error == null && ShouldRun(handle)) Instantiate(handle);
         ApplyActive();
-        FeaturePages.Sync();
     }
     private static bool ShouldRun(Handle handle) {
         if(!handle.Enabled) return false;
@@ -186,12 +264,12 @@ public static class FeatureService {
             if(Find(dep) is not { Loaded: true }) return false;
         return true;
     }
-    // A page that vanished because its feature flipped hands over to that feature's other tab (real or stub).
-    private static void RebuildUI(string follow) {
+    // A page that vanished with its feature hands over to the next page in the same category.
+    private static void RebuildUI(string category) {
         if(UICore.Pages.Count == 0) return;
         if(Quartz.UI.Nav.NavRegistry.ByState(UICore.CurrentMenuState) == null) {
-            int next = FeaturePages.StateFor(follow);
-            UICore.CurrentMenuState = next >= 0 ? next : Quartz.UI.Nav.NavRegistry.FirstVisibleState();
+            IReadOnlyList<Quartz.UI.Nav.NavPage> siblings = Quartz.UI.Nav.NavRegistry.PagesIn(category);
+            UICore.CurrentMenuState = siblings.Count > 0 ? siblings[0].State : Quartz.UI.Nav.NavRegistry.FirstVisibleState();
         }
         UICore.Rebuild();
     }
@@ -203,6 +281,8 @@ public static class FeatureService {
             handle.Instance = instance;
             handle.Ticks = handle.Entry.GetMethod(nameof(QuartzFeature.OnTick))?.DeclaringType != typeof(QuartzFeature);
             instance.OnLoad();
+            // Unwind eager OnLoad side effects (e.g. Optimizer, AutoDeafen, ChartKeyLimiter) when loaded paused.
+            if(!ShouldBeActive(handle)) StopInactive(handle);
         } catch(Exception e) {
             handle.Error = $"OnLoad threw: {e}";
             MainCore.Log.Err($"[Feature:{handle.Id}] {handle.Error}");
@@ -212,9 +292,11 @@ public static class FeatureService {
             handle.Ticks = false;
         }
     }
+    private static bool ShouldBeActive(Handle handle) =>
+        MainCore.IsModEnabled && handle.Enabled && handle.Loaded && !handle.Paused;
     private static void ApplyActive(bool unpatchOnDisable = true) {
         foreach(Handle handle in Features) {
-            bool should = MainCore.IsModEnabled && handle.Enabled && handle.Loaded;
+            bool should = ShouldBeActive(handle);
             if(should == handle.Active) continue;
             if(should) {
                 try {
@@ -237,13 +319,17 @@ public static class FeatureService {
     private static void SafeDisable(Handle handle, bool unpatch = true) {
         if(!handle.Active) return;
         handle.Active = false;
+        // Unpatch before disable steps so live refreshes (e.g. TileArc) rebuild vanilla state.
+        if(unpatch) handle.Context?.RemovePatches();
+        StopInactive(handle);
+    }
+    private static void StopInactive(Handle handle) {
         try {
             handle.Context?.RunDisableSteps();
-            handle.Instance.OnDisable();
+            handle.Instance?.OnDisable();
         } catch(Exception e) {
             MainCore.Log.Err($"[Feature:{handle.Id}] OnDisable threw: {e}");
         }
-        if(unpatch) handle.Context?.RemovePatches();
     }
     private static void Teardown(Handle handle) {
         SafeDisable(handle);

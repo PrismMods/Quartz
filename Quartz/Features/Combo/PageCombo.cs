@@ -26,6 +26,20 @@ internal static class PageCombo {
             "combo_auto",
             "Count auto-hit judgements (e.g. holds/repeats) toward the combo, not just manual key presses."
         );
+        GenerateUI.DropDown(
+            GenerateUI.Row(sec.Body),
+            def.BreakCondition,
+            conf.BreakCondition,
+            ComboRule.AllBreakConditions,
+            BreakConditionName,
+            v => { conf.BreakCondition = v; Save(); },
+            "combo_break",
+            260f,
+            "Break Combo On"
+        ).Rect.AddToolTip(
+            "DESC_COMBO_BREAK",
+            "Choose which judgement breaks the combo. Hits better than this keep building the combo. XPerfect Combo (X Only) overrides this while active."
+        );
         if(XPerfectBridge.Installed) {
             GenerateUI.ToggleTip(
                 sec.Body,
@@ -201,6 +215,12 @@ internal static class PageCombo {
             "combo_resetpos"
         ).SetSecondary();
     }
+    private static string BreakConditionName(ComboBreakCondition mode) => mode switch {
+        ComboBreakCondition.EarlyLate => MainCore.Tr.Get("COMBO_BREAK_EARLYLATE", "Early / Late or worse"),
+        ComboBreakCondition.TooEarlyLate => MainCore.Tr.Get("COMBO_BREAK_TOOEARLYLATE", "Too Early / Too Late or worse"),
+        ComboBreakCondition.MissOrDeath => MainCore.Tr.Get("COMBO_BREAK_MISSORDEATH", "Miss / Death"),
+        _ => MainCore.Tr.Get("COMBO_BREAK_NONPERFECT", "Non-Perfect"),
+    };
     public static void Create(RectTransform parent) =>
         AppendTo(Quartz.UI.Factory.PageFactory.CreateScrollablePage(parent));
 }

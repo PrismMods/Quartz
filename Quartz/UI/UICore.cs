@@ -60,8 +60,45 @@ public static partial class UICore {
     private static Action<string> _onLanguageRebuild;
     private static Action<int> _onDockTabChanged;
     private static Action _onPaneChanged;
+    private static bool initialized;
     private static bool rebuildQueued;
-    public static void Initialize() {
+    public static void Initialize() => InitializeCore(true);
+    private static void InitializeCore(bool runStartup) {
+        if(initialized) return;
+        initialized = true;
+        UIColors.ApplyAccent(MainCore.Conf.GetAccentColor());
+        UpdateToast.Initialize();
+        _onPageSettings = state => {
+            if(state == TranslationFailState.Success) PageSettings.OnTranslatorLoadEnd();
+        };
+        _onRefresh = state => {
+            if(state == TranslationFailState.Success) {
+                themeImages = null;
+                themeTexts = null;
+                TextLocalization.RefreshAll();
+                if(Panel != null) RequestPagesRebuild();
+            }
+        };
+        _onLanguageRebuild = _ => {
+            if(Panel != null) RequestPagesRebuild();
+        };
+        MainCore.Tr.OnLoadEnd += _onPageSettings;
+        MainCore.Tr.OnLoadEnd += _onRefresh;
+        MainCore.Tr.OnLanguageChanged += _onLanguageRebuild;
+        _onDockTabChanged = _ => {
+            ContextPane.Clear();
+            LivePreviewPane.Clear();
+        };
+        MenuFactory.OnStateChanged += _onDockTabChanged;
+        _onPaneChanged = () => RefreshBand(true);
+        Panes.PaneState.Changed += _onPaneChanged;
+        if(runStartup) {
+            if(MainCore.Conf.IsFirstRun) MakeFirstRunHelper();
+            if(MainCore.Conf.ShowOnStartup) Open(true);
+        }
+    }
+    internal static void EnsureBuilt() {
+        if(canvasObj != null || MainCore.Root == null) return;
         canvasObj = new GameObject("QuartzUICanvas");
         canvasObj.transform.SetParent(MainCore.Root.transform, false);
         canvasObj.SetActive(false);
@@ -80,34 +117,9 @@ public static partial class UICore {
         CreatePanel();
         ResizeHandle.CreateResizeHandles(Panel, canvasObj.GetComponent<RectTransform>());
         Tooltip.Initialize(canvasObj.transform);
-        UpdateToast.Initialize();
         CreateReorganizeHub();
-        _onPageSettings = state => {
-            if(state == TranslationFailState.Success) PageSettings.OnTranslatorLoadEnd();
-        };
-        _onRefresh = state => {
-            if(state == TranslationFailState.Success) {
-                themeImages = null;
-                themeTexts = null;
-                TextLocalization.RefreshAll();
-                RequestPagesRebuild();
-            }
-        };
-        _onLanguageRebuild = _ => RequestPagesRebuild();
-        MainCore.Tr.OnLoadEnd += _onPageSettings;
-        MainCore.Tr.OnLoadEnd += _onRefresh;
-        MainCore.Tr.OnLanguageChanged += _onLanguageRebuild;
-        _onDockTabChanged = _ => {
-            ContextPane.Clear();
-            LivePreviewPane.Clear();
-        };
-        MenuFactory.OnStateChanged += _onDockTabChanged;
-        _onPaneChanged = () => RefreshBand(true);
-        Panes.PaneState.Changed += _onPaneChanged;
         TextLocalization.RefreshAll();
         FontManager.ApplyMenuFont();
-        if(MainCore.Conf.IsFirstRun) MakeFirstRunHelper();
-        if(MainCore.Conf.ShowOnStartup) Open(true);
     }
     public static void SetPanelOpacity(float value, bool save) {
         MainCore.Conf.PanelOpacity = Mathf.Clamp01(value);
@@ -116,7 +128,7 @@ public static partial class UICore {
     }
     // Deferred one pump: handlers still pending in this event snapshot would touch destroyed UI.
     private static void RequestPagesRebuild() {
-        if(rebuildQueued) return;
+        if(Panel == null || rebuildQueued) return;
         rebuildQueued = true;
         MainThread.Enqueue(() => {
             rebuildQueued = false;
@@ -126,6 +138,7 @@ public static partial class UICore {
     }
     public static void Rebuild() => Rebuild(false);
     public static void Rebuild(bool reloadPanelSize) {
+        if(Panel == null) return;
         bool wasOpen = isOpen;
         bool wasHub = IsReorganizing;
         bool wasOverHub = panelOverHub;
@@ -135,12 +148,13 @@ public static partial class UICore {
         int scrolledState = CurrentMenuState;
         float scrollOffset = ScrollOf(scrolledState)?.Offset ?? 0f;
         Dispose();
-        Initialize();
+        InitializeCore(false);
+        if(!wasOpen) return;
+        EnsureBuilt();
         LastPanelPosition = reloadPanelSize ? Vector2.zero : position;
         if(!reloadPanelSize) LastPanelSize = size;
-        if(wasOpen) Open(true);
-        else if(isOpen) Close(true);
-        if(isOpen) {
+        Open(true);
+        if(Panel != null) {
             Panel.anchoredPosition = LastPanelPosition;
             Panel.sizeDelta = LastPanelSize;
             if(wasHub) RestoreHub(wasOverHub);
@@ -160,6 +174,7 @@ public static partial class UICore {
         });
     }
     public static void Dispose() {
+        initialized = false;
         MainCore.Tr.OnLoadEnd -= _onPageSettings;
         MainCore.Tr.OnLoadEnd -= _onRefresh;
         MainCore.Tr.OnLanguageChanged -= _onLanguageRebuild;
@@ -192,11 +207,32 @@ public static partial class UICore {
         if(reorganizeDim != null) UnityEngine.Object.Destroy(reorganizeDim);
         reorganizeDim = null;
         FontManager.MenuRoot = null;
-        UnityEngine.Object.Destroy(canvasObj);
+        PageFactory.Clear();
+        Pages.Clear();
+        if(canvasObj != null) UnityEngine.Object.Destroy(canvasObj);
         canvasObj = null;
         canvas = null;
         canvasScaler = null;
         Panel = null;
+        CloseImage = null;
+        Menu = null;
+        MenuContent = null;
+        SubMenu = null;
+        SubMenuContent = null;
+        Page = null;
+        BottomBand = null;
+        BottomBandContent = null;
+        bandCanvasGroup = null;
+        menuCanvasGroup = null;
+        subMenuCanvasGroup = null;
+        menuVersionText = null;
+        panelCanvasGroup = null;
+        reorganizeHub = null;
+        reorganizeHubGroup = null;
+        reorganizeDimGroup = null;
+        pageCanvasGroup = null;
+        inactiveOverlay = null;
+        powerBg = null;
         isOpen = false;
         holdingToggle = false;
         canvasWasVisible = false;

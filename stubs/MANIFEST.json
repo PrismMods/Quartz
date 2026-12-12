@@ -48,10 +48,9 @@
         "type": "HarmonyLib.Harmony",
         "members": [
           "HarmonyLib.PatchClassProcessor HarmonyLib.Harmony::CreateClassProcessor(System.Type)",
-          "HarmonyLib.PatchProcessor HarmonyLib.Harmony::CreateProcessor(System.Reflection.MethodBase)",
           "HarmonyLib.Patches HarmonyLib.Harmony::GetPatchInfo(System.Reflection.MethodBase)",
           "System.Collections.Generic.IEnumerable\u00601\u003CSystem.Reflection.MethodBase\u003E HarmonyLib.Harmony::GetPatchedMethods()",
-          "System.Reflection.MethodInfo HarmonyLib.Harmony::Patch(System.Reflection.MethodBase,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod)",
+          "System.Reflection.MethodInfo HarmonyLib.Harmony::Patch(System.Reflection.MethodBase,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod,HarmonyLib.HarmonyMethod)",
           "System.String HarmonyLib.Harmony::Id()",
           "System.String HarmonyLib.Harmony::get_Id()",
           "System.Void HarmonyLib.Harmony::.ctor(System.String)",
@@ -87,7 +86,8 @@
         "members": [
           "HarmonyLib.HarmonyPatchType HarmonyLib.HarmonyPatchType::All",
           "HarmonyLib.HarmonyPatchType HarmonyLib.HarmonyPatchType::Finalizer",
-          "HarmonyLib.HarmonyPatchType HarmonyLib.HarmonyPatchType::ILManipulator",
+          "HarmonyLib.HarmonyPatchType HarmonyLib.HarmonyPatchType::InnerPostfix",
+          "HarmonyLib.HarmonyPatchType HarmonyLib.HarmonyPatchType::InnerPrefix",
           "HarmonyLib.HarmonyPatchType HarmonyLib.HarmonyPatchType::Postfix",
           "HarmonyLib.HarmonyPatchType HarmonyLib.HarmonyPatchType::Prefix",
           "HarmonyLib.HarmonyPatchType HarmonyLib.HarmonyPatchType::ReversePatch",
@@ -96,12 +96,49 @@
         ]
       },
       {
+        "type": "HarmonyLib.HarmonyPriority",
+        "members": [
+          "System.Void HarmonyLib.HarmonyPriority::.ctor(System.Int32)"
+        ]
+      },
+      {
         "type": "HarmonyLib.MethodType",
         "members": [
+          "HarmonyLib.MethodType HarmonyLib.MethodType::Async",
           "HarmonyLib.MethodType HarmonyLib.MethodType::Constructor",
           "HarmonyLib.MethodType HarmonyLib.MethodType::Enumerator",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::EventAdd",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::EventRemove",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::Finalizer",
           "HarmonyLib.MethodType HarmonyLib.MethodType::Getter",
           "HarmonyLib.MethodType HarmonyLib.MethodType::Normal",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorAddition",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorBitwiseAnd",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorBitwiseOr",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorComma",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorDecrement",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorDivision",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorEquality",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorExclusiveOr",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorExplicit",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorFalse",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorGreaterThan",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorGreaterThanOrEqual",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorImplicit",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorIncrement",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorInequality",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorLeftShift",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorLessThan",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorLessThanOrEqual",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorLogicalNot",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorModulus",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorMultiply",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorOnesComplement",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorRightShift",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorSubtraction",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorTrue",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorUnaryNegation",
+          "HarmonyLib.MethodType HarmonyLib.MethodType::OperatorUnaryPlus",
           "HarmonyLib.MethodType HarmonyLib.MethodType::Setter",
           "HarmonyLib.MethodType HarmonyLib.MethodType::StaticConstructor",
           "System.Int32 HarmonyLib.MethodType::value__"
@@ -122,13 +159,6 @@
         "type": "HarmonyLib.PatchClassProcessor",
         "members": [
           "System.Collections.Generic.List\u00601\u003CSystem.Reflection.MethodInfo\u003E HarmonyLib.PatchClassProcessor::Patch()"
-        ]
-      },
-      {
-        "type": "HarmonyLib.PatchProcessor",
-        "members": [
-          "HarmonyLib.PatchProcessor HarmonyLib.PatchProcessor::AddPrefix(HarmonyLib.HarmonyMethod)",
-          "System.Reflection.MethodInfo HarmonyLib.PatchProcessor::Patch()"
         ]
       },
       {
@@ -552,6 +582,12 @@
         "members": [
           "System.Boolean AsyncInputManager::get_isActive()",
           "System.Boolean AsyncInputManager::isActive()"
+        ]
+      },
+      {
+        "type": "AsyncInputUtils",
+        "members": [
+          "System.Void AsyncInputUtils::AdjustAngle(scrPlayer,System.Int64)"
         ]
       },
       {
@@ -1029,8 +1065,10 @@
       {
         "type": "PlanetarySystem",
         "members": [
+          "System.Boolean PlanetarySystem::isCW",
           "System.Collections.Generic.List\u00601\u003CscrPlanet\u003E PlanetarySystem::allPlanets",
           "System.Collections.Generic.List\u00601\u003CscrPlanet\u003E PlanetarySystem::planetList",
+          "scrPlanet PlanetarySystem::chosenPlanet",
           "scrPlanet PlanetarySystem::planetBlue",
           "scrPlanet PlanetarySystem::planetRed"
         ]
@@ -1613,9 +1651,11 @@
       {
         "type": "scrCamera",
         "members": [
+          "System.Boolean scrCamera::followMode",
           "System.Single scrCamera::DefaultCameraOrthoSize",
           "System.Void scrCamera::SetCustomFrameRate(System.Boolean,System.Single)",
-          "UnityEngine.Camera scrCamera::Bgcamstatic"
+          "UnityEngine.Camera scrCamera::Bgcamstatic",
+          "UnityEngine.Vector2 scrCamera::topos"
         ]
       },
       {
@@ -1664,6 +1704,7 @@
           "System.Boolean scrController::TogglePauseGame()",
           "System.Boolean scrController::gameworld",
           "System.Boolean scrController::get_paused()",
+          "System.Boolean scrController::noFail",
           "System.Boolean scrController::paused()",
           "System.Collections.Generic.List\u00601\u003CPlanetRenderer\u003E scrController::dummyPlanets",
           "System.Collections.IEnumerator scrController::WaitForStartCo(System.Int32,System.Boolean)",
@@ -1672,6 +1713,7 @@
           "System.Single scrController::boothModeDebounceCooldownTime",
           "System.Single scrController::get_percentComplete()",
           "System.Single scrController::percentComplete()",
+          "System.Single scrController::startVolume",
           "System.Void scrController::EnterLevel(System.String,System.Boolean)",
           "System.Void scrController::FailAction(System.Boolean,System.Boolean,System.String,System.Boolean)",
           "System.Void scrController::OnLandOnPortal(scrPlanet,Portal,System.String)",
@@ -1683,11 +1725,14 @@
           "System.Void scrController::Start_Rewind(System.Int32)",
           "UnityEngine.UI.Text scrController::txtLevelName",
           "VisualQuality scrController::visualQuality",
+          "scrCamera scrController::camy",
           "scrController scrController::get_instance()",
           "scrController scrController::instance()",
           "scrFloor scrController::currFloor()",
           "scrFloor scrController::firstFloor",
-          "scrFloor scrController::get_currFloor()"
+          "scrFloor scrController::get_currFloor()",
+          "scrPlanet scrController::chosenPlanet()",
+          "scrPlanet scrController::get_chosenPlanet()"
         ]
       },
       {
@@ -1717,10 +1762,13 @@
           "FloorRenderer scrFloor::floorRenderer",
           "System.Boolean scrFloor::auto",
           "System.Boolean scrFloor::disableGlow",
+          "System.Boolean scrFloor::isSafe",
           "System.Boolean scrFloor::midSpin",
           "System.Collections.Generic.List\u00601\u003CffxPlusBase\u003E scrFloor::plusEffects",
           "System.Double scrFloor::angleLength",
           "System.Double scrFloor::entryTime",
+          "System.Double scrFloor::entryTimeAfterExtraBeats()",
+          "System.Double scrFloor::get_entryTimeAfterExtraBeats()",
           "System.Double scrFloor::marginScale",
           "System.Int32 scrFloor::SortingOrderOffset",
           "System.Int32 scrFloor::holdLength",
@@ -1743,6 +1791,7 @@
           "UnityEngine.SpriteRenderer scrFloor::outlineSprite",
           "UnityEngine.SpriteRenderer scrFloor::topGlow",
           "scrFloor scrFloor::nextfloor",
+          "scrFloor scrFloor::prevfloor",
           "scrHoldRenderer scrFloor::holdRenderer",
           "scrLetterPress scrFloor::editorNumText"
         ]
@@ -1751,6 +1800,12 @@
         "type": "scrHUDText",
         "members": [
           "System.Boolean scrHUDText::isTitle"
+        ]
+      },
+      {
+        "type": "scrHitErrorMeter",
+        "members": [
+          "System.Void scrHitErrorMeter::AddHit(System.Single,HitMargin,System.Single,scrPlanet,scrFloor)"
         ]
       },
       {
@@ -1796,7 +1851,20 @@
       },
       {
         "type": "scrMisc",
-        "members": []
+        "members": [
+          "HitMargin scrMisc::GetHitMarginInDeg(Difficulty,System.Single,System.Single,System.Boolean,System.Single,System.Single,System.Double)",
+          "HitMargin scrMisc::GetHitMarginInSec(Difficulty,System.Double,System.Single,System.Single,System.Double)",
+          "scrMisc/HitMarginGeneralWithXPerfectValues\u00601\u003CSystem.Double\u003E scrMisc::GetAdjustedAngleBoundaryInDeg(Difficulty,System.Double,System.Double,System.Double)"
+        ]
+      },
+      {
+        "type": "scrMisc/HitMarginGeneralWithXPerfectValues\u00601",
+        "members": [
+          "T scrMisc/HitMarginGeneralWithXPerfectValues\u00601::Counted",
+          "T scrMisc/HitMarginGeneralWithXPerfectValues\u00601::Perfect",
+          "T scrMisc/HitMarginGeneralWithXPerfectValues\u00601::Pure",
+          "T scrMisc/HitMarginGeneralWithXPerfectValues\u00601::XPerfect"
+        ]
       },
       {
         "type": "scrMistakesManager",
@@ -1824,8 +1892,12 @@
         "members": [
           "PlanetRenderer scrPlanet::planetRenderer",
           "PlanetarySystem scrPlanet::planetarySystem",
+          "System.Double scrPlanet::angle",
+          "System.Double scrPlanet::get_targetExitAngle()",
+          "System.Double scrPlanet::targetExitAngle()",
           "System.Int32 scrPlanet::planetIndex",
           "System.Single scrPlanet::basePlanetScale",
+          "scrFloor scrPlanet::currfloor",
           "scrPlanet scrPlanet::SwitchChosen(System.Nullable\u00601\u003CSystem.Int64\u003E)",
           "scrPlayer scrPlanet::player"
         ]
@@ -1833,9 +1905,12 @@
       {
         "type": "scrPlayer",
         "members": [
+          "PlanetarySystem scrPlayer::planetarySystem",
           "System.Double scrPlayer::lastHit",
           "System.Int32 scrPlayer::playerID",
-          "System.Void scrPlayer::Die(System.Boolean,System.Boolean,System.String,System.Boolean)"
+          "System.Void scrPlayer::Die(System.Boolean,System.Boolean,System.String,System.Boolean)",
+          "scrFloor scrPlayer::currFloor()",
+          "scrFloor scrPlayer::get_currFloor()"
         ]
       },
       {
@@ -2518,6 +2593,7 @@
           "System.Boolean TMPro.TMP_InputField::richText()",
           "System.Int32 TMPro.TMP_InputField::caretWidth()",
           "System.Int32 TMPro.TMP_InputField::characterLimit()",
+          "System.Int32 TMPro.TMP_InputField::lineLimit()",
           "System.Single TMPro.TMP_InputField::caretBlinkRate()",
           "System.String TMPro.TMP_InputField::get_text()",
           "System.String TMPro.TMP_InputField::text()",
@@ -2529,11 +2605,13 @@
           "System.Void TMPro.TMP_InputField::set_characterLimit(System.Int32)",
           "System.Void TMPro.TMP_InputField::set_contentType(TMPro.TMP_InputField/ContentType)",
           "System.Void TMPro.TMP_InputField::set_customCaretColor(System.Boolean)",
+          "System.Void TMPro.TMP_InputField::set_lineLimit(System.Int32)",
           "System.Void TMPro.TMP_InputField::set_lineType(TMPro.TMP_InputField/LineType)",
           "System.Void TMPro.TMP_InputField::set_onFocusSelectAll(System.Boolean)",
           "System.Void TMPro.TMP_InputField::set_placeholder(UnityEngine.UI.Graphic)",
           "System.Void TMPro.TMP_InputField::set_richText(System.Boolean)",
           "System.Void TMPro.TMP_InputField::set_selectionColor(UnityEngine.Color)",
+          "System.Void TMPro.TMP_InputField::set_text(System.String)",
           "System.Void TMPro.TMP_InputField::set_textComponent(TMPro.TMP_Text)",
           "System.Void TMPro.TMP_InputField::set_textViewport(UnityEngine.RectTransform)",
           "TMPro.TMP_InputField/ContentType TMPro.TMP_InputField::contentType()",
@@ -2703,6 +2781,7 @@
           "System.Single TMPro.TMP_Text::fontSize()",
           "System.Single TMPro.TMP_Text::fontSizeMax()",
           "System.Single TMPro.TMP_Text::fontSizeMin()",
+          "System.Single TMPro.TMP_Text::get_alpha()",
           "System.Single TMPro.TMP_Text::get_characterSpacing()",
           "System.Single TMPro.TMP_Text::get_fontSize()",
           "System.Single TMPro.TMP_Text::get_fontSizeMax()",
@@ -3209,6 +3288,7 @@
           "System.Void UnityEngine.Color::set_Item(System.Int32,System.Single)",
           "UnityEngine.Color UnityEngine.Color::HSVToRGB(System.Single,System.Single,System.Single)",
           "UnityEngine.Color UnityEngine.Color::Lerp(UnityEngine.Color,UnityEngine.Color,System.Single)",
+          "UnityEngine.Color UnityEngine.Color::LerpUnclamped(UnityEngine.Color,UnityEngine.Color,System.Single)",
           "UnityEngine.Color UnityEngine.Color::black()",
           "UnityEngine.Color UnityEngine.Color::clear()",
           "UnityEngine.Color UnityEngine.Color::get_black()",
@@ -3249,12 +3329,14 @@
         "type": "UnityEngine.Component",
         "members": [
           "System.Boolean UnityEngine.Component::TryGetComponent(T\u0026)",
+          "System.Void UnityEngine.Component::GetComponentsInChildren(System.Boolean,System.Collections.Generic.List\u00601\u003CT\u003E)",
           "T UnityEngine.Component::GetComponent()",
           "T UnityEngine.Component::GetComponentInChildren()",
           "T UnityEngine.Component::GetComponentInChildren(System.Boolean)",
           "T UnityEngine.Component::GetComponentInParent()",
           "T UnityEngine.Component::GetComponentInParent(System.Boolean)",
           "T[] UnityEngine.Component::GetComponents()",
+          "T[] UnityEngine.Component::GetComponentsInChildren()",
           "T[] UnityEngine.Component::GetComponentsInChildren(System.Boolean)",
           "T[] UnityEngine.Component::GetComponentsInParent(System.Boolean)",
           "UnityEngine.GameObject UnityEngine.Component::gameObject()",
@@ -3813,12 +3895,14 @@
           "System.Single UnityEngine.Mathf::LerpUnclamped(System.Single,System.Single,System.Single)",
           "System.Single UnityEngine.Mathf::Max(System.Single,System.Single)",
           "System.Single UnityEngine.Mathf::Min(System.Single,System.Single)",
+          "System.Single UnityEngine.Mathf::MoveTowards(System.Single,System.Single,System.Single)",
           "System.Single UnityEngine.Mathf::NegativeInfinity",
           "System.Single UnityEngine.Mathf::PI",
           "System.Single UnityEngine.Mathf::Pow(System.Single,System.Single)",
           "System.Single UnityEngine.Mathf::Rad2Deg",
           "System.Single UnityEngine.Mathf::Repeat(System.Single,System.Single)",
           "System.Single UnityEngine.Mathf::Round(System.Single)",
+          "System.Single UnityEngine.Mathf::Sign(System.Single)",
           "System.Single UnityEngine.Mathf::Sin(System.Single)",
           "System.Single UnityEngine.Mathf::Sqrt(System.Single)"
         ]
@@ -3872,7 +3956,8 @@
           "UnityEngine.Quaternion UnityEngine.Quaternion::Euler(System.Single,System.Single,System.Single)",
           "UnityEngine.Quaternion UnityEngine.Quaternion::Euler(UnityEngine.Vector3)",
           "UnityEngine.Quaternion UnityEngine.Quaternion::get_identity()",
-          "UnityEngine.Quaternion UnityEngine.Quaternion::identity()"
+          "UnityEngine.Quaternion UnityEngine.Quaternion::identity()",
+          "UnityEngine.Vector3 UnityEngine.Quaternion::op_Multiply(UnityEngine.Quaternion,UnityEngine.Vector3)"
         ]
       },
       {
@@ -3906,6 +3991,7 @@
           "System.Single UnityEngine.Rect::yMax()",
           "System.Single UnityEngine.Rect::yMin()",
           "System.Void UnityEngine.Rect::.ctor(System.Single,System.Single,System.Single,System.Single)",
+          "UnityEngine.Rect UnityEngine.Rect::MinMaxRect(System.Single,System.Single,System.Single,System.Single)",
           "UnityEngine.Vector2 UnityEngine.Rect::NormalizedToPoint(UnityEngine.Rect,UnityEngine.Vector2)",
           "UnityEngine.Vector2 UnityEngine.Rect::PointToNormalized(UnityEngine.Rect,UnityEngine.Vector2)",
           "UnityEngine.Vector2 UnityEngine.Rect::center()",
@@ -3922,6 +4008,7 @@
         "type": "UnityEngine.RectOffset",
         "members": [
           "System.Int32 UnityEngine.RectOffset::bottom()",
+          "System.Int32 UnityEngine.RectOffset::get_left()",
           "System.Int32 UnityEngine.RectOffset::left()",
           "System.Int32 UnityEngine.RectOffset::right()",
           "System.Int32 UnityEngine.RectOffset::top()",
@@ -4425,12 +4512,20 @@
           "System.Single UnityEngine.Vector2::x",
           "System.Single UnityEngine.Vector2::y",
           "System.Void UnityEngine.Vector2::.ctor(System.Single,System.Single)",
+          "UnityEngine.Vector2 UnityEngine.Vector2::ClampMagnitude(UnityEngine.Vector2,System.Single)",
+          "UnityEngine.Vector2 UnityEngine.Vector2::Lerp(UnityEngine.Vector2,UnityEngine.Vector2,System.Single)",
           "UnityEngine.Vector2 UnityEngine.Vector2::LerpUnclamped(UnityEngine.Vector2,UnityEngine.Vector2,System.Single)",
           "UnityEngine.Vector2 UnityEngine.Vector2::Max(UnityEngine.Vector2,UnityEngine.Vector2)",
           "UnityEngine.Vector2 UnityEngine.Vector2::Min(UnityEngine.Vector2,UnityEngine.Vector2)",
-          "UnityEngine.Vector2 UnityEngine.Vector2::SmoothDamp(UnityEngine.Vector2,UnityEngine.Vector2,UnityEngine.Vector2\u0026,System.Single)",
+          "UnityEngine.Vector2 UnityEngine.Vector2::SmoothDamp(UnityEngine.Vector2,UnityEngine.Vector2,UnityEngine.Vector2\u0026,System.Single,System.Single,System.Single)",
+          "UnityEngine.Vector2 UnityEngine.Vector2::down()",
+          "UnityEngine.Vector2 UnityEngine.Vector2::get_down()",
+          "UnityEngine.Vector2 UnityEngine.Vector2::get_left()",
           "UnityEngine.Vector2 UnityEngine.Vector2::get_one()",
+          "UnityEngine.Vector2 UnityEngine.Vector2::get_right()",
+          "UnityEngine.Vector2 UnityEngine.Vector2::get_up()",
           "UnityEngine.Vector2 UnityEngine.Vector2::get_zero()",
+          "UnityEngine.Vector2 UnityEngine.Vector2::left()",
           "UnityEngine.Vector2 UnityEngine.Vector2::one()",
           "UnityEngine.Vector2 UnityEngine.Vector2::op_Addition(UnityEngine.Vector2,UnityEngine.Vector2)",
           "UnityEngine.Vector2 UnityEngine.Vector2::op_Division(UnityEngine.Vector2,System.Single)",
@@ -4438,6 +4533,9 @@
           "UnityEngine.Vector2 UnityEngine.Vector2::op_Multiply(UnityEngine.Vector2,System.Single)",
           "UnityEngine.Vector2 UnityEngine.Vector2::op_Multiply(UnityEngine.Vector2,UnityEngine.Vector2)",
           "UnityEngine.Vector2 UnityEngine.Vector2::op_Subtraction(UnityEngine.Vector2,UnityEngine.Vector2)",
+          "UnityEngine.Vector2 UnityEngine.Vector2::op_UnaryNegation(UnityEngine.Vector2)",
+          "UnityEngine.Vector2 UnityEngine.Vector2::right()",
+          "UnityEngine.Vector2 UnityEngine.Vector2::up()",
           "UnityEngine.Vector2 UnityEngine.Vector2::zero()",
           "UnityEngine.Vector3 UnityEngine.Vector2::op_Implicit(UnityEngine.Vector2)"
         ]
@@ -4455,6 +4553,7 @@
           "System.Single UnityEngine.Vector3::z",
           "System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single)",
           "System.Void UnityEngine.Vector3::.ctor(System.Single,System.Single,System.Single)",
+          "UnityEngine.Vector3 UnityEngine.Vector3::Lerp(UnityEngine.Vector3,UnityEngine.Vector3,System.Single)",
           "UnityEngine.Vector3 UnityEngine.Vector3::LerpUnclamped(UnityEngine.Vector3,UnityEngine.Vector3,System.Single)",
           "UnityEngine.Vector3 UnityEngine.Vector3::get_one()",
           "UnityEngine.Vector3 UnityEngine.Vector3::get_zero()",
@@ -4476,6 +4575,7 @@
           "System.Single UnityEngine.Vector4::y",
           "System.Single UnityEngine.Vector4::z",
           "System.Void UnityEngine.Vector4::.ctor(System.Single,System.Single,System.Single,System.Single)",
+          "UnityEngine.Vector4 UnityEngine.Vector4::Lerp(UnityEngine.Vector4,UnityEngine.Vector4,System.Single)",
           "UnityEngine.Vector4 UnityEngine.Vector4::op_Implicit(UnityEngine.Vector2)"
         ]
       },
@@ -4500,15 +4600,25 @@
     "assembly": "UnityEngine.InputLegacyModule",
     "types": [
       {
+        "type": "UnityEngine.IMECompositionMode",
+        "members": [
+          "System.Int32 UnityEngine.IMECompositionMode::value__",
+          "UnityEngine.IMECompositionMode UnityEngine.IMECompositionMode::Auto",
+          "UnityEngine.IMECompositionMode UnityEngine.IMECompositionMode::Off",
+          "UnityEngine.IMECompositionMode UnityEngine.IMECompositionMode::On"
+        ]
+      },
+      {
         "type": "UnityEngine.Input",
         "members": [
           "System.Boolean UnityEngine.Input::GetKey(UnityEngine.KeyCode)",
           "System.Boolean UnityEngine.Input::GetKeyDown(UnityEngine.KeyCode)",
           "System.Boolean UnityEngine.Input::GetMouseButton(System.Int32)",
           "System.Boolean UnityEngine.Input::GetMouseButtonDown(System.Int32)",
-          "System.Boolean UnityEngine.Input::GetMouseButtonUp(System.Int32)",
           "System.Boolean UnityEngine.Input::anyKeyDown()",
           "System.Boolean UnityEngine.Input::get_anyKeyDown()",
+          "System.Void UnityEngine.Input::set_imeCompositionMode(UnityEngine.IMECompositionMode)",
+          "UnityEngine.IMECompositionMode UnityEngine.Input::imeCompositionMode()",
           "UnityEngine.Vector2 UnityEngine.Input::get_mouseScrollDelta()",
           "UnityEngine.Vector2 UnityEngine.Input::mouseScrollDelta()",
           "UnityEngine.Vector3 UnityEngine.Input::get_mousePosition()",
@@ -4977,11 +5087,18 @@
       },
       {
         "type": "UnityEngine.EventSystems.UIBehaviour",
-        "members": []
+        "members": [
+          "System.Boolean UnityEngine.EventSystems.UIBehaviour::IsActive()"
+        ]
       },
       {
         "type": "UnityEngine.UI.BaseMeshEffect",
-        "members": []
+        "members": [
+          "System.Void UnityEngine.UI.BaseMeshEffect::.ctor()",
+          "System.Void UnityEngine.UI.BaseMeshEffect::ModifyMesh(UnityEngine.UI.VertexHelper)",
+          "UnityEngine.UI.Graphic UnityEngine.UI.BaseMeshEffect::get_graphic()",
+          "UnityEngine.UI.Graphic UnityEngine.UI.BaseMeshEffect::graphic()"
+        ]
       },
       {
         "type": "UnityEngine.UI.Button",
@@ -5061,11 +5178,14 @@
           "System.Boolean UnityEngine.UI.Graphic::get_raycastTarget()",
           "System.Boolean UnityEngine.UI.Graphic::raycastTarget()",
           "System.Void UnityEngine.UI.Graphic::.ctor()",
+          "System.Void UnityEngine.UI.Graphic::OnDestroy()",
           "System.Void UnityEngine.UI.Graphic::OnPopulateMesh(UnityEngine.UI.VertexHelper)",
           "System.Void UnityEngine.UI.Graphic::OnRectTransformDimensionsChange()",
           "System.Void UnityEngine.UI.Graphic::SetVerticesDirty()",
           "System.Void UnityEngine.UI.Graphic::set_color(UnityEngine.Color)",
           "System.Void UnityEngine.UI.Graphic::set_raycastTarget(System.Boolean)",
+          "UnityEngine.CanvasRenderer UnityEngine.UI.Graphic::canvasRenderer()",
+          "UnityEngine.CanvasRenderer UnityEngine.UI.Graphic::get_canvasRenderer()",
           "UnityEngine.Color UnityEngine.UI.Graphic::color()",
           "UnityEngine.Color UnityEngine.UI.Graphic::get_color()",
           "UnityEngine.RectTransform UnityEngine.UI.Graphic::get_rectTransform()",
@@ -5086,6 +5206,46 @@
           "UnityEngine.UI.GraphicRaycaster/BlockingObjects UnityEngine.UI.GraphicRaycaster/BlockingObjects::None",
           "UnityEngine.UI.GraphicRaycaster/BlockingObjects UnityEngine.UI.GraphicRaycaster/BlockingObjects::ThreeD",
           "UnityEngine.UI.GraphicRaycaster/BlockingObjects UnityEngine.UI.GraphicRaycaster/BlockingObjects::TwoD"
+        ]
+      },
+      {
+        "type": "UnityEngine.UI.GridLayoutGroup",
+        "members": [
+          "System.Int32 UnityEngine.UI.GridLayoutGroup::constraintCount()",
+          "System.Void UnityEngine.UI.GridLayoutGroup::set_cellSize(UnityEngine.Vector2)",
+          "System.Void UnityEngine.UI.GridLayoutGroup::set_constraint(UnityEngine.UI.GridLayoutGroup/Constraint)",
+          "System.Void UnityEngine.UI.GridLayoutGroup::set_constraintCount(System.Int32)",
+          "System.Void UnityEngine.UI.GridLayoutGroup::set_spacing(UnityEngine.Vector2)",
+          "UnityEngine.UI.GridLayoutGroup/Constraint UnityEngine.UI.GridLayoutGroup::constraint()",
+          "UnityEngine.Vector2 UnityEngine.UI.GridLayoutGroup::cellSize()",
+          "UnityEngine.Vector2 UnityEngine.UI.GridLayoutGroup::spacing()"
+        ]
+      },
+      {
+        "type": "UnityEngine.UI.GridLayoutGroup/Axis",
+        "members": [
+          "System.Int32 UnityEngine.UI.GridLayoutGroup/Axis::value__",
+          "UnityEngine.UI.GridLayoutGroup/Axis UnityEngine.UI.GridLayoutGroup/Axis::Horizontal",
+          "UnityEngine.UI.GridLayoutGroup/Axis UnityEngine.UI.GridLayoutGroup/Axis::Vertical"
+        ]
+      },
+      {
+        "type": "UnityEngine.UI.GridLayoutGroup/Constraint",
+        "members": [
+          "System.Int32 UnityEngine.UI.GridLayoutGroup/Constraint::value__",
+          "UnityEngine.UI.GridLayoutGroup/Constraint UnityEngine.UI.GridLayoutGroup/Constraint::FixedColumnCount",
+          "UnityEngine.UI.GridLayoutGroup/Constraint UnityEngine.UI.GridLayoutGroup/Constraint::FixedRowCount",
+          "UnityEngine.UI.GridLayoutGroup/Constraint UnityEngine.UI.GridLayoutGroup/Constraint::Flexible"
+        ]
+      },
+      {
+        "type": "UnityEngine.UI.GridLayoutGroup/Corner",
+        "members": [
+          "System.Int32 UnityEngine.UI.GridLayoutGroup/Corner::value__",
+          "UnityEngine.UI.GridLayoutGroup/Corner UnityEngine.UI.GridLayoutGroup/Corner::LowerLeft",
+          "UnityEngine.UI.GridLayoutGroup/Corner UnityEngine.UI.GridLayoutGroup/Corner::LowerRight",
+          "UnityEngine.UI.GridLayoutGroup/Corner UnityEngine.UI.GridLayoutGroup/Corner::UpperLeft",
+          "UnityEngine.UI.GridLayoutGroup/Corner UnityEngine.UI.GridLayoutGroup/Corner::UpperRight"
         ]
       },
       {
@@ -5174,6 +5334,7 @@
           "UnityEngine.Sprite UnityEngine.UI.Image::get_sprite()",
           "UnityEngine.Sprite UnityEngine.UI.Image::sprite()",
           "UnityEngine.UI.Image/FillMethod UnityEngine.UI.Image::fillMethod()",
+          "UnityEngine.UI.Image/Type UnityEngine.UI.Image::get_type()",
           "UnityEngine.UI.Image/Type UnityEngine.UI.Image::type()"
         ]
       },
@@ -5357,6 +5518,7 @@
       {
         "type": "UnityEngine.UI.Mask",
         "members": [
+          "System.Boolean UnityEngine.UI.Mask::get_showMaskGraphic()",
           "System.Boolean UnityEngine.UI.Mask::showMaskGraphic()",
           "System.Void UnityEngine.UI.Mask::set_showMaskGraphic(System.Boolean)"
         ]
@@ -5404,7 +5566,10 @@
       },
       {
         "type": "UnityEngine.UI.RectMask2D",
-        "members": []
+        "members": [
+          "UnityEngine.RectTransform UnityEngine.UI.RectMask2D::get_rectTransform()",
+          "UnityEngine.RectTransform UnityEngine.UI.RectMask2D::rectTransform()"
+        ]
       },
       {
         "type": "UnityEngine.UI.ScrollRect",
@@ -5523,7 +5688,8 @@
           "System.Void UnityEngine.UI.VertexHelper::AddTriangle(System.Int32,System.Int32,System.Int32)",
           "System.Void UnityEngine.UI.VertexHelper::AddVert(UnityEngine.UIVertex)",
           "System.Void UnityEngine.UI.VertexHelper::AddVert(UnityEngine.Vector3,UnityEngine.Color32,UnityEngine.Vector4)",
-          "System.Void UnityEngine.UI.VertexHelper::Clear()"
+          "System.Void UnityEngine.UI.VertexHelper::Clear()",
+          "System.Void UnityEngine.UI.VertexHelper::PopulateUIVertex(UnityEngine.UIVertex\u0026,System.Int32)"
         ]
       },
       {
@@ -5604,10 +5770,14 @@
       {
         "type": "UnityEngine.Canvas",
         "members": [
+          "System.Boolean UnityEngine.Canvas::get_overrideSorting()",
           "System.Boolean UnityEngine.Canvas::overrideSorting()",
           "System.Boolean UnityEngine.Canvas::pixelPerfect()",
+          "System.Int32 UnityEngine.Canvas::get_sortingOrder()",
           "System.Int32 UnityEngine.Canvas::sortingOrder()",
           "System.Void UnityEngine.Canvas::ForceUpdateCanvases()",
+          "System.Void UnityEngine.Canvas::add_willRenderCanvases(UnityEngine.Canvas/WillRenderCanvases)",
+          "System.Void UnityEngine.Canvas::remove_willRenderCanvases(UnityEngine.Canvas/WillRenderCanvases)",
           "System.Void UnityEngine.Canvas::set_overrideSorting(System.Boolean)",
           "System.Void UnityEngine.Canvas::set_pixelPerfect(System.Boolean)",
           "System.Void UnityEngine.Canvas::set_renderMode(UnityEngine.RenderMode)",
@@ -5616,8 +5786,15 @@
           "UnityEngine.Camera UnityEngine.Canvas::worldCamera()",
           "UnityEngine.Canvas UnityEngine.Canvas::get_rootCanvas()",
           "UnityEngine.Canvas UnityEngine.Canvas::rootCanvas()",
+          "UnityEngine.Canvas/WillRenderCanvases UnityEngine.Canvas::willRenderCanvases",
           "UnityEngine.Material UnityEngine.Canvas::GetDefaultCanvasMaterial()",
           "UnityEngine.RenderMode UnityEngine.Canvas::renderMode()"
+        ]
+      },
+      {
+        "type": "UnityEngine.Canvas/WillRenderCanvases",
+        "members": [
+          "System.Void UnityEngine.Canvas/WillRenderCanvases::.ctor(System.Object,System.IntPtr)"
         ]
       },
       {
@@ -5625,6 +5802,7 @@
         "members": [
           "System.Boolean UnityEngine.CanvasGroup::blocksRaycasts()",
           "System.Boolean UnityEngine.CanvasGroup::get_blocksRaycasts()",
+          "System.Boolean UnityEngine.CanvasGroup::get_ignoreParentGroups()",
           "System.Boolean UnityEngine.CanvasGroup::ignoreParentGroups()",
           "System.Boolean UnityEngine.CanvasGroup::interactable()",
           "System.Single UnityEngine.CanvasGroup::alpha()",
@@ -5639,6 +5817,7 @@
         "type": "UnityEngine.CanvasRenderer",
         "members": [
           "System.Boolean UnityEngine.CanvasRenderer::cullTransparentMesh()",
+          "System.Void UnityEngine.CanvasRenderer::SetAlpha(System.Single)",
           "System.Void UnityEngine.CanvasRenderer::set_cullTransparentMesh(System.Boolean)"
         ]
       },

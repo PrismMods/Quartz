@@ -6,6 +6,7 @@ public static partial class PlanetColors {
     private sealed class OverlayEntry {
         public SpriteRenderer Overlay;
         public SpriteRenderer Source;
+        public PlanetSprite LastSprite;
     }
     private static readonly Dictionary<int, OverlayEntry> overlayMap = [];
     private static readonly Dictionary<string, Sprite> overlaySprites = new(StringComparer.Ordinal);
@@ -37,7 +38,7 @@ public static partial class PlanetColors {
         SpriteRenderer overlay = entry.Overlay;
         if(overlay == null) return;
         try {
-            SpriteRenderer source = PlanetSpriteRenderer(renderer);
+            SpriteRenderer source = ResolveSourceRenderer(renderer, entry);
             if(source != null && source != entry.Source) {
                 entry.Source = source;
                 overlay.sortingLayerID = source.sortingLayerID;
@@ -148,7 +149,7 @@ public static partial class PlanetColors {
         int id = renderer.GetInstanceID();
         if(overlayMap.TryGetValue(id, out OverlayEntry cached)) {
             if(cached?.Overlay != null) {
-                cached.Source = PlanetSpriteRenderer(renderer) ?? cached.Source;
+                cached.Source = ResolveSourceRenderer(renderer, cached) ?? cached.Source;
                 return cached;
             }
             overlayMap.Remove(id);
@@ -169,8 +170,8 @@ public static partial class PlanetColors {
             }
             OverlayEntry entry = new() {
                 Overlay = overlay,
-                Source = PlanetSpriteRenderer(renderer),
             };
+            entry.Source = ResolveSourceRenderer(renderer, entry);
             overlayMap[id] = entry;
             return entry;
         } catch(Exception ex) {
@@ -178,11 +179,12 @@ public static partial class PlanetColors {
             return null;
         }
     }
-    private static SpriteRenderer PlanetSpriteRenderer(PlanetRenderer renderer) {
+    private static SpriteRenderer ResolveSourceRenderer(PlanetRenderer renderer, OverlayEntry entry) {
         try {
             PlanetSprite sprite = renderer.sprite;
-            if(sprite == null) return null;
-            return sprite.GetComponent<SpriteRenderer>();
+            if(entry.Source != null && ReferenceEquals(sprite, entry.LastSprite)) return entry.Source;
+            entry.LastSprite = sprite;
+            return sprite != null ? sprite.GetComponent<SpriteRenderer>() : null;
         } catch(Exception e) {
             Diag.Ignore(e);
             return null;

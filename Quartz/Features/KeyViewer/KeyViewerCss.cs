@@ -31,7 +31,19 @@ public sealed partial class KeyViewerStylesheet {
             }
             sheet.AddRule(prelude, ParseDeclarations(body));
         }
+        sheet.FinalizeBuckets();
         return sheet;
+    }
+    private void FinalizeBuckets() {
+        _keyIdle.Sort();
+        _keyActive.Sort();
+        _beforeIdle.Sort();
+        _beforeActive.Sort();
+        _afterIdle.Sort();
+        _afterActive.Sort();
+        _ctrIdle.Sort();
+        _ctrActive.Sort();
+        _graph.Sort();
     }
     private void AddFontFace(Dictionary<string, string> decls) {
         var face = new CssFontFace();

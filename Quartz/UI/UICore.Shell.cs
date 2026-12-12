@@ -22,8 +22,8 @@ namespace Quartz.UI;
 public static partial class UICore {
     public static RectTransform Panel;
     public static Image CloseImage;
-    public const float MENU_WIDTH = 210f;
-    // Collapsed rail width; the rail widens to MENU_WIDTH over the page on hover.
+    public const float MENU_WIDTH = 190f;
+    // Collapsed rail width; see SidebarMode for when it widens to MENU_WIDTH.
     public const float RAIL_WIDTH = 76f;
     private const float POWER_HEIGHT = 60f;
     // How much of the window must stay on screen when it is dragged off an edge.
@@ -61,15 +61,48 @@ public static partial class UICore {
     private static CanvasGroup reorganizeDimGroup;
     private static bool panelOverHub;
     // The settings panel is up and usable: opened normally, or over the reorganize hub.
-    internal static bool PanelInteractive => isOpen && (!IsReorganizing || panelOverHub);
+    internal static bool PanelInteractive => isOpen && !Credits.CreditsIntro.Busy && (!IsReorganizing || panelOverHub);
     public static float PanelScale {
         get;
         set {
             field = value;
-            canvasScaler.referenceResolution =
-                new Vector2(ReferenceResolution.x, ReferenceResolution.y) / field;
+            if(canvasScaler != null)
+                canvasScaler.referenceResolution =
+                    new Vector2(ReferenceResolution.x, ReferenceResolution.y) / field;
         }
     } = 1f;
+    // Shows the rail this much, slid out of the window by the rest of inPlace; the page takes the room it leaves.
+    internal static void SetRailShown(float alpha, float inPlace, float room) {
+        if(Menu == null || Page == null || !isMenuOpen) return;
+        if(alpha >= 1f && inPlace >= 1f) {
+            SnapShellLayout();
+            return;
+        }
+        shellSeq?.Kill();
+        menuCanvasGroup.alpha = alpha;
+        menuCanvasGroup.blocksRaycasts = menuCanvasGroup.interactable = alpha > 0.5f;
+        Menu.anchoredPosition = MenuOpenPosition - new Vector2((1f - inPlace) * RAIL_WIDTH, 0f);
+        ApplyInset(RailInset * room);
+        ApplySubTabHeight(subMenuHasChildren ? SUBTAB_HEIGHT : 0f);
+    }
+    // The hub behind the panel; out of reach as soon as it is not fully there.
+    internal static void SetHubShown(float alpha) {
+        if(reorganizeHubGroup == null || !IsReorganizing) return;
+        reorganizeHubGroup.alpha = alpha;
+        reorganizeHubGroup.blocksRaycasts = reorganizeHubGroup.interactable = alpha >= 1f;
+    }
+    // Quartz's other canvases: overlays with their handles, popups, toasts. Not the menu, nor the dim over the game.
+    internal static void CollectOtherCanvases(List<CanvasGroup> found) {
+        found.Clear();
+        if(MainCore.Root == null) return;
+        foreach(Transform child in MainCore.Root.transform) {
+            if(child.gameObject == canvasObj || child.gameObject == reorganizeDim || child.GetComponent<Canvas>() == null) continue;
+            found.Add(child.GetComponent<CanvasGroup>() ?? child.gameObject.AddComponent<CanvasGroup>());
+        }
+    }
+    internal static void SetPanelBlocked(bool blocked) {
+        if(panelCanvasGroup != null && isOpen) panelCanvasGroup.blocksRaycasts = !blocked;
+    }
     private static void CreatePanel() {
         GameObject panel = new("Panel");
         panel.transform.SetParent(canvasObj.transform, false);
@@ -128,6 +161,17 @@ public static partial class UICore {
             menuCanvasGroup.interactable = isMenuOpen;
             menuCanvasGroup.blocksRaycasts = isMenuOpen;
             menu.AddComponent<RectMask2D>();
+            // Keeps the rail apart from the page beside it.
+            GameObject railEdge = new("Edge");
+            railEdge.transform.SetParent(Menu, false);
+            RectTransform railEdgeRect = railEdge.AddComponent<RectTransform>();
+            railEdgeRect.anchorMin = new(1f, 0f);
+            railEdgeRect.anchorMax = Vector2.one;
+            railEdgeRect.pivot = new(1f, 0.5f);
+            railEdgeRect.sizeDelta = new(1f, 0f);
+            Image railEdgeImage = railEdge.AddComponent<Image>();
+            railEdgeImage.color = UIColors.Border;
+            railEdgeImage.raycastTarget = false;
             EventTrigger railTrigger = menu.AddComponent<EventTrigger>();
             var railEnter = new EventTrigger.Entry { eventID = EventTriggerType.PointerEnter };
             railEnter.callback.AddListener(_ => SetRailExpanded(true));
@@ -215,7 +259,7 @@ public static partial class UICore {
             versionText.raycastTarget = false;
             menuVersionText = versionText;
             railSeq?.Kill();
-            ApplyRail(0f);
+            ApplyRail(RailRest);
         }
         GameObject topBar = new("TopBar");
         topBar.transform.SetParent(panel.transform, false);
@@ -232,6 +276,7 @@ public static partial class UICore {
         topRect.pivot = new(0.5f, 1);
         topRect.anchoredPosition = Vector2.zero;
         topRect.sizeDelta = new(0, 60);
+        RectTransform topBarLogo;
         {
             GameObject logo = new("Logo");
             logo.transform.SetParent(topBar.transform, false);
@@ -245,6 +290,7 @@ public static partial class UICore {
             logoRect.anchoredPosition = new(14, 0);
             logoRect.sizeDelta = new(46f, 46f);
             QuartzLogo.Create(logoRect);
+            topBarLogo = logoRect;
             var btn = logo.AddComponent<NonRaycastButton>();
             // No rail to summon in the single-page shell, so the logo is just a logo.
             if(!ShellNavHidden) btn.onClick += ToggleMenu;
@@ -261,6 +307,7 @@ public static partial class UICore {
             wordmarkText.alignment = TextAlignmentOptions.MidlineLeft;
             wordmarkText.raycastTarget = false;
             wordmark.AddComponent<FontExempt>();
+            Credits.CreditsTitle.Attach(wordmarkText, topBarLogo);
             var wordmarkRect = wordmark.GetComponent<RectTransform>();
             wordmarkRect.anchorMin = new(0, 0.5f);
             wordmarkRect.anchorMax = new(0, 0.5f);
@@ -325,5 +372,7 @@ public static partial class UICore {
             borderImg.color = UIColors.Border;
             borderImg.raycastTarget = false;
         }
+        LoadingBorder.Create(Panel);
+        ScrollIndicator.Create(Panel, TOP_BAR_HEIGHT);
     }
 }

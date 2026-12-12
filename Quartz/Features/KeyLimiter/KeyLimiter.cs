@@ -19,9 +19,11 @@ public static partial class KeyLimiter {
         EnsureTicker();
     }
     public static void Save() => ConfMgr?.RequestSave();
+    // Set while the Key Limiter feature runs; the chatter blocker loads these settings without it.
+    public static bool FeatureActive { get; internal set; }
     public static bool IsEnabled() {
         EnsureConf();
-        return MainCore.IsModEnabled && Conf.Enabled;
+        return FeatureActive && MainCore.IsModEnabled && Conf.Enabled;
     }
     public static bool IsActive() => IsEnabled() && !IsCapturing;
     public static bool IsMenuBlockEnabled() => MainCore.IsModEnabled && MainCore.Conf.BlockInputsWhileMenuOpen;

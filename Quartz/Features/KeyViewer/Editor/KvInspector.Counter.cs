@@ -61,10 +61,18 @@ internal sealed partial class KvInspector {
             batch, el => KvProps.Float(AnimOrNull(el), "durationMs", 300f),
             (el, v) => KvProps.SetInt(Anim(el), "durationMs", v));
         Header(root, "KVI_SEC_COUNTER_COLORS", "Counter Colors");
-        CounterColor(root, tracked, batch, "Counter Text", "kvi_counter_fill", "fill", "idle",
-            el => KvProps.Str(el.Raw, "fontColor", DefFont), 1f);
-        CounterColor(root, tracked, batch, "Counter Text (Pressed)", "kvi_counter_fill_active", "fill", "active",
-            el => KvProps.Str(el.Raw, "activeFontColor", DefFontActive), 1f);
+        ColorOrGradient(
+            root, tracked, batch, "Counter Text", "kvi_counter_fill",
+            el => KvProps.ChildOrNull(Read(el), "fill"), el => KvProps.Child(Counter(el), "fill"),
+            Read, Counter, "idle", "fillIdleGradient",
+            el => KvProps.Str(el.Raw, "fontColor", DefFont), 1f
+        );
+        ColorOrGradient(
+            root, tracked, batch, "Counter Text (Pressed)", "kvi_counter_fill_active",
+            el => KvProps.ChildOrNull(Read(el), "fill"), el => KvProps.Child(Counter(el), "fill"),
+            Read, Counter, "active", "fillActiveGradient",
+            el => KvProps.Str(el.Raw, "activeFontColor", DefFontActive), 1f
+        );
         CounterColor(root, tracked, batch, "Counter Outline", "kvi_counter_stroke", "stroke", "idle",
             _ => "transparent", 0f);
         CounterColor(root, tracked, batch, "Counter Outline (Pressed)", "kvi_counter_stroke_active", "stroke", "active",

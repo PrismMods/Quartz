@@ -61,7 +61,7 @@ internal static partial class KvWidgets {
         circleRect.sizeDelta = new Vector2(26f, 26f);
         Image circleImage = circle.AddComponent<Image>();
         UIToggle toggle = new(id, rect, label, circleImage, circleRect, changedImg, defaultValue, value, onChanged);
-        GenerateUI.AddButton(rect.gameObject, btn => {
+        GenerateUI.AddPress(rect.gameObject, btn => {
             switch(btn) {
                 case InputButton.Left:
                     toggle.Toggle();
@@ -96,13 +96,7 @@ internal static partial class KvWidgets {
         Image bg = rect.GetComponent<Image>();
         bg.color = UIColors.ObjectButton;
         UIButton button = new(id, rect, label, bg, onClick);
-        GenerateUI.AddButton(rect.gameObject, btn => {
-            if(btn == InputButton.Left) button.Click();
-        }, false);
-        EventTrigger trigger = rect.gameObject.GetComponent<EventTrigger>()
-            ?? rect.gameObject.AddComponent<EventTrigger>();
-        UnityUtils.AddEvent(EventTriggerType.PointerEnter, _ => button.OnHoverEnter(), trigger);
-        UnityUtils.AddEvent(EventTriggerType.PointerExit, _ => button.OnHoverExit(), trigger);
+        GenerateUI.WireButton(button);
         return button;
     }
     internal static TextMeshProUGUI Header(RectTransform root, string key, string text) {

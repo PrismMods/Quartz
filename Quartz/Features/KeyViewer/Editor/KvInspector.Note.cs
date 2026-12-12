@@ -126,8 +126,10 @@ internal sealed partial class KvInspector {
         string firstFallback = fallbackHex(first);
         bool single = batch.Length == 1;
         bool gradient = single && KvProps.IsGradient(first.Raw, field);
+        string dmGradField = field == "noteGlowColor" ? "noteGlowGradient" : "noteGradient";
         if(single) {
             Flag(root, tracked, gradientLabel, gradientId, false, gradient, v => {
+                first.Raw.Remove(dmGradField);
                 if(v) KvProps.AsGradient(first.Raw, field, firstFallback);
                 else KvProps.MakeSolid(first.Raw, field, firstFallback);
             }, rebuild: true).Rect.AddToolTip("DESC_" + gradientId.ToUpperInvariant(), tooltip);
@@ -136,15 +138,15 @@ internal sealed partial class KvInspector {
         if(!gradient) {
             Colour(root, tracked, colorLabel, colorId, def,
                 batch, el => KvProps.NoteColor(el.Raw, field, fallbackHex(el)),
-                (el, c) => KvProps.SetNoteSolid(el.Raw, field, c), false);
+                (el, c) => { el.Raw.Remove(dmGradField); KvProps.SetNoteSolid(el.Raw, field, c); }, false);
             return;
         }
         Colour(root, tracked, colorLabel + " (Top)", colorId + "_top", def,
             batch, el => KvProps.NoteColor(el.Raw, field, fallbackHex(el)),
-            (el, c) => KvProps.SetNoteStop(el.Raw, field, false, c, fallbackHex(el)), false);
+            (el, c) => { el.Raw.Remove(dmGradField); KvProps.SetNoteStop(el.Raw, field, false, c, fallbackHex(el)); }, false);
         Colour(root, tracked, colorLabel + " (Bottom)", colorId + "_bottom", def,
             batch, el => KvProps.NoteColor(el.Raw, field, fallbackHex(el), true),
-            (el, c) => KvProps.SetNoteStop(el.Raw, field, true, c, fallbackHex(el)), false);
+            (el, c) => { el.Raw.Remove(dmGradField); KvProps.SetNoteStop(el.Raw, field, true, c, fallbackHex(el)); }, false);
     }
     private static string Match(string[] known, string value, string fallback) {
         foreach(string k in known)

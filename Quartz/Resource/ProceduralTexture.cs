@@ -19,6 +19,14 @@ public static class ProceduralTexture {
             return outer - inner;
         });
     }
+    // White fading out from the middle to nothing at the rim.
+    public static Texture2D Glow(int radius) {
+        float c = radius - 0.5f;
+        return Generate(radius * 2, (x, y) => {
+            float fade = 1f - Mathf.Clamp01(Mathf.Sqrt(((x - c) * (x - c)) + ((y - c) * (y - c))) / radius);
+            return fade * fade * (3f - (2f * fade));
+        });
+    }
     private static float CircleCoverage(float dx, float dy, float radius) {
         float d = Mathf.Sqrt((dx * dx) + (dy * dy));
         return Mathf.Clamp01(radius - d + 0.5f);

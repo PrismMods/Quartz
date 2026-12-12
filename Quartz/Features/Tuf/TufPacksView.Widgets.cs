@@ -18,7 +18,9 @@ using Quartz.UI.Factory;
 namespace Quartz.Features.Tuf;
 internal sealed partial class TufPacksView : MonoBehaviour {
     private void AddLoadingStatus(string message, float height = 70f) {
-        RectTransform row = FixedRow("Loading", height);
+        list.Add("loading", message, height, row => BuildLoadingStatus(row, message));
+    }
+    private static void BuildLoadingStatus(RectTransform row, string message) {
         Image bg = row.gameObject.AddComponent<Image>();
         bg.sprite = MainCore.Spr.Get(UISliceSprite.Circle256P2048);
         bg.type = Image.Type.Sliced;
@@ -40,7 +42,9 @@ internal sealed partial class TufPacksView : MonoBehaviour {
     private void AddOfflineStatus(string detail, Action retry) {
         int installed = TufService.Instance?.InstalledCount ?? 0;
         AddStatus(Tr("TUF_OFFLINE", "TUF could not be reached — you may be offline.") + "\n" + detail, false, null, 78f);
-        RectTransform row = FixedRow("Offline Actions", 58f);
+        list.Add("offline", installed + retry.Method.Name, 58f, row => BuildOfflineActions(row, installed, retry));
+    }
+    private static void BuildOfflineActions(RectTransform row, int installed, Action retry) {
         HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
         layout.spacing = 10f;
         layout.childControlWidth = true;
@@ -61,7 +65,9 @@ internal sealed partial class TufPacksView : MonoBehaviour {
         retryLabel.color = new(1f, 1f, 1f, 0.82f);
     }
     private void AddStatus(string message, bool button, Action action, float height = 70f) {
-        RectTransform row = FixedRow("Status", height);
+        list.Add("status", message, height, row => BuildStatus(row, message, button, action));
+    }
+    private static void BuildStatus(RectTransform row, string message, bool button, Action action) {
         Image bg = row.gameObject.AddComponent<Image>();
         bg.sprite = MainCore.Spr.Get(UISliceSprite.Circle256P2048);
         bg.type = Image.Type.Sliced;
@@ -73,13 +79,6 @@ internal sealed partial class TufPacksView : MonoBehaviour {
         if(action != null) GenerateUI.AddButton(row.gameObject, input => {
             if(input == PointerEventData.InputButton.Left) action();
         });
-    }
-    private RectTransform FixedRow(string name, float height) {
-        RectTransform row = Rect(name, content, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);
-        LayoutElement size = row.gameObject.AddComponent<LayoutElement>();
-        size.minHeight = height;
-        size.preferredHeight = height;
-        return row;
     }
     private static (Image, TMP_Text) Chip(Transform parent, string value, float width, Action action) {
         RectTransform rect = Rect("Chip " + value, parent, Vector2.zero, Vector2.one, Vector2.zero, Vector2.zero);

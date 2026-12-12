@@ -15,12 +15,9 @@ public sealed class TufPackApiClient : IDisposable {
 #pragma warning disable SYSLIB0014
         try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; } catch(Exception e) { Diag.Ignore(e); }
 #pragma warning restore SYSLIB0014
-        http = new HttpClient(new HttpClientHandler {
-            AllowAutoRedirect = false
-        }) {
-            BaseAddress = ApiOrigin,
-            Timeout = TimeSpan.FromSeconds(20)
-        };
+        http = Quartz.Net.QuartzHttp.CreateClient(autoRedirect: false);
+        http.BaseAddress = ApiOrigin;
+        http.Timeout = TimeSpan.FromSeconds(20);
         http.DefaultRequestHeaders.UserAgent.ParseAdd("Quartz-TUF/1.0");
         http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
     }
@@ -75,17 +72,18 @@ public sealed class TufPackApiClient : IDisposable {
         if(root["packs"] is not JArray packs || packs.Count > 100)
             throw new InvalidDataException("TUF returned an invalid pack count.");
         List<TufPack> result = [];
-        foreach(JToken token in packs) {
+        // A JSON null is a JValue, not a C# null, so ?. does not guard it; only objects can be indexed.
+        foreach(JObject token in packs.OfType<JObject>()) {
             string? id = token.Value<string>("id");
             if(!IsValidPackId(id)) continue;
-            JToken? owner = token["packOwner"];
+            JObject? owner = token["packOwner"] as JObject;
             string ownerName = TufInput.CapDisplay(
                 owner?.Value<string>("nickname") ?? owner?.Value<string>("username"), "Unknown", 60);
             List<string> preview = [];
             int firstLevelId = 0;
             if(token["packItems"] is JArray items)
-                foreach(JToken item in items) {
-                    JToken? referenced = item["referencedLevel"];
+                foreach(JObject item in items.OfType<JObject>()) {
+                    JObject? referenced = item["referencedLevel"] as JObject;
                     if(firstLevelId <= 0) firstLevelId = Math.Max(0, SafeInt(referenced, "id"));
                     string song = referenced?.Value<string>("song") ?? "";
                     if(!string.IsNullOrWhiteSpace(song)) preview.Add(TufInput.CapDisplay(song, "", 60));
@@ -109,7 +107,7 @@ public sealed class TufPackApiClient : IDisposable {
     internal static TufDifficultyDictionary ParseDifficulties(byte[] bytes) {
         if(LoadJson(bytes) is not JArray array) return TufDifficultyDictionary.Empty;
         Dictionary<int, (string, string, int)> map = new();
-        foreach(JToken token in array) {
+        foreach(JObject token in array.OfType<JObject>()) {
             int id = SafeInt(token, "id");
             if(id <= 0) continue;
             string name = TufInput.CapDisplay(token.Value<string>("name"), "Unranked", 40);
@@ -119,8 +117,8 @@ public sealed class TufPackApiClient : IDisposable {
         return new TufDifficultyDictionary(map);
     }
     internal static IReadOnlyList<TufPackItem> ParsePackItems(byte[] bytes, TufDifficultyDictionary difficulties) {
-        JToken root = LoadJson(bytes);
-        JToken? items = root["items"] ?? (root["pack"]?["items"]);
+        if(LoadJson(bytes) is not JObject root) throw new InvalidDataException("TUF returned malformed pack data.");
+        JToken? items = root["items"] ?? (root["pack"] as JObject)?["items"];
         if(items is not JArray array) return Array.Empty<TufPackItem>();
         HashSet<int> seen = [];
         int total = 0;
@@ -141,7 +139,7 @@ public sealed class TufPackApiClient : IDisposable {
     private static IReadOnlyList<TufPackItem> BuildItems(JArray items, TufDifficultyDictionary difficulties,
         HashSet<int> seen, ref int total, ref long syntheticKey) {
         List<TufPackItem> result = [];
-        foreach(JToken item in items.OrderBy(t => SafeInt(t, "sortOrder"))) {
+        foreach(JObject item in items.OfType<JObject>().OrderBy(t => SafeInt(t, "sortOrder"))) {
             if(total >= MaxPackLevels) break;
             long key = item.Value<long?>("id") ?? syntheticKey--;
             string type = item.Value<string>("type") ?? "";
@@ -153,8 +151,7 @@ public sealed class TufPackApiClient : IDisposable {
                     TufInput.CapDisplay(item.Value<string>("name"), "Folder", 60), children));
                 continue;
             }
-            JToken? level = item["referencedLevel"];
-            if(level is not JObject) continue;
+            if(item["referencedLevel"] is not JObject level) continue;
             int id = SafeInt(level, "id");
             if(id <= 0) id = SafeInt(item, "levelId");
             if(id <= 0 || !seen.Add(id)) continue;

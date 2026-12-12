@@ -42,7 +42,7 @@ public static partial class KeyViewerOverlay {
         minY = Mathf.Min(minY, spec.Y);
         maxX = Mathf.Max(maxX, spec.X + spec.W);
         maxY = Mathf.Max(maxY, spec.Y + spec.H);
-        if(spec.IsStat) return;
+        if(spec.IsStat || spec.IsGraph || spec.IsImage) return;
         float noteW = spec.NoteW > 0.5f ? spec.NoteW : spec.W;
         float align = DmNoteAlignOffset(spec.W, noteW, spec.NoteAlignment);
         minX = Mathf.Min(minX, spec.X + align + spec.NoteOffsetX);
@@ -54,7 +54,7 @@ public static partial class KeyViewerOverlay {
         }
     }
     private static void ResolveDmTrackGeometry(DmNoteSpec spec, float topMostY) {
-        if(spec.IsStat) return;
+        if(spec.IsStat || spec.IsGraph || spec.IsImage) return;
         spec.NoteW = spec.NoteW > 0.5f ? spec.NoteW : spec.W;
         float align = DmNoteAlignOffset(spec.W, spec.NoteW, spec.NoteAlignment);
         spec.TrackX = spec.X + align + spec.NoteOffsetX;
@@ -83,7 +83,7 @@ public static partial class KeyViewerOverlay {
         top = HexToColor(solid, opacityTop);
         bottom = HexToColor(solid, opacityBottom);
     }
-    private static CssAnimGradient ParseDmGradient(JToken token, float opacityMultiplier = 1f) {
+    internal static CssAnimGradient ParseDmGradient(JToken token, float opacityMultiplier = 1f) {
         if(!DmGradientSpec.TryParse(token, out DmGradientSpec parsed)) return null;
         Color[] colors = new Color[parsed.Stops.Length];
         float[] positions = new float[parsed.Stops.Length];
@@ -139,6 +139,8 @@ public static partial class KeyViewerOverlay {
             ActiveImage = JOptionalString(p, "activeImage") ?? "",
             IdleImageFit = JStr(p, "idleImageFit", ""),
             ImageFitDefault = JStr(p, "imageFit", ""),
+            FillGradient = ParseDmGradient(p["backgroundGradient"]),
+            BorderGradient = ParseDmGradient(p["borderGradient"]),
         };
         spec.CountKey = "graph";
         spec.DisplayText = "";

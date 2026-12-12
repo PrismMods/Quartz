@@ -18,11 +18,8 @@ public sealed class TufDownloadService : IDisposable {
         this.resolveRoot = resolveRoot;
         Directory.CreateDirectory(this.levelsRoot);
         MigrateLayout();
-        http = new HttpClient(new HttpClientHandler {
-            AllowAutoRedirect = false
-        }) {
-            Timeout = Timeout.InfiniteTimeSpan
-        };
+        http = Quartz.Net.QuartzHttp.CreateClient(autoRedirect: false);
+        http.Timeout = Timeout.InfiniteTimeSpan;
         http.DefaultRequestHeaders.UserAgent.ParseAdd("Quartz-TUF/1.0");
     }
     private void MigrateLayout() {
@@ -52,7 +49,7 @@ public sealed class TufDownloadService : IDisposable {
         try {
             string folder = folderOverride ?? LevelFolder(id);
             chart = TufArchive.SelectChart(folder);
-            return chart != null && TufArchive.IsChartUnderRoot(chart, folder);
+            return chart != null;
         } catch(Exception e) { Diag.Ignore(e); return false; }
     }
     public string LevelFolder(int id) {
@@ -63,8 +60,7 @@ public sealed class TufDownloadService : IDisposable {
         if(id <= 0) return Array.Empty<string>();
         try {
             string folder = folderOverride ?? LevelFolder(id);
-            return TufArchive.ListCharts(folder)
-                .Where(c => TufArchive.IsChartUnderRoot(c, folder)).ToList();
+            return TufArchive.ListCharts(folder);
         } catch(Exception e) { Diag.Ignore(e); return Array.Empty<string>(); }
     }
     public async Task<string> DownloadAsync(TufLevel level, Action<TufItemState, float> progress, CancellationToken token,
@@ -90,10 +86,10 @@ public sealed class TufDownloadService : IDisposable {
             Uri finalUri = await DownloadToFileAsync(level.DownloadUri, part, target.Path, progress, active.Token)
                 .ConfigureAwait(false);
             progress?.Invoke(TufItemState.Extracting, 1f);
-            long declared = TufArchive.DeclaredSize(part);
-            if(TufDiskSpace.IsKnownInsufficient(target.Path, declared, out long freeToExtract))
-                throw new IOException(NoSpaceMessage(target.Path, declared, freeToExtract));
-            int skipped = TufArchive.Extract(part, extracting);
+            int skipped = TufArchive.Extract(part, extracting, declared => {
+                if(TufDiskSpace.IsKnownInsufficient(target.Path, declared, out long freeToExtract))
+                    throw new IOException(NoSpaceMessage(target.Path, declared, freeToExtract));
+            });
             TufArchive.FlattenSingleRoot(extracting);
             if(skipped > 0)
                 MainCore.Log.Wrn($"[TUF] level {level.Id}: skipped {skipped} archive entr{(skipped == 1 ? "y" : "ies")} "

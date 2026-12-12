@@ -26,7 +26,7 @@ internal static class XPerfectRecursionGuard {
         if(!assembliesChanged) return;
         assembliesChanged = false;
         try {
-            Type patchType = AccessTools.TypeByName("XPerfect.HitMarginPatch");
+            Type patchType = FindLoadedType("XPerfect.HitMarginPatch");
             if(patchType == null) return;
             MethodInfo target = AccessTools.Method(patchType, "Postfix");
             if(target == null) {
@@ -46,6 +46,16 @@ internal static class XPerfectRecursionGuard {
         } catch (Exception ex) {
             MainCore.Log.Msg("[XPerfectGuard] Install failed: " + ex.Message);
         }
+    }
+    // AccessTools.TypeByName walks every type of every assembly twice, and warns, when the mod isn't installed.
+    private static Type FindLoadedType(string fullName) {
+        foreach(Assembly assembly in AppDomain.CurrentDomain.GetAssemblies()) {
+            try {
+                Type type = assembly.GetType(fullName, false);
+                if(type != null) return type;
+            } catch(Exception e) { Diag.Ignore(e); }
+        }
+        return null;
     }
     private static void PatchCompat(HarmonyLib.Harmony harmony, MethodBase target,
                                     HarmonyMethod prefix, HarmonyMethod finalizer) {

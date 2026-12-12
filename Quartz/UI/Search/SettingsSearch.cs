@@ -58,6 +58,8 @@ internal static class SettingsSearch {
     private static RectTransform bar;
     private static RectTransform panelRect;
     private static TMP_Text wordmark;
+    private static float lastBarWidth = -1f;
+    private static float cachedWordmarkRight = -1f;
     private static RectTransform popup;
     private static RectTransform footer;
     private static TextMeshProUGUI footerText;
@@ -67,6 +69,8 @@ internal static class SettingsSearch {
         resultRows.Clear();
         bar = topBar;
         panelRect = panel;
+        lastBarWidth = -1f;
+        cachedWordmarkRight = -1f;
         Transform mark = topBar.Find("Wordmark");
         wordmark = mark != null ? mark.GetComponent<TMP_Text>() : null;
         GameObject boxObj = new("Search");
@@ -122,8 +126,20 @@ internal static class SettingsSearch {
         if(!UICore.IsOpen || (Input.GetMouseButtonDown(0) && !PointerOver(popup) && !PointerOver(box))) HidePopup();
     }
     private static void FitBox() {
-        float left = wordmark != null ? wordmark.rectTransform.anchoredPosition.x + wordmark.preferredWidth + 16f : 0f;
-        float width = Mathf.Clamp(bar.rect.width - RIGHT_OFFSET - left, MIN_BOX_WIDTH, BOX_WIDTH);
+        float barWidth = bar.rect.width;
+        if(cachedWordmarkRight >= 0f && Mathf.Abs(barWidth - lastBarWidth) <= 0.5f) return;
+        lastBarWidth = barWidth;
+        float left = cachedWordmarkRight;
+        if(left < 0f) {
+            if(wordmark == null) {
+                left = cachedWordmarkRight = 0f;
+            } else {
+                float preferred = wordmark.preferredWidth;
+                left = wordmark.rectTransform.anchoredPosition.x + preferred + 16f;
+                if(preferred > 0f) cachedWordmarkRight = left;
+            }
+        }
+        float width = Mathf.Clamp(barWidth - RIGHT_OFFSET - left, MIN_BOX_WIDTH, BOX_WIDTH);
         if(Mathf.Abs(box.sizeDelta.x - width) > 0.5f) box.sizeDelta = new Vector2(width, box.sizeDelta.y);
     }
     // The panel's mask clips past its bottom edge, so list only the rows that fit under the bar.
@@ -140,8 +156,8 @@ internal static class SettingsSearch {
         footer.SetAsLastSibling();
         LayoutRebuilder.ForceRebuildLayoutImmediate(popup);
     }
-    private static void HidePopup() {
-        if(popup != null) popup.gameObject.SetActive(false);
+    internal static void HidePopup() {
+        if(popup != null && popup.gameObject.activeSelf) popup.gameObject.SetActive(false);
     }
     private static void Go(Entry e) {
         HidePopup();

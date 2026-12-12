@@ -13,6 +13,7 @@ using GTweens.Easings;
 using TMPro;
 using Quartz.Compat.Game;
 namespace Quartz.UI.Objects.Impl;
+// Behaviour ported from O5Kit's O5Dropdown (LGPLv3, see THIRD-PARTY-NOTICES.md).
 public class UIDropDown<T> : UIObject {
     public T DefaultValue { get; }
     public T Value { get; private set; }
@@ -37,6 +38,21 @@ public class UIDropDown<T> : UIObject {
             headerDisplay = value;
             if(Label != null && !IsDisposed) Label.text = HeaderText(Value);
         }
+    }
+    private int SelectedIndex() {
+        for(int i = 0; i < Values.Count; i++)
+            if(EqualityComparer<T>.Default.Equals(Values[i], Value)) return i;
+        return -1;
+    }
+    private IndexIndicator indicator;
+    internal IndexIndicator Indicator {
+        set {
+            indicator = value;
+            RefreshIndicator();
+        }
+    }
+    private void RefreshIndicator() {
+        if(indicator != null) indicator.Show(Values.Count, SelectedIndex());
     }
     private string HeaderText(T value) => headerDisplay != null ? headerDisplay(value) : Display(value);
     private readonly List<(T item, TextMeshProUGUI text)> rowTexts = [];
@@ -76,11 +92,14 @@ public class UIDropDown<T> : UIObject {
     }
     public void Set(T value, bool invoke = true) {
         if(IsDisposed) return;
+        bool changed = !EqualityComparer<T>.Default.Equals(Value, value);
         Value = value;
         Label.text = HeaderText(Value);
+        RefreshIndicator();
         if(invoke) OnChanged?.Invoke(value);
-        UpdateVisual();
+        UpdateVisual(true);
         OnLayoutChanged?.Invoke();
+        FlashIfExternal(changed, invoke);
     }
     public void SetValues(IReadOnlyList<T> values) {
         if(IsDisposed) return;
@@ -94,29 +113,13 @@ public class UIDropDown<T> : UIObject {
         if(Label != null) Label.text = HeaderText(Value);
         RebuildList();
     }
-    private GTween listSeq;
     public void SetExpanded(bool expanded) {
         if(IsDisposed) return;
         Expanded = expanded;
         if(expanded) ApplyItemFonts();
-        AnimateList(expanded);
+        if(ListObject != null) ListObject.SetActive(expanded);
         UpdateVisual();
         OnLayoutChanged?.Invoke();
-    }
-    private void AnimateList(bool expanded) {
-        if(ListObject == null) return;
-        listSeq?.Kill();
-        CanvasGroup cg = ListObject.GetComponent<CanvasGroup>() ?? ListObject.AddComponent<CanvasGroup>();
-        if(expanded) {
-            ListObject.SetActive(true);
-            cg.alpha = 0f;
-            listSeq = cg.GTFade(1f, 0.14f).SetEasing(Easing.OutSine);
-            MainCore.TC.Play(listSeq);
-        } else if(ListObject.activeSelf) {
-            listSeq = cg.GTFade(0f, 0.1f).SetEasing(Easing.OutSine)
-                .OnComplete(() => { if(ListObject != null) ListObject.SetActive(false); });
-            MainCore.TC.Play(listSeq);
-        }
     }
     private void ApplyItemFonts() {
         if(ItemFont == null) return;
@@ -179,7 +182,7 @@ public class UIDropDown<T> : UIObject {
             UnityUtils.AddEvent(EventTriggerType.PointerEnter, e => {
                 hoverSeq?.Kill();
                 hoverSeq = GTweenSequenceBuilder.New()
-                    .Append(rowImage.GTColor(UIColors.ObjectButton, 0.12f).SetEasing(Easing.OutSine))
+                    .Append(rowImage.GTColor(UIColors.ObjectActive, 0.12f).SetEasing(Easing.OutSine))
                     .Build();
                 MainCore.TC.Play(hoverSeq);
             }, trigger);
@@ -198,6 +201,7 @@ public class UIDropDown<T> : UIObject {
             });
         }
         if(Expanded) ApplyItemFonts();
+        RefreshIndicator();
     }
     public override void SetBlocked(bool blocked, bool noAnimate = false) {
         base.SetBlocked(blocked, noAnimate);
@@ -207,10 +211,8 @@ public class UIDropDown<T> : UIObject {
         if(IsDisposed) return;
         triangleSeq?.Kill();
         changeSeq?.Kill();
-        listSeq?.Kill();
         triangleSeq = null;
         changeSeq = null;
-        listSeq = null;
         base.Dispose();
     }
 }

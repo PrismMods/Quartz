@@ -42,9 +42,11 @@ public class UIToggle : UIObject {
     }
     public void Set(bool value, bool invoke = true) {
         if(IsDisposed) return;
+        bool changed = Value != value;
         Value = value;
         if(invoke) OnChanged?.Invoke(value);
-        UpdateVisual();
+        UpdateVisual(!changed);
+        FlashIfExternal(changed, invoke);
     }
     public void Toggle() => Set(!Value);
     public void Reset() => Set(DefaultValue);

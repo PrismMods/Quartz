@@ -16,31 +16,31 @@ resources, and no types the mod never touches.
 
 | Assembly | Types | Members |
 |---|---:|---:|
-| `0Harmony` | 16 | 72 |
-| `Assembly-CSharp` | 130 | 1087 |
+| `0Harmony` | 16 | 102 |
+| `Assembly-CSharp` | 133 | 1116 |
 | `Assembly-CSharp-firstpass` | 2 | 12 |
 | `DOTween` | 0 | 0 |
 | `MelonLoader` | 8 | 23 |
 | `Newtonsoft.Json` | 21 | 127 |
 | `RDTools` | 2 | 0 |
 | `SkyHook.Unity` | 4 | 130 |
-| `Unity.TextMeshPro` | 36 | 348 |
+| `Unity.TextMeshPro` | 36 | 352 |
 | `UnityEngine` | 0 | 0 |
 | `UnityEngine.AudioModule` | 18 | 70 |
-| `UnityEngine.CoreModule` | 80 | 1020 |
+| `UnityEngine.CoreModule` | 80 | 1041 |
 | `UnityEngine.ImageConversionModule` | 1 | 1 |
-| `UnityEngine.InputLegacyModule` | 1 | 11 |
+| `UnityEngine.InputLegacyModule` | 2 | 16 |
 | `UnityEngine.ParticleSystemModule` | 9 | 53 |
 | `UnityEngine.TextCoreFontEngineModule` | 4 | 54 |
 | `UnityEngine.TextRenderingModule` | 3 | 20 |
-| `UnityEngine.UI` | 94 | 354 |
+| `UnityEngine.UI` | 98 | 387 |
 | `UnityEngine.UIElementsModule` | 13 | 7 |
-| `UnityEngine.UIModule` | 6 | 34 |
+| `UnityEngine.UIModule` | 7 | 42 |
 | `UnityEngine.UnityWebRequestModule` | 4 | 19 |
 | `UnityEngine.UnityWebRequestTextureModule` | 4 | 9 |
 | `UnityModManager` | 4 | 12 |
 
-**460 types, 3463 members.**
+**469 types, 3593 members.**
 
 ## How it is used
 

@@ -6,27 +6,34 @@ using System.Linq;
 using System.Text;
 namespace Quartz.Features.KeyViewer;
 public sealed partial class KeyViewerStylesheet {
-    public CssKeyStyleSet ResolveKey(string? className) {
+    public CssKeyStyleSet ResolveKey(string? className) => ResolveKey(ClassSet(className));
+    public CssCounterStyleSet ResolveCounter(string? className) => ResolveCounter(ClassSet(className));
+    internal void ResolveKeyAndCounter(string? className, out CssKeyStyleSet key, out CssCounterStyleSet counter) {
         HashSet<string> classes = ClassSet(className);
+        key = ResolveKey(classes);
+        counter = ResolveCounter(classes);
+    }
+    private CssKeyStyleSet ResolveKey(HashSet<string> classes) {
         var set = new CssKeyStyleSet();
-        MapKey(_keyIdle.Flatten(classes), set.Idle);
-        MapKey(_keyActive.Flatten(classes), set.Active);
-        set.Idle.Before = MapLayer(_beforeIdle.Flatten(classes));
-        set.Active.Before = MapLayer(_beforeActive.Flatten(classes));
-        set.Idle.After = MapLayer(_afterIdle.Flatten(classes));
-        set.Active.After = MapLayer(_afterActive.Flatten(classes));
+        if(_keyIdle.HasAnyFor(classes)) MapKey(_keyIdle.Flatten(classes), set.Idle);
+        if(_keyActive.HasAnyFor(classes)) MapKey(_keyActive.Flatten(classes), set.Active);
+        if(_beforeIdle.HasAnyFor(classes)) set.Idle.Before = MapLayer(_beforeIdle.Flatten(classes));
+        if(_beforeActive.HasAnyFor(classes)) set.Active.Before = MapLayer(_beforeActive.Flatten(classes));
+        if(_afterIdle.HasAnyFor(classes)) set.Idle.After = MapLayer(_afterIdle.Flatten(classes));
+        if(_afterActive.HasAnyFor(classes)) set.Active.After = MapLayer(_afterActive.Flatten(classes));
         return set;
     }
-    public CssCounterStyleSet ResolveCounter(string? className) {
-        HashSet<string> classes = ClassSet(className);
+    private CssCounterStyleSet ResolveCounter(HashSet<string> classes) {
         var set = new CssCounterStyleSet();
-        MapCounter(_ctrIdle.Flatten(classes), set.Idle);
-        MapCounter(_ctrActive.Flatten(classes), set.Active);
+        if(_ctrIdle.HasAnyFor(classes)) MapCounter(_ctrIdle.Flatten(classes), set.Idle);
+        if(_ctrActive.HasAnyFor(classes)) MapCounter(_ctrActive.Flatten(classes), set.Active);
         return set;
     }
     public CssGraphStyle ResolveGraph(string? className) {
         var style = new CssGraphStyle();
-        MapGraph(_graph.Flatten(ClassSet(className)), style);
+        if(_graph.IsEmpty) return style;
+        HashSet<string> classes = ClassSet(className);
+        if(_graph.HasAnyFor(classes)) MapGraph(_graph.Flatten(classes), style);
         return style;
     }
     private static bool HasGraphVar(Dictionary<string, string> decls) {

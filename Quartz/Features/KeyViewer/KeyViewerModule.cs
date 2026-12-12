@@ -10,11 +10,11 @@ public sealed class KeyViewerModule : QuartzFeature {
             Context.RegisterTranslations(typeof(KeyViewerModule), $"Quartz.Features.KeyViewer.Lang.{lang}.json");
         KeyViewerOverlay.EnsureConf();
         FeatureMasters.Claim(KeyViewerOverlay.ConfMgr, KeyViewerOverlay.Conf.Enabled, static c => c.Enabled = true);
-        if(KvJsAssemblies.EnsureLoaded()) KvJsRuntime.Reload(KeyViewerOverlay.Conf);
+        KvJs.Reload(KeyViewerOverlay.Conf);
         Layout.KvStore.RegisterHandle();
         hookHandler = KvInputQueue.Push;
         Quartz.Game.HookKeys.KeyEvent += hookHandler;
-        jsHookHandler = KvJsRuntime.OnKeyEvent;
+        jsHookHandler = KvJs.OnKeyEvent;
         Quartz.Game.HookKeys.KeyEvent += jsHookHandler;
         Context.RegisterRescalable("keyviewer", KeyViewerOverlay.Rescale);
         Context.AddPage(new NavPage {
@@ -62,7 +62,7 @@ public sealed class KeyViewerModule : QuartzFeature {
             jsHookHandler = null;
         }
         Layout.KvStore.UnregisterHandle();
-        KvJsRuntime.Shutdown();
+        KvJs.Shutdown();
         KeyViewerOverlay.Dispose();
     }
 }

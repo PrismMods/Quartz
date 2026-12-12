@@ -28,8 +28,13 @@ internal static class PackageInstaller {
         string runtimePrefix = EngineInfo.ZipRuntimeRel + "/versions/" + version + "/";
         string dataPrefix = EngineInfo.ZipDataRel + "/";
         string runtimeRelPrefix = EngineInfo.ZipRuntimeRel + "/";
-        Directory.CreateDirectory(destinationRoot);
-        string rootPrefix = EnsureTrailingSeparator(Path.GetFullPath(destinationRoot));
+        string rootFull = Path.GetFullPath(destinationRoot);
+        Directory.CreateDirectory(rootFull);
+        string rootPrefix = EnsureTrailingSeparator(rootFull);
+        StringComparer dirComparer = Path.DirectorySeparatorChar == '\\'
+            ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+        HashSet<string> createdDirs = new(dirComparer) { rootFull };
+        byte[] buffer = new byte[65536];
         using FileStream package = File.OpenRead(packagePath);
         using ZipArchive archive = new(package, ZipArchiveMode.Read);
         long extractedBytes = 0;
@@ -51,17 +56,20 @@ internal static class PackageInstaller {
             if(extractedBytes > MaximumExtractedBytes)
                 throw new InvalidDataException("the extracted update package is too large");
             string destinationPath = Path.GetFullPath(Path.Combine(
-                destinationRoot, relative.Replace('/', Path.DirectorySeparatorChar)));
+                rootFull, relative.Replace('/', Path.DirectorySeparatorChar)));
             if(!destinationPath.StartsWith(rootPrefix, StringComparison.Ordinal))
                 throw new InvalidDataException("the update package contains an unsafe path");
             if(string.IsNullOrEmpty(entry.Name)) {
-                Directory.CreateDirectory(destinationPath);
+                if(createdDirs.Add(destinationPath)) Directory.CreateDirectory(destinationPath);
                 continue;
             }
-            Directory.CreateDirectory(Path.GetDirectoryName(destinationPath) ?? destinationRoot);
+            string parentDir = Path.GetDirectoryName(destinationPath) ?? rootFull;
+            if(createdDirs.Add(parentDir)) Directory.CreateDirectory(parentDir);
             using Stream source = entry.Open();
             using FileStream destination = new(destinationPath, FileMode.CreateNew, FileAccess.Write, FileShare.None);
-            source.CopyTo(destination);
+            int read;
+            while((read = source.Read(buffer, 0, buffer.Length)) > 0)
+                destination.Write(buffer, 0, read);
             RestoreUnixPermissions(entry, destinationPath);
         }
         if(!sawRuntime)

@@ -2,8 +2,10 @@ using Quartz.Core;
 using Quartz.Resource;
 using Quartz.UI.Generator;
 using Quartz.UI.Objects.Impl;
+using Quartz.UI.Utility;
 using TMPro;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using static UnityEngine.EventSystems.PointerEventData;
 using Quartz.Compat.Game;
@@ -42,23 +44,21 @@ internal static partial class KvWidgets {
         inputRect.offsetMin = new Vector2(Pad, 4f);
         inputRect.offsetMax = new Vector2(-IconReserve, -4f);
         inputObj.AddComponent<RectMask2D>();
-        TMP_InputField inputField = inputObj.AddComponent<TMP_InputField>();
         TextMeshProUGUI text = FieldText(inputObj.transform, value ?? string.Empty, Color.white);
         TextMeshProUGUI placeholderText = FieldText(inputObj.transform, placeholder, new Color(1f, 1f, 1f, 0.2f));
         GenerateUI.LocalizeById(placeholderText, id, placeholder);
-        inputField.textViewport = inputRect;
-        inputField.textComponent = text;
-        inputField.placeholder = placeholderText;
-        inputField.lineType = TMP_InputField.LineType.SingleLine;
-        inputField.richText = false;
+        TMP_InputField inputField = GenerateUI.AddField(inputObj, inputRect, text, placeholderText);
         UIInput input = new(
             id, rect, inputField, placeholderText, iconImage, changedImg, defaultValue, value, onChanged
         );
-        GenerateUI.AddButton(rect.gameObject, btn => {
+        EventTrigger trigger = GenerateUI.AddPress(rect.gameObject, btn => {
             if(btn == InputButton.Middle
                 && MainCore.Conf.MiddleClickToDefault
                 && input.Value != input.DefaultValue) input.Reset();
         });
+        UnityUtils.AddEvent(EventTriggerType.PointerUp, e => {
+            if(e.button == InputButton.Left) GenerateUI.FocusField(inputField);
+        }, trigger);
         return input;
     }
     private static TextMeshProUGUI FieldText(Transform parent, string value, Color color) {

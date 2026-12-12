@@ -17,6 +17,8 @@
 		     actually compiles, so it is the one place the gate runs on every PR. -->
 		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 		<WarningsNotAsErrors>NU1701;NU1702;NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+		<EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -52,9 +54,11 @@
 		<Compile Include="../Quartz/GTweens/Source/TweenBehaviours/WaitTimeTween.cs" Link="Source/WaitTimeTween.cs" />
 		<Compile Include="../Quartz/GTweens/Source/Tweeners/ITweener.cs" Link="Source/ITweener.cs" />
 		<Compile Include="../Quartz/GTweens/Source/Tweeners/Vector3RotationTweener.cs" Link="Source/Vector3RotationTweener.cs" />
+		<Compile Include="../Quartz/UI/Utility/IndexIndicatorLayout.cs" Link="Source/IndexIndicatorLayout.cs" />
 		<Compile Include="../Quartz/Interop/ImportKeys.cs" Link="Source/ImportKeys.cs" />
 		<Compile Include="../Quartz/Plugins/PluginIdentityResolver.cs" Link="Source/PluginIdentityResolver.cs" />
 		<Compile Include="../Quartz/Plugins/PluginImage.cs" Link="Source/PluginImage.cs" />
+		<Compile Include="../Quartz/Plugins/AssemblyIdentity.cs" Link="Source/AssemblyIdentity.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvMigrationPlan.cs" Link="Source/KvMigrationPlan.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufThumbnail.cs" Link="Source/TufThumbnail.cs" />
 		<Compile Include="../Quartz/Features/Optimizer/DecorationImageScanner.cs" Link="Source/DecorationImageScanner.cs" />
@@ -115,6 +119,11 @@
 		<Compile Include="../Quartz/Features/FeaturePatchGate.cs" Link="Source/FeaturePatchGate.cs" />
 		<Compile Include="../Quartz/Features/FeatureDefaults.cs" Link="Source/FeatureDefaults.cs" />
 		<Compile Include="../Quartz/Net/NetworkPolicy.cs" Link="Source/NetworkPolicy.cs" />
+		<Compile Include="../Quartz/Net/ProxyConfig.cs" Link="Source/ProxyConfig.cs" />
+		<Compile Include="../Quartz/Net/ProxyRoute.cs" Link="Source/ProxyRoute.cs" />
+		<Compile Include="../Quartz/Net/QuartzHttp.cs" Link="Source/QuartzHttp.cs" />
+		<Compile Include="../Quartz/Net/NetworkProbe.cs" Link="Source/NetworkProbe.cs" />
+		<Compile Include="../Quartz/Net/NetworkSettings.cs" Link="Source/NetworkSettings.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufNetworkPolicy.cs" Link="Source/TufNetworkPolicy.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufArchive.cs" Link="Source/TufArchive.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufDiskSpace.cs" Link="Source/TufDiskSpace.cs" />
@@ -125,10 +134,16 @@
 		<Compile Include="../Quartz/Features/Tuf/TufChartInfo.cs" Link="Source/TufChartInfo.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufCredits.cs" Link="Source/TufCredits.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufPackModels.cs" Link="Source/TufPackModels.cs" />
+		<Compile Include="../Quartz/Features/Tuf/TufApiClient.cs" Link="Source/TufApiClient.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufPackApiClient.cs" Link="Source/TufPackApiClient.cs" />
 		<Compile Include="../Quartz/Features/PlayCount/LevelAngleSignature.cs" Link="Source/LevelAngleSignature.cs" />
 		<Compile Include="../Quartz/Addons/UnityColorJsonConverter.cs" Link="Source/UnityColorJsonConverter.cs" />
 		<Compile Include="../Quartz/Features/Panels/PanelBinds.cs" Link="Source/PanelBinds.cs" />
+		<Compile Include="../Quartz/Features/Combo/ComboRule.cs" Link="Source/ComboRule.cs" />
+		<Compile Include="../Quartz/Features/SongTitle/SongTitleFormatting.cs" Link="Source/SongTitleFormatting.cs" />
+		<Compile Include="../Quartz/Features/FeatureState.Model.cs" Link="Source/FeatureState.Model.cs" />
+		<Compile Include="../Quartz/Features/EffectRemover/EffectRemoverSaveGuardState.cs" Link="Source/EffectRemoverSaveGuardState.cs" />
+		<Compile Include="../Quartz/Features/KeyViewer/Layout/DmGradientSpec.cs" Link="Source/DmGradientSpec.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

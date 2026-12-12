@@ -32,6 +32,7 @@ public sealed partial class TufService : IRuntimeService {
     public int QuantumMaxIndex => quantumMaxIndex;
     public IReadOnlyList<string> SelectedDifficulties => DifficultyFilter.SelectedDifficulties;
     public event Action Changed = delegate { };
+    public event Action<TufLevel> ProgressChanged;
     public TufMoveState MoveState { get; private set; } = TufMoveState.Idle;
     public int MoveDone { get; private set; }
     public int MoveTotal { get; private set; }
@@ -77,7 +78,8 @@ public sealed partial class TufService : IRuntimeService {
             launcher.Initialize(MainCore.Paths.TufLevelsPath, TrustedRoots);
         }
         actions = new TufLevelActionRunner(levels, downloads, launcher, Notify, RecordInstalledLevel) {
-            Finished = OnActionFinished
+            Finished = OnActionFinished,
+            ProgressChanged = level => ProgressChanged?.Invoke(level)
         };
         RefreshSnapshotCounts();
     }
@@ -135,6 +137,7 @@ public sealed partial class TufService : IRuntimeService {
         api?.Dispose();
         TufPreviewCache.Clear();
         Changed = delegate { };
+        ProgressChanged = null;
         levels.Clear();
         if(ReferenceEquals(Instance, this)) Instance = null;
     }

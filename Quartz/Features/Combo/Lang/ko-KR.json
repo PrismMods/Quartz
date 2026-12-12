@@ -32,6 +32,12 @@
     "COMBO_SOLIDCOLOR": "단색",
     "COMBO_XPERFECT": "XPerfect 콤보 (X만)",
     "SECTION_COMBO": "콤보",
-    "COMBO_RESETPOS": "위치 초기화"
+    "COMBO_RESETPOS": "위치 초기화",
+    "COMBO_BREAK_LABEL": "콤보 끊김 조건",
+    "DESC_COMBO_BREAK": "어떤 판정에서 콤보가 끊길지 선택해요. 이보다 좋은 판정은 콤보가 계속 쌓여요. XPerfect 콤보 (X만)가 켜져 있으면 그 설정이 우선 적용돼요.",
+    "COMBO_BREAK_NONPERFECT": "정확 외 판정",
+    "COMBO_BREAK_EARLYLATE": "빠름! / 느림! 이하",
+    "COMBO_BREAK_TOOEARLYLATE": "너무 빠름 / 너무 느림 이하",
+    "COMBO_BREAK_MISSORDEATH": "미스 / 사망"
   }
 }

@@ -5,6 +5,10 @@ using TMPro;
 namespace Quartz.Features.KeyViewer;
 public static partial class KeyViewerOverlay {
     private static void AddDmNoteBox(int index, DmNoteSpec spec) {
+        if(spec.IsImage) {
+            AddDmNoteImage(index, spec);
+            return;
+        }
         if(spec.IsGraph) {
             AddDmNoteGraph(index, spec);
             return;

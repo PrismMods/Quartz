@@ -13,7 +13,7 @@ internal static class KvExportShaping {
         StripQuartzKeys(root);
     }
     private static readonly string[] TabScopedTables = [
-        "keys", "keyPositions", "statPositions", "graphPositions", "knobPositions", "quartzRenderAnchors",
+        "keys", "keyPositions", "statPositions", "graphPositions", "knobPositions", "quartzImagePositions", "quartzRenderAnchors",
     ];
     internal static void KeepOnlyTab(JObject root, string tab, string footTab = null) {
         if(root == null || string.IsNullOrEmpty(tab)) return;
@@ -54,15 +54,24 @@ internal static class KvExportShaping {
     internal const string GapFootRows = "foot-rows";
     internal const string GapPressScale = "press-scale";
     internal const string GapNoteShadows = "note-shadows";
+    internal const string GapImages = "images";
     internal const string GapOther = "other";
     private static readonly string[] GapOrder = [
         GapStats, GapGhostKeys, GapPressedLabels, GapHiddenLabels, GapCounterWhilePressed,
-        GapCountInTotal, GapPerKeyKps, GapFootRows, GapPressScale, GapNoteShadows, GapOther,
+        GapCountInTotal, GapPerKeyKps, GapFootRows, GapPressScale, GapNoteShadows, GapImages, GapOther,
     ];
     private static readonly string[] BookkeepingKeys = ["quartzRenderAnchors", "quartzSettings", "quartzFormat"];
     internal static List<string> DetectDmNoteGaps(JObject root) {
         HashSet<string> found = [];
         if(root != null) {
+            if(root["quartzImagePositions"] is JObject imageByTab) {
+                foreach(JProperty tab in imageByTab.Properties()) {
+                    if(tab.Value is JArray arr && arr.Count > 0) {
+                        found.Add(GapImages);
+                        break;
+                    }
+                }
+            }
             foreach(string table in new[] { "keyPositions", "statPositions", "graphPositions", "knobPositions" }) {
                 if(root[table] is not JObject byTab) continue;
                 foreach(JProperty tab in byTab.Properties()) {

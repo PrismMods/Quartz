@@ -197,6 +197,7 @@ public static partial class EditorFeature {
             return h;
         }
     }
+    private static readonly Dictionary<int, float> selectedSpeedFactors = [];
     private static string BuildReadout(scnEditor editor, List<scrFloor> selected) {
         int iterations = selected.Count;
         if(Conf.UseTulttakModBehavior && iterations > 1) {
@@ -204,6 +205,8 @@ public static partial class EditorFeature {
         }
         int lastSeq = editor.floors.Count - 1;
         double totalAngle = 0d;
+        selectedSpeedFactors.Clear();
+        float firstSpeed = selected[0] != null ? selected[0].speed : 1f;
         for(int i = 0; i < iterations; i++) {
             scrFloor floor = selected[i];
             if(floor == null || floor.seqID == lastSeq)
@@ -215,15 +218,20 @@ public static partial class EditorFeature {
                 Diag.Ignore(e);
                 arc = floor.angleLength;
             }
-            float speedFactor = i == 0 ? 1f : selected[0].speed / floor.speed;
+            float speedFactor = i == 0 ? 1f : firstSpeed / floor.speed;
             totalAngle += arc * speedFactor * Mathf.Rad2Deg;
-            foreach(LevelEvent e in editor.events) {
-                if(e == null || !e.active || e.floor != floor.seqID) continue;
-                double extra = e.eventType switch {
-                    LevelEventType.Pause => e.GetFloat("duration") * 180d,
-                    LevelEventType.FreeRoam => e.GetInt("duration") * 180d,
-                    _ => 0d,
-                };
+            selectedSpeedFactors[floor.seqID] = speedFactor;
+        }
+        if(selectedSpeedFactors.Count > 0 && editor.events != null) {
+            List<LevelEvent> events = editor.events;
+            for(int i = 0; i < events.Count; i++) {
+                LevelEvent e = events[i];
+                if(e == null || !e.active) continue;
+                if(e.eventType != LevelEventType.Pause && e.eventType != LevelEventType.FreeRoam) continue;
+                if(!selectedSpeedFactors.TryGetValue(e.floor, out float speedFactor)) continue;
+                double extra = e.eventType == LevelEventType.Pause
+                    ? e.GetFloat("duration") * 180d
+                    : e.GetInt("duration") * 180d;
                 totalAngle += extra * speedFactor;
             }
         }

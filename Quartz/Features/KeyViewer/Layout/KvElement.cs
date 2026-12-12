@@ -6,6 +6,7 @@ internal enum KvElementKind {
     Stat,
     Graph,
     Knob,
+    Image,
 }
 internal sealed partial class KvElement {
     internal JObject Raw { get; }
@@ -25,8 +26,9 @@ internal sealed partial class KvElement {
         if(raw == null) return;
         if(raw["dx"] == null) raw["dx"] = 0f;
         if(raw["dy"] == null) raw["dy"] = 0f;
-        if(raw["width"] == null) raw["width"] = 60f;
-        if(raw["height"] == null) raw["height"] = 60f;
+        if(raw["width"] == null) raw["width"] = kind == KvElementKind.Image ? 120f : 60f;
+        if(raw["height"] == null) raw["height"] = kind == KvElementKind.Image ? 120f : 60f;
+        if(kind == KvElementKind.Image) return;
         if(raw["count"] == null) raw["count"] = 0;
         if(raw["noteColor"] == null) raw["noteColor"] = "#FFFFFF";
         if(raw["noteOpacity"] == null) raw["noteOpacity"] = 80;
@@ -189,8 +191,16 @@ internal sealed partial class KvElement {
     internal const float MinSize = 10f;
     internal const float MinPosition = -8000f;
     internal const float MaxPosition = 8000f;
-    private float DefaultW => Kind == KvElementKind.Graph ? 200f : 60f;
-    private float DefaultH => Kind == KvElementKind.Graph ? 100f : 60f;
+    private float DefaultW => Kind switch {
+        KvElementKind.Graph => 200f,
+        KvElementKind.Image => 120f,
+        _ => 60f,
+    };
+    private float DefaultH => Kind switch {
+        KvElementKind.Graph => 100f,
+        KvElementKind.Image => 120f,
+        _ => 60f,
+    };
     private static float Clamp(float v) => Math.Clamp(v, MinPosition, MaxPosition);
     internal void MoveTo(float x, float y) {
         X = x;

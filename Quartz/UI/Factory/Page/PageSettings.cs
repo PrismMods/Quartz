@@ -25,8 +25,6 @@ internal static partial class PageSettings {
     private static GameObject fontManageRow;
     private static UIInput fontRenameInput;
     private static UIButton fontDeleteBtn;
-    private static Func<Color> fontDeleteRestColor;
-    private static bool fontDeleteArmed;
     private static GameObject fontStatusRow;
     private static TextMeshProUGUI fontStatusText;
     private static UIDropDown<string> settingsFontDropdown;
@@ -45,7 +43,6 @@ internal static partial class PageSettings {
     private static UIButton updateInstallButton;
     private static UIButton updateUndoButton;
     private static UIButton updateRestartButton;
-    private static bool updateRestartArmed;
     private static string updateRestartError;
     private static GameObject updateProgressRow;
     private static RectTransform updateProgressFill;
@@ -64,6 +61,7 @@ internal static partial class PageSettings {
         CreateBehaviourSection(content, defSet);
         CreateAppearanceSection(content, defSet);
         CreateUpdatesSection(content, defSet);
+        CreateNetworkSection(content);
         CreateFontSection(content, defSet);
     }
 }

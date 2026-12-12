@@ -20,7 +20,7 @@ public static class FeatureDefaults {
         new Rule { Id = "hidejudgements", FileName = "JudgementPopupHider.json", Field = "Enabled", Default = true },
         new Rule { Id = "planetcolors", FileName = "PlanetColors.json", Field = "Enabled", Default = true },
         new Rule { Id = "ottoicon", FileName = "OttoIcon.json", Field = "Enabled", Default = true },
-        new Rule { Id = "keylimiter", FileName = "ChatterBlocker.json", Field = "Enabled", Default = true },
+        new Rule { Id = "chatterblocker", FileName = "ChatterBlocker.json", Field = "Enabled", Default = true },
         new Rule { Id = "keylimiter", FileName = "KeyLimiter.json", Field = "Enabled", Default = true },
         new Rule { Id = "effectremover", FileName = "EffectRemover.json", Field = "On", Default = true },
         new Rule { Id = "uihider", FileName = "UiHider.json", Field = "Enabled", Default = false },
@@ -38,6 +38,20 @@ public static class FeatureDefaults {
         new Rule { Id = "tuf", FileName = "TUF/Settings.json" },
         new Rule { Id = "tilearc", FileName = "TileArc.json", Field = "Enabled", Default = false },
     ];
+    // Features split out of another one: an install saved before the split keeps the part as the whole was.
+    public static readonly (string Id, string From)[] Splits = [
+        ("chatterblocker", "keylimiter"),
+    ];
+    public static bool IsSplit(string id) => Array.FindIndex(Splits, s => s.Id == id) >= 0;
+    public static bool InheritSplits(IDictionary<string, bool> features) {
+        bool changed = false;
+        foreach((string id, string from) in Splits) {
+            if(features.ContainsKey(id) || !features.TryGetValue(from, out bool enabled)) continue;
+            features[id] = enabled;
+            changed = true;
+        }
+        return changed;
+    }
     public sealed class Plan {
         public bool IsUpgrade;
         public readonly List<string> Enable = [];

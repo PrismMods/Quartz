@@ -14,8 +14,11 @@ internal sealed partial class KvCanvas {
     private TextMeshProUGUI zoomLabel;
     private int shownZoom = -1;
     private Visual BuildVisual(KvElement el) {
-        float radius = Mathf.Clamp(RawFloat(el, "borderRadius", 10f), 0f, 100f);
-        float borderWidth = Mathf.Clamp(RawFloat(el, "borderWidth", 3f), 0f, 20f);
+        bool image = el.Kind == KvElementKind.Image;
+        float defaultRadius = image ? 0f : el.Kind == KvElementKind.Graph ? 8f : 10f;
+        float defaultBorderWidth = image ? 0f : 3f;
+        float radius = Mathf.Clamp(RawFloat(el, "borderRadius", defaultRadius), 0f, 100f);
+        float borderWidth = Mathf.Clamp(RawFloat(el, "borderWidth", defaultBorderWidth), 0f, 20f);
         (Image fill, Image border) = KeyViewerOverlay.NewBoxVisual(
             "Kv_" + el.Kind, content, el.X, el.Y, el.W, el.H, radius, borderWidth
         );
@@ -24,6 +27,8 @@ internal sealed partial class KvCanvas {
             Rect = fill.rectTransform,
             Fill = fill,
             Border = border,
+            Radius = radius,
+            BorderWidth = borderWidth,
         };
         bool stat = el.Kind != KvElementKind.Key;
         v.Label = KeyViewerOverlay.NewText(fill.transform, "Label", "", RawFloat(el, "fontSize", stat ? 16f : 18f));
@@ -53,56 +58,167 @@ internal sealed partial class KvCanvas {
     }
     private void Paint(Visual v, float scale = 1f) {
         KvElement el = v.El;
+        bool image = el.Kind == KvElementKind.Image;
         v.Rect.anchoredPosition = new Vector2(el.X, -el.Y);
         v.Rect.sizeDelta = new Vector2(el.W, el.H);
         ApplyShape(v, el);
         float dim = (el.Hidden ? DimAlpha : 1f) * scale;
-        v.Fill.color = Fade(KeyViewerOverlay.HexToColor(RawStr(el, "backgroundColor", DefaultBg), 0.9f), dim);
-        v.Border.color = Fade(KeyViewerOverlay.HexToColor(RawStr(el, "borderColor", DefaultBorder), 0.9f), dim);
-        PaintImage(v, el, dim);
+        bool hasImage = PaintImage(v, el, dim);
+        Color bg = image
+            ? KeyViewerOverlay.HexToColor(RawStr(el, "backgroundColor", "rgba(0, 0, 0, 0)"), 0f)
+            : KeyViewerOverlay.HexToColor(RawStr(el, "backgroundColor", DefaultBg), 0.9f);
+        if(!image && el.Raw["idleTransparent"] is JValue { Type: JTokenType.Boolean } it && it.ToObject<bool>())
+            bg.a = 0f;
+        if(image && !hasImage && bg.a <= 0.002f && el.Raw["backgroundGradient"] == null)
+            bg = new Color(0.18f, 0.18f, 0.2f, 0.45f);
+        v.Fill.color = Fade(bg, dim);
+        bool hasBorder = v.BorderWidth > 0.01f;
+        Color borderColor = image
+            ? KeyViewerOverlay.HexToColor(RawStr(el, "borderColor", "rgba(255, 255, 255, 0)"), 0f)
+            : KeyViewerOverlay.HexToColor(RawStr(el, "borderColor", DefaultBorder), 0.9f);
+        if(!hasBorder) borderColor.a = 0f;
+        if(image && !hasImage && borderColor.a <= 0.002f && el.Raw["borderGradient"] == null) {
+            borderColor = new Color(0.6f, 0.6f, 0.65f, 0.55f);
+            hasBorder = true;
+        }
+        v.Border.color = Fade(borderColor, dim);
+        PaintGradients(v, el, dim, hasBorder);
+        if(image) {
+            bool showPlaceholder = !hasImage;
+            if(v.Label != null) {
+                v.Label.gameObject.SetActive(showPlaceholder);
+                if(showPlaceholder) {
+                    v.Label.color = Fade(new Color(0.8f, 0.8f, 0.85f, 0.8f), dim);
+                    v.Label.text = MainCore.Tr.Get("KVI_KIND_IMAGE", "image");
+                    v.Label.alignment = TextAlignmentOptions.Center;
+                }
+            }
+            if(v.Outline != null) {
+                v.Outline.enabled = scale >= 1f && selection.Contains(el);
+                v.Outline.transform.SetAsLastSibling();
+            }
+            return;
+        }
         KeyViewerOverlay.DmNoteSpec spec = CounterSpec(el);
         if(v.Label != null && v.Label.gameObject.activeSelf != el.LabelEnabled)
             v.Label.gameObject.SetActive(el.LabelEnabled);
         if(v.Label != null && el.LabelEnabled) {
-            v.Label.color = Fade(KeyViewerOverlay.HexToColor(RawStr(el, "fontColor", DefaultFont), 1f), dim);
             v.Label.text = spec.InlineStatCounter ? LabelOf(el) + "  0" : LabelOf(el);
             KeyViewerOverlay.LayoutDmText(v.Label.rectTransform, spec, false);
             v.Label.alignment = spec.InlineStatCounter
                 ? TextAlignmentOptions.Center
                 : KeyViewerOverlay.DmCounterAlignment(spec, false);
+            KeyViewerOverlay.CssAnimGradient labelGrad = KeyViewerOverlay.ParseDmGradient(el.Raw["fontGradient"], dim);
+            if(labelGrad != null) {
+                v.Label.color = Color.white;
+                string last = null;
+                KeyViewerOverlay.ApplyGlyphGradient(v.Label, labelGrad, 0f, ref last);
+            } else {
+                v.Label.color = Fade(KeyViewerOverlay.HexToColor(RawStr(el, "fontColor", DefaultFont), 1f), dim);
+                v.Label.ForceMeshUpdate();
+            }
         }
         PaintCounter(v, el, spec, dim);
-        if(v.Outline != null) v.Outline.enabled = scale >= 1f && selection.Contains(el);
+        if(v.Outline != null) {
+            v.Outline.enabled = scale >= 1f && selection.Contains(el);
+            v.Outline.transform.SetAsLastSibling();
+        }
     }
-    private void PaintImage(Visual v, KvElement el, float dim) {
+    private void PaintGradients(Visual v, KvElement el, float dim, bool hasBorder) {
+        KeyViewerOverlay.CssAnimGradient fillGrad = KeyViewerOverlay.ParseDmGradient(el.Raw["backgroundGradient"], dim);
+        bool fillGradOn = fillGrad != null;
+        if(fillGradOn) {
+            EnsureFillMask(v);
+            if(v.FillGrad == null) {
+                GameObject obj = new("FillGrad");
+                obj.transform.SetParent(v.Fill.transform, false);
+                obj.AddComponent<RectTransform>();
+                v.FillGrad = obj.AddComponent<RawImage>();
+                v.FillGrad.raycastTarget = false;
+                obj.transform.SetAsFirstSibling();
+            }
+            v.FillGrad.enabled = true;
+            KeyViewerOverlay.ApplySurfaceGradient(v.FillGrad, fillGrad, el.W, el.H);
+        } else if(v.FillGrad != null) {
+            v.FillGrad.enabled = false;
+        }
+        if(v.FillMask != null) {
+            bool hideFill = fillGradOn || v.Fill.color.a <= 0.002f;
+            v.FillMask.showMaskGraphic = !hideFill;
+            if(hideFill) v.Fill.color = Color.white;
+        }
+        KeyViewerOverlay.CssAnimGradient borderGrad = hasBorder
+            ? KeyViewerOverlay.ParseDmGradient(el.Raw["borderGradient"], dim)
+            : null;
+        bool borderGradOn = borderGrad != null;
+        if(borderGradOn) {
+            if(v.BorderGradMask == null) {
+                GameObject maskObj = new("BorderGradMask");
+                maskObj.transform.SetParent(v.Fill.transform, false);
+                RectTransform maskRt = maskObj.AddComponent<RectTransform>();
+                maskRt.anchorMin = Vector2.zero;
+                maskRt.anchorMax = Vector2.one;
+                maskRt.offsetMin = Vector2.zero;
+                maskRt.offsetMax = Vector2.zero;
+                v.BorderGradMaskImage = maskObj.AddComponent<Image>();
+                v.BorderGradMaskImage.type = Image.Type.Sliced;
+                v.BorderGradMaskImage.raycastTarget = false;
+                maskObj.AddComponent<Mask>().showMaskGraphic = false;
+                GameObject gradObj = new("BorderGrad");
+                gradObj.transform.SetParent(maskObj.transform, false);
+                gradObj.AddComponent<RectTransform>();
+                v.BorderGrad = gradObj.AddComponent<RawImage>();
+                v.BorderGrad.raycastTarget = false;
+                v.BorderGradMask = maskObj;
+            }
+            v.BorderGradMaskImage.sprite = MainCore.Spr.GetRing(
+                Mathf.Max(0.5f, v.Radius), Mathf.Max(0.1f, v.BorderWidth));
+            v.BorderGradMask.SetActive(true);
+            KeyViewerOverlay.ApplySurfaceGradient(v.BorderGrad, borderGrad, el.W, el.H);
+            v.Border.enabled = false;
+        } else {
+            if(v.BorderGradMask != null) v.BorderGradMask.SetActive(false);
+            v.Border.enabled = true;
+        }
+    }
+    private static void EnsureFillMask(Visual v) {
+        if(v.FillMask != null) return;
+        v.FillMask = v.Fill.GetComponent<Mask>() ?? v.Fill.gameObject.AddComponent<Mask>();
+        v.FillMask.showMaskGraphic = true;
+    }
+    private bool PaintImage(Visual v, KvElement el, float dim) {
         string inactive = RawStr(el, "inactiveImage", "").Trim();
-        string active = RawStr(el, "activeImage", "").Trim();
+        string active = el.Kind == KvElementKind.Image ? "" : RawStr(el, "activeImage", "").Trim();
         string source = inactive.Length > 0 ? inactive : active;
         if(source.Length == 0) {
             if(v.KeyImage != null) v.KeyImage.enabled = false;
-            return;
+            return false;
         }
         Texture2D texture = KeyViewerOverlay.ResolveImage(source, doc);
         if(texture == null) {
             if(v.KeyImage != null) v.KeyImage.enabled = false;
-            return;
+            return false;
         }
         if(v.KeyImage == null) {
-            Mask mask = v.Fill.GetComponent<Mask>() ?? v.Fill.gameObject.AddComponent<Mask>();
-            mask.showMaskGraphic = true;
+            EnsureFillMask(v);
             GameObject imageObj = new("KeyImage");
             imageObj.transform.SetParent(v.Fill.transform, false);
             v.KeyImage = imageObj.AddComponent<RawImage>();
             v.KeyImage.raycastTarget = false;
-            imageObj.transform.SetAsFirstSibling();
+            imageObj.transform.SetSiblingIndex(v.FillGrad != null ? 1 : 0);
         }
         string specificFit = inactive.Length > 0
             ? RawStr(el, "idleImageFit", "")
             : RawStr(el, "activeImageFit", "");
-        string fit = specificFit.Length > 0 ? specificFit : RawStr(el, "imageFit", "cover");
+        string defaultFit = el.Kind == KvElementKind.Image ? "contain" : "cover";
+        string fit = specificFit.Length > 0 ? specificFit : RawStr(el, "imageFit", defaultFit);
         KeyViewerOverlay.ApplyImageFit(v.KeyImage, texture, fit, el.W, el.H);
-        v.KeyImage.color = new Color(1f, 1f, 1f, dim);
+        float opacity = el.Kind == KvElementKind.Image
+            ? Mathf.Clamp01(RawFloat(el, "imageOpacity", 100f) / 100f)
+            : 1f;
+        v.KeyImage.color = new Color(1f, 1f, 1f, dim * opacity);
         v.KeyImage.enabled = true;
+        return true;
     }
     private void PaintCounter(Visual v, KvElement el, KeyViewerOverlay.DmNoteSpec spec, float dim) {
         if(v.Counter == null) return;
@@ -119,7 +235,16 @@ internal sealed partial class KvCanvas {
             v.Counter.alignment = KeyViewerOverlay.DmCounterAlignment(spec, true);
         }
         v.Counter.fontSize = spec.CounterFontSize;
-        v.Counter.color = Fade(CounterColor(el), dim);
+        KeyViewerOverlay.CssAnimGradient counterGrad = KeyViewerOverlay.ParseDmGradient(
+            el.Raw["counter"]?["fillIdleGradient"], dim);
+        if(counterGrad != null) {
+            v.Counter.color = Color.white;
+            string last = null;
+            KeyViewerOverlay.ApplyGlyphGradient(v.Counter, counterGrad, 0f, ref last);
+        } else {
+            v.Counter.color = Fade(CounterColor(el), dim);
+            v.Counter.ForceMeshUpdate();
+        }
     }
     private static Color CounterColor(KvElement el) {
         string fontHex = RawStr(el, "fontColor", DefaultFont);
@@ -154,8 +279,11 @@ internal sealed partial class KvCanvas {
         return spec;
     }
     private static void ApplyShape(Visual v, KvElement el) {
-        float radius = Mathf.Clamp(RawFloat(el, "borderRadius", 10f), 0f, 100f);
-        float borderWidth = Mathf.Clamp(RawFloat(el, "borderWidth", 3f), 0f, 20f);
+        bool image = el.Kind == KvElementKind.Image;
+        float defaultRadius = image ? 0f : el.Kind == KvElementKind.Graph ? 8f : 10f;
+        float defaultBorderWidth = image ? 0f : 3f;
+        float radius = Mathf.Clamp(RawFloat(el, "borderRadius", defaultRadius), 0f, 100f);
+        float borderWidth = Mathf.Clamp(RawFloat(el, "borderWidth", defaultBorderWidth), 0f, 20f);
         if(v.Label != null) v.Label.fontSize = RawFloat(el, "fontSize", el.Kind == KvElementKind.Key ? 18f : 16f);
         if(Mathf.Approximately(radius, v.Radius) && Mathf.Approximately(borderWidth, v.BorderWidth)) return;
         v.Radius = radius;
@@ -173,6 +301,7 @@ internal sealed partial class KvCanvas {
         return el.Kind switch {
             KvElementKind.Key => KeyViewerOverlay.KeyCodeShortLabel(el.KeyCodeValue),
             KvElementKind.Graph => "Graph",
+            KvElementKind.Image => "Image",
             KvElementKind.Knob => "Knob",
             _ => string.IsNullOrEmpty(el.StatType) ? "Stat" : el.StatType,
         };

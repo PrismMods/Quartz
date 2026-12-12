@@ -12,24 +12,40 @@ public sealed class LocalizationService(
 ) : IRuntimeService {
     public Translator Translator { get; } = new();
     private SystemLanguage detected = SystemLanguage.Unknown;
+    private int aprilOverridesStarted;
     public void Initialize() {
         Translator.SetLog(logger.Msg);
         Translator.SetDispatcher(MainThread.Enqueue);
         Translator.Language = configFile.Data.Language;
+        AprilFools.OnDevForcedEnabled += OnAprilFoolsDevForced;
         // Application.systemLanguage is main-thread only; the load below is not.
         if(!configFile.Data.LanguageAutoDetected) detected = GameLanguage.Detect();
         _ = LoadThenUpdate();
     }
     private async Task LoadThenUpdate() {
         try {
-            LoadAprilOverrides();
-            await Translator.Load(langPath);
-            TryAutoLanguage();
-            FinishAutoLanguage();
+            if(AprilFools.Active) await EnsureAprilOverridesLoadedAsync().ConfigureAwait(false);
+            await Translator.Load(langPath).ConfigureAwait(false);
+            MainThread.Enqueue(() => {
+                TryAutoLanguage();
+                FinishAutoLanguage();
+            });
         } catch(System.Exception e) {
             Diag.Ignore(e);
             logger.Wrn($"[Localization] startup load failed: {e.Message}");
         }
+    }
+    private void OnAprilFoolsDevForced() {
+        _ = LoadAprilOverridesAndRefreshAsync();
+    }
+    private async Task LoadAprilOverridesAndRefreshAsync() {
+        if(await EnsureAprilOverridesLoadedAsync().ConfigureAwait(false))
+            MainThread.Enqueue(TextLocalization.RefreshAll);
+    }
+    private async Task<bool> EnsureAprilOverridesLoadedAsync() {
+        if(Interlocked.CompareExchange(ref aprilOverridesStarted, 1, 0) != 0) return false;
+        await Task.Run(LoadAprilOverrides).ConfigureAwait(false);
+        return true;
     }
     private void TryAutoLanguage() {
         if(configFile.Data.LanguageAutoDetected) return;
@@ -77,5 +93,7 @@ public sealed class LocalizationService(
             logger.Wrn($"[Localization] April Fools overlay failed to load: {e.Message}");
         }
     }
-    public void Dispose() { }
+    public void Dispose() {
+        AprilFools.OnDevForcedEnabled -= OnAprilFoolsDevForced;
+    }
 }

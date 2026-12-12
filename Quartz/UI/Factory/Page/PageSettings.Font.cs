@@ -55,11 +55,11 @@ internal static partial class PageSettings {
         fontRenameInput.InputField.characterLimit = 40;
         fontDeleteBtn = GenerateUI.Button(
             manageRow,
-            () => DeleteCurrentFont(),
+            null,
             "Delete",
             "font_delete"
         ).SetSecondary();
-        fontDeleteRestColor = fontDeleteBtn.RestColor;
+        HoldToConfirm.Attach(fontDeleteBtn, DeleteCurrentFont);
         {
             var br = fontDeleteBtn.Rect;
             br.pivot = new(1f, 1f);

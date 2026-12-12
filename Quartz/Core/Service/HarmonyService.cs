@@ -14,9 +14,7 @@ public sealed class HarmonyService : IRuntimeService, IRuntimeTick {
         MainCore.Log.Msg($"[Harmony] applied patches (deferred to first tick) in {sw.ElapsedMilliseconds} ms");
     }
     private void PatchAllResilient() {
-        foreach(Type type in AccessTools.GetTypesFromAssembly(MainCore.Asm)) {
-            // Feature patches go on and off with their feature (FeatureContext.PatchAll).
-            if(Quartz.Features.FeatureService.OwnsPatchClass(type) || !IsPatchClass(type)) continue;
+        foreach(Type type in Quartz.Features.FeatureService.UnownedPatchClasses()) {
             try {
                 Harmony.CreateClassProcessor(type).Patch();
             } catch(Exception e) {
@@ -24,12 +22,9 @@ public sealed class HarmonyService : IRuntimeService, IRuntimeTick {
             }
         }
     }
-    internal static bool IsPatchClass(Type type) {
-        if(type.GetCustomAttributes(typeof(HarmonyPatch), true).Length > 0) return true;
-        foreach(System.Reflection.MethodInfo m in AccessTools.GetDeclaredMethods(type))
-            if(m.GetCustomAttributes(typeof(HarmonyPatch), true).Length > 0) return true;
-        return false;
-    }
+    // Harmony's CreateClassProcessor only patches types with [HarmonyPatch] on the type itself;
+    // scanning methods forces Mono to resolve signatures referencing lazily-loaded bundles (ImageSharp, Jint).
+    internal static bool IsPatchClass(Type type) => Attribute.IsDefined(type, typeof(HarmonyPatch), true);
     public void Dispose() {
         Quartz.Compat.HarmonyCompat.UnpatchOwn(Harmony);
         Harmony = null;

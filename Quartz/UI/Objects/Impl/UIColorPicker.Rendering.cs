@@ -1,9 +1,33 @@
 using UnityEngine;
+using UnityEngine.UI;
 namespace Quartz.UI.Objects.Impl;
 public sealed partial class UIColorPicker {
+    private bool renderedOklch;
+    private Texture2D EnsureTexture() {
+        if(texture != null) return texture;
+        texture = new Texture2D(TextureSize, TextureSize, TextureFormat.RGBA32, false) {
+            name = $"ColorPicker_{Id}",
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp
+        };
+        textureSprite = Sprite.Create(texture, new Rect(0f, 0f, TextureSize, TextureSize), new Vector2(0.5f, 0.5f), 100f);
+        wheelRect.GetComponent<Image>().sprite = textureSprite;
+        renderedHue = -1f;
+        return texture;
+    }
     private void UpdateTexture() {
-        if(renderedHue >= 0f && Mathf.Abs(Mathf.DeltaAngle(renderedHue * 360f, hue * 360f)) < 0.5f) return;
-        renderedHue = hue;
+        if(!Expanded) return;
+        Texture2D tex = EnsureTexture();
+        bool oklch = mode == UIColorMode.Oklch;
+        float active = oklch ? oklchH : hue;
+        if(renderedHue >= 0f && renderedOklch == oklch
+            && Mathf.Abs(Mathf.DeltaAngle(renderedHue * 360f, active * 360f)) < (oklch ? 0.25f : 0.5f)) return;
+        renderedHue = active;
+        renderedOklch = oklch;
+        if(oklch) {
+            RenderOklch(tex);
+            return;
+        }
         Color hueColor = Color.HSVToRGB(hue, 1f, 1f);
         Vector2 huePoint = Direction(hue) * TriangleRadius;
         Vector2 whitePoint = Direction(hue + (1f / 3f)) * TriangleRadius;
@@ -23,11 +47,11 @@ public sealed partial class UIColorPicker {
                     color = (hueColor * weights.x) + (Color.white * weights.y) + (Color.black * weights.z);
                     color.a = 1f;
                 }
-                texturePixels[(y * TextureSize) + x] = color;
+                sharedPixels[(y * TextureSize) + x] = color;
             }
         }
-        texture.SetPixels32(texturePixels);
-        texture.Apply(false, false);
+        tex.SetPixels32(sharedPixels);
+        tex.Apply(false, false);
     }
     private static Vector2 Direction(float turns) {
         float radians = turns * Mathf.PI * 2f;

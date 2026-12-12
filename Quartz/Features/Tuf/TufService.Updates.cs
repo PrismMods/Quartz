@@ -44,7 +44,7 @@ public sealed partial class TufService : IRuntimeService {
         UpdateCheckDone = 0;
         UpdateCheckTotal = ids.Count;
         foreach(int id in ids)
-            if(UpdateStateOf(id) != TufUpdateState.Updating) updateStates[id] = TufUpdateState.Checking;
+            if(UpdateStateOf(id) != TufUpdateState.Updating) SetUpdateState(id, TufUpdateState.Checking);
         ApplyUpdateStates();
         InfoRevision++;
         Notify();
@@ -79,7 +79,7 @@ public sealed partial class TufService : IRuntimeService {
         TufInstallEntry entry = index.Data.Find(id);
         if(entry != null && UpdateStateOf(id) != TufUpdateState.Updating) {
             TufUpdateState state = TufUpdateCheck.Decide(entry, remote);
-            updateStates[id] = state;
+            SetUpdateState(id, state);
             string fileId = TufUpdateCheck.RemoteFileId(remote);
             bool changed = false;
             if(state == TufUpdateState.UpToDate && entry.FileId.Length == 0 && fileId.Length > 0) {
@@ -95,8 +95,8 @@ public sealed partial class TufService : IRuntimeService {
             foreach(TufLevel level in levels)
                 if(level.Id == id) level.SetSource(remote?.DownloadUri, fileId);
         }
-        ApplyUpdateStates();
         if(UpdateCheckDone % UpdateNotifyEvery != 0) return;
+        ApplyUpdateStates();
         InfoRevision++;
         Notify();
     }
@@ -112,6 +112,18 @@ public sealed partial class TufService : IRuntimeService {
         ApplyUpdateStates();
         InfoRevision++;
         Notify();
+    }
+    private void SetUpdateState(int id, TufUpdateState state) {
+        bool wasAvailable = updateStates.TryGetValue(id, out TufUpdateState previous)
+            && previous == TufUpdateState.Available;
+        bool nowAvailable = state == TufUpdateState.Available;
+        updateStates[id] = state;
+        if(wasAvailable != nowAvailable && index?.Data.Find(id) != null)
+            UpdatesAvailable = Math.Max(0, UpdatesAvailable + (nowAvailable ? 1 : -1));
+    }
+    private void RemoveUpdateState(int id) {
+        if(updateStates.Remove(id, out TufUpdateState previous) && previous == TufUpdateState.Available)
+            UpdatesAvailable = Math.Max(0, UpdatesAvailable - 1);
     }
     private void ApplyUpdateStates() {
         if(index == null) return;
@@ -132,16 +144,15 @@ public sealed partial class TufService : IRuntimeService {
             return;
         }
         TufUpdateState state = TufUpdateCheck.Decide(entry, remote);
-        if(state != TufUpdateState.Unknown) updateStates[entry.Id] = state;
+        if(state != TufUpdateState.Unknown) SetUpdateState(entry.Id, state);
         remote.UpdateState = state;
-        UpdatesAvailable = CountAvailable();
     }
     public void UpdateLevel(TufLevel level) {
         if(disposed || level == null || index == null || IsLaunching || actions == null) return;
         TufInstallEntry entry = index.Data.Find(level.Id);
         if(entry == null || level.DownloadUri == null || updating.ContainsKey(level.Id)) return;
         updating[level.Id] = entry.Folder;
-        updateStates[level.Id] = TufUpdateState.Updating;
+        SetUpdateState(level.Id, TufUpdateState.Updating);
         level.UpdateState = TufUpdateState.Updating;
         actions.UpdateLevel(level);
     }
@@ -164,11 +175,11 @@ public sealed partial class TufService : IRuntimeService {
         if(disposed || level == null || !updating.Remove(level.Id, out string previous)) return;
         int id = level.Id;
         if(!success) {
-            updateStates[id] = level.State == TufItemState.Retry ? TufUpdateState.Unknown : TufUpdateState.Available;
+            SetUpdateState(id, level.State == TufItemState.Retry ? TufUpdateState.Unknown : TufUpdateState.Available);
             ApplyUpdateStates();
             return;
         }
-        updateStates[id] = TufUpdateState.UpToDate;
+        SetUpdateState(id, TufUpdateState.UpToDate);
         string installed = level.InstallFolder ?? "";
         if(previous.Length > 0 && installed.Length > 0
             && !string.Equals(Path.GetFullPath(previous), Path.GetFullPath(installed), TufInstallPaths.PathComparison))

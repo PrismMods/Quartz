@@ -15,9 +15,7 @@ internal sealed partial class KvInspector {
             if(!EqualityComparer<T>.Default.Equals(first, read(batch[i]))) return true;
         return false;
     }
-    private static void MarkMixed(UISlider s) {
-        if(s?.ValueText != null) s.ValueText.text = MixedText;
-    }
+    private static void MarkMixed(UISlider s) => s?.ShowText(MixedText);
     private static void MarkMixed(UIColorPicker p) {
         if(p == null) return;
         if(p.PreviewLabel != null) p.PreviewLabel.text = MixedText;
@@ -83,7 +81,7 @@ internal sealed partial class KvInspector {
     private static KvElement[] NonGraphs(KvElement[] batch) {
         List<KvElement> hits = [];
         foreach(KvElement el in batch)
-            if(el.Kind != KvElementKind.Graph) hits.Add(el);
+            if(el.Kind is not (KvElementKind.Graph or KvElementKind.Image)) hits.Add(el);
         return [.. hits];
     }
     private static bool AllOf(KvElement[] batch, KvElementKind kind) {
@@ -92,6 +90,7 @@ internal sealed partial class KvInspector {
         return true;
     }
     private static bool AllGraphs(KvElement[] batch) => AllOf(batch, KvElementKind.Graph);
+    private static bool AllImages(KvElement[] batch) => AllOf(batch, KvElementKind.Image);
     private void BuildArrange(RectTransform root, List<UIObject> tracked, KvElement[] batch) {
         Header(root, "KVI_SEC_ARRANGE", "Arrange");
         Arrange(root, tracked, "Align Left", "kvi_snap_left", batch, els => {

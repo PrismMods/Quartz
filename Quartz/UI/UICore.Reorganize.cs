@@ -147,6 +147,8 @@ public static partial class UICore {
     // Pinned in the empty right inset of every Overlay page, so it stays put while the page scrolls.
     public static void EnterReorganize() {
         if(IsReorganizing) return;
+        EnsureBuilt();
+        if(Panel == null) return;
         IsReorganizing = true;
         panelOverHub = false;
         RaiseReorganize(true);

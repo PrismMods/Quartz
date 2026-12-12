@@ -8,6 +8,9 @@ public static class TufArchive {
     private static readonly int[] LegacyCodePages = { 949, 932, 936, 950, 1252 };
     public static long DeclaredSize(string archivePath) {
         using ZipArchive archive = ZipFile.OpenRead(archivePath);
+        return DeclaredSize(archive);
+    }
+    private static long DeclaredSize(ZipArchive archive) {
         if(archive.Entries.Count > MaxEntries) throw new InvalidDataException("Archive contains too many entries.");
         long total = 0;
         foreach(ZipArchiveEntry entry in archive.Entries) {
@@ -17,13 +20,19 @@ public static class TufArchive {
         }
         return total;
     }
-    public static int Extract(string archivePath, string destination) {
+    public static int Extract(string archivePath, string destination) => Extract(archivePath, destination, null);
+    public static int Extract(string archivePath, string destination, Action<long>? checkDeclaredSize) {
+        using ZipArchive archive = ZipFile.OpenRead(archivePath);
+        if(archive.Entries.Count > MaxEntries) throw new InvalidDataException("Archive contains too many entries.");
+        if(checkDeclaredSize != null) checkDeclaredSize(DeclaredSize(archive));
         string root = Path.GetFullPath(destination);
         Directory.CreateDirectory(root);
         string prefix = root.EndsWith(Path.DirectorySeparatorChar.ToString())
             ? root : root + Path.DirectorySeparatorChar;
-        using ZipArchive archive = ZipFile.OpenRead(archivePath);
-        if(archive.Entries.Count > MaxEntries) throw new InvalidDataException("Archive contains too many entries.");
+        StringComparer dirComparer = TufInstallPaths.PathComparison == StringComparison.OrdinalIgnoreCase
+            ? StringComparer.OrdinalIgnoreCase : StringComparer.Ordinal;
+        HashSet<string> createdDirs = new(dirComparer) { root };
+        byte[] buffer = new byte[65536];
         int skipped = 0;
         foreach(ZipArchiveEntry entry in archive.Entries) {
             if(IsSymlink(entry)) throw new InvalidDataException("Archive contains a symbolic link.");
@@ -35,18 +44,19 @@ public static class TufArchive {
             catch(Exception e) when(IsSkippableEntryError(e)) { skipped++; continue; }
             if(!target.StartsWith(prefix, TufInstallPaths.PathComparison)) throw new InvalidDataException("Archive path escapes level folder.");
             if(original.EndsWith('/') || original.EndsWith('\\') || string.IsNullOrEmpty(entry.Name)) {
-                Directory.CreateDirectory(target);
+                if(createdDirs.Add(target)) Directory.CreateDirectory(target);
                 continue;
             }
             long size = entry.Length;
             if(size < 0) throw new InvalidDataException("Archive declares a negative entry size.");
             bool created = false;
             try {
-                Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                string parent = Path.GetDirectoryName(target)!;
+                if(createdDirs.Add(parent)) Directory.CreateDirectory(parent);
                 using Stream input = entry.Open();
                 using FileStream output = new(target, FileMode.CreateNew, FileAccess.Write, FileShare.None);
                 created = true;
-                CopyBounded(input, output, size);
+                CopyBounded(input, output, size, buffer);
             } catch(Exception e) when(IsSkippableEntryError(e)) {
                 skipped++;
                 // a duplicate entry fails CreateNew; deleting then would remove the first copy
@@ -81,11 +91,7 @@ public static class TufArchive {
         if(string.IsNullOrWhiteSpace(root) || !Directory.Exists(root)) return Array.Empty<string>();
         string rootFull = Path.GetFullPath(root);
         if((File.GetAttributes(rootFull) & FileAttributes.ReparsePoint) != 0) return Array.Empty<string>();
-        List<FileInfo> candidates = EnumerateFilesSafely(rootFull)
-            .Where(f => string.Equals(f.Extension, ".adofai", StringComparison.OrdinalIgnoreCase))
-            .Where(f => !f.Name.Contains("backup", StringComparison.OrdinalIgnoreCase))
-            .Where(f => IsChartUnderRoot(f.FullName, rootFull))
-            .ToList();
+        List<FileInfo> candidates = EnumerateFilesSafely(rootFull).ToList();
         if(candidates.Count == 0) return Array.Empty<string>();
         string? wanted = string.IsNullOrWhiteSpace(archiveStem) ? null : SafeStem(archiveStem) + ".adofai";
         return candidates
@@ -152,8 +158,7 @@ public static class TufArchive {
         int unixMode = (entry.ExternalAttributes >> 16) & 0xF000;
         return unixMode == 0xA000;
     }
-    private static void CopyBounded(Stream input, Stream output, long expected) {
-        byte[] buffer = new byte[65536];
+    private static void CopyBounded(Stream input, Stream output, long expected, byte[] buffer) {
         long written = 0;
         while(true) {
             int read = input.Read(buffer, 0, buffer.Length);
@@ -177,6 +182,9 @@ public static class TufArchive {
             string directory = pending.Pop();
             foreach(string file in Directory.EnumerateFiles(directory)) {
                 if(++seen > MaxEntries) throw new InvalidDataException("Cached level contains too many files.");
+                if(!file.EndsWith(".adofai", StringComparison.OrdinalIgnoreCase)) continue;
+                string name = Path.GetFileName(file);
+                if(name.IndexOf("backup", StringComparison.OrdinalIgnoreCase) >= 0) continue;
                 if((File.GetAttributes(file) & FileAttributes.ReparsePoint) == 0) yield return new FileInfo(file);
             }
             foreach(string child in Directory.EnumerateDirectories(directory)) {

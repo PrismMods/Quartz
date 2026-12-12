@@ -1,7 +1,7 @@
 using Quartz.Compat.Game;
+using Quartz.Resource;
 using TMPro;
 using UnityEngine;
-using UnityEngine.UI;
 namespace Quartz.Features.Judgement;
 internal static class XPerfectBorder {
     private const float OutlineWidth = 0.405f;
@@ -18,10 +18,17 @@ internal static class XPerfectBorder {
     private static Material material;
     internal static TextMeshProUGUI Create(TextMeshProUGUI target) {
         GameObject obj = new("XPerfectBorder");
-        obj.transform.SetParent(target.transform.parent, false);
+        obj.transform.SetParent(target.transform, false);
         obj.AddComponent<RectTransform>();
-        obj.AddComponent<LayoutElement>().ignoreLayout = true;
+        obj.AddComponent<FontExempt>();
         TextMeshProUGUI border = obj.AddComponent<TextMeshProUGUI>();
+        // Stretch to target so layout rebuilds keep the border aligned without manual rect copying.
+        RectTransform rect = border.rectTransform;
+        rect.anchorMin = Vector2.zero;
+        rect.anchorMax = Vector2.one;
+        rect.pivot = new Vector2(0.5f, 0.5f);
+        rect.offsetMin = Vector2.zero;
+        rect.offsetMax = Vector2.zero;
         border.raycastTarget = false;
         border.richText = true;
         border.color = Color.white;
@@ -32,22 +39,13 @@ internal static class XPerfectBorder {
         return border;
     }
     internal static void Sync(TextMeshProUGUI target, TextMeshProUGUI border, string text) {
-        if(border.transform.GetSiblingIndex() != target.transform.GetSiblingIndex() + 1)
-            border.transform.SetSiblingIndex(target.transform.GetSiblingIndex() + 1);
-        RectTransform src = target.rectTransform;
-        RectTransform dst = border.rectTransform;
-        dst.anchorMin = src.anchorMin;
-        dst.anchorMax = src.anchorMax;
-        dst.pivot = src.pivot;
-        dst.offsetMin = src.offsetMin;
-        dst.offsetMax = src.offsetMax;
-        if(border.font != target.font) {
+        if(border.font != target.font || material == null || border.fontSharedMaterial != material) {
             border.font = target.font;
             border.fontSharedMaterial = BuildMaterial(GameApi.FontMaterial(target.font) ?? target.fontSharedMaterial);
         }
         if(border.fontSize != target.fontSize) border.fontSize = target.fontSize;
         if(border.alignment != target.alignment) border.alignment = target.alignment;
-        if(!ReferenceEquals(border.text, text)) border.text = text;
+        if(!string.Equals(border.text, text, System.StringComparison.Ordinal)) border.text = text;
     }
     private static Material BuildMaterial(Material source) {
         if(material != null) UnityEngine.Object.Destroy(material);

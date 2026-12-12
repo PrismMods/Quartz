@@ -103,12 +103,25 @@ public sealed class ResourceManager(Assembly assembly, string resourcePath) : ID
         return texture;
     }
     public TMP_FontAsset LoadFont(string path, string tempPath) {
+        if(string.IsNullOrWhiteSpace(path)) return null;
         if(cache.TryGetValue(path, out object cached)) return cached as TMP_FontAsset;
-        byte[] data = Load(path);
-        if(data == null) return null;
-        string directory = Path.GetDirectoryName(tempPath);
-        if(!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
-        if(!File.Exists(tempPath) || new FileInfo(tempPath).Length != data.Length) File.WriteAllBytes(tempPath, data);
+        Stream stream;
+        try {
+            stream = assembly.GetManifestResourceStream(resourcePath + path);
+        } catch(Exception e) {
+            Diag.Ignore(e);
+            return null;
+        }
+        if(stream == null) return null;
+        using(stream) {
+            string directory = Path.GetDirectoryName(tempPath);
+            if(!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
+            FileInfo info = new(tempPath);
+            if(!info.Exists || info.Length != stream.Length) {
+                using FileStream fileStream = new(tempPath, FileMode.Create, FileAccess.Write, FileShare.None);
+                stream.CopyTo(fileStream);
+            }
+        }
         Font font = new(tempPath);
         TMP_FontAsset asset = TMP_FontAsset.CreateFontAsset(font);
         cache[path] = asset;

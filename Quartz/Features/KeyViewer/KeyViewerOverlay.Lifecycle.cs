@@ -18,6 +18,7 @@ public static partial class KeyViewerOverlay {
     public static void Initialize(GameObject rootObject) {
         if(canvasObj != null) return;
         EnsureConf();
+        Layout.KvMigration.RunOnce(Conf);
         canvasObj = new GameObject("QuartzKeyViewerCanvas");
         canvasObj.transform.SetParent(rootObject.transform, false);
         Canvas canvas = canvasObj.AddComponent<Canvas>();
@@ -52,6 +53,7 @@ public static partial class KeyViewerOverlay {
         boxes.Clear();
         counterBounces.Clear();
         cssFx.Clear();
+        cachedGradOwners.Clear();
         cssGlowLayer = null;
         dragObj = null;
         dragRect = null;
@@ -69,7 +71,7 @@ public static partial class KeyViewerOverlay {
         tabubActive = false;
         layoutRebuildPending = false;
         BuildDmNote();
-        KvJsRuntime.Attach(root);
+        Js.KvJs.Attach(root);
         SyncKeysToKeyLimiter();
     }
     public static void RequestLayoutRebuild() {
@@ -293,7 +295,7 @@ public static partial class KeyViewerOverlay {
     }
     public static void Dispose() {
         if(canvasObj == null) return;
-        KvJsRuntime.Detach();
+        Js.KvJs.Detach();
         KvInputQueue.Shutdown();
         keyMap.Clear();
         pollBoxes.Clear();

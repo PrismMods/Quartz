@@ -14,7 +14,17 @@ public static partial class KeyViewerOverlay {
             ? new Color(spec.GraphBorder.r, spec.GraphBorder.g, spec.GraphBorder.b, 0f)
             : spec.GraphBorder;
         Mask mask = fill.GetComponent<Mask>() ?? fill.gameObject.AddComponent<Mask>();
-        mask.showMaskGraphic = true;
+        mask.showMaskGraphic = spec.FillGradient == null && spec.GraphBg.a > 0.002f;
+        if(!mask.showMaskGraphic) fill.color = Color.white;
+        if(spec.FillGradient != null) {
+            GameObject gradObj = new("GraphFillGrad");
+            gradObj.transform.SetParent(fill.transform, false);
+            gradObj.AddComponent<RectTransform>();
+            RawImage ri = gradObj.AddComponent<RawImage>();
+            ri.raycastTarget = false;
+            gradObj.transform.SetAsFirstSibling();
+            ApplySurfaceGradient(ri, spec.FillGradient, spec.W, spec.H);
+        }
         GameObject obj = new("GraphPlot");
         obj.transform.SetParent(fill.transform, false);
         RectTransform rt = obj.AddComponent<RectTransform>();
@@ -28,6 +38,28 @@ public static partial class KeyViewerOverlay {
         plot.raycastTarget = false;
         plot.Init(spec);
         BuildGraphImage(fill.rectTransform, spec);
+        if(spec.GraphBorderWidth > 0.01f && spec.BorderGradient != null) {
+            border.enabled = false;
+            GameObject maskObj = new("GraphBorderGradientMask");
+            maskObj.transform.SetParent(fill.transform, false);
+            RectTransform maskRt = maskObj.AddComponent<RectTransform>();
+            maskRt.anchorMin = Vector2.zero;
+            maskRt.anchorMax = Vector2.one;
+            maskRt.offsetMin = Vector2.zero;
+            maskRt.offsetMax = Vector2.zero;
+            Image maskImg = maskObj.AddComponent<Image>();
+            maskImg.sprite = MainCore.Spr.GetRing(
+                Mathf.Max(0.5f, spec.GraphBorderRadius), Mathf.Max(0.1f, spec.GraphBorderWidth));
+            maskImg.type = Image.Type.Sliced;
+            maskImg.raycastTarget = false;
+            maskObj.AddComponent<Mask>().showMaskGraphic = false;
+            GameObject gradObj = new("GraphBorderGradient");
+            gradObj.transform.SetParent(maskObj.transform, false);
+            gradObj.AddComponent<RectTransform>();
+            RawImage ri = gradObj.AddComponent<RawImage>();
+            ri.raycastTarget = false;
+            ApplySurfaceGradient(ri, spec.BorderGradient, spec.W, spec.H);
+        }
     }
     private static void ApplyGraphCss(DmNoteSpec spec, CssGraphStyle g) {
         if(g.Bg.Has) spec.GraphBg = ToColor(g.Bg);

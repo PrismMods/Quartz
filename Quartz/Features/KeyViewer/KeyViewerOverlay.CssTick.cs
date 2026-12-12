@@ -64,17 +64,32 @@ public static partial class KeyViewerOverlay {
         ApplyImageState(box, spec, pressed);
         ApplyPseudoState(box.BeforeLayer, pressed ? spec.ActiveBefore : spec.IdleBefore);
         ApplyPseudoState(box.AfterLayer, pressed ? spec.ActiveAfter : spec.IdleAfter);
+        bool fillGradOn = false;
         if(box.FillGrad != null) {
             CssAnimGradient fg = pressed ? spec.ActiveFillGradient : spec.FillGradient;
-            box.FillGrad.enabled = fg != null;
-            if(box.FillGradMask != null) box.FillGradMask.showMaskGraphic = fg == null;
-            if(fg != null) ApplySurfaceGradient(box.FillGrad, fg, spec.W, spec.H);
+            fillGradOn = fg != null;
+            if(box.FillGrad.enabled != fillGradOn) box.FillGrad.enabled = fillGradOn;
+            if(fg != null && !ReferenceEquals(fg, box.LastFillGrad)) {
+                ApplySurfaceGradient(box.FillGrad, fg, spec.W, spec.H);
+                box.LastFillGrad = fg;
+            }
+        }
+        if(box.FillGradMask != null && box.Fill != null) {
+            // Unity's Mask clips stencil pixels where Fill.color.a <= 0.001, so transparent fills hide the graphic instead.
+            bool hideFillGraphic = fillGradOn || box.Fill.color.a <= 0.002f;
+            if(box.FillGradMask.showMaskGraphic == hideFillGraphic)
+                box.FillGradMask.showMaskGraphic = !hideFillGraphic;
+            if(hideFillGraphic) box.Fill.color = Color.white;
         }
         if(box.BorderGradMask != null) {
             CssAnimGradient border = pressed ? spec.ActiveBorderGradient : spec.BorderGradient;
-            box.BorderGradMask.SetActive(border != null);
-            if(box.Border != null) box.Border.enabled = border == null;
-            if(border != null) ApplySurfaceGradient(box.BorderGrad, border, spec.W, spec.H);
+            bool on = border != null;
+            if(box.BorderGradMask.activeSelf != on) box.BorderGradMask.SetActive(on);
+            if(box.Border != null && box.Border.enabled == on) box.Border.enabled = !on;
+            if(border != null && !ReferenceEquals(border, box.LastBorderGrad)) {
+                ApplySurfaceGradient(box.BorderGrad, border, spec.W, spec.H);
+                box.LastBorderGrad = border;
+            }
         }
         if(spec.TransitionSec > 0.01f) box.TransStart = KvClock.Now;
     }
@@ -153,7 +168,7 @@ public static partial class KeyViewerOverlay {
         }
         if(t >= 1f) box.TransStart = -1f;
     }
-    private static void ApplyGlyphGradient(TMP_Text tmp, CssAnimGradient g, float time, ref string lastText) {
+    internal static void ApplyGlyphGradient(TMP_Text tmp, CssAnimGradient g, float time, ref string lastText) {
         if(g.Stops.Length == 0) return;
         string text = tmp.text;
         if(!string.Equals(text, lastText, StringComparison.Ordinal)) {

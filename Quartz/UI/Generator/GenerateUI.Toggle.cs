@@ -57,7 +57,7 @@ public static partial class GenerateUI {
             onChanged
         );
         KeyCapture bind = AttachToggleBind(rect, toggle, id);
-        AddButton(rect.gameObject, btn => {
+        EventTrigger trigger = AddPress(rect.gameObject, btn => {
             switch(btn) {
                 case InputButton.Left:
                     toggle.Toggle();
@@ -66,10 +66,10 @@ public static partial class GenerateUI {
                     if(MainCore.Conf.MiddleClickToDefault && toggle.Value != toggle.DefaultValue)
                         toggle.Reset();
                     break;
-                case InputButton.Right:
-                    bind?.Begin();
-                    break;
             }
+        });
+        UnityUtils.AddClickEvent(trigger, e => {
+            if(e.button == InputButton.Right) bind?.Begin();
         });
         return toggle;
     }

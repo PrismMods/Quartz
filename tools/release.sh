@@ -197,28 +197,36 @@ if [ "$bumped" -eq 1 ]; then
   echo "Build number: ${cur} -> ${next}  (${ver} ${chan})"
 fi
 
-# --- Preflight: the committed stubs must still describe the installed game ------
-# stubs/ is what CI compiles the whole tree against, and stubs/PATCH-TARGETS.json is
-# what proves every Harmony patch still has a target. Both are generated from a real
-# install, so only a release (which happens on a machine that has one) can confirm
-# they are current. Shipping past a stale stub set means CI has been green about an
-# API that no longer exists — check before the build, not after.
-echo "Verifying stubs against the installed game ..."
-tools/gen-stubs.sh --check || {
-  echo "stubs are stale — run tools/gen-stubs.sh and commit the result" >&2
-  exit 1
-}
+# --- Fast preflight before compiling all 4 release targets ----------------
 python3 scripts/check_conventions.py || exit 1
 scripts/test.sh || exit 1
 
-echo "Building ${tag} (MelonLoader) ..."
-dotnet build Quartz/Quartz.csproj -c Release
-echo "Building ${tag} (UnityModManager) ..."
-dotnet build Quartz/Quartz.csproj -c Release -p:LoaderTarget=UMM
-echo "Building ${tag} (standalone Key Viewer, MelonLoader) ..."
-dotnet build Quartz/Quartz.csproj -c Release -p:Flavor=KeyViewer
-echo "Building ${tag} (standalone Key Viewer, UnityModManager) ..."
-dotnet build Quartz/Quartz.csproj -c Release -p:Flavor=KeyViewer -p:LoaderTarget=UMM
+echo "Building ${tag} (ML, UMM, KeyViewer ML, KeyViewer UMM in parallel) ..."
+dotnet restore Quartz/Quartz.csproj -v quiet --nologo
+build_pids=()
+dotnet build Quartz/Quartz.csproj --no-restore -c Release &
+build_pids+=($!)
+dotnet build Quartz/Quartz.csproj --no-restore -c Release -p:LoaderTarget=UMM &
+build_pids+=($!)
+dotnet build Quartz/Quartz.csproj --no-restore -c Release -p:Flavor=KeyViewer &
+build_pids+=($!)
+dotnet build Quartz/Quartz.csproj --no-restore -c Release -p:Flavor=KeyViewer -p:LoaderTarget=UMM &
+build_pids+=($!)
+build_rc=0
+for pid in "${build_pids[@]}"; do
+  wait "$pid" || build_rc=$?
+done
+[ "$build_rc" -eq 0 ] || exit "$build_rc"
+
+# --- Drift gate: committed stubs must still describe the installed game ---
+# stubs/ is what CI compiles the whole tree against, and stubs/PATCH-TARGETS.json is
+# what proves every Harmony patch still has a target. Reuses the ML/UMM Release DLLs
+# just built above (--no-build) so a release still never ships past stale stubs.
+echo "Verifying stubs against the installed game ..."
+tools/gen-stubs.sh --check --no-build || {
+  echo "stubs are stale — run tools/gen-stubs.sh and commit the result" >&2
+  exit 1
+}
 
 # Quartz.zip is the full MelonLoader install (bootstrap + versioned runtime +
 # lang/fonts), built by the csproj PostBuild target. It doubles as the

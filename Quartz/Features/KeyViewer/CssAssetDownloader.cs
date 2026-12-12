@@ -63,12 +63,23 @@ internal static class CssAssetDownloader {
         IPAddress[] addresses;
         if(IPAddress.TryParse(uri.DnsSafeHost, out IPAddress? address)) {
             addresses = [address];
+        } else if(QuartzHttp.ProxyEnabled) {
+            // The proxy resolves the name; a local lookup would go around it.
+            EnsureProxiedHost(uri.DnsSafeHost);
+            return;
         } else {
             Task<IPAddress[]> lookup = Dns.GetHostAddressesAsync(uri.DnsSafeHost);
             addresses = await AwaitWithCancellationAsync(lookup, token).ConfigureAwait(false);
         }
         token.ThrowIfCancellationRequested();
         EnsurePublicAddresses(addresses);
+    }
+    internal static void EnsureProxiedHost(string host) {
+        string name = host.TrimEnd('.');
+        if(!name.Contains('.') || name.EndsWith(".localhost", StringComparison.OrdinalIgnoreCase)
+            || name.EndsWith(".local", StringComparison.OrdinalIgnoreCase)
+            || name.EndsWith(".internal", StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException("CSS asset host is not a public name.");
     }
     internal static async Task<T> AwaitWithCancellationAsync<T>(Task<T> operation,
         CancellationToken token) {
@@ -107,12 +118,8 @@ internal static class CssAssetDownloader {
         }
     }
     private static HttpClient CreateClient() {
-        HttpClient client = new(new HttpClientHandler {
-            AllowAutoRedirect = false,
-            UseCookies = false
-        }) {
-            Timeout = Timeout.InfiniteTimeSpan
-        };
+        HttpClient client = QuartzHttp.CreateClient(autoRedirect: false, cookies: false);
+        client.Timeout = Timeout.InfiniteTimeSpan;
         client.DefaultRequestHeaders.UserAgent.ParseAdd("Quartz-KeyViewer/1.0");
         return client;
     }

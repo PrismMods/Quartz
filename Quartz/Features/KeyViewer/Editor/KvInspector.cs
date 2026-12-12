@@ -76,6 +76,7 @@ internal sealed partial class KvInspector {
         Push();
     }
     internal void Dispose() {
+        FlushStreaming();
         listening = false;
         ghostListening = false;
         capture?.EndCapture();
@@ -103,7 +104,7 @@ internal sealed partial class KvInspector {
         tracked.Clear();
     }
     internal void Push() {
-        streaming = null;
+        FlushStreaming();
         DisposeTracked();
         if(host == null) return;
         GenerateUI.ClearChildren(host);
@@ -179,6 +180,7 @@ internal sealed partial class KvInspector {
         KvElementKind.Key => MainCore.Tr.Get("KVI_KIND_KEY", "key"),
         KvElementKind.Stat => MainCore.Tr.Get("KVI_KIND_STAT", "stat"),
         KvElementKind.Graph => MainCore.Tr.Get("KVI_KIND_GRAPH", "graph"),
+        KvElementKind.Image => MainCore.Tr.Get("KVI_KIND_IMAGE", "image"),
         _ => MainCore.Tr.Get("KVI_KIND_KNOB", "knob"),
     };
     private static InspTab[] TabsFor(KvElementKind kind) => kind switch {
@@ -207,6 +209,11 @@ internal sealed partial class KvInspector {
         canvas.Refresh();
         canvas.Mutated();
     }
+    private void FlushStreaming() {
+        if(streaming == null) return;
+        streaming = null;
+        canvas.Mutated();
+    }
     private void Stream(string owner, Action apply) {
         if(streaming != owner) {
             streaming = owner;
@@ -214,6 +221,7 @@ internal sealed partial class KvInspector {
         }
         apply();
         canvas.Refresh();
+        KeyViewerOverlay.RequestLayoutRebuild();
     }
     private void Commit(string owner, Action apply) {
         if(streaming != owner) {

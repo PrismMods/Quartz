@@ -4,6 +4,7 @@ using SixLabors.ImageSharp.Formats;
 using SixLabors.ImageSharp.Formats.Gif;
 using SixLabors.ImageSharp.Formats.Tiff;
 using SixLabors.ImageSharp.Metadata;
+using SixLabors.ImageSharp.PixelFormats;
 
 namespace Quartz.Features.KeyViewer;
 
@@ -67,6 +68,23 @@ internal static class KvImageSafety {
             });
         }
         return Image.Load(bytes);
+    }
+
+    internal static Image<Rgba32> LoadFirstFrameRgba32(byte[] bytes, IImageFormat format) {
+        if(format is GifFormat) {
+            return Image.Load<Rgba32>(bytes, new GifDecoder {
+                IgnoreMetadata = true,
+                MaxFrames = 1,
+                DecodingMode = FrameDecodingMode.First,
+            });
+        }
+        if(format is TiffFormat) {
+            return Image.Load<Rgba32>(bytes, new TiffDecoder {
+                IgnoreMetadata = true,
+                DecodingMode = FrameDecodingMode.First,
+            });
+        }
+        return Image.Load<Rgba32>(bytes);
     }
 
     internal static bool IsAllowedDimensions(int width, int height) =>

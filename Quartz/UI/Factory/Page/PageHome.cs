@@ -8,6 +8,7 @@ using Quartz.UI.Generator;
 using Quartz.UI.Home;
 using Quartz.UI.Nav;
 using Quartz.UI.Objects.Impl;
+using Quartz.UI.Utility;
 using Quartz.Update;
 using TMPro;
 using UnityEngine;
@@ -85,26 +86,16 @@ internal static class PageHome {
         ConfirmButton(buttonRow, "Reset All Settings", "home_reset_all", false);
         ConfirmButton(buttonRow, "Clean", "home_reset_clean", true);
     }
-    // First click arms the button; the second one runs it.
     private static void ConfirmButton(RectTransform row, string text, string id, bool clean) {
-        bool armed = false;
-        UIButton button = null;
-        button = GenerateUI.Button(row, () => {
-            if(button == null) return;
-            if(!armed) {
-                armed = true;
-                button.Label.text = GenerateUI.Tr("HOME_RESET_CONFIRM", "Click again to confirm");
-                button.RestColor = static () => UIColors.SoftRed;
-                button.Background.color = UIColors.SoftRed;
-                return;
-            }
+        UIButton button = GenerateUI.Button(row, null, text, id, 0f).SetSecondary();
+        GenerateUI.FixWidth(button, 230f);
+        HoldToConfirm.Attach(button, () => {
             button.SetBlocked(true);
             MainThread.Enqueue(() => {
                 if(ProfileManager.ResetLive(clean)) UICore.Rebuild(true);
                 else button.Label.text = GenerateUI.Tr("HOME_RESET_FAILED", "Failed — see the log");
             });
-        }, text, id, 0f).SetSecondary();
-        GenerateUI.FixWidth(button, 230f);
+        });
     }
     private static void Go(string pageKey) {
         int state = NavRegistry.StateFor(pageKey);

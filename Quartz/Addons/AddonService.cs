@@ -242,9 +242,9 @@ public static class AddonService {
         }
         handles.Clear();
     }
-    private static readonly Dictionary<string, (long Ticks, long Length, Assembly Image)> images =
+    private static readonly Dictionary<string, (long Ticks, long Length, Assembly Image, string JitError)> images =
         new(StringComparer.Ordinal);
-    private static Assembly LoadImageOnce(string path) {
+    private static (Assembly Image, string JitError) LoadImageOnce(string path) {
         long ticks = 0;
         long length = -1;
         try {
@@ -252,12 +252,13 @@ public static class AddonService {
             ticks = info.LastWriteTimeUtc.Ticks;
             length = info.Length;
         } catch(Exception e) { Diag.Ignore(e); }
-        if(images.TryGetValue(path, out (long Ticks, long Length, Assembly Image) cached)
+        if(images.TryGetValue(path, out (long Ticks, long Length, Assembly Image, string JitError) cached)
             && cached.Ticks == ticks && cached.Length == length && cached.Image != null)
-            return cached.Image;
+            return (cached.Image, cached.JitError);
         Assembly loaded = Quartz.Plugins.PluginImage.Load(path);
-        images[path] = (ticks, length, loaded);
-        return loaded;
+        string jitError = loaded != null ? PreJitCheck(loaded) : null;
+        images[path] = (ticks, length, loaded, jitError);
+        return (loaded, jitError);
     }
     private static void LoadAll() {
         string root = MainCore.Paths.AddonsPath;
@@ -291,8 +292,9 @@ public static class AddonService {
             handles.Add(handle);
             if(!handle.Enabled) continue;
             Assembly assembly = null;
+            string jitError = null;
             try {
-                assembly = LoadImageOnce(unit.path);
+                (assembly, jitError) = LoadImageOnce(unit.path);
             } catch(Exception e) {
                 Diag.Ignore(e);
                 handle.Error = $"failed to load {Path.GetExtension(unit.path)}: {e.Message}";
@@ -301,7 +303,6 @@ public static class AddonService {
                 if(handle.Error != null) MainCore.Log.Err($"[Addon:{handle.Id}] {handle.Error}");
                 continue;
             }
-            string jitError = PreJitCheck(assembly);
             if(jitError != null) {
                 handle.Error = $"failed compatibility check — rebuild against the current QuartzAddon.dll. {jitError}";
                 MainCore.Log.Err($"[Addon:{handle.Id}] {handle.Error}");
@@ -313,23 +314,30 @@ public static class AddonService {
     }
     private static string PreJitCheck(Assembly assembly) {
         try {
+            const BindingFlags all = BindingFlags.DeclaredOnly | BindingFlags.Instance
+                | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
             foreach(Type type in Quartz.Plugins.PluginEntryScan.Types(assembly)) {
                 if(type.ContainsGenericParameters) continue;
-                const BindingFlags all = BindingFlags.DeclaredOnly | BindingFlags.Instance
-                    | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
-                foreach(MethodBase method in type.GetMethods(all).Cast<MethodBase>().Concat(type.GetConstructors(all))) {
-                    if(method.IsAbstract || method.ContainsGenericParameters) continue;
-                    try {
-                        System.Runtime.CompilerServices.RuntimeHelpers.PrepareMethod(method.MethodHandle);
-                    } catch(Exception e) when(
-                        e is TypeLoadException or MissingMemberException or MemberAccessException or BadImageFormatException
-                    ) {
-                        return type.FullName + "." + method.Name + ": " + e.Message;
-                    }
-                }
+                string err = PreJitMethods(type, type.GetMethods(all))
+                    ?? PreJitMethods(type, type.GetConstructors(all));
+                if(err != null) return err;
             }
         } catch(Exception e) {
             Diag.Ignore(e);
+        }
+        return null;
+    }
+    private static string PreJitMethods(Type type, MethodBase[] methods) {
+        for(int i = 0; i < methods.Length; i++) {
+            MethodBase method = methods[i];
+            if(method.IsAbstract || method.ContainsGenericParameters) continue;
+            try {
+                System.Runtime.CompilerServices.RuntimeHelpers.PrepareMethod(method.MethodHandle);
+            } catch(Exception e) when(
+                e is TypeLoadException or MissingMemberException or MemberAccessException or BadImageFormatException
+            ) {
+                return type.FullName + "." + method.Name + ": " + e.Message;
+            }
         }
         return null;
     }

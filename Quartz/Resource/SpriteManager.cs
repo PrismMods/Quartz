@@ -64,7 +64,14 @@ public enum UISliceSprite {
 }
 public sealed class SpriteManager(ResourceManager resource) : IDisposable {
     private readonly ResourceManager resource = resource;
-    private readonly Dictionary<object, Sprite> cache = [];
+    private readonly Dictionary<string, Sprite> namedCache = [];
+    private readonly Dictionary<(string, float, Vector4), Sprite> namedSlicedCache = [];
+    private readonly Dictionary<Asset, Sprite> assetCache = [];
+    private readonly Dictionary<(Asset, float, Vector4), Sprite> assetSlicedCache = [];
+    private readonly Dictionary<(UISprite, int), Sprite> downscaledCache = [];
+    private readonly Dictionary<UISliceSprite, Sprite> sliceCache = [];
+    private readonly Dictionary<float, Sprite> filledCache = [];
+    private readonly Dictionary<(float, float), Sprite> ringCache = [];
     public static Sprite Create(Texture2D texture)
         => texture == null ? null : Sprite.Create(
             texture,
@@ -83,38 +90,38 @@ public sealed class SpriteManager(ResourceManager resource) : IDisposable {
         );
     public Sprite Get(string assetName) {
         if(string.IsNullOrEmpty(assetName)) return null;
-        if(cache.TryGetValue(assetName, out Sprite sprite)) return sprite;
+        if(namedCache.TryGetValue(assetName, out Sprite sprite)) return sprite;
         Texture2D tex = resource.Get<Texture2D>(assetName);
         if(tex == null) return null;
         sprite = Create(tex);
-        cache[assetName] = sprite;
+        namedCache[assetName] = sprite;
         return sprite;
     }
     public Sprite GetSliced(string assetName, float ppui, Vector4 border) {
         if(string.IsNullOrEmpty(assetName)) return null;
-        object key = (assetName, ppui, border);
-        if(cache.TryGetValue(key, out Sprite sprite)) return sprite;
+        (string, float, Vector4) key = (assetName, ppui, border);
+        if(namedSlicedCache.TryGetValue(key, out Sprite sprite)) return sprite;
         Texture2D tex = resource.Get<Texture2D>(assetName);
         if(tex == null) return null;
         sprite = CreateSliced(tex, ppui, border);
-        cache[key] = sprite;
+        namedSlicedCache[key] = sprite;
         return sprite;
     }
     public Sprite Get(Asset asset) {
-        if(cache.TryGetValue(asset, out Sprite sprite)) return sprite;
+        if(assetCache.TryGetValue(asset, out Sprite sprite)) return sprite;
         Texture2D tex = resource.Get<Texture2D>(asset);
         if(tex == null) return null;
         sprite = Create(tex);
-        cache[asset] = sprite;
+        assetCache[asset] = sprite;
         return sprite;
     }
     public Sprite GetSliced(Asset asset, float ppui, Vector4 border) {
-        object key = (asset, ppui, border);
-        if(cache.TryGetValue(key, out Sprite sprite)) return sprite;
+        (Asset, float, Vector4) key = (asset, ppui, border);
+        if(assetSlicedCache.TryGetValue(key, out Sprite sprite)) return sprite;
         Texture2D tex = resource.Get<Texture2D>(asset);
         if(tex == null) return null;
         sprite = CreateSliced(tex, ppui, border);
-        cache[key] = sprite;
+        assetSlicedCache[key] = sprite;
         return sprite;
     }
     public Sprite Get(UISprite sprite) => spriteMap.TryGetValue(sprite, out Asset asset) ? Get(Seasonal(asset)) : null;
@@ -123,18 +130,18 @@ public sealed class SpriteManager(ResourceManager resource) : IDisposable {
         return resource.Get<Texture2D>(Asset.QuizLogo) == null ? asset : Asset.QuizLogo;
     }
     public Sprite Get(UISprite sprite, float units) {
-        object key = (sprite, units);
-        if(cache.TryGetValue(key, out Sprite cached)) return cached;
+        int target = Mathf.Max(2, Mathf.RoundToInt(units * UIPixelScale()));
+        (UISprite, int) key = (sprite, target);
+        if(downscaledCache.TryGetValue(key, out Sprite cached)) return cached;
         if(!spriteMap.TryGetValue(sprite, out Asset asset)) return null;
         asset = Seasonal(asset);
         Texture2D source = resource.Get<Texture2D>(asset);
         if(source == null) return null;
-        int target = Mathf.Max(2, Mathf.RoundToInt(units * UIPixelScale()));
         if(target >= source.width) return Get(sprite);
         Texture2D tex = Downscale(source, target);
         generated.Add(tex);
         Sprite created = Create(tex);
-        cache[key] = created;
+        downscaledCache[key] = created;
         return created;
     }
     private static Texture2D Downscale(Texture2D src, int size) {
@@ -189,7 +196,7 @@ public sealed class SpriteManager(ResourceManager resource) : IDisposable {
     private const float CORNER_UNITS_P1024 = 12f; // radius-lg
     private const float CORNER_UNITS_P2048 = 8f; // radius-sm
     public Sprite Get(UISliceSprite sprite) {
-        if(cache.TryGetValue(sprite, out Sprite cached)) return cached;
+        if(sliceCache.TryGetValue(sprite, out Sprite cached)) return cached;
         int r1 = CornerPixels(CORNER_UNITS_P1024);
         int r2 = CornerPixels(CORNER_UNITS_P2048);
         // Hover/focus rings are a 2-unit stroke whatever the corner.
@@ -202,7 +209,7 @@ public sealed class SpriteManager(ResourceManager resource) : IDisposable {
             UISliceSprite.CircleOutline256P2048 => SlicedShape(ProceduralTexture.CircleOutline(r2, Mathf.Min(r2, ring)), r2, CORNER_UNITS_P2048),
             _ => null,
         };
-        if(created != null) cache[sprite] = created;
+        if(created != null) sliceCache[sprite] = created;
         return created;
     }
     private static float UIPixelScale() {
@@ -218,20 +225,19 @@ public sealed class SpriteManager(ResourceManager resource) : IDisposable {
     private static int CornerPixels(float units)
         => Mathf.Max(2, Mathf.RoundToInt(units * UIPixelScale()));
     public Sprite GetFilled(float cornerUnits) {
-        object key = (UISliceSprite.Circle256P2048, cornerUnits);
-        if(cache.TryGetValue(key, out Sprite cached)) return cached;
+        if(filledCache.TryGetValue(cornerUnits, out Sprite cached)) return cached;
         int radius = CornerPixels(cornerUnits);
         Sprite created = SlicedShape(ProceduralTexture.Circle(radius), radius, cornerUnits);
-        cache[key] = created;
+        filledCache[cornerUnits] = created;
         return created;
     }
     public Sprite GetRing(float cornerUnits, float strokeUnits) {
-        object key = (cornerUnits, strokeUnits);
-        if(cache.TryGetValue(key, out Sprite cached)) return cached;
+        (float, float) key = (cornerUnits, strokeUnits);
+        if(ringCache.TryGetValue(key, out Sprite cached)) return cached;
         int radius = CornerPixels(cornerUnits);
         int stroke = Mathf.Max(1, Mathf.RoundToInt(strokeUnits * UIPixelScale()));
         Sprite created = SlicedShape(ProceduralTexture.CircleOutline(radius, stroke), radius, cornerUnits);
-        cache[key] = created;
+        ringCache[key] = created;
         return created;
     }
     private Sprite SlicedShape(Texture2D texture, int border, float cornerUnits) {
@@ -239,9 +245,19 @@ public sealed class SpriteManager(ResourceManager resource) : IDisposable {
         return CreateSliced(texture, border * 100f / cornerUnits, new Vector4(border, border, border, border));
     }
     private readonly List<Texture2D> generated = [];
+    private static void DestroyAll<TKey>(Dictionary<TKey, Sprite> map) {
+        foreach(Sprite sprite in map.Values) Object.Destroy(sprite);
+        map.Clear();
+    }
     public void Dispose() {
-        foreach(Sprite sprite in cache.Values) Object.Destroy(sprite);
-        cache.Clear();
+        DestroyAll(namedCache);
+        DestroyAll(namedSlicedCache);
+        DestroyAll(assetCache);
+        DestroyAll(assetSlicedCache);
+        DestroyAll(downscaledCache);
+        DestroyAll(sliceCache);
+        DestroyAll(filledCache);
+        DestroyAll(ringCache);
         foreach(Texture2D texture in generated) Object.Destroy(texture);
         generated.Clear();
     }

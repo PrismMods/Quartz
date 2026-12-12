@@ -11,6 +11,7 @@ internal sealed class TufLevelActionRunner {
     private readonly List<(TufLevel Level, bool Force, TufItemState Prior)> pending = [];
     private CancellationTokenSource actionRequest;
     public Action<TufLevel, bool> Finished;
+    public Action<TufLevel> ProgressChanged;
     private TufLevel downloading;
     private int launchingId;
     private bool disposed;
@@ -196,8 +197,10 @@ internal sealed class TufLevelActionRunner {
     }
     private void Update(TufLevel level, TufItemState state, float progress, string error) {
         if(disposed) return;
+        bool sameState = level.State == state && string.Equals(level.Error, error ?? "", StringComparison.Ordinal);
         Apply(level, state, progress, error);
-        notify();
+        if(sameState && ProgressChanged != null) ProgressChanged(level);
+        else notify();
     }
     private void Apply(TufLevel level, TufItemState state, float progress, string error) {
         level.State = state;

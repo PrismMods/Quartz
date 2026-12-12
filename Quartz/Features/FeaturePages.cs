@@ -1,70 +1,44 @@
-using Quartz.Compat.Game;
-using Quartz.Core;
 using Quartz.Localization;
-using Quartz.UI;
 using Quartz.UI.Generator;
 using Quartz.UI.Nav;
-using TMPro;
+using Quartz.UI.Objects.Impl;
 using UnityEngine;
 namespace Quartz.Features;
-// An unloaded feature keeps a stub tab where its pages would be, so it can be turned on from there.
+// A feature's pages exist while enabled on the Features tab; the top switch toggles it without hiding the tab.
 internal static class FeaturePages {
-    private const string StubOwner = "feature-off:";
-    private static string StubKey(string id) => "feature-off." + id;
-    public static void Sync() {
-        foreach(FeatureService.Handle handle in FeatureService.Features) {
-            bool want = !handle.Loaded;
-            if(want == (NavRegistry.ByKey(StubKey(handle.Id)) != null)) continue;
-            if(!want) {
-                NavRegistry.RemoveOwner(StubOwner + handle.Id);
-                continue;
-            }
-            NavRegistry.AddPage(new NavPage {
-                Key = StubKey(handle.Id),
-                CategoryKey = handle.Info.Tab ?? handle.Info.Group,
-                Order = handle.Info.Order,
-                Title = handle.Name,
-                LocaleKey = handle.Info.NameKey,
-                OwnerId = StubOwner + handle.Id,
-                Build = content => Build(content, handle),
-            });
-        }
-    }
-    // The feature a page belongs to, real or stub; null for core and addon pages.
+    private static readonly Dictionary<string, List<UIToggle>> switches = new(StringComparer.Ordinal);
+    // The feature a page belongs to; null for core and addon pages.
     public static string FeatureOf(NavPage page) {
         string owner = page?.OwnerId;
-        if(owner == null) return null;
-        if(owner.StartsWith(StubOwner, StringComparison.Ordinal)) return owner[StubOwner.Length..];
-        return FeatureService.Find(owner) != null ? owner : null;
+        return owner != null && FeatureService.Find(owner) != null ? owner : null;
     }
-    public static bool IsStub(NavPage page) => page?.OwnerId?.StartsWith(StubOwner, StringComparison.Ordinal) == true;
-    public static int StateFor(string id) {
-        if(id == null) return -1;
-        foreach(NavPage page in NavRegistry.AllVisible())
-            if(FeatureOf(page) == id) return page.State;
-        return -1;
+    public static void ClearSwitches() => switches.Clear();
+    public static void AddSwitch(RectTransform content, string id) {
+        UIToggle toggle = GenerateUI.Toggle(
+            GenerateUI.Row(content.transform),
+            true,
+            FeatureService.IsActive(id),
+            v => FeatureService.SetActive(id, v),
+            "Use this feature",
+            "feature_active_" + id
+        );
+        toggle.Label.GetComponent<TextLocalization>()?.Init("FEATURE_PAGE_ENABLE", "Use this feature");
+        toggle.Rect.AddToolTip(
+            "DESC_FEATURE_PAGE_ENABLE",
+            "Turns this feature on or off while keeping this tab visible. To hide the tab, switch it off in Features."
+        );
+        if(!switches.TryGetValue(id, out List<UIToggle> list)) switches[id] = list = [];
+        list.Add(toggle);
     }
-    public static void AddSwitch(RectTransform content, string id) =>
-        GenerateUI.Toggle(GenerateUI.Row(content.transform), true, true, v => FeatureService.SetEnabled(id, v), "Use this feature", "feature_page_enable");
-    private static void Build(RectTransform content, FeatureService.Handle handle) {
-        GenerateUI.AddTextH1(GenerateUI.Row(content.transform))
-            .gameObject.AddComponent<TextLocalization>().Init(handle.Info.NameKey, handle.Name);
-        TextMeshProUGUI note = GenerateUI.AddMutedText(GenerateUI.Row(content.transform, 74f), 17f, 0.45f, true);
-        FeatureService.Handle blocker = Blocker(handle);
-        if(blocker == null) note.gameObject.AddComponent<TextLocalization>().Init("FEATURE_OFF_HINT", "This feature is off. Turn it on to see its settings.");
-        else note.text = string.Format(
-            GenerateUI.Tr("FEATURE_OFF_NEEDS", "This feature needs {0}. Turning it on turns that on too."),
-            MainCore.Tr.Get(blocker.Info.NameKey, blocker.Name));
-        GenerateUI.Button(GenerateUI.Row(content.transform), () => FeatureService.SetEnabled(handle.Id, true), "Turn On", "feature_turn_on");
-        if(handle.Error == null) return;
-        TextMeshProUGUI error = GenerateUI.AddMutedText(GenerateUI.Row(content.transform, 96f), 15f, 0.45f, true);
-        TextCompat.SetWrap(error, true);
-        error.color = UIColors.SoftRed;
-        error.text = handle.Error.Length > 900 ? handle.Error[..900] + "…" : handle.Error;
-    }
-    private static FeatureService.Handle Blocker(FeatureService.Handle handle) {
-        foreach(string dep in handle.Info.Deps)
-            if(FeatureService.Find(dep) is { Loaded: false } off) return off;
-        return null;
+    public static void SyncSwitches(string id, bool active) {
+        if(!switches.TryGetValue(id, out List<UIToggle> list)) return;
+        for(int i = list.Count - 1; i >= 0; i--) {
+            UIToggle toggle = list[i];
+            if(toggle == null || toggle.Rect == null) {
+                list.RemoveAt(i);
+                continue;
+            }
+            if(toggle.Value != active) toggle.Set(active, false);
+        }
     }
 }

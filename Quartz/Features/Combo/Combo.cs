@@ -1,14 +1,20 @@
+using System;
+using System.Reflection;
 using HarmonyLib;
+using MonsterLove.StateMachine;
+using Quartz.Compat.Game;
 using Quartz.Core;
 using Quartz.Features.Interop;
 using UnityEngine;
-using System.Reflection;
-using Quartz.Compat.Game;
 namespace Quartz.Features.Combo;
 internal static class Combo {
     internal static int Count;
     internal static float PulseStartTime = -1f;
     private const float OutFraction = 0.3f;
+    private static void Reset() {
+        Count = 0;
+        PulseStartTime = -1f;
+    }
     internal static (float scale, float intensity) EvaluatePulse(float peakDelta, float duration) {
         ComboSettings conf = ComboOverlay.Conf;
         if(conf != null && conf.NoPopAnim) {
@@ -37,26 +43,28 @@ internal static class Combo {
     private static class ResetOnRunStartPatch {
         private static void Postfix() {
             if(!MainCore.IsModEnabled) return;
-            Count = 0;
-            PulseStartTime = -1f;
+            Reset();
         }
     }
     [HarmonyPatch(typeof(scrController), "Start")]
     private static class ResetOnControllerStartPatch {
         private static void Postfix(scrController __instance) {
             if(!MainCore.IsModEnabled) return;
-            if(__instance.gameworld) {
-                Count = 0;
-                PulseStartTime = -1f;
-            }
+            if(__instance.gameworld) Reset();
         }
     }
     [HarmonyPatch(typeof(scrController), "StartLoadingScene")]
     private static class ResetOnRunExitPatch {
         private static void Postfix() {
             if(!MainCore.IsModEnabled) return;
-            Count = 0;
-            PulseStartTime = -1f;
+            Reset();
+        }
+    }
+    [HarmonyPatch(typeof(StateBehaviour), "ChangeState", new[] { typeof(Enum) })]
+    private static class ResetOnFailPatch {
+        private static void Postfix(Enum newState) {
+            if(!MainCore.IsModEnabled || newState is not States state) return;
+            if(state is States.Fail or States.Fail2) Reset();
         }
     }
     [HarmonyPatch]
@@ -72,16 +80,21 @@ internal static class Combo {
             if(HitKinds.IsMidspin(hit)) return;
             HitKind kind = HitKinds.Of(hit);
             bool xpComboMode = conf.XPerfectComboEnabled && XPerfectBridge.Active;
-            bool incPerfect = xpComboMode && kind == HitKind.Perfect
-                ? XPerfectBridge.JudgeFor(hit) == XPerfectBridge.Judge.X
-                : kind == HitKind.Perfect;
-            bool incAuto = conf.CountAuto && kind == HitKind.Auto;
-            if(incPerfect || incAuto) {
+            bool isXPerfect = xpComboMode && kind == HitKind.Perfect
+                && XPerfectBridge.JudgeFor(hit) == XPerfectBridge.Judge.X;
+            ComboHitAction action = ComboRule.EvaluateHit(
+                kind,
+                isMidspin: false,
+                conf.BreakCondition,
+                conf.CountAuto,
+                xpComboMode,
+                isXPerfect
+            );
+            if(action == ComboHitAction.Increment) {
                 Count++;
                 PulseStartTime = conf.NoPopAnim ? -1f : Time.realtimeSinceStartup;
-            } else if(conf.CountAuto || kind != HitKind.Auto) {
-                Count = 0;
-                PulseStartTime = -1f;
+            } else if(action == ComboHitAction.Break) {
+                Reset();
             }
         }
     }

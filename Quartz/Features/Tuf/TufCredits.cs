@@ -9,8 +9,8 @@ public static class TufCredits {
         if(level["levelCredits"] is not JArray credits) return null;
         List<string> charters = [];
         List<string> others = [];
-        foreach(JToken credit in credits) {
-            string? name = credit["creator"]?.Value<string>("name");
+        foreach(JObject credit in credits.OfType<JObject>()) {
+            string? name = (credit["creator"] as JObject)?.Value<string>("name");
             if(string.IsNullOrWhiteSpace(name)) continue;
             string role = credit.Value<string>("role") ?? "";
             (role.Contains("charter", StringComparison.OrdinalIgnoreCase) ? charters : others).Add(name!);

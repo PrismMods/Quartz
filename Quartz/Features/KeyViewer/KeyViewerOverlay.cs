@@ -115,6 +115,8 @@ public static partial class KeyViewerOverlay {
         public string GradValueText;
         public CssAnimGradient GradLabelApplied;
         public CssAnimGradient GradValueApplied;
+        public CssAnimGradient LastFillGrad;
+        public CssAnimGradient LastBorderGrad;
         public float TransStart = -1f;
         public TextMeshProUGUI Label;
         public TextMeshProUGUI Value;
@@ -228,6 +230,8 @@ public static partial class KeyViewerOverlay {
         public float IdleBackdrop, ActiveBackdrop;
         public CssLayerRt IdleBefore, ActiveBefore, IdleAfter, ActiveAfter;
         public bool IsGraph;
+        public bool IsImage;
+        public float ImageOpacity = 1f;
         public string GraphType = "line";
         public string GraphStat = "kps";
         public float GraphSpeed = 1000f;
@@ -275,6 +279,7 @@ public static partial class KeyViewerOverlay {
         public float[] Positions;
         public float Period;
         public float AngleDeg;
+        public Texture2D CachedTex;
     }
     internal sealed class CssLayerRt {
         public Color[] GradStops;

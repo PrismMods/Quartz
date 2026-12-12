@@ -174,7 +174,7 @@ public static partial class KeyViewerOverlay {
         float displayDelay = dmKeyDisplayDelayMs / 1000f;
         bool instantDisplay = displayDelay <= 0.0001f;
         foreach(Box box in boxes) {
-            if(syncFont) {
+            if(syncFont && box.Dm?.CssFont == null) {
                 if(box.Label != null) { box.Label.font = font; box.GradLabelText = null; }
                 if(box.Value != null) { box.Value.font = font; box.GradValueText = null; box.CounterStrokeMat = null; }
             }

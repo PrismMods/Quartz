@@ -1,13 +1,11 @@
 ﻿using GTweens.Tweens;
-using System.Diagnostics;
 namespace GTweens.Contexts;
 public sealed class GTweensContext {
     public float TimeScale { get; set; } = 1f;
-    public float TickDurationMs { get; private set; }
+    public float TickDurationMs => 0f;
     readonly List<GTween> _aliveTweens = [];
     readonly List<GTween> _tweensToAdd = [];
     readonly List<GTween> _tweensToRemove = [];
-    readonly Stopwatch _updateStopwatch = new();
     public void Play(GTween gTween) {
         if(gTween.IsNested) return;
         if(gTween.IsAlive) {
@@ -19,12 +17,8 @@ public sealed class GTweensContext {
         TryStartTween(gTween);
     }
     public void Tick(float deltaTime) {
-        if(_aliveTweens.Count == 0 && _tweensToAdd.Count == 0) {
-            TickDurationMs = 0f;
-            return;
-        }
+        if(_aliveTweens.Count == 0 && _tweensToAdd.Count == 0) return;
         float scaledDeltaTime = deltaTime * TimeScale;
-        _updateStopwatch.Restart();
         foreach(GTween tween in _tweensToAdd) _aliveTweens.Add(tween);
         _tweensToAdd.Clear();
         foreach(GTween tween in _aliveTweens) {
@@ -47,8 +41,6 @@ public sealed class GTweensContext {
             _aliveTweens.RemoveAll(static tween => !tween.IsAlive);
             _tweensToRemove.Clear();
         }
-        _updateStopwatch.Stop();
-        TickDurationMs = _updateStopwatch.ElapsedMilliseconds;
     }
     public void Clear() {
         foreach(GTween tween in _aliveTweens) tween.IsAlive = false;

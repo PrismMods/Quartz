@@ -9,13 +9,12 @@ public sealed class TufApiClient : IDisposable {
     private readonly HttpClient http;
     private CancellationTokenSource staleRequest;
     public TufApiClient() {
+#pragma warning disable SYSLIB0014
         try { ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12; } catch(Exception e) { Diag.Ignore(e); }
-        http = new HttpClient(new HttpClientHandler {
-            AllowAutoRedirect = false
-        }) {
-            BaseAddress = ApiOrigin,
-            Timeout = TimeSpan.FromSeconds(20)
-        };
+#pragma warning restore SYSLIB0014
+        http = Quartz.Net.QuartzHttp.CreateClient(autoRedirect: false);
+        http.BaseAddress = ApiOrigin;
+        http.Timeout = TimeSpan.FromSeconds(20);
         http.DefaultRequestHeaders.UserAgent.ParseAdd("Quartz-TUF/1.0");
         http.DefaultRequestHeaders.Accept.ParseAdd("application/json");
     }
@@ -60,7 +59,7 @@ public sealed class TufApiClient : IDisposable {
         if(root["results"] is not JArray results || results.Count > 50)
             throw new InvalidDataException("TUF returned an invalid result count.");
         List<TufLevel> levels = [];
-        foreach(JToken token in results) {
+        foreach(JObject token in results.OfType<JObject>()) {
             TufLevel level = BuildLevel(token);
             if(level != null) levels.Add(level);
         }
@@ -82,7 +81,7 @@ public sealed class TufApiClient : IDisposable {
         string link = token.Value<string>("dlLink");
         Uri.TryCreate(link, UriKind.Absolute, out Uri download);
         if(!TufNetworkPolicy.IsAllowedDownloadUri(download)) download = null;
-        JToken diff = token["difficulty"];
+        JObject diff = token["difficulty"] as JObject;
         return new TufLevel(
             id,
             TufInput.CapDisplay(token.Value<string>("song"), "Unknown song"),

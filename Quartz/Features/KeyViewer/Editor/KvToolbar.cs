@@ -149,13 +149,8 @@ internal static class KvToolbar {
             HoverColor = static () => KvPalette.ButtonHover,
         };
         button.UpdateVisual(true);
-        GenerateUI.AddButton(obj, btn => {
-            if(btn == InputButton.Left) button.Click();
-        }, false);
-        EventTrigger trigger = obj.GetComponent<EventTrigger>() ?? obj.AddComponent<EventTrigger>();
-        UnityUtils.AddEvent(EventTriggerType.PointerEnter, _ => button.OnHoverEnter(), trigger);
-        UnityUtils.AddEvent(EventTriggerType.PointerExit, _ => button.OnHoverExit(), trigger);
-        ForwardDrag(trigger, obj.GetComponentInParent<ScrollRect>());
+        GenerateUI.WireButton(button, false);
+        ForwardDrag(obj.GetComponent<EventTrigger>(), obj.GetComponentInParent<ScrollRect>());
         rect.AddToolTip(tipKey, tipText);
         return button;
     }

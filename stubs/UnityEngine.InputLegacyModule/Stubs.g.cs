@@ -12,15 +12,20 @@
 #pragma warning disable CS0067, CS0169, CS0649, CS0108, CS0109, CS0114, CS0465, CS0824
 
 namespace UnityEngine {
+    public enum IMECompositionMode : int {
+        Auto = 0,
+        On = 1,
+        Off = 2,
+    }
     public unsafe partial class Input {
         public static bool anyKeyDown { get => throw null; }
+        public static global::UnityEngine.IMECompositionMode imeCompositionMode { get => throw null; set { } }
         public static global::UnityEngine.Vector3 mousePosition { get => throw null; }
         public static global::UnityEngine.Vector2 mouseScrollDelta { get => throw null; }
         public static bool GetKey(global::UnityEngine.KeyCode key) => throw null;
         public static bool GetKeyDown(global::UnityEngine.KeyCode key) => throw null;
         public static bool GetMouseButton(int button) => throw null;
         public static bool GetMouseButtonDown(int button) => throw null;
-        public static bool GetMouseButtonUp(int button) => throw null;
         protected Input() { }
     }
 }

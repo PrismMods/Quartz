@@ -16,6 +16,8 @@ public sealed class NetworkPolicy {
     }
     public async Task EnsurePublicHostAsync(Uri uri, CancellationToken token) {
         if(!IsAllowed(uri)) throw new InvalidDataException($"URL is not an approved {label} HTTPS URL.");
+        // The proxy resolves the name; a local lookup would go around it. The host allowlist above still applies.
+        if(QuartzHttp.ProxyEnabled) return;
         IPAddress[] addresses = await Dns.GetHostAddressesAsync(uri.DnsSafeHost).ConfigureAwait(false);
         token.ThrowIfCancellationRequested();
         if(addresses.Length == 0 || addresses.Any(IsNonPublic))

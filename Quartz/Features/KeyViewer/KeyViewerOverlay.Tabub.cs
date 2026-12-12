@@ -65,7 +65,7 @@ public static partial class KeyViewerOverlay {
     private static void LoadTabubCustom(string path) {
         try {
             if(!File.Exists(path)) return;
-            Texture2D tex = LoadTex(ReadImageFile(path));
+            Texture2D tex = DecodeTex(ReadImageFile(path));
             if(tex != null) tabubCustomTex = tex;
         } catch(Exception ex) {
             MainCore.Log.Msg("[KeyViewer] Tabub image load failed: " + ex.Message);

@@ -11,11 +11,13 @@ internal static class AddonUpdateCheck {
     }
     private static readonly Dictionary<string, Result> cache = new(StringComparer.OrdinalIgnoreCase);
     private static readonly HashSet<string> pending = new(StringComparer.OrdinalIgnoreCase);
+    internal static bool Busy => pending.Count > 0;
     private static HttpClient http;
     private static HttpClient Http {
         get {
             if(http == null) {
-                http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+                http = Quartz.Net.QuartzHttp.CreateClient();
+                http.Timeout = TimeSpan.FromSeconds(10);
                 http.DefaultRequestHeaders.UserAgent.ParseAdd("Quartz-AddonUpdateCheck");
                 http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
             }

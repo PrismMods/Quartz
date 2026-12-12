@@ -29,13 +29,21 @@ public static partial class KeyViewerOverlay {
                 box.Value.gameObject.SetActive(!dmPressed);
                 if(box.Label != null) LayoutDmText(box.Label.rectTransform, spec, false, counterHidden: dmPressed);
             }
-            if(box.Label != null && (dmPressed ? spec.ActiveLabelGradient : spec.LabelGradient) == null) {
-                box.Label.color = dmPressed ? spec.ActiveText : spec.Text;
-                box.GradLabelText = null;
+            if(box.Label != null) {
+                if((dmPressed ? spec.ActiveLabelGradient : spec.LabelGradient) == null) {
+                    box.Label.color = dmPressed ? spec.ActiveText : spec.Text;
+                    box.GradLabelText = null;
+                } else {
+                    box.Label.color = Color.white;
+                }
             }
-            if(box.Value != null && (dmPressed ? spec.ActiveCounterGradient : spec.CounterGradient) == null) {
-                box.Value.color = dmPressed ? spec.ActiveCounterText : spec.CounterText;
-                box.GradValueText = null;
+            if(box.Value != null) {
+                if((dmPressed ? spec.ActiveCounterGradient : spec.CounterGradient) == null) {
+                    box.Value.color = dmPressed ? spec.ActiveCounterText : spec.CounterText;
+                    box.GradValueText = null;
+                } else {
+                    box.Value.color = Color.white;
+                }
             }
             if(spec.NeedsCssState) ApplyCssState(box, dmPressed);
             return;
