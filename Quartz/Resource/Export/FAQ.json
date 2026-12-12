@@ -70,9 +70,9 @@
         "zh-CN": "它稳定吗？"
       },
       "answer": {
-        "en-US": "It's v2.0.0 in alpha, so expect occasional bugs and changes. New builds are announced through the built-in updater and the Discord.",
-        "ko-KR": "현재 v2.0.0 알파 단계라서 가끔 버그나 변경이 있을 수 있습니다. 새 빌드는 내장 업데이터와 디스코드에서 알려드립니다.",
-        "zh-CN": "目前是v2.0.0 alpha版本，可能会有偶尔的bug和变更。新版本会通过内置更新器和Discord发布。"
+        "en-US": "Yes. Version 3 is the stable release. New builds also come out early as alpha and beta, and you can pick which ones you get under Updates in Settings.",
+        "ko-KR": "네. 버전 3이 안정판입니다. 새 빌드는 알파와 베타로도 먼저 나오며, 설정의 업데이트 항목에서 어떤 빌드를 받을지 고를 수 있습니다.",
+        "zh-CN": "是的，版本3是稳定版。新版本也会先以alpha和beta发布，可在设置的更新部分选择接收哪种版本。"
       }
     },
     {
@@ -138,9 +138,9 @@
         "zh-CN": "如何安装MelonLoader版本？"
       },
       "answer": {
-        "en-US": "1) Get the modlist.org app and <b>Quartz.zip</b>. 2) If you don't have MelonLoader yet, install it from the modlist.org app. 3) In the app press 'Install Mod From File' and pick Quartz.zip. As a manual alternative, drop Quartz.zip's contents into your ADOFAI folder.",
-        "ko-KR": "1) modlist.org 앱과 <b>Quartz.zip</b>을 받습니다. 2) MelonLoader가 없다면 modlist.org 앱에서 설치합니다. 3) 앱에서 'Install Mod From File'을 눌러 Quartz.zip을 고릅니다. 직접 설치하려면 Quartz.zip 내용을 ADOFAI 폴더에 넣으면 됩니다.",
-        "zh-CN": "1) 获取modlist.org应用和 <b>Quartz.zip</b>。2) 如果还没有MelonLoader，通过modlist.org应用安装。3) 在应用中点击「从文件安装模组」并选择Quartz.zip。作为手动替代方案，将Quartz.zip的内容放入你的ADOFAI文件夹。"
+        "en-US": "On Windows: 1) Run the MelonLoader installer (github.com/LavaGang/MelonLoader.Installer), click A Dance of Fire and Ice and press Install. 2) Download <b>Quartz.zip</b> and open it. 3) In Steam, right-click the game and choose Manage > Browse local files to open the game folder. 4) Drag the Mods and UserData folders from the zip into it. Every step is explained at quartzz.xyz/docs/install.",
+        "ko-KR": "윈도우: 1) MelonLoader 설치 프로그램(github.com/LavaGang/MelonLoader.Installer)을 실행하고 A Dance of Fire and Ice를 누른 뒤 Install을 누릅니다. 2) <b>Quartz.zip</b>을 받아 엽니다. 3) 스팀에서 게임을 우클릭하고 관리 > 로컬 파일 보기를 눌러 게임 폴더를 엽니다. 4) zip 안의 Mods와 UserData 폴더를 게임 폴더로 끌어다 놓습니다. 자세한 설명은 quartzz.xyz/docs/install에 있습니다.",
+        "zh-CN": "Windows：1) 运行MelonLoader安装器（github.com/LavaGang/MelonLoader.Installer），点击A Dance of Fire and Ice，然后按Install。2) 下载并打开 <b>Quartz.zip</b>。3) 在Steam中右键点击游戏，选择「管理 > 浏览本地文件」打开游戏文件夹。4) 将压缩包中的Mods和UserData文件夹拖入其中。详细步骤见quartzz.xyz/docs/install。"
       }
     },
     {
@@ -172,9 +172,9 @@
         "zh-CN": "如何在Mac上安装？"
       },
       "answer": {
-        "en-US": "There's an auto installer (UMMInstall) for convenience, or use the modlist app. With the modlist app, press 'Copy Native Launch Options' on the Installed tab and paste it into your Steam launch arguments. If you install by hand, drag the files in — don't click Replace, which swaps the whole folder instead of merging.",
-        "ko-KR": "편의를 위한 자동 설치기(UMMInstall)가 있고, modlist 앱을 써도 됩니다. modlist 앱을 쓸 때는 Installed 탭의 'Copy Native Launch Options'를 눌러 Steam 실행 인자에 붙여넣으세요. 직접 설치할 때는 파일을 끌어다 넣으세요. 바꾸기(Replace)를 누르면 폴더 병합이 아니라 폴더 전체가 교체됩니다.",
-        "zh-CN": "为方便起见有自动安装器（UMMInstall），或使用modlist应用。使用modlist应用时，在已安装标签页点击「复制原生启动选项」并粘贴到Steam启动参数中。手动安装时，直接拖入文件——不要点击替换，否则会替换整个文件夹而非合并。"
+        "en-US": "Use Celestine Client (github.com/sbrothers7/CelestineClient). macOS blocks it the first time: press Done, then Open Anyway in System Settings > Privacy & Security. In the app press MelonLoader, then Browse Mods, and install Quartz. Start the game from Steam. It works on Linux too. Don't drag the folders in by hand: Replace swaps the whole folder, so your other mods are gone.",
+        "ko-KR": "Celestine Client(github.com/sbrothers7/CelestineClient)를 사용하세요. 처음 열 때 macOS가 차단하면 완료를 누른 뒤 시스템 설정 > 개인정보 보호 및 보안에서 그래도 열기를 누르세요. 앱에서 MelonLoader를 누르고, Browse Mods에서 Quartz를 설치한 다음 스팀에서 게임을 실행하세요. 리눅스에서도 쓸 수 있습니다. 폴더를 직접 끌어다 놓지 마세요. 대치를 누르면 폴더 전체가 교체되어 다른 모드가 사라집니다.",
+        "zh-CN": "使用Celestine Client（github.com/sbrothers7/CelestineClient）。首次打开会被macOS阻止：点击「完成」，然后在「系统设置 > 隐私与安全性」中点击「仍要打开」。在应用中点击MelonLoader，再点击Browse Mods安装Quartz，最后从Steam启动游戏。Linux也可以使用。不要手动拖入文件夹：点击「替换」会替换整个文件夹，其他模组会丢失。"
       }
     },
     {
@@ -257,9 +257,9 @@
         "zh-CN": "Quartz会自动更新吗？"
       },
       "answer": {
-        "en-US": "It has a built-in updater — Check for Updates, read the notes, then Install, Skip, or Undo from the Updates section. Updates can occasionally break, so check the Discord if one doesn't go smoothly.",
-        "ko-KR": "내장 업데이터가 있습니다. Updates 항목에서 업데이트 확인 후 설명을 보고 설치·건너뛰기·되돌리기를 할 수 있습니다. 업데이트가 가끔 문제가 될 수 있으니 잘 안 되면 디스코드를 확인하세요.",
-        "zh-CN": "它有内置更新器——检查更新、阅读说明，然后在更新部分选择安装、跳过或撤销。更新偶尔可能出问题，如果更新不顺利请查看Discord。"
+        "en-US": "Yes. It looks for a new release each time the game starts and loads it right away. Check for Updates in the Updates section looks immediately, and you can pick the stable, beta or alpha channel there.",
+        "ko-KR": "네. 게임을 켤 때마다 새 릴리스를 확인하고 바로 불러옵니다. 업데이트 항목의 업데이트 확인을 누르면 즉시 확인하며, 안정판·베타·알파 채널도 거기서 고를 수 있습니다.",
+        "zh-CN": "会。每次启动游戏时都会检查新版本并立即加载。在更新部分点击检查更新可立即检查，也可以在那里选择稳定版、beta或alpha频道。"
       }
     },
     {
@@ -665,9 +665,9 @@
         "zh-CN": "出问题了——我应该先看哪里？"
       },
       "answer": {
-        "en-US": "The log. MelonLoader writes <b>MelonLoader/Latest.log</b> in your game folder; UMM writes <b>Player.log</b>. Errors from Quartz are tagged, and they usually name the exact feature that failed.",
-        "ko-KR": "로그부터 보세요. MelonLoader는 게임 폴더의 <b>MelonLoader/Latest.log</b>에, UMM은 <b>Player.log</b>에 기록합니다. Quartz의 오류에는 태그가 붙어 있어서 어떤 기능이 실패했는지 바로 알 수 있습니다.",
-        "zh-CN": "日志文件。MelonLoader会在游戏文件夹中写入 <b>MelonLoader/Latest.log</b>；UMM会写入 <b>Player.log</b>。Quartz的错误会带有标签，通常会指明具体是哪个功能失败了。"
+        "en-US": "The log. In Steam, right-click the game and choose Manage > Browse local files, then open the MelonLoader folder: the log is <b>Latest.log</b> (Windows may show just Latest). UMM keeps <b>UnityModManager/Log.txt</b> in the game's Managed folder. Get it before you start the game again, because each start replaces it. To ask for help, drag the file into a message in the Discord.",
+        "ko-KR": "로그입니다. 스팀에서 게임을 우클릭하고 관리 > 로컬 파일 보기를 누른 다음 MelonLoader 폴더를 여세요. <b>Latest.log</b>가 로그입니다(윈도우에서는 Latest로만 보일 수 있습니다). UMM은 게임의 Managed 폴더 안 <b>UnityModManager/Log.txt</b>에 남깁니다. 게임을 켤 때마다 새로 만들어지니 다시 켜기 전에 챙기세요. 도움을 받으려면 그 파일을 디스코드 메시지에 끌어다 놓으세요.",
+        "zh-CN": "查看日志。在Steam中右键点击游戏，选择「管理 > 浏览本地文件」，然后打开MelonLoader文件夹：日志是 <b>Latest.log</b>（Windows可能只显示Latest）。UMM的日志在游戏Managed文件夹内的 <b>UnityModManager/Log.txt</b>。每次启动游戏都会覆盖日志，请在再次启动前取出。需要帮助时，把该文件拖入Discord消息中。"
       }
     },
     {
@@ -682,9 +682,9 @@
         "zh-CN": "在Mac上模组替换了我的整个文件夹/文件丢失了。"
       },
       "answer": {
-        "en-US": "That's a known Mac install quirk — it can replace the folder instead of merging. Reinstall and drag the mod files in by hand.",
-        "ko-KR": "알려진 Mac 설치 문제입니다. 병합 대신 폴더가 교체될 수 있습니다. 다시 설치하되 모드 파일을 직접 끌어다 넣으세요.",
-        "zh-CN": "这是已知的Mac安装问题——它可能替换文件夹而非合并。请重新安装并手动拖入模组文件。"
+        "en-US": "Finder does that: pressing Replace swaps the whole folder instead of merging it. Install Quartz and your other mods again with Celestine Client, which only adds files.",
+        "ko-KR": "Finder에서 대치를 누르면 폴더가 병합되지 않고 전체가 교체됩니다. 파일만 추가하는 Celestine Client로 Quartz와 다른 모드를 다시 설치하세요.",
+        "zh-CN": "这是Finder的行为：点击「替换」会替换整个文件夹而不是合并。请使用只添加文件的Celestine Client重新安装Quartz和其他模组。"
       }
     },
     {
@@ -716,9 +716,9 @@
         "zh-CN": "我无法重新定位覆盖层。"
       },
       "answer": {
-        "en-US": "Repositioning lives in Reorganize mode — open it from the Overlay tab at the top, then drag the overlay where you want it.",
-        "ko-KR": "위치 이동은 재배치 모드에서 합니다. 위쪽 오버레이 탭에서 재배치 모드를 켠 뒤 원하는 곳으로 끌어 옮기세요.",
-        "zh-CN": "定位在重组模式中——从顶部的覆盖层标签打开它，然后将覆盖层拖动到你想要的位置。"
+        "en-US": "Press Alt + K (Option + K on Mac). That opens the Reorganize hub, where you drag overlays into place.",
+        "ko-KR": "Alt + K(Mac은 Option + K)를 누르세요. 재배치 화면이 열리며, 거기서 오버레이를 끌어 옮길 수 있습니다.",
+        "zh-CN": "按 Alt + K（Mac上为 Option + K）。这会打开布局调整界面，可在其中拖动覆盖层。"
       }
     },
     {
