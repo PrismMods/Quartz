@@ -80,7 +80,7 @@ public static partial class KeyViewerOverlay {
         bool left = string.Equals(spec.CounterAlign, "left", StringComparison.OrdinalIgnoreCase);
         bool right = string.Equals(spec.CounterAlign, "right", StringComparison.OrdinalIgnoreCase);
         bool between = string.Equals(spec.CounterAlignMode, "between", StringComparison.OrdinalIgnoreCase);
-        float gap = Mathf.Clamp(spec.CounterGap, -64f, 64f);
+        float gap = Mathf.Max(0f, spec.CounterGap);
         if(!spec.CounterEnabled || counterHidden || spec.CounterOutside || spec.InlineStatCounter || string.IsNullOrWhiteSpace(spec.DisplayText)) {
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = Vector2.zero;
@@ -88,7 +88,7 @@ public static partial class KeyViewerOverlay {
             return;
         }
         if(top || bottom) {
-            float itemGap = between ? 0f : Mathf.Max(0f, gap);
+            float itemGap = between ? 0f : gap;
             float avail = Mathf.Max(1f, spec.H - 4f);
             float labelH = Mathf.Clamp(spec.FontSize * LineHeight, 1f, avail);
             float counterH = Mathf.Clamp(spec.CounterFontSize * LineHeight, 1f, avail);
@@ -111,7 +111,7 @@ public static partial class KeyViewerOverlay {
             return;
         }
         if(left || right) {
-            float itemGap = between ? 0f : Mathf.Max(0f, gap);
+            float itemGap = between ? 0f : gap;
             float availW = Mathf.Max(1f, spec.W - 4f);
             float labelW = Mathf.Clamp(spec.FontSize * Mathf.Max(1f, (spec.DisplayText ?? "").Length) * 0.58f + 4f, 1f, availW);
             float counterW = Mathf.Clamp(spec.CounterFontSize * 3f, 1f, availW);
@@ -170,10 +170,10 @@ public static partial class KeyViewerOverlay {
         }
         if(string.Equals(align, "top", StringComparison.OrdinalIgnoreCase)) return counter ? TextAlignmentOptions.Bottom : TextAlignmentOptions.Top;
         if(string.Equals(align, "bottom", StringComparison.OrdinalIgnoreCase)) return counter ? TextAlignmentOptions.Top : TextAlignmentOptions.Bottom;
-        if(!between && (string.Equals(align, "left", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(align, "right", StringComparison.OrdinalIgnoreCase))) {
-            return TextAlignmentOptions.Center;
-        }
+        if(!between && string.Equals(align, "left", StringComparison.OrdinalIgnoreCase))
+            return counter ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft;
+        if(!between && string.Equals(align, "right", StringComparison.OrdinalIgnoreCase))
+            return counter ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.MidlineRight;
         if(string.Equals(align, "left", StringComparison.OrdinalIgnoreCase)) return counter ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.MidlineRight;
         if(string.Equals(align, "right", StringComparison.OrdinalIgnoreCase)) return counter ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft;
         return TextAlignmentOptions.Center;
