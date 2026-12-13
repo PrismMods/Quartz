@@ -162,15 +162,22 @@ public static partial class KeyViewerOverlay {
     private static void ApplyBorderScale(float scale) {
         foreach(Box box in boxes) {
             if(box?.Fill == null || box.Dm is { IsGraph: true }) continue;
-            if(Mathf.Approximately(scale, box.AppliedBorderScale)) continue;
-            box.AppliedBorderScale = scale;
+            float boxScale = ScreenScaleOf(box.Fill.rectTransform.parent, scale);
+            if(Mathf.Approximately(boxScale, box.AppliedBorderScale)) continue;
+            box.AppliedBorderScale = boxScale;
             float stroke = box.Dm?.BoxBorderWidth ?? BorderWidth;
             float radius = Mathf.Max(0.5f, box.Dm?.BorderRadius ?? KeyRadius);
             bool bordered = stroke > 0.01f && box.Border != null;
-            box.Fill.sprite = MainCore.Spr.GetInsetFill(radius, bordered ? stroke : 0f, scale);
+            box.Fill.sprite = MainCore.Spr.GetInsetFill(radius, bordered ? stroke : 0f, boxScale);
             box.Fill.pixelsPerUnitMultiplier = 1f;
-            if(bordered && box.Border != null) box.Border.sprite = MainCore.Spr.GetRing(radius, stroke, scale);
+            if(bordered && box.Border != null) box.Border.sprite = MainCore.Spr.GetRing(radius, stroke, boxScale);
         }
+    }
+    private static float ScreenScaleOf(Transform parent, float fallback) {
+        float canvasScale = canvasObj != null ? Mathf.Abs(canvasObj.transform.lossyScale.x) : 0f;
+        if(parent == null || canvasScale <= 0.0001f) return fallback;
+        float s = Mathf.Abs(parent.lossyScale.x) / canvasScale;
+        return s > 0.0001f ? s : fallback;
     }
     internal static OverlayAnchor Anchor => OverlayAnchors.Parse(Conf.DmAnchor);
     // Re-anchors hand and foot together without moving either on screen.
