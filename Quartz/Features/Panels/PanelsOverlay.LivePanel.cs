@@ -103,9 +103,16 @@ public static partial class PanelsOverlay {
                         if(value == null) continue;
                     }
                     if(entry.ShowLabel) {
-                        string label = !string.IsNullOrEmpty(entry.Label) ? entry.Label
-                            : c.LocalizeStatLabels ? LocalizedStatLabel(stat)
-                            : stat.Label;
+                        StatDef labelStat = stat;
+                        string custom = entry.Label;
+                        if(entry.Id == "musicmaptime") {
+                            bool music = GameStats.HasMusic;
+                            labelStat = FindStat(music ? "musictime" : "maptime") ?? stat;
+                            if(!music) custom = entry.MapLabel;
+                        }
+                        string label = !string.IsNullOrEmpty(custom) ? custom
+                            : c.LocalizeStatLabels ? LocalizedStatLabel(labelStat)
+                            : labelStat.Label;
                         sb.Append(label).Append(separator);
                     }
                     StatColor color = entry.Color;
