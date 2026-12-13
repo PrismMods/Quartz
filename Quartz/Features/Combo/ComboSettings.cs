@@ -40,6 +40,7 @@ public sealed class ComboSettings : ISettingsFile {
     public bool NoPopAnim = false;
     public float CountPulseScale = 0.149999991f;
     public float PulseDuration = 0.099999994f;
+    public float PopShare = 0.3f;
     public string PopEase = "OutExpo";
     public string SettleEase = "Linear";
     public float LabelPulseOffsetY = 7f;
@@ -112,6 +113,7 @@ public sealed class ComboSettings : ISettingsFile {
             [nameof(NoPopAnim)] = NoPopAnim,
             [nameof(CountPulseScale)] = CountPulseScale,
             [nameof(PulseDuration)] = PulseDuration,
+            [nameof(PopShare)] = PopShare,
             [nameof(PopEase)] = PopEase,
             [nameof(SettleEase)] = SettleEase,
             [nameof(LabelPulseOffsetY)] = LabelPulseOffsetY,
@@ -157,6 +159,7 @@ public sealed class ComboSettings : ISettingsFile {
         NoPopAnim = IOUtils.Read(token, nameof(NoPopAnim), NoPopAnim);
         CountPulseScale = IOUtils.Read(token, nameof(CountPulseScale), CountPulseScale);
         PulseDuration = IOUtils.Read(token, nameof(PulseDuration), PulseDuration);
+        PopShare = IOUtils.Read(token, nameof(PopShare), PopShare);
         PopEase = IOUtils.Read(token, nameof(PopEase), PopEase);
         SettleEase = IOUtils.Read(token, nameof(SettleEase), SettleEase);
         LabelPulseOffsetY = IOUtils.Read(token, nameof(LabelPulseOffsetY), LabelPulseOffsetY);

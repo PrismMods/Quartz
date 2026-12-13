@@ -153,6 +153,11 @@ internal static class PageCombo {
         GenerateUI.SnapSlider(sec.Body, "Pulse Duration", "combo_pulse_duration",
             def.PulseDuration, 0f, 1f, conf.PulseDuration, "0.00 s", 0.01f,
             v => conf.PulseDuration = v, null, Save);
+        GenerateUI.SnapSlider(sec.Body, "Pop Share", "combo_pop_share",
+            def.PopShare, 0f, 1f, conf.PopShare, "0.00", 0.01f,
+            v => conf.PopShare = v, null, Save).Rect.AddToolTip(
+            "DESC_COMBO_POP_SHARE",
+            "Part of Pulse Duration spent growing; the rest settles back. 0 = jump to full size instantly.");
         GenerateUI.DropDown(GenerateUI.Row(sec.Body), def.PopEase, conf.PopEase, ComboEase.Names, n => n,
             v => { conf.PopEase = v; Save(); }, "combo_pop_ease", 260f, "Pop Ease");
         GenerateUI.DropDown(GenerateUI.Row(sec.Body), def.SettleEase, conf.SettleEase, ComboEase.Names, n => n,

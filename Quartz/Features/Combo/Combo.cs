@@ -10,7 +10,6 @@ namespace Quartz.Features.Combo;
 internal static class Combo {
     internal static int Count;
     internal static float PulseStartTime = -1f;
-    private const float OutFraction = 0.3f;
     private static void Reset() {
         Count = 0;
         PulseStartTime = -1f;
@@ -23,7 +22,7 @@ internal static class Combo {
         }
         if(PulseStartTime < 0f || duration <= 0f) return (1f, 0f);
         float peak = 1f + Mathf.Max(0f, peakDelta);
-        float outDur = duration * OutFraction;
+        float outDur = duration * Mathf.Clamp01(conf?.PopShare ?? 0.3f);
         float settleDur = duration - outDur;
         float elapsed = Time.realtimeSinceStartup - PulseStartTime;
         if(elapsed <= outDur) {
