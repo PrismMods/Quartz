@@ -25,48 +25,68 @@ public static partial class PanelsOverlay {
         public string Category;
         public Func<PanelConfig, string> Value;
     }
+    internal sealed class TextMemo {
+        private double a = double.NaN, b;
+        private int d;
+        private string text;
+        public string Get(double a, double b, int d, Func<double, double, int, string> make) {
+            if(text != null && a == this.a && b == this.b && d == this.d) return text;
+            this.a = a;
+            this.b = b;
+            this.d = d;
+            return text = make(a, b, d);
+        }
+        public string Int(int value) => Get(value, 0, 0, static (v, _, _) => ((int)v).ToString(CultureInfo.InvariantCulture));
+        public string Num(float value, string suffix = "") => Get(value, 0, suffix.Length, suffix.Length == 0
+            ? static (v, _, _) => v.ToString("0.##", CultureInfo.InvariantCulture)
+            : static (v, _, _) => v.ToString("0.##", CultureInfo.InvariantCulture) + "%");
+        public string Pct(float ratio, PanelConfig p) => Get(Clean(ratio), -1, Decimals(p), static (v, _, d) => PctText(v, d));
+        public string PctRange(float start, float end, PanelConfig p) => Get(Clean(start), Clean(end), Decimals(p),
+            static (s, e, d) => PctText(s, d) + " - " + PctText(e, d));
+    }
+    private static readonly TextMemo progressText = new(), accuracyText = new(), xAccuracyText = new(),
+        maxAccuracyText = new(), checkpointText = new(), tbpmText = new(), cbpmText = new(), kpsText = new(),
+        autoKpsText = new(), timingText = new(), pitchText = new(), attemptText = new(), totalAttemptText = new(),
+        bestText = new(), fpsText = new();
     public static readonly StatDef[] Catalog = [
         new() { Id = "progress", Category = "Accuracy", Label = "Progress", Value = p =>
             GameStats.RunHasStartProgress
-                ? Pct(GameStats.RunStartProgress, p) + " - " + Pct(GameStats.Progress, p)
-                : Pct(GameStats.Progress, p) },
-        new() { Id = "accuracy", Category = "Accuracy", Label = "Accuracy", Value = p => Pct(GameStats.Accuracy, p) },
-        new() { Id = "xaccuracy", Category = "Accuracy", Label = "X-Accuracy", Value = p => Pct(GameStats.XAccuracy, p) },
-        new() { Id = "maxaccuracy", Category = "Accuracy", Label = "Max X-Acc", Value = p => Pct(GameStats.MaxXAccuracy, p) },
+                ? progressText.PctRange(GameStats.RunStartProgress, GameStats.Progress, p)
+                : progressText.Pct(GameStats.Progress, p) },
+        new() { Id = "accuracy", Category = "Accuracy", Label = "Accuracy", Value = p => accuracyText.Pct(GameStats.Accuracy, p) },
+        new() { Id = "xaccuracy", Category = "Accuracy", Label = "X-Accuracy", Value = p => xAccuracyText.Pct(GameStats.XAccuracy, p) },
+        new() { Id = "maxaccuracy", Category = "Accuracy", Label = "Max X-Acc", Value = p => maxAccuracyText.Pct(GameStats.MaxXAccuracy, p) },
         new() { Id = "xscore", Category = "Accuracy", Label = "X-Score", Value = _ => GameStats.XScoreText },
         new() { Id = "musictime", Category = "Time", Label = "Music Time", Value = _ => GameStats.MusicTimeText },
         new() { Id = "maptime", Category = "Time", Label = "Map Time", Value = _ => GameStats.MapTimeText },
         new() { Id = "musicmaptime", Category = "Time", Label = "Music/Map Time", Value = _ => GameStats.MusicOrMapTimeText },
         new() { Id = "checkpoints", Category = "Map Stats", Label = "Checkpoints", Value = _ =>
-            GameStats.CheckpointCount.ToString(CultureInfo.InvariantCulture) },
-        new() { Id = "tbpm", Category = "BPM", Label = "TBPM", Value = _ => Bpm(true) },
-        new() { Id = "cbpm", Category = "BPM", Label = "CBPM", Value = _ => Bpm(false) },
-        new() { Id = "kps", Category = "BPM", Label = "KPS", Value = _ => {
-            GameStats.GetBpm(out float tbpm, out float cbpm);
-            return (cbpm / 60f).ToString("0.##", CultureInfo.InvariantCulture);
-        } },
+            checkpointText.Int(GameStats.CheckpointCount) },
+        new() { Id = "tbpm", Category = "BPM", Label = "TBPM", Value = _ => tbpmText.Num(TileBpm()) },
+        new() { Id = "cbpm", Category = "BPM", Label = "CBPM", Value = _ => cbpmText.Num(CurrentBpm()) },
+        new() { Id = "kps", Category = "BPM", Label = "KPS", Value = _ => kpsText.Num(CurrentBpm() / 60f) },
         new() { Id = "autokps", Category = "BPM", Label = "Auto KPS", Value = _ =>
-            GameStats.AutoKps.ToString(CultureInfo.InvariantCulture) },
+            autoKpsText.Int(GameStats.AutoKps) },
         new() { Id = "hold", Category = "Other", Label = "Holds", Value = _ => {
             string hold = GameStats.HoldBehaviorLabel;
             return string.IsNullOrEmpty(hold) ? null : hold;
         } },
         new() { Id = "timingscale", Category = "Other", Label = "Timing Scale", Value = _ =>
-            (GameStats.MarginScale * 100f).ToString("0.##", CultureInfo.InvariantCulture) + "%" },
+            timingText.Num(GameStats.MarginScale * 100f, "%") },
         new() { Id = "pitch", Category = "Other", Label = "Pitch", Value = _ =>
-            (GameStats.Pitch * 100f).ToString("0.##", CultureInfo.InvariantCulture) + "%" },
+            pitchText.Num(GameStats.Pitch * 100f, "%") },
         new() { Id = "attempt", Category = "Map Stats", Label = "Attempt", Value = _ =>
-            GameStats.SessionAttempts.ToString(CultureInfo.InvariantCulture) },
+            attemptText.Int(GameStats.SessionAttempts) },
         new() { Id = "totalattempts", Category = "Map Stats", Label = "Total Attempts", Value = _ =>
-            GameStats.TotalAttempts.ToString(CultureInfo.InvariantCulture) },
+            totalAttemptText.Int(GameStats.TotalAttempts) },
         new() { Id = "best", Category = "Map Stats", Label = "Best", Value = p => {
             float start = GameStats.BestStart;
             return start > 0.0001f
-                ? Pct(start, p) + " - " + Pct(GameStats.Best, p)
-                : Pct(GameStats.Best, p);
+                ? bestText.PctRange(start, GameStats.Best, p)
+                : bestText.Pct(GameStats.Best, p);
         } },
         new() { Id = "fps", Category = "Other", Label = "FPS", Value = _ =>
-            GameStats.Fps.ToString(CultureInfo.InvariantCulture) },
+            fpsText.Int(GameStats.Fps) },
         new() { Id = "text", Category = "Other", Label = "Text", Value = _ => null },
         new() { Id = "image", Category = "Other", Label = "Image", Value = _ => null },
     ];
@@ -152,18 +172,21 @@ public static partial class PanelsOverlay {
         while(key.Length > prefix.Length && key[^1] == '_') key.Length--;
         return key.ToString();
     }
-    private static string Bpm(bool tile) {
-        GameStats.GetBpm(out float tbpm, out float cbpm);
-        return (tile ? tbpm : cbpm).ToString("0.##", CultureInfo.InvariantCulture);
+    private static float TileBpm() {
+        GameStats.GetBpm(out float tbpm, out _);
+        return tbpm;
+    }
+    private static float CurrentBpm() {
+        GameStats.GetBpm(out _, out float cbpm);
+        return cbpm;
     }
     private static readonly string[] PctFormats = {
         "0", "0.0", "0.00", "0.000", "0.0000", "0.00000", "0.000000"
     };
-    private static string Pct(float ratio, PanelConfig p) {
-        if(float.IsNaN(ratio) || float.IsInfinity(ratio)) ratio = 0f;
-        int d = Mathf.Clamp(p.Decimals, 0, 6);
-        return (ratio * 100f).ToString(PctFormats[d], CultureInfo.InvariantCulture) + "%";
-    }
+    private static float Clean(float ratio) => float.IsNaN(ratio) || float.IsInfinity(ratio) ? 0f : ratio;
+    private static int Decimals(PanelConfig p) => Mathf.Clamp(p?.Decimals ?? 0, 0, 6);
+    private static string PctText(double ratio, int d)
+        => ((float)ratio * 100f).ToString(PctFormats[d], CultureInfo.InvariantCulture) + "%";
     private const float PadX = 14f;
     private const float PadY = 10f;
     private static GameObject canvasObj;
