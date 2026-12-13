@@ -19,7 +19,7 @@ public static class JudgementOverlay {
     public const string FontKey = "judgement";
     public static SettingsFile<JudgementSettings> ConfMgr { get; private set; }
     public static JudgementSettings Conf => ConfMgr.Data;
-    private const float BaseFontSize = 38f;
+    internal const float BaseFontSize = 38f;
     private const float BottomMargin = 6.5f;
     private static GameObject canvasObj;
     private static GraphicRaycaster raycaster;
