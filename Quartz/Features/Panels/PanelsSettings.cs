@@ -69,7 +69,7 @@ public sealed class PanelConfig {
     public List<StatEntry> Stats = [];
     public string Prefix = "";
     public int Decimals = 2;
-    public bool WholeHundred = false;
+    public bool TrimZeros = false;
     public float FontSize = 22f;
     public string LabelSeparator = "|";
     public float LineSpacing = 0f;
@@ -111,7 +111,7 @@ public sealed class PanelConfig {
             [nameof(Stats)] = stats,
             [nameof(Prefix)] = Prefix,
             [nameof(Decimals)] = Decimals,
-            [nameof(WholeHundred)] = WholeHundred,
+            [nameof(TrimZeros)] = TrimZeros,
             [nameof(FontSize)] = FontSize,
             [nameof(LabelSeparator)] = LabelSeparator,
             [nameof(LineSpacing)] = LineSpacing,
@@ -153,7 +153,7 @@ public sealed class PanelConfig {
         }
         p.Prefix = IOUtils.Read(token, nameof(Prefix), p.Prefix);
         p.Decimals = IOUtils.Read(token, nameof(Decimals), p.Decimals);
-        p.WholeHundred = IOUtils.Read(token, nameof(WholeHundred), p.WholeHundred);
+        p.TrimZeros = IOUtils.Read(token, nameof(TrimZeros), p.TrimZeros);
         p.FontSize = IOUtils.Read(token, nameof(FontSize), p.FontSize);
         p.LabelSeparator = IOUtils.Read(token, nameof(LabelSeparator), p.LabelSeparator);
         p.LineSpacing = IOUtils.Read(token, nameof(LineSpacing), p.LineSpacing);

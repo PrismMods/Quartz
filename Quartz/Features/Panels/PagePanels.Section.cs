@@ -258,14 +258,14 @@ internal static partial class PagePanels {
         decimals.OnComplete = v => { panel.Decimals = (int)v; Save(); };
         GenerateUI.Toggle(
             GenerateUI.Row(sec.Body),
-            def.WholeHundred,
-            panel.WholeHundred,
-            v => { panel.WholeHundred = v; PanelsOverlay.Apply(); Save(); },
-            "Show 100% Without Decimals",
-            idp + "_wholehundred"
+            def.TrimZeros,
+            panel.TrimZeros,
+            v => { panel.TrimZeros = v; PanelsOverlay.Apply(); Save(); },
+            "Trim Trailing Zeros",
+            idp + "_trimzeros"
         ).Rect.AddToolTip(
-            "DESC_PANEL_WHOLEHUNDRED",
-            "Shows a full 100.00% as 100%. Other values keep their decimals."
+            "DESC_PANEL_TRIMZEROS",
+            "Drops trailing zeros from percentages: 95.50% shows as 95.5%, 100.00% as 100%."
         );
         GenerateUI.ColorPicker(
             GenerateUI.Row(sec.Body),
