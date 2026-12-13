@@ -280,7 +280,8 @@ internal sealed partial class KvCanvas {
         if(Mathf.Approximately(radius, v.Radius) && Mathf.Approximately(borderWidth, v.BorderWidth)) return;
         v.Radius = radius;
         v.BorderWidth = borderWidth;
-        v.Fill.pixelsPerUnitMultiplier = 8f / Mathf.Max(0.5f, radius);
+        v.Fill.sprite = MainCore.Spr.GetInsetFill(Mathf.Max(0.5f, radius), borderWidth > 0.01f ? borderWidth : 0f);
+        v.Fill.pixelsPerUnitMultiplier = 1f;
         v.Border.sprite = MainCore.Spr.GetRing(Mathf.Max(0.5f, radius), Mathf.Max(0.1f, borderWidth));
     }
     private static Color Fade(Color c, float mul) {

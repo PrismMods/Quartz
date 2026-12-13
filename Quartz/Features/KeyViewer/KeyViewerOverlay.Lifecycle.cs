@@ -160,13 +160,15 @@ public static partial class KeyViewerOverlay {
     }
     private static void ApplyBorderScale(float scale) {
         foreach(Box box in boxes) {
-            if(box?.Border == null || box.Dm is { IsGraph: true }) continue;
-            float stroke = box.Dm?.BoxBorderWidth ?? BorderWidth;
-            if(stroke <= 0.01f) continue;
-            float radius = box.Dm?.BorderRadius ?? KeyRadius;
+            if(box?.Fill == null || box.Dm is { IsGraph: true }) continue;
             if(Mathf.Approximately(scale, box.AppliedBorderScale)) continue;
             box.AppliedBorderScale = scale;
-            box.Border.sprite = MainCore.Spr.GetRing(Mathf.Max(0.5f, radius), Mathf.Max(0.1f, stroke), scale);
+            float stroke = box.Dm?.BoxBorderWidth ?? BorderWidth;
+            float radius = Mathf.Max(0.5f, box.Dm?.BorderRadius ?? KeyRadius);
+            bool bordered = stroke > 0.01f && box.Border != null;
+            box.Fill.sprite = MainCore.Spr.GetInsetFill(radius, bordered ? stroke : 0f, scale);
+            box.Fill.pixelsPerUnitMultiplier = 1f;
+            if(bordered && box.Border != null) box.Border.sprite = MainCore.Spr.GetRing(radius, stroke, scale);
         }
     }
     internal static OverlayAnchor Anchor => OverlayAnchors.Parse(Conf.DmAnchor);

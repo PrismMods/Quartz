@@ -72,6 +72,7 @@ public sealed class SpriteManager(ResourceManager resource) : IDisposable {
     private readonly Dictionary<UISliceSprite, Sprite> sliceCache = [];
     private readonly Dictionary<float, Sprite> filledCache = [];
     private readonly Dictionary<(float, float, float), Sprite> ringCache = [];
+    private readonly Dictionary<(float, float, float), Sprite> insetFillCache = [];
     public static Sprite Create(Texture2D texture)
         => texture == null ? null : Sprite.Create(
             texture,
@@ -231,14 +232,29 @@ public sealed class SpriteManager(ResourceManager resource) : IDisposable {
         filledCache[cornerUnits] = created;
         return created;
     }
+    private const int Supersample = 2;
+    private static float ShapeScale(float displayScale) => Mathf.Max(0.05f, Mathf.Round(displayScale * 20f) / 20f);
+    private static (int radius, int stroke) ShapePixels(float cornerUnits, float strokeUnits, float scale) {
+        int radius = Mathf.Max(2 * Supersample, Mathf.RoundToInt(cornerUnits * scale * UIPixelScale() * Supersample));
+        int stroke = strokeUnits <= 0f ? 0 : Mathf.Clamp(Mathf.RoundToInt(strokeUnits * scale * UIPixelScale() * Supersample), Supersample, radius);
+        return (radius, stroke);
+    }
     public Sprite GetRing(float cornerUnits, float strokeUnits, float displayScale = 1f) {
-        float scale = Mathf.Max(0.05f, Mathf.Round(displayScale * 20f) / 20f);
+        float scale = ShapeScale(displayScale);
         (float, float, float) key = (cornerUnits, strokeUnits, scale);
         if(ringCache.TryGetValue(key, out Sprite cached)) return cached;
-        int radius = CornerPixels(cornerUnits * scale);
-        int stroke = Mathf.Clamp(Mathf.RoundToInt(strokeUnits * UIPixelScale() * scale), 1, radius);
+        (int radius, int stroke) = ShapePixels(cornerUnits, Mathf.Max(0.01f, strokeUnits), scale);
         Sprite created = SlicedShape(ProceduralTexture.CircleOutline(radius, stroke), radius, cornerUnits);
         ringCache[key] = created;
+        return created;
+    }
+    public Sprite GetInsetFill(float cornerUnits, float strokeUnits, float displayScale = 1f) {
+        float scale = ShapeScale(displayScale);
+        (float, float, float) key = (cornerUnits, strokeUnits, scale);
+        if(insetFillCache.TryGetValue(key, out Sprite cached)) return cached;
+        (int radius, int stroke) = ShapePixels(cornerUnits, strokeUnits, scale);
+        Sprite created = SlicedShape(ProceduralTexture.Circle(radius, stroke * 0.5f), radius, cornerUnits);
+        insetFillCache[key] = created;
         return created;
     }
     private Sprite SlicedShape(Texture2D texture, int border, float cornerUnits) {
@@ -259,6 +275,7 @@ public sealed class SpriteManager(ResourceManager resource) : IDisposable {
         DestroyAll(sliceCache);
         DestroyAll(filledCache);
         DestroyAll(ringCache);
+        DestroyAll(insetFillCache);
         foreach(Texture2D texture in generated) Object.Destroy(texture);
         generated.Clear();
     }
