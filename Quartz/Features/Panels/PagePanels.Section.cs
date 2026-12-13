@@ -256,6 +256,17 @@ internal static partial class PagePanels {
         decimals.Format = "0";
         decimals.OnChanged = v => panel.Decimals = (int)v;
         decimals.OnComplete = v => { panel.Decimals = (int)v; Save(); };
+        GenerateUI.Toggle(
+            GenerateUI.Row(sec.Body),
+            def.WholeHundred,
+            panel.WholeHundred,
+            v => { panel.WholeHundred = v; PanelsOverlay.Apply(); Save(); },
+            "Show 100% Without Decimals",
+            idp + "_wholehundred"
+        ).Rect.AddToolTip(
+            "DESC_PANEL_WHOLEHUNDRED",
+            "Shows a full 100.00% as 100%. Other values keep their decimals."
+        );
         GenerateUI.ColorPicker(
             GenerateUI.Row(sec.Body),
             def.GetTextColor(),

@@ -184,9 +184,17 @@ public static partial class PanelsOverlay {
         "0", "0.0", "0.00", "0.000", "0.0000", "0.00000", "0.000000"
     };
     private static float Clean(float ratio) => float.IsNaN(ratio) || float.IsInfinity(ratio) ? 0f : ratio;
-    private static int Decimals(PanelConfig p) => Mathf.Clamp(p?.Decimals ?? 0, 0, 6);
-    private static string PctText(double ratio, int d)
-        => ((float)ratio * 100f).ToString(PctFormats[d], CultureInfo.InvariantCulture) + "%";
+    private const int WholeHundredFlag = 10;
+    private static int Decimals(PanelConfig p)
+        => Mathf.Clamp(p?.Decimals ?? 0, 0, 6) + (p is { WholeHundred: true } ? WholeHundredFlag : 0);
+    private static string PctText(double ratio, int d) {
+        bool whole = d >= WholeHundredFlag;
+        d %= WholeHundredFlag;
+        float pct = (float)ratio * 100f;
+        string text = pct.ToString(PctFormats[d], CultureInfo.InvariantCulture);
+        if(whole && d > 0 && text == (100f).ToString(PctFormats[d], CultureInfo.InvariantCulture)) text = "100";
+        return text + "%";
+    }
     private const float PadX = 14f;
     private const float PadY = 10f;
     private static GameObject canvasObj;
