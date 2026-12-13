@@ -12,6 +12,20 @@ internal static partial class PagePanels {
         StatColor color = entry.EnsureColor();
         bool hasRatio = StatColor.HasRatio(entry.Id);
         if(entry.Id == "image") BuildImageSettings(parent, entry, save, idp, refreshRow);
+        if(entry.Id is not ("text" or "image")) {
+            GenerateUI.AddLocalizedMutedText(GenerateUI.Row(parent, 32f), "PANEL_CUSTOM_LABEL", "Label");
+            UIInput labelInput = GenerateUI.Input(
+                GenerateUI.Row(parent), "", entry.Label,
+                v => { entry.Label = v ?? ""; save(); },
+                PanelsOverlay.FindStat(entry.Id) is { } stat ? PanelsOverlay.LocalizedStatLabel(stat) : entry.Id,
+                null, null, 0f
+            );
+            labelInput.InputField.characterLimit = 32;
+            labelInput.Rect.AddToolTip(
+                "DESC_PANEL_CUSTOM_LABEL",
+                "Text shown before this stat's value. Leave empty to use the default name."
+            );
+        }
         if(entry.Id == "fps") {
             GenerateUI.SnapSlider(
                 parent, "FPS Update Interval", "overlay_fps_smooth",

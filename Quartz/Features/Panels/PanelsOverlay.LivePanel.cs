@@ -103,8 +103,8 @@ public static partial class PanelsOverlay {
                         if(value == null) continue;
                     }
                     if(entry.ShowLabel) {
-                        string label = c.LocalizeStatLabels
-                            ? LocalizedStatLabel(stat)
+                        string label = !string.IsNullOrEmpty(entry.Label) ? entry.Label
+                            : c.LocalizeStatLabels ? LocalizedStatLabel(stat)
                             : stat.Label;
                         sb.Append(label).Append(separator);
                     }

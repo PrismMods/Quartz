@@ -8,6 +8,7 @@ public sealed class StatEntry {
     public string Id = "";
     public bool Enabled = true;
     public bool ShowLabel = true;
+    public string Label = "";
     public string Text = "";
     public string Image = "";
     public float ImageScale = 1f;
@@ -21,6 +22,7 @@ public sealed class StatEntry {
             [nameof(Enabled)] = Enabled,
             [nameof(ShowLabel)] = ShowLabel,
         };
+        if(!string.IsNullOrEmpty(Label)) obj[nameof(Label)] = Label;
         if(!string.IsNullOrEmpty(Text)) obj[nameof(Text)] = Text;
         if(!string.IsNullOrEmpty(Image)) obj[nameof(Image)] = Image;
         if(Mathf.Abs(ImageScale - 1f) > 0.0001f) obj[nameof(ImageScale)] = ImageScale;
@@ -33,6 +35,7 @@ public sealed class StatEntry {
         e.Id = IOUtils.Read(token, nameof(Id), e.Id);
         e.Enabled = IOUtils.Read(token, nameof(Enabled), e.Enabled);
         e.ShowLabel = IOUtils.Read(token, nameof(ShowLabel), e.ShowLabel);
+        e.Label = IOUtils.Read(token, nameof(Label), e.Label);
         e.Text = IOUtils.Read(token, nameof(Text), e.Text);
         e.Image = IOUtils.Read(token, nameof(Image), e.Image);
         e.ImageScale = IOUtils.Read(token, nameof(ImageScale), e.ImageScale);
