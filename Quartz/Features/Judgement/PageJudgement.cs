@@ -35,9 +35,10 @@ internal static class PageJudgement {
         OverlayAnchors.Dropdown(sec.Body, OverlayAnchors.Parse(conf.Anchor), conf.AnchorClosest,
             JudgementOverlay.SetAnchor, v => { conf.AnchorClosest = v; JudgementOverlay.Save(); }, "judgement_anchor");
         OverlayFontPicker.Dropdown(sec.Body, JudgementOverlay.FontKey, "judgement_font");
-        GenerateUI.SnapSlider(sec.Body, "Size", "judgement_size",
-            def.Size, 0.3f, 3f, conf.Size, "0.00 x", 0.01f,
-            v => conf.Size = v, Apply, Save);
+        GenerateUI.SnapSlider(sec.Body, "Font Size", "judgement_size",
+            def.Size * JudgementOverlay.BaseFontSize, 0.3f * JudgementOverlay.BaseFontSize, 3f * JudgementOverlay.BaseFontSize,
+            conf.Size * JudgementOverlay.BaseFontSize, "0 px", 1f,
+            v => conf.Size = v / JudgementOverlay.BaseFontSize, Apply, Save);
         GenerateUI.SnapSlider(sec.Body, "Spacing", "judgement_spacing",
             def.Spacing, -20f, 80f, conf.Spacing, "0 px", 1f,
             v => conf.Spacing = v, Apply, Save);
