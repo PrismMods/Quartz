@@ -295,10 +295,6 @@ public static class ComboOverlay {
             bool valueSizeChanged = baseValueSize != lastBaseValueSize;
             int digits = DigitCount(count);
             bool valueDigitsChanged = digits != lastValueDigits;
-            if(textChanged) {
-                cachedCount = count;
-                UnityUtils.SetCount(valueText, count);
-            }
             if(valueSizeChanged) {
                 valueText.fontSize = baseValueSize;
                 lastBaseValueSize = baseValueSize;
@@ -307,11 +303,16 @@ public static class ComboOverlay {
                 valueText.color = color;
                 lastColor = color;
             }
-            if(fontChanged || valueSizeChanged || valueDigitsChanged) {
+            bool measured = fontChanged || valueSizeChanged || valueDigitsChanged;
+            if(measured) {
                 Vector2 pref = valueText.GetPreferredValues(DigitSample(digits));
                 valueText.rectTransform.sizeDelta = new Vector2(Mathf.Max(pref.x, 200f), pref.y);
                 lastValueDigits = digits;
                 relayout = true;
+            }
+            if(textChanged || measured) {
+                cachedCount = count;
+                UnityUtils.SetCount(valueText, count);
             }
             bool captionShown = captionText != null && Conf.ShowCaption;
             float baseCaptionSize = baseValueSize * Conf.CaptionScale;
