@@ -44,17 +44,10 @@ public static partial class KeyViewerOverlay {
             box.Label.fontSizeMin = 0f;
             box.Label.fontSizeMax = Mathf.Max(8, spec.FontSize);
             if(spec.LabelFontStyles != FontStyles.Normal) box.Label.fontStyle |= spec.LabelFontStyles;
-            if(spec.InlineStatCounter) {
-                box.Label.text = DmInlineStatText(spec, spec.IsTotal ? totalCount : 0);
-                box.DmStatPrefix = ((spec.DisplayText ?? "") + DmInlineGap(spec)).ToCharArray();
-                LayoutDmText(box.Label.rectTransform, spec, false);
-                box.Label.alignment = TextAlignmentOptions.Center;
-            } else {
-                LayoutDmText(box.Label.rectTransform, spec, false);
-                box.Label.alignment = DmCounterAlignment(spec, false);
-            }
+            LayoutDmText(box.Label.rectTransform, spec);
+            box.Label.alignment = DmCounterAlignment(spec, false);
         }
-        if(spec.CounterEnabled && !spec.InlineStatCounter) {
+        if(spec.CounterEnabled) {
             Transform counterParent = spec.CounterOutside ? buildRoot : fill.transform;
             box.Value = NewText(counterParent, "Counter", "0", spec.CounterFontSize);
             box.Value.enableAutoSizing = true;
@@ -65,7 +58,7 @@ public static partial class KeyViewerOverlay {
                 LayoutDmOutsideCounter(box.Value.rectTransform, spec);
                 box.Value.alignment = TextAlignmentOptions.Center;
             } else {
-                LayoutDmText(box.Value.rectTransform, spec, true);
+                LayoutDmText(box.Value.rectTransform, spec);
                 box.Value.alignment = DmCounterAlignment(spec, true);
             }
         }
@@ -74,67 +67,21 @@ public static partial class KeyViewerOverlay {
         ApplyBoxColors(box);
     }
     private const float LineHeight = 1.2f;
-    internal static void LayoutDmText(RectTransform rt, DmNoteSpec spec, bool counter, bool counterHidden = false) {
-        bool top = string.Equals(spec.CounterAlign, "top", StringComparison.OrdinalIgnoreCase);
-        bool bottom = string.Equals(spec.CounterAlign, "bottom", StringComparison.OrdinalIgnoreCase);
-        bool left = string.Equals(spec.CounterAlign, "left", StringComparison.OrdinalIgnoreCase);
-        bool right = string.Equals(spec.CounterAlign, "right", StringComparison.OrdinalIgnoreCase);
-        float gap = Mathf.Max(0f, spec.CounterGap);
-        if(!spec.CounterEnabled || counterHidden || spec.CounterOutside || spec.InlineStatCounter || string.IsNullOrWhiteSpace(spec.DisplayText)) {
-            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = Vector2.zero;
-            rt.sizeDelta = new Vector2(spec.W - 4f, spec.H - 4f);
-            return;
-        }
-        if(top || bottom) {
-            float itemGap = gap;
-            float avail = Mathf.Max(1f, spec.H - 4f);
-            float labelH = Mathf.Clamp(spec.FontSize * LineHeight, 1f, avail);
-            float counterH = Mathf.Clamp(spec.CounterFontSize * LineHeight, 1f, avail);
-            if(labelH + counterH + itemGap > avail) {
-                float k = Mathf.Max(1f, avail - itemGap) / (labelH + counterH);
-                labelH *= k;
-                counterH *= k;
-            }
-            rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.zero;
-            float groupH = Mathf.Min(avail, labelH + counterH + itemGap);
-            float y0 = Mathf.Max(2f, (spec.H - groupH) * 0.5f);
-            rt.anchoredPosition = counter == bottom
-                ? new Vector2(2f, y0)
-                : new Vector2(2f, y0 + counterH + itemGap);
-            if(top)
-                rt.anchoredPosition = counter
-                    ? new Vector2(2f, y0 + labelH + itemGap)
-                    : new Vector2(2f, y0);
-            rt.sizeDelta = new Vector2(spec.W - 4f, counter ? counterH : labelH);
-            return;
-        }
-        if(left || right) {
-            float itemGap = gap;
-            float availW = Mathf.Max(1f, spec.W - 4f);
-            float labelW = Mathf.Clamp(spec.FontSize * Mathf.Max(1f, (spec.DisplayText ?? "").Length) * 0.58f + 4f, 1f, availW);
-            float counterW = Mathf.Clamp(spec.CounterFontSize * 3f, 1f, availW);
-            if(labelW + counterW + itemGap > availW) {
-                float k = Mathf.Max(1f, availW - itemGap) / (labelW + counterW);
-                labelW *= k;
-                counterW *= k;
-            }
-            rt.anchorMin = rt.anchorMax = rt.pivot = Vector2.zero;
-            float groupW = Mathf.Min(availW, labelW + counterW + itemGap);
-            float x0 = Mathf.Max(2f, (spec.W - groupW) * 0.5f);
-            rt.anchoredPosition = counter == left
-                ? new Vector2(x0, 2f)
-                : new Vector2(x0 + counterW + itemGap, 2f);
-            if(right)
-                rt.anchoredPosition = counter
-                    ? new Vector2(x0 + labelW + itemGap, 2f)
-                    : new Vector2(x0, 2f);
-            rt.sizeDelta = new Vector2(counter ? counterW : labelW, spec.H - 4f);
-            return;
-        }
+    internal static void LayoutDmText(RectTransform rt, DmNoteSpec spec) {
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
         rt.anchoredPosition = Vector2.zero;
-        rt.sizeDelta = new Vector2(spec.W - 4f, spec.H - 4f);
+        float innerW = Mathf.Max(1f, spec.W - 4f);
+        float innerH = Mathf.Max(1f, spec.H - 4f);
+        if(!spec.CounterEnabled || spec.CounterOutside || string.IsNullOrWhiteSpace(spec.DisplayText)) {
+            rt.sizeDelta = new Vector2(innerW, innerH);
+            return;
+        }
+        bool vertical = string.Equals(spec.CounterAlign, "top", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(spec.CounterAlign, "bottom", StringComparison.OrdinalIgnoreCase);
+        float pad = Mathf.Max(0f, spec.CounterGap);
+        rt.sizeDelta = vertical
+            ? new Vector2(innerW, Mathf.Max(1f, innerH - pad * 2f))
+            : new Vector2(Mathf.Max(1f, innerW - pad * 2f), innerH);
     }
     internal static void LayoutDmOutsideCounter(RectTransform rt, DmNoteSpec spec) {
         string align = spec.CounterAlign;
@@ -162,14 +109,14 @@ public static partial class KeyViewerOverlay {
     }
     internal static TextAlignmentOptions DmCounterAlignment(DmNoteSpec spec, bool counter) {
         string align = spec.CounterAlign;
+        if(string.Equals(align, "top", StringComparison.OrdinalIgnoreCase))
+            return counter ? TextAlignmentOptions.Top : TextAlignmentOptions.Bottom;
+        if(string.Equals(align, "bottom", StringComparison.OrdinalIgnoreCase))
+            return counter ? TextAlignmentOptions.Bottom : TextAlignmentOptions.Top;
         if(string.Equals(align, "left", StringComparison.OrdinalIgnoreCase))
-            return counter ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft;
-        if(string.Equals(align, "right", StringComparison.OrdinalIgnoreCase))
             return counter ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.MidlineRight;
+        if(string.Equals(align, "right", StringComparison.OrdinalIgnoreCase))
+            return counter ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft;
         return TextAlignmentOptions.Center;
     }
-    private static string DmInlineStatText(DmNoteSpec spec, int value)
-        => (spec.DisplayText ?? "") + DmInlineGap(spec) + value.ToString(CultureInfo.InvariantCulture);
-    internal static string DmInlineGap(DmNoteSpec spec)
-        => "<space=" + Mathf.Max(0f, spec.CounterGap).ToString("0.##", CultureInfo.InvariantCulture) + ">";
 }

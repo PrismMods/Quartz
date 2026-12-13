@@ -77,8 +77,6 @@ public static partial class KeyViewerOverlay {
             if(spec.IsStat) {
                 int value = DmStatValue(box);
                 if(box.Value != null) SetCount(box.Value, value, thousands: false);
-                else if(box.Label != null && spec.InlineStatCounter)
-                    SetPrefixedCount(box.Label, box.DmStatPrefix, value, thousands: false);
                 box.LastShown = value;
             } else if(box.Value != null) {
                 SetCount(box.Value, box.Count, thousands: false);
@@ -185,9 +183,6 @@ public static partial class KeyViewerOverlay {
                 if(box.Value != null && box.LastShown != value) {
                     SetCount(box.Value, value, thousands: false);
                     box.GradValueText = null;
-                } else if(box.Value == null && box.Label != null && spec.InlineStatCounter && box.LastShown != value) {
-                    SetPrefixedCount(box.Label, box.DmStatPrefix, value, thousands: false);
-                    box.GradLabelText = null;
                 }
                 box.LastShown = value;
                 continue;

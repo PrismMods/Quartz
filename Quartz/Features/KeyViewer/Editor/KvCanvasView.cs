@@ -103,11 +103,9 @@ internal sealed partial class KvCanvas {
         if(v.Label != null && v.Label.gameObject.activeSelf != el.LabelEnabled)
             v.Label.gameObject.SetActive(el.LabelEnabled);
         if(v.Label != null && el.LabelEnabled) {
-            v.Label.text = spec.InlineStatCounter ? LabelOf(el) + KeyViewerOverlay.DmInlineGap(spec) + "0" : LabelOf(el);
-            KeyViewerOverlay.LayoutDmText(v.Label.rectTransform, spec, false);
-            v.Label.alignment = spec.InlineStatCounter
-                ? TextAlignmentOptions.Center
-                : KeyViewerOverlay.DmCounterAlignment(spec, false);
+            v.Label.text = LabelOf(el);
+            KeyViewerOverlay.LayoutDmText(v.Label.rectTransform, spec);
+            v.Label.alignment = KeyViewerOverlay.DmCounterAlignment(spec, false);
             KeyViewerOverlay.CssAnimGradient labelGrad = KeyViewerOverlay.ParseDmGradient(el.Raw["fontGradient"], dim);
             if(labelGrad != null) {
                 v.Label.color = Color.white;
@@ -222,7 +220,7 @@ internal sealed partial class KvCanvas {
     }
     private void PaintCounter(Visual v, KvElement el, KeyViewerOverlay.DmNoteSpec spec, float dim) {
         if(v.Counter == null) return;
-        bool show = spec.CounterEnabled && !spec.InlineStatCounter;
+        bool show = spec.CounterEnabled;
         v.Counter.gameObject.SetActive(show);
         if(!show) return;
         Transform parent = spec.CounterOutside ? content : v.Fill.transform;
@@ -231,7 +229,7 @@ internal sealed partial class KvCanvas {
             KeyViewerOverlay.LayoutDmOutsideCounter(v.Counter.rectTransform, spec);
             v.Counter.alignment = TextAlignmentOptions.Center;
         } else {
-            KeyViewerOverlay.LayoutDmText(v.Counter.rectTransform, spec, true);
+            KeyViewerOverlay.LayoutDmText(v.Counter.rectTransform, spec);
             v.Counter.alignment = KeyViewerOverlay.DmCounterAlignment(spec, true);
         }
         v.Counter.fontSize = spec.CounterFontSize;
@@ -270,10 +268,6 @@ internal sealed partial class KvCanvas {
                 ? gap.ToObject<float>() : 6f,
             CounterOutside = string.Equals(c?["placement"]?.ToString(), "outside", StringComparison.OrdinalIgnoreCase),
         };
-        spec.InlineStatCounter = stat && spec.CounterEnabled && el.LabelEnabled
-            && !spec.CounterOutside
-            && !string.Equals(spec.CounterAlign, "top", StringComparison.OrdinalIgnoreCase)
-            && !string.Equals(spec.CounterAlign, "bottom", StringComparison.OrdinalIgnoreCase);
         return spec;
     }
     private static void ApplyShape(Visual v, KvElement el) {

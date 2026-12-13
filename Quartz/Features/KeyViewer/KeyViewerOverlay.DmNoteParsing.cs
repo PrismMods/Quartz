@@ -284,10 +284,6 @@ public static partial class KeyViewerOverlay {
         spec.IsKpsAvg = stat && spec.KeyName.Equals("kpsAvg", StringComparison.OrdinalIgnoreCase);
         spec.IsKpsMax = stat && spec.KeyName.Equals("kpsMax", StringComparison.OrdinalIgnoreCase);
         spec.IsTotal = stat && spec.KeyName.Equals("total", StringComparison.OrdinalIgnoreCase);
-        spec.InlineStatCounter = stat && spec.CounterEnabled
-            && !spec.CounterOutside
-            && !string.Equals(spec.CounterAlign, "top", StringComparison.OrdinalIgnoreCase)
-            && !string.Equals(spec.CounterAlign, "bottom", StringComparison.OrdinalIgnoreCase);
         string display = JOptionalString(p, "displayText");
         spec.DisplayText = !string.IsNullOrEmpty(display)
             ? display
@@ -297,7 +293,6 @@ public static partial class KeyViewerOverlay {
         if(!spec.LabelEnabled) {
             spec.DisplayText = "";
             spec.PressedDisplayText = "";
-            spec.InlineStatCounter = false;
         }
         return spec;
     }

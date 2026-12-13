@@ -153,7 +153,7 @@
     "KVI_CALIGN_BOTTOM": "Bottom",
     "KVI_CALIGN_LEFT": "Left",
     "KVI_CALIGN_RIGHT": "Right",
-    "KVI_COUNTER_GAP": "Counter Gap",
+    "KVI_COUNTER_GAP": "Edge Spacing",
     "KVI_COUNTER_FONT": "Counter Font Size",
     "KVI_SEC_COUNTER_COLORS": "Counter Colors",
     "KVI_COUNTER_FILL": "Counter Text",

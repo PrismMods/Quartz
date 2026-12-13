@@ -36,7 +36,7 @@ internal sealed partial class KvInspector {
         Header(root, "KVI_SEC_COUNTER_PLACE", "Placement");
         CounterSegments(root, batch, Placements, PlaceName, PlaceKey, "placement", "inside");
         CounterSegments(root, batch, CounterAligns, CounterAlignName, CounterAlignKey, "align", "top");
-        Num(root, tracked, "Counter Gap", "kvi_counter_gap", 6f, 0f, 128f, "0 px", 1f,
+        Num(root, tracked, "Edge Spacing", "kvi_counter_gap", 6f, 0f, 128f, "0 px", 1f,
             batch, el => KvProps.Float(Read(el), "gap", 6f),
             (el, v) => KvProps.SetInt(Counter(el), "gap", v));
         Num(root, tracked, "Counter Font Size", "kvi_counter_font", 16f, 1f, 200f, "0 px", 1f,

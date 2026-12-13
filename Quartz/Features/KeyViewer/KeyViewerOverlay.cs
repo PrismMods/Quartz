@@ -121,7 +121,6 @@ public static partial class KeyViewerOverlay {
         public TextMeshProUGUI Label;
         public TextMeshProUGUI Value;
         public Material CounterStrokeMat;
-        public char[] DmStatPrefix;
         public bool Pressed;
         public bool GhostPressed;
         public bool RawPressed;
@@ -166,7 +165,6 @@ public static partial class KeyViewerOverlay {
         public string PressedDisplayText = "";
         public bool CounterEnabled;
         public bool CounterShowWhilePressed = true;
-        public bool InlineStatCounter;
         public bool NoteEnabled;
         public bool IsStat;
         public bool IsKps;
