@@ -42,7 +42,7 @@ MelonLoader를 쓰고 싶을 때만 이 방법을 사용하세요. NeoUMM이 더
 
 ### 맥, 리눅스
 
-1. [Celestine Client](https://github.com/sbrothers7/CelestineClient/releases/latest)를 다운로드하고 여세요. 맥에서는 처음 열 때 차단됩니다. **완료**를 누른 뒤 **시스템 설정 → 개인정보 보호 및 보안**에서 **그래도 열기**를 누르세요.
+1. [Celestine Client](https://github.com/PrismMods/CelestineClient/releases/latest)를 다운로드하고 여세요. 맥에서는 처음 열 때 차단됩니다. **완료**를 누른 뒤 **시스템 설정 → 개인정보 보호 및 보안**에서 **그래도 열기**를 누르세요.
 2. **MelonLoader**를 누르세요. 스팀 시작 옵션도 함께 설정됩니다.
 3. **Browse Mods**를 누르고 Quartz를 찾아 **Install**을 누르세요.
 4. 스팀에서 게임을 실행하고 `Alt+K`(맥은 `Option+K`)를 누르세요.

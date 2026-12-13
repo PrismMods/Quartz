@@ -42,7 +42,7 @@ Use this if you want MelonLoader. NeoUMM is easier.
 
 ### macOS and Linux
 
-1. Download [Celestine Client](https://github.com/sbrothers7/CelestineClient/releases/latest) and open it. macOS blocks it the first time: press **Done**, then **Open Anyway** in **System Settings → Privacy & Security**.
+1. Download [Celestine Client](https://github.com/PrismMods/CelestineClient/releases/latest) and open it. macOS blocks it the first time: press **Done**, then **Open Anyway** in **System Settings → Privacy & Security**.
 2. Press **MelonLoader**. It also sets the Steam launch options.
 3. Press **Browse Mods**, find Quartz and press **Install**.
 4. Start the game from Steam and press `Alt+K` (`Option+K` on a Mac).
