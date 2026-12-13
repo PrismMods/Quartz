@@ -24,6 +24,7 @@ internal sealed partial class KvCanvas {
         internal TextMeshProUGUI Counter;
         internal float Radius = float.NaN;
         internal float BorderWidth = float.NaN;
+        internal float ShapeZoom = float.NaN;
     }
     private const float DimAlpha = 0.35f;
     private const float GhostAlpha = 0.18f;
@@ -192,6 +193,8 @@ internal sealed partial class KvCanvas {
         SyncOverlay();
     }
     private void SyncOverlay() {
+        foreach(Visual v in visuals) ApplyShape(v, v.El);
+        foreach(Visual v in ghosts) ApplyShape(v, v.El);
         SyncHandles();
         SyncZoomLabel();
         grid?.Sync(zoom, content.anchoredPosition);

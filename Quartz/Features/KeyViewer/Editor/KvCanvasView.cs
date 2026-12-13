@@ -270,19 +270,22 @@ internal sealed partial class KvCanvas {
         };
         return spec;
     }
-    private static void ApplyShape(Visual v, KvElement el) {
+    private void ApplyShape(Visual v, KvElement el) {
+        if(v?.Fill == null || v.Border == null || el == null) return;
         bool image = el.Kind == KvElementKind.Image;
         float defaultRadius = image ? 0f : el.Kind == KvElementKind.Graph ? 8f : 10f;
         float defaultBorderWidth = image ? 0f : 3f;
         float radius = Mathf.Clamp(RawFloat(el, "borderRadius", defaultRadius), 0f, 100f);
         float borderWidth = Mathf.Clamp(RawFloat(el, "borderWidth", defaultBorderWidth), 0f, 20f);
         if(v.Label != null) v.Label.fontSize = RawFloat(el, "fontSize", el.Kind == KvElementKind.Key ? 18f : 16f);
-        if(Mathf.Approximately(radius, v.Radius) && Mathf.Approximately(borderWidth, v.BorderWidth)) return;
+        if(Mathf.Approximately(radius, v.Radius) && Mathf.Approximately(borderWidth, v.BorderWidth)
+            && Mathf.Approximately(zoom, v.ShapeZoom)) return;
         v.Radius = radius;
         v.BorderWidth = borderWidth;
-        v.Fill.sprite = MainCore.Spr.GetInsetFill(Mathf.Max(0.5f, radius), borderWidth > 0.01f ? borderWidth : 0f);
+        v.ShapeZoom = zoom;
+        v.Fill.sprite = MainCore.Spr.GetInsetFill(Mathf.Max(0.5f, radius), borderWidth > 0.01f ? borderWidth : 0f, zoom);
         v.Fill.pixelsPerUnitMultiplier = 1f;
-        v.Border.sprite = MainCore.Spr.GetRing(Mathf.Max(0.5f, radius), Mathf.Max(0.1f, borderWidth));
+        v.Border.sprite = MainCore.Spr.GetRing(Mathf.Max(0.5f, radius), Mathf.Max(0.1f, borderWidth), zoom);
     }
     private static Color Fade(Color c, float mul) {
         c.a *= mul;
