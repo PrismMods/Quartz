@@ -26,8 +26,8 @@ resources, and no types the mod never touches.
 | `SkyHook.Unity` | 4 | 130 |
 | `Unity.TextMeshPro` | 36 | 352 |
 | `UnityEngine` | 0 | 0 |
-| `UnityEngine.AudioModule` | 18 | 70 |
-| `UnityEngine.CoreModule` | 80 | 1041 |
+| `UnityEngine.AudioModule` | 18 | 75 |
+| `UnityEngine.CoreModule` | 81 | 1055 |
 | `UnityEngine.ImageConversionModule` | 1 | 1 |
 | `UnityEngine.InputLegacyModule` | 2 | 16 |
 | `UnityEngine.ParticleSystemModule` | 9 | 53 |
@@ -36,11 +36,12 @@ resources, and no types the mod never touches.
 | `UnityEngine.UI` | 98 | 387 |
 | `UnityEngine.UIElementsModule` | 13 | 7 |
 | `UnityEngine.UIModule` | 7 | 42 |
-| `UnityEngine.UnityWebRequestModule` | 4 | 19 |
+| `UnityEngine.UnityWebRequestAudioModule` | 2 | 2 |
+| `UnityEngine.UnityWebRequestModule` | 4 | 21 |
 | `UnityEngine.UnityWebRequestTextureModule` | 4 | 9 |
 | `UnityModManager` | 4 | 12 |
 
-**469 types, 3593 members.**
+**472 types, 3616 members.**
 
 ## How it is used
 

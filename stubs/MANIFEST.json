@@ -3120,7 +3120,9 @@
       {
         "type": "UnityEngine.AudioSource",
         "members": [
+          "System.Boolean UnityEngine.AudioSource::get_isPlaying()",
           "System.Boolean UnityEngine.AudioSource::get_mute()",
+          "System.Boolean UnityEngine.AudioSource::isPlaying()",
           "System.Boolean UnityEngine.AudioSource::loop()",
           "System.Boolean UnityEngine.AudioSource::mute()",
           "System.Boolean UnityEngine.AudioSource::playOnAwake()",
@@ -3128,9 +3130,11 @@
           "System.Int32 UnityEngine.AudioSource::timeSamples()",
           "System.Single UnityEngine.AudioSource::get_pitch()",
           "System.Single UnityEngine.AudioSource::get_time()",
+          "System.Single UnityEngine.AudioSource::get_volume()",
           "System.Single UnityEngine.AudioSource::pitch()",
           "System.Single UnityEngine.AudioSource::time()",
           "System.Single UnityEngine.AudioSource::volume()",
+          "System.Void UnityEngine.AudioSource::Play()",
           "System.Void UnityEngine.AudioSource::PlayScheduled(System.Double)",
           "System.Void UnityEngine.AudioSource::Stop()",
           "System.Void UnityEngine.AudioSource::set_clip(UnityEngine.AudioClip)",
@@ -3142,6 +3146,7 @@
           "System.Void UnityEngine.AudioSource::set_priority(System.Int32)",
           "System.Void UnityEngine.AudioSource::set_timeSamples(System.Int32)",
           "System.Void UnityEngine.AudioSource::set_volume(System.Single)",
+          "UnityEngine.Audio.AudioMixerGroup UnityEngine.AudioSource::get_outputAudioMixerGroup()",
           "UnityEngine.Audio.AudioMixerGroup UnityEngine.AudioSource::outputAudioMixerGroup()",
           "UnityEngine.AudioClip UnityEngine.AudioSource::clip()",
           "UnityEngine.AudioClip UnityEngine.AudioSource::get_clip()"
@@ -3177,6 +3182,25 @@
       {
         "type": "UnityEngine.AsyncOperation",
         "members": []
+      },
+      {
+        "type": "UnityEngine.AudioType",
+        "members": [
+          "System.Int32 UnityEngine.AudioType::value__",
+          "UnityEngine.AudioType UnityEngine.AudioType::ACC",
+          "UnityEngine.AudioType UnityEngine.AudioType::AIFF",
+          "UnityEngine.AudioType UnityEngine.AudioType::AUDIOQUEUE",
+          "UnityEngine.AudioType UnityEngine.AudioType::IT",
+          "UnityEngine.AudioType UnityEngine.AudioType::MOD",
+          "UnityEngine.AudioType UnityEngine.AudioType::MPEG",
+          "UnityEngine.AudioType UnityEngine.AudioType::OGGVORBIS",
+          "UnityEngine.AudioType UnityEngine.AudioType::S3M",
+          "UnityEngine.AudioType UnityEngine.AudioType::UNKNOWN",
+          "UnityEngine.AudioType UnityEngine.AudioType::VAG",
+          "UnityEngine.AudioType UnityEngine.AudioType::WAV",
+          "UnityEngine.AudioType UnityEngine.AudioType::XM",
+          "UnityEngine.AudioType UnityEngine.AudioType::XMA"
+        ]
       },
       {
         "type": "UnityEngine.Behaviour",
@@ -5846,6 +5870,23 @@
     ]
   },
   {
+    "assembly": "UnityEngine.UnityWebRequestAudioModule",
+    "types": [
+      {
+        "type": "UnityEngine.Networking.DownloadHandlerAudioClip",
+        "members": [
+          "UnityEngine.AudioClip UnityEngine.Networking.DownloadHandlerAudioClip::GetContent(UnityEngine.Networking.UnityWebRequest)"
+        ]
+      },
+      {
+        "type": "UnityEngine.Networking.UnityWebRequestMultimedia",
+        "members": [
+          "UnityEngine.Networking.UnityWebRequest UnityEngine.Networking.UnityWebRequestMultimedia::GetAudioClip(System.String,UnityEngine.AudioType)"
+        ]
+      }
+    ]
+  },
+  {
     "assembly": "UnityEngine.UnityWebRequestModule",
     "types": [
       {
@@ -5857,6 +5898,8 @@
         "members": [
           "System.Boolean UnityEngine.Networking.UnityWebRequest::get_isDone()",
           "System.Boolean UnityEngine.Networking.UnityWebRequest::isDone()",
+          "System.String UnityEngine.Networking.UnityWebRequest::error()",
+          "System.String UnityEngine.Networking.UnityWebRequest::get_error()",
           "System.String UnityEngine.Networking.UnityWebRequest::kHttpVerbCREATE",
           "System.String UnityEngine.Networking.UnityWebRequest::kHttpVerbDELETE",
           "System.String UnityEngine.Networking.UnityWebRequest::kHttpVerbGET",
