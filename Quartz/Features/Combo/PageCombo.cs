@@ -167,6 +167,9 @@ internal static class PageCombo {
         GenerateUI.SnapSlider(sec.Body, "Count Pulse Scale", "combo_pulse_count_scale",
             def.CountPulseScale, 0f, 1f, conf.CountPulseScale, "0.00 x", 0.01f,
             v => conf.CountPulseScale = v, null, Save);
+        GenerateUI.SnapSlider(sec.Body, "Label Pulse Scale", "combo_pulse_label_scale",
+            def.LabelPulseScale, 0f, 1f, conf.LabelPulseScale, "0.00 x", 0.01f,
+            v => conf.LabelPulseScale = v, null, Save);
         GenerateUI.SnapSlider(sec.Body, "Label Pulse Offset Y", "combo_pulse_label_offset",
             def.LabelPulseOffsetY, 0f, 60f, conf.LabelPulseOffsetY, "0 px", 1f,
             v => conf.LabelPulseOffsetY = v, null, Save);

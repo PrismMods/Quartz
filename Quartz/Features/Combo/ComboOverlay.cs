@@ -248,6 +248,7 @@ public static class ComboOverlay {
         private float lastCaptionPosY = float.NaN;
         private float lastValuePosY = float.NaN;
         private float lastPulse = float.NaN;
+        private float lastCapPulse = float.NaN;
         private float lastBlockH = float.NaN;
         private float lastOverhang = float.NaN;
         private float cachedFontMetricTop;
@@ -289,7 +290,9 @@ public static class ComboOverlay {
                 captionFontChanged = true;
             }
             int count = isReorganizing && Combo.Count <= 0 ? 42 : Combo.Count;
-            (float pulse, float pulseIntensity) = Combo.EvaluatePulse(Conf.CountPulseScale, Conf.PulseDuration);
+            (float pulseUnit, float pulseIntensity) = Combo.EvaluatePulse(1f, Conf.PulseDuration);
+            float pulse = 1f + (pulseUnit - 1f) * Mathf.Max(0f, Conf.CountPulseScale);
+            float capPulse = 1f + (pulseUnit - 1f) * Mathf.Max(0f, Conf.LabelPulseScale);
             float baseValueSize = Conf.FontSize;
             Color color = Conf.GetComboColor(count);
             bool textChanged = count != cachedCount;
@@ -341,12 +344,12 @@ public static class ComboOverlay {
                     relayout = true;
                 }
             }
-            bool pulseChanged = pulse != lastPulse;
+            bool pulseChanged = pulse != lastPulse || capPulse != lastCapPulse;
             if(pulseChanged) {
-                Vector3 scale = new(pulse, pulse, 1f);
-                valueText.rectTransform.localScale = scale;
-                if(captionText != null) captionText.rectTransform.localScale = scale;
+                valueText.rectTransform.localScale = new Vector3(pulse, pulse, 1f);
+                if(captionText != null) captionText.rectTransform.localScale = new Vector3(capPulse, capPulse, 1f);
                 lastPulse = pulse;
+                lastCapPulse = capPulse;
             }
             bool layoutUpdated = false;
             if(relayout || Conf.CaptionOffsetY != lastCaptionOffsetY) {
