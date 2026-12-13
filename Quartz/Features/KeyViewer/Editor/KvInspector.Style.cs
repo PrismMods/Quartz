@@ -57,7 +57,7 @@ internal sealed partial class KvInspector {
         Num(root, tracked, "Corner Radius", "kvi_radius", 10f, 0f, 100f, "0 px", 1f,
             batch, el => KvProps.Float(el.Raw, "borderRadius", 10f),
             (el, v) => el.Raw["borderRadius"] = v);
-        Num(root, tracked, "Border Width", "kvi_border_width", 3f, 0f, 20f, "0 px", 1f,
+        Num(root, tracked, "Border Width", "kvi_border_width", 3f, 0f, 20f, "0.# px", 0.5f,
             batch, el => KvProps.Float(el.Raw, "borderWidth", 3f),
             (el, v) => el.Raw["borderWidth"] = v);
         if(boxes.Length > 0) {
@@ -200,7 +200,7 @@ internal sealed partial class KvInspector {
         Num(root, tracked, "Corner Radius", "kvi_radius", 8f, 0f, 100f, "0 px", 1f,
             batch, el => KvProps.Float(el.Raw, "borderRadius", 8f),
             (el, v) => el.Raw["borderRadius"] = v);
-        Num(root, tracked, "Border Width", "kvi_border_width", 3f, 0f, 20f, "0 px", 1f,
+        Num(root, tracked, "Border Width", "kvi_border_width", 3f, 0f, 20f, "0.# px", 0.5f,
             batch, el => KvProps.Float(el.Raw, "borderWidth", 3f),
             (el, v) => el.Raw["borderWidth"] = v);
         ImageRows(root, tracked, batch, false);
