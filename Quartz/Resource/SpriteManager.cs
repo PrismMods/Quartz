@@ -73,6 +73,7 @@ public sealed class SpriteManager(ResourceManager resource) : IDisposable {
     private readonly Dictionary<float, Sprite> filledCache = [];
     private readonly Dictionary<(float, float, float), Sprite> ringCache = [];
     private readonly Dictionary<(float, float, float), Sprite> insetFillCache = [];
+    private readonly Dictionary<(float, float, bool), Sprite> keyShapeCache = [];
     public static Sprite Create(Texture2D texture)
         => texture == null ? null : Sprite.Create(
             texture,
@@ -258,6 +259,16 @@ public sealed class SpriteManager(ResourceManager resource) : IDisposable {
         insetFillCache[key] = created;
         return created;
     }
+    public Sprite GetKeyShape(float cornerUnits, float strokeUnits, bool fill) {
+        (float, float, bool) key = (cornerUnits, strokeUnits, fill);
+        if(keyShapeCache.TryGetValue(key, out Sprite cached)) return cached;
+        int radius = Mathf.Max(2, Mathf.RoundToInt(cornerUnits * Supersample));
+        int stroke = strokeUnits <= 0f ? 0 : Mathf.Clamp(Mathf.RoundToInt(strokeUnits * Supersample), 1, radius);
+        Texture2D texture = fill ? ProceduralTexture.Circle(radius, stroke * 0.5f) : ProceduralTexture.CircleOutline(radius, stroke);
+        Sprite created = SlicedShape(texture, radius, radius / (float)Supersample);
+        keyShapeCache[key] = created;
+        return created;
+    }
     private Sprite SlicedShape(Texture2D texture, int border, float cornerUnits) {
         generated.Add(texture);
         return CreateSliced(texture, border * 100f / cornerUnits, new Vector4(border, border, border, border));
@@ -277,6 +288,7 @@ public sealed class SpriteManager(ResourceManager resource) : IDisposable {
         DestroyAll(filledCache);
         DestroyAll(ringCache);
         DestroyAll(insetFillCache);
+        DestroyAll(keyShapeCache);
         foreach(Texture2D texture in generated) Object.Destroy(texture);
         generated.Clear();
     }
