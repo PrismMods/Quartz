@@ -153,6 +153,8 @@ internal static class PageCombo {
         GenerateUI.SnapSlider(sec.Body, "Pulse Duration", "combo_pulse_duration",
             def.PulseDuration, 0f, 1f, conf.PulseDuration, "0.00 s", 0.01f,
             v => conf.PulseDuration = v, null, Save);
+        GenerateUI.DropDown(GenerateUI.Row(sec.Body), def.PulseOrigin, conf.PulseOrigin, PulseOrigins, PulseOriginName,
+            v => { conf.PulseOrigin = v; Save(); }, "combo_pulse_origin", 260f, "Pulse From");
         GenerateUI.SnapSlider(sec.Body, "Pop Share", "combo_pop_share",
             def.PopShare, 0f, 1f, conf.PopShare, "0.00", 0.01f,
             v => conf.PopShare = v, null, Save).Rect.AddToolTip(
@@ -232,4 +234,10 @@ internal static class PageCombo {
     };
     public static void Create(RectTransform parent) =>
         AppendTo(Quartz.UI.Factory.PageFactory.CreateScrollablePage(parent));
+    private static readonly int[] PulseOrigins = [0, 1, 2];
+    private static string PulseOriginName(int origin) => origin switch {
+        1 => MainCore.Tr.Get("COMBO_ORIGIN_CENTER", "Center"),
+        2 => MainCore.Tr.Get("COMBO_ORIGIN_BOTTOM", "Bottom"),
+        _ => MainCore.Tr.Get("COMBO_ORIGIN_TOP", "Top"),
+    };
 }
