@@ -53,6 +53,7 @@ namespace UnityEngine {
     }
     public sealed unsafe partial class AudioSource : global::UnityEngine.AudioBehaviour {
         public global::UnityEngine.AudioClip clip { get => throw null; set { } }
+        public bool isPlaying { get => throw null; }
         public bool loop { get => throw null; set { } }
         public bool mute { get => throw null; set { } }
         public global::UnityEngine.Audio.AudioMixerGroup outputAudioMixerGroup { get => throw null; set { } }
@@ -62,6 +63,7 @@ namespace UnityEngine {
         public float time { get => throw null; set { } }
         public int timeSamples { get => throw null; set { } }
         public float volume { get => throw null; set { } }
+        public void Play() => throw null;
         public void PlayScheduled(double time) => throw null;
         public void Stop() => throw null;
         private AudioSource() { }

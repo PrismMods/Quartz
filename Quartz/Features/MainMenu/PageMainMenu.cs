@@ -1,5 +1,8 @@
+using System.IO;
+using Quartz.Core;
 using Quartz.UI.Generator;
 using Quartz.UI.Objects.Impl;
+using TMPro;
 using UnityEngine;
 namespace Quartz.Features.MainMenu;
 public static class PageMainMenu {
@@ -18,6 +21,26 @@ public static class PageMainMenu {
             "tw_menumusic",
             "Mutes the theme song on the title and island-select screens. Takes effect immediately; gameplay music is untouched."
         );
+        TextMeshProUGUI musicStatus = GenerateUI.AddMutedText(GenerateUI.Row(mainMenuSec.Body, 30f), 17f, 0.45f);
+        void RefreshMusicStatus() => musicStatus.text = string.IsNullOrEmpty(conf.MenuMusicPath)
+            ? MainCore.Tr.Get("TW_MENUMUSIC_DEFAULT", "Using the game's menu music")
+            : Path.GetFileName(conf.MenuMusicPath);
+        GenerateUI.Button(
+            GenerateUI.Row(mainMenuSec.Body),
+            () => { MenuTweaks.ImportMenuMusic(); RefreshMusicStatus(); },
+            "Custom Menu Music",
+            "tw_menumusic_file"
+        ).Rect.AddToolTip(
+            "DESC_TW_MENUMUSIC_FILE",
+            "Pick an MP3 or WAV to loop on the title and island-select screens. Disable Menu Music silences this too."
+        );
+        GenerateUI.Button(
+            GenerateUI.Row(mainMenuSec.Body),
+            () => { MenuTweaks.ClearMenuMusic(); RefreshMusicStatus(); },
+            "Use Default Music",
+            "tw_menumusic_clear"
+        ).SetSecondary();
+        RefreshMusicStatus();
         GenerateUI.ToggleTip(
             mainMenuSec.Body,
             def.MenuBpmEnabled,
