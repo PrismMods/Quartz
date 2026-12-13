@@ -246,6 +246,7 @@ public static class ComboOverlay {
         private float lastBaseCaptionSize = float.NaN;
         private float lastCaptionOffsetY = float.NaN;
         private float lastCaptionPosY = float.NaN;
+        private float lastValuePosY = float.NaN;
         private float lastPulse = float.NaN;
         private float lastBlockH = float.NaN;
         private float lastOverhang = float.NaN;
@@ -372,16 +373,23 @@ public static class ComboOverlay {
                     Vector2 a = OverlayAnchors.Vector(Anchor);
                     root.sizeDelta = new Vector2(768f, blockH);
                     root.pivot = new Vector2(a.x, a.y == 1f ? 1f - overhang / blockH : a.y);
-                    valueText.rectTransform.anchoredPosition = new Vector2(0f, -overhang);
                     lastBlockH = blockH;
                     lastOverhang = overhang;
                     layoutUpdated = true;
                 }
                 lastCaptionPosY = float.NaN;
+                lastValuePosY = float.NaN;
+            }
+            float originDepth = cachedFontMetricTop > 0f ? cachedFontMetricTop : valueText.rectTransform.sizeDelta.y;
+            float origin = Mathf.Clamp(Conf.PulseOrigin, 0, 2) * 0.5f;
+            float valuePosY = -cachedOverhang + origin * originDepth * (pulse - 1f);
+            if(valuePosY != lastValuePosY) {
+                valueText.rectTransform.anchoredPosition = new Vector2(0f, valuePosY);
+                lastValuePosY = valuePosY;
             }
             bool capPosChanged = false;
             if(captionShown && captionText != null) {
-                float capPosY = -(cachedOverhang + cachedBaseCapTop + cachedFontMetricTop * (pulse - 1f)) + labelKick;
+                float capPosY = -(cachedOverhang + cachedBaseCapTop + cachedFontMetricTop * (pulse - 1f) * (1f - origin)) + labelKick;
                 if(capPosY != lastCaptionPosY) {
                     captionText.rectTransform.anchoredPosition = new Vector2(0f, capPosY);
                     lastCaptionPosY = capPosY;
