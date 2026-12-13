@@ -24,7 +24,6 @@ public static partial class KeyViewerOverlay {
         Canvas canvas = canvasObj.AddComponent<Canvas>();
         canvas.renderMode = RenderMode.ScreenSpaceOverlay;
         canvas.sortingOrder = 32758;
-        canvas.pixelPerfect = true;
         CanvasScaler scaler = canvasObj.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1080);
@@ -152,32 +151,25 @@ public static partial class KeyViewerOverlay {
             footRoot.localEulerAngles = new Vector3(0f, 0f, Conf.DmFootRotation);
         }
         handAnchoredPrev = root.anchoredPosition;
-        ApplyBorderScale(dmScale);
+        ApplyBorderScale();
         ApplyTabub();
         if(!Conf.DmNoteEffect) {
             rainManager?.Clear();
             footRainManager?.Clear();
         }
     }
-    private static void ApplyBorderScale(float scale) {
+    private static void ApplyBorderScale() {
         foreach(Box box in boxes) {
             if(box?.Fill == null || box.Dm is { IsGraph: true }) continue;
-            float boxScale = ScreenScaleOf(box.Fill.rectTransform.parent, scale);
-            if(Mathf.Approximately(boxScale, box.AppliedBorderScale)) continue;
-            box.AppliedBorderScale = boxScale;
+            if(box.AppliedBorderScale > 0f) continue;
+            box.AppliedBorderScale = 1f;
             float stroke = box.Dm?.BoxBorderWidth ?? BorderWidth;
             float radius = Mathf.Max(0.5f, box.Dm?.BorderRadius ?? KeyRadius);
             bool bordered = stroke > 0.01f && box.Border != null;
-            box.Fill.sprite = MainCore.Spr.GetInsetFill(radius, bordered ? stroke : 0f, boxScale);
+            box.Fill.sprite = MainCore.Spr.GetKeyShape(radius, bordered ? stroke : 0f, true);
             box.Fill.pixelsPerUnitMultiplier = 1f;
-            if(bordered && box.Border != null) box.Border.sprite = MainCore.Spr.GetRing(radius, stroke, boxScale);
+            if(bordered && box.Border != null) box.Border.sprite = MainCore.Spr.GetKeyShape(radius, stroke, false);
         }
-    }
-    private static float ScreenScaleOf(Transform parent, float fallback) {
-        float canvasScale = canvasObj != null ? Mathf.Abs(canvasObj.transform.lossyScale.x) : 0f;
-        if(parent == null || canvasScale <= 0.0001f) return fallback;
-        float s = Mathf.Abs(parent.lossyScale.x) / canvasScale;
-        return s > 0.0001f ? s : fallback;
     }
     internal static OverlayAnchor Anchor => OverlayAnchors.Parse(Conf.DmAnchor);
     // Re-anchors hand and foot together without moving either on screen.
