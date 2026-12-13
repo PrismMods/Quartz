@@ -1,4 +1,5 @@
 using System.Globalization;
+using Quartz.Compat.Game;
 using Quartz.Core;
 using UnityEngine;
 namespace Quartz.Game.Stats;
@@ -54,8 +55,11 @@ public static class GameStats {
         catch(Exception e) { Diag.Ignore(e); return 1f; }
     });
     public static float XAccuracy => xAccuracyCache.Get(static () => {
-        try { return MistakesAccess.PercentXAcc(MistakesAccess.Get()); }
-        catch(Exception e) { Diag.Ignore(e); return 1f; }
+        try {
+            object tracker = MistakesAccess.Tracker(0);
+            if(tracker != null && GameApi.HitMarginTotal(tracker) == 0 && GameApi.DeadTiles(tracker) == 0) return 1f;
+            return MistakesAccess.PercentXAcc(MistakesAccess.Get());
+        } catch(Exception e) { Diag.Ignore(e); return 1f; }
     });
     public static float MaxXAccuracy => maxXAccuracyCache.Get(static () => {
         try { return XAccuracyCalc.MaxRatio(); }
