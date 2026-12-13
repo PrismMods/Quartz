@@ -103,7 +103,7 @@ internal sealed partial class KvCanvas {
         if(v.Label != null && v.Label.gameObject.activeSelf != el.LabelEnabled)
             v.Label.gameObject.SetActive(el.LabelEnabled);
         if(v.Label != null && el.LabelEnabled) {
-            v.Label.text = spec.InlineStatCounter ? LabelOf(el) + "  0" : LabelOf(el);
+            v.Label.text = spec.InlineStatCounter ? LabelOf(el) + KeyViewerOverlay.DmInlineGap(spec) + "0" : LabelOf(el);
             KeyViewerOverlay.LayoutDmText(v.Label.rectTransform, spec, false);
             v.Label.alignment = spec.InlineStatCounter
                 ? TextAlignmentOptions.Center

@@ -46,7 +46,7 @@ public static partial class KeyViewerOverlay {
             if(spec.LabelFontStyles != FontStyles.Normal) box.Label.fontStyle |= spec.LabelFontStyles;
             if(spec.InlineStatCounter) {
                 box.Label.text = DmInlineStatText(spec, spec.IsTotal ? totalCount : 0);
-                box.DmStatPrefix = ((spec.DisplayText ?? "") + "  ").ToCharArray();
+                box.DmStatPrefix = ((spec.DisplayText ?? "") + DmInlineGap(spec)).ToCharArray();
                 LayoutDmText(box.Label.rectTransform, spec, false);
                 box.Label.alignment = TextAlignmentOptions.Center;
             } else {
@@ -87,8 +87,14 @@ public static partial class KeyViewerOverlay {
             rt.sizeDelta = new Vector2(spec.W - 4f, spec.H - 4f);
             return;
         }
+        if(between && (top || bottom || left || right)) {
+            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
+            rt.anchoredPosition = Vector2.zero;
+            rt.sizeDelta = new Vector2(spec.W - 4f, spec.H - 4f);
+            return;
+        }
         if(top || bottom) {
-            float itemGap = between ? 0f : gap;
+            float itemGap = gap;
             float avail = Mathf.Max(1f, spec.H - 4f);
             float labelH = Mathf.Clamp(spec.FontSize * LineHeight, 1f, avail);
             float counterH = Mathf.Clamp(spec.CounterFontSize * LineHeight, 1f, avail);
@@ -111,7 +117,7 @@ public static partial class KeyViewerOverlay {
             return;
         }
         if(left || right) {
-            float itemGap = between ? 0f : gap;
+            float itemGap = gap;
             float availW = Mathf.Max(1f, spec.W - 4f);
             float labelW = Mathf.Clamp(spec.FontSize * Mathf.Max(1f, (spec.DisplayText ?? "").Length) * 0.58f + 4f, 1f, availW);
             float counterW = Mathf.Clamp(spec.CounterFontSize * 3f, 1f, availW);
@@ -168,8 +174,8 @@ public static partial class KeyViewerOverlay {
             || string.Equals(align, "bottom", StringComparison.OrdinalIgnoreCase))) {
             return TextAlignmentOptions.Center;
         }
-        if(string.Equals(align, "top", StringComparison.OrdinalIgnoreCase)) return counter ? TextAlignmentOptions.Bottom : TextAlignmentOptions.Top;
-        if(string.Equals(align, "bottom", StringComparison.OrdinalIgnoreCase)) return counter ? TextAlignmentOptions.Top : TextAlignmentOptions.Bottom;
+        if(string.Equals(align, "top", StringComparison.OrdinalIgnoreCase)) return counter ? TextAlignmentOptions.Top : TextAlignmentOptions.Bottom;
+        if(string.Equals(align, "bottom", StringComparison.OrdinalIgnoreCase)) return counter ? TextAlignmentOptions.Bottom : TextAlignmentOptions.Top;
         if(!between && string.Equals(align, "left", StringComparison.OrdinalIgnoreCase))
             return counter ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft;
         if(!between && string.Equals(align, "right", StringComparison.OrdinalIgnoreCase))
@@ -179,5 +185,7 @@ public static partial class KeyViewerOverlay {
         return TextAlignmentOptions.Center;
     }
     private static string DmInlineStatText(DmNoteSpec spec, int value)
-        => (spec.DisplayText ?? "") + "  " + value.ToString(CultureInfo.InvariantCulture);
+        => (spec.DisplayText ?? "") + DmInlineGap(spec) + value.ToString(CultureInfo.InvariantCulture);
+    internal static string DmInlineGap(DmNoteSpec spec)
+        => "<space=" + Mathf.Max(0f, spec.CounterGap).ToString("0.##", CultureInfo.InvariantCulture) + ">";
 }
