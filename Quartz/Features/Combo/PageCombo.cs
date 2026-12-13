@@ -153,6 +153,10 @@ internal static class PageCombo {
         GenerateUI.SnapSlider(sec.Body, "Pulse Duration", "combo_pulse_duration",
             def.PulseDuration, 0f, 1f, conf.PulseDuration, "0.00 s", 0.01f,
             v => conf.PulseDuration = v, null, Save);
+        GenerateUI.DropDown(GenerateUI.Row(sec.Body), def.PopEase, conf.PopEase, ComboEase.Names, n => n,
+            v => { conf.PopEase = v; Save(); }, "combo_pop_ease", 260f, "Pop Ease");
+        GenerateUI.DropDown(GenerateUI.Row(sec.Body), def.SettleEase, conf.SettleEase, ComboEase.Names, n => n,
+            v => { conf.SettleEase = v; Save(); }, "combo_settle_ease", 260f, "Settle Ease");
         GenerateUI.SnapSlider(sec.Body, "Count Pulse Scale", "combo_pulse_count_scale",
             def.CountPulseScale, 0f, 1f, conf.CountPulseScale, "0.00 x", 0.01f,
             v => conf.CountPulseScale = v, null, Save);

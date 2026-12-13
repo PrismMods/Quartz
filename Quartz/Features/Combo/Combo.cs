@@ -28,7 +28,7 @@ internal static class Combo {
         float elapsed = Time.realtimeSinceStartup - PulseStartTime;
         if(elapsed <= outDur) {
             float t = outDur <= 0f ? 1f : elapsed / outDur;
-            float eased = t >= 1f ? 1f : 1f - Mathf.Pow(2f, -10f * t);
+            float eased = ComboEase.Evaluate(conf?.PopEase, t);
             return (Mathf.LerpUnclamped(1f, peak, eased), eased);
         }
         float settleElapsed = elapsed - outDur;
@@ -36,8 +36,8 @@ internal static class Combo {
             PulseStartTime = -1f;
             return (1f, 0f);
         }
-        float k = settleElapsed / settleDur;
-        return (Mathf.Lerp(peak, 1f, k), 1f - k);
+        float k = ComboEase.Evaluate(conf?.SettleEase, settleElapsed / settleDur);
+        return (Mathf.LerpUnclamped(peak, 1f, k), 1f - k);
     }
     [HarmonyPatch(typeof(scnGame), "Play")]
     private static class ResetOnRunStartPatch {
