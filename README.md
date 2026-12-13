@@ -62,7 +62,7 @@ Use this if you want MelonLoader. NeoUMM is easier.
 > [!WARNING]
 > On a Mac, copying a folder over one with the same name replaces all of it instead of adding the files. Move the files inside it by hand.
 
-## Good to know
+## Notes
 
 - **Unofficial.** Quartz isn't made by or affiliated with 7th Beat Games.
 - **Stability.** Mods and mod loaders can crash the game or make it unstable. After the game updates, uninstall your mod loader, then install it again once your mods support the new version.
