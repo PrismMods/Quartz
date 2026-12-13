@@ -40,6 +40,8 @@ public sealed class ComboSettings : ISettingsFile {
     public bool NoPopAnim = false;
     public float CountPulseScale = 0.149999991f;
     public float PulseDuration = 0.099999994f;
+    public string PopEase = "OutExpo";
+    public string SettleEase = "Linear";
     public float LabelPulseOffsetY = 7f;
     public Color GetColorLow() => IOUtils.Rgba(ColorLowR, ColorLowG, ColorLowB, ColorLowA);
     public void SetColorLow(Color c) => IOUtils.SetRgba(c, ref ColorLowR, ref ColorLowG, ref ColorLowB, ref ColorLowA);
@@ -110,6 +112,8 @@ public sealed class ComboSettings : ISettingsFile {
             [nameof(NoPopAnim)] = NoPopAnim,
             [nameof(CountPulseScale)] = CountPulseScale,
             [nameof(PulseDuration)] = PulseDuration,
+            [nameof(PopEase)] = PopEase,
+            [nameof(SettleEase)] = SettleEase,
             [nameof(LabelPulseOffsetY)] = LabelPulseOffsetY,
         };
     }
@@ -153,6 +157,8 @@ public sealed class ComboSettings : ISettingsFile {
         NoPopAnim = IOUtils.Read(token, nameof(NoPopAnim), NoPopAnim);
         CountPulseScale = IOUtils.Read(token, nameof(CountPulseScale), CountPulseScale);
         PulseDuration = IOUtils.Read(token, nameof(PulseDuration), PulseDuration);
+        PopEase = IOUtils.Read(token, nameof(PopEase), PopEase);
+        SettleEase = IOUtils.Read(token, nameof(SettleEase), SettleEase);
         LabelPulseOffsetY = IOUtils.Read(token, nameof(LabelPulseOffsetY), LabelPulseOffsetY);
         CountAuto = IOUtils.Read(token, "ComboCountAuto", CountAuto);
         Enabled = IOUtils.Read(token, "ShowCombo", Enabled);

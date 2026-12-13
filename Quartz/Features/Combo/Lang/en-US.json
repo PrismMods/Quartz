@@ -27,6 +27,8 @@
     "COMBO_PERFECTCOLOR": "Perfect Color",
     "COMBO_PERFECTCOLOR_ENABLED": "Perfect Color (at Max)",
     "COMBO_PULSE_COUNT_SCALE": "Count Pulse Scale",
+    "COMBO_POP_EASE_LABEL": "Pop Ease",
+    "COMBO_SETTLE_EASE_LABEL": "Settle Ease",
     "COMBO_PULSE_DURATION": "Pulse Duration",
     "COMBO_PULSE_LABEL_OFFSET": "Label Pulse Offset Y",
     "COMBO_SOLIDCOLOR": "Solid Color",
