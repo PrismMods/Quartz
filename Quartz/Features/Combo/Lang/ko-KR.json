@@ -27,6 +27,7 @@
     "COMBO_PERFECTCOLOR": "퍼펙트 색상",
     "COMBO_PERFECTCOLOR_ENABLED": "최대 시 퍼펙트 색상",
     "COMBO_PULSE_COUNT_SCALE": "콤보 값 애니메이션 크기",
+    "COMBO_PULSE_LABEL_SCALE": "캡션 애니메이션 크기",
     "COMBO_POP_EASE_LABEL": "팝 이징",
     "COMBO_SETTLE_EASE_LABEL": "복귀 이징",
     "COMBO_POP_SHARE": "팝 비율",

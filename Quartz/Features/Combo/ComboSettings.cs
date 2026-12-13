@@ -39,6 +39,7 @@ public sealed class ComboSettings : ISettingsFile {
     public float PerfectR = 0.886f, PerfectG = 0.404f, PerfectB = 0.427f, PerfectA = 1f;
     public bool NoPopAnim = false;
     public float CountPulseScale = 0.149999991f;
+    public float LabelPulseScale = 0.149999991f;
     public float PulseDuration = 0.099999994f;
     public float PopShare = 0.3f;
     public int PulseOrigin = 0;
@@ -113,6 +114,7 @@ public sealed class ComboSettings : ISettingsFile {
             [nameof(PerfectA)] = PerfectA,
             [nameof(NoPopAnim)] = NoPopAnim,
             [nameof(CountPulseScale)] = CountPulseScale,
+            [nameof(LabelPulseScale)] = LabelPulseScale,
             [nameof(PulseDuration)] = PulseDuration,
             [nameof(PopShare)] = PopShare,
             [nameof(PulseOrigin)] = PulseOrigin,
@@ -160,6 +162,7 @@ public sealed class ComboSettings : ISettingsFile {
         IOUtils.ReadRgba(token, "Perfect", ref PerfectR, ref PerfectG, ref PerfectB, ref PerfectA);
         NoPopAnim = IOUtils.Read(token, nameof(NoPopAnim), NoPopAnim);
         CountPulseScale = IOUtils.Read(token, nameof(CountPulseScale), CountPulseScale);
+        LabelPulseScale = IOUtils.Read(token, nameof(LabelPulseScale), CountPulseScale);
         PulseDuration = IOUtils.Read(token, nameof(PulseDuration), PulseDuration);
         PopShare = IOUtils.Read(token, nameof(PopShare), PopShare);
         PulseOrigin = IOUtils.Read(token, nameof(PulseOrigin), PulseOrigin);
