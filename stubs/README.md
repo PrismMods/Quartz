@@ -24,7 +24,7 @@ resources, and no types the mod never touches.
 | `Newtonsoft.Json` | 21 | 127 |
 | `RDTools` | 2 | 0 |
 | `SkyHook.Unity` | 4 | 130 |
-| `Unity.TextMeshPro` | 36 | 352 |
+| `Unity.TextMeshPro` | 36 | 355 |
 | `UnityEngine` | 0 | 0 |
 | `UnityEngine.AudioModule` | 18 | 75 |
 | `UnityEngine.CoreModule` | 81 | 1055 |
@@ -41,7 +41,7 @@ resources, and no types the mod never touches.
 | `UnityEngine.UnityWebRequestTextureModule` | 4 | 9 |
 | `UnityModManager` | 4 | 12 |
 
-**472 types, 3616 members.**
+**472 types, 3619 members.**
 
 ## How it is used
 

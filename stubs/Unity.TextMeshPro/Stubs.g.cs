@@ -227,6 +227,7 @@ namespace TMPro {
         public float alpha { get => throw null; set { } }
         public float characterSpacing { get => throw null; set { } }
         public bool enableAutoSizing { get => throw null; set { } }
+        public bool extraPadding { get => throw null; set { } }
         public global::TMPro.TMP_FontAsset font { get => throw null; set { } }
         public global::UnityEngine.Material fontMaterial { get => throw null; set { } }
         public virtual global::UnityEngine.Material fontSharedMaterial { get => throw null; set { } }

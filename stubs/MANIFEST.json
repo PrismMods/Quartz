@@ -2773,7 +2773,9 @@
         "type": "TMPro.TMP_Text",
         "members": [
           "System.Boolean TMPro.TMP_Text::enableAutoSizing()",
+          "System.Boolean TMPro.TMP_Text::extraPadding()",
           "System.Boolean TMPro.TMP_Text::get_enableAutoSizing()",
+          "System.Boolean TMPro.TMP_Text::get_extraPadding()",
           "System.Boolean TMPro.TMP_Text::get_richText()",
           "System.Boolean TMPro.TMP_Text::richText()",
           "System.Single TMPro.TMP_Text::alpha()",
@@ -2804,6 +2806,7 @@
           "System.Void TMPro.TMP_Text::set_alpha(System.Single)",
           "System.Void TMPro.TMP_Text::set_characterSpacing(System.Single)",
           "System.Void TMPro.TMP_Text::set_enableAutoSizing(System.Boolean)",
+          "System.Void TMPro.TMP_Text::set_extraPadding(System.Boolean)",
           "System.Void TMPro.TMP_Text::set_font(TMPro.TMP_FontAsset)",
           "System.Void TMPro.TMP_Text::set_fontSharedMaterial(UnityEngine.Material)",
           "System.Void TMPro.TMP_Text::set_fontSize(System.Single)",

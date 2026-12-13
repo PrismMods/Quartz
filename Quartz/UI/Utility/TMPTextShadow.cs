@@ -297,6 +297,7 @@ public static class TMPTextShadow {
             if(!ReferenceEquals(shared, root.UnderlayAppliedMat)) return;
             Material off = ResolveMaterial(text, root);
             if(off != null) off.DisableKeyword("UNDERLAY_ON");
+            ReleaseExtraPadding(text, root);
             root.UnderlayAppliedMat = null;
             root.UnderlayDisabledMat = null;
             root.UnderlayKeywordMat = null;
@@ -319,6 +320,10 @@ public static class TMPTextShadow {
             root.UnderlayKeywordMat = mat;
         }
         if(!sameMat || color != root.UnderlayAppliedColor) mat.SetColor("_UnderlayColor", color);
+        if(!text.extraPadding) {
+            text.extraPadding = true;
+            root.OwnsExtraPadding = true;
+        }
         mat.SetFloat("_UnderlayOffsetX", ux);
         mat.SetFloat("_UnderlayOffsetY", uy);
         mat.SetFloat("_UnderlaySoftness", us);
@@ -339,6 +344,11 @@ public static class TMPTextShadow {
         root.UnderlayAppliedColor = color;
         root.UnderlayDisabledMat = null;
     }
+    private static void ReleaseExtraPadding(TextMeshProUGUI text, ShadowRoot root) {
+        if(!root.OwnsExtraPadding) return;
+        root.OwnsExtraPadding = false;
+        text.extraPadding = false;
+    }
     private static void DisableUnderlay(TextMeshProUGUI text, ShadowRoot root) {
         Material shared = text.fontSharedMaterial;
         if(shared == null || ReferenceEquals(shared, root.UnderlayDisabledMat)) return;
@@ -350,6 +360,7 @@ public static class TMPTextShadow {
         mat.SetFloat("_UnderlayOffsetY", 0f);
         mat.SetFloat("_UnderlaySoftness", 0f);
         mat.SetFloat("_UnderlayDilate", 0f);
+        ReleaseExtraPadding(text, root);
         root.UnderlayDisabledMat = text.fontSharedMaterial;
         root.UnderlayAppliedMat = null;
         root.UnderlayKeywordMat = null;
@@ -393,6 +404,7 @@ public static class TMPTextShadow {
         public Material UnderlayDisabledMat, UnderlayAppliedMat, UnderlayKeywordMat, MatInstance;
         public float UnderlayAppliedX, UnderlayAppliedY, UnderlayPaddedX, UnderlayPaddedY, UnderlayAppliedSoftness, UnderlayPaddedSoftness;
         public Color UnderlayAppliedColor;
+        public bool OwnsExtraPadding;
         public CanvasGroup Group;
         public string LastSourceText, StrippedText;
         public bool HasSynced;
