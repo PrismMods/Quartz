@@ -32,6 +32,8 @@
     "PANEL_IMAGE_PLACEHOLDER": "Image file or full path…",
     "PANEL_IMAGE_SIZE": "Image Size",
     "PANEL_LINESPACING": "Line Spacing",
+    "PANEL_WHOLEHUNDRED": "Show 100% Without Decimals",
+    "DESC_PANEL_WHOLEHUNDRED": "Shows a full 100.00% as 100%. Other values keep their decimals.",
     "PANEL_LOCALIZESTATS": "Localize Stat Labels",
     "PANEL_NAME": "Panel Name",
     "PANEL_NO_PANELS": "No panels. Create one above.",
