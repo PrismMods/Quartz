@@ -71,7 +71,7 @@ public sealed class SpriteManager(ResourceManager resource) : IDisposable {
     private readonly Dictionary<(UISprite, int), Sprite> downscaledCache = [];
     private readonly Dictionary<UISliceSprite, Sprite> sliceCache = [];
     private readonly Dictionary<float, Sprite> filledCache = [];
-    private readonly Dictionary<(float, float), Sprite> ringCache = [];
+    private readonly Dictionary<(float, float, float), Sprite> ringCache = [];
     public static Sprite Create(Texture2D texture)
         => texture == null ? null : Sprite.Create(
             texture,
@@ -231,11 +231,12 @@ public sealed class SpriteManager(ResourceManager resource) : IDisposable {
         filledCache[cornerUnits] = created;
         return created;
     }
-    public Sprite GetRing(float cornerUnits, float strokeUnits) {
-        (float, float) key = (cornerUnits, strokeUnits);
+    public Sprite GetRing(float cornerUnits, float strokeUnits, float displayScale = 1f) {
+        float scale = Mathf.Max(0.05f, Mathf.Round(displayScale * 20f) / 20f);
+        (float, float, float) key = (cornerUnits, strokeUnits, scale);
         if(ringCache.TryGetValue(key, out Sprite cached)) return cached;
-        int radius = CornerPixels(cornerUnits);
-        int stroke = Mathf.Max(1, Mathf.RoundToInt(strokeUnits * UIPixelScale()));
+        int radius = CornerPixels(cornerUnits * scale);
+        int stroke = Mathf.Clamp(Mathf.RoundToInt(strokeUnits * UIPixelScale() * scale), 1, radius);
         Sprite created = SlicedShape(ProceduralTexture.CircleOutline(radius, stroke), radius, cornerUnits);
         ringCache[key] = created;
         return created;

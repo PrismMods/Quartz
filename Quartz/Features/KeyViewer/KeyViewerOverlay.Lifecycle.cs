@@ -158,23 +158,15 @@ public static partial class KeyViewerOverlay {
             footRainManager?.Clear();
         }
     }
-    private const float MinBorderScreenUnits = 1.4f;
-    internal static float ScaledBorderStroke(float radiusUnits, float strokeUnits, float scale) {
-        if(strokeUnits <= 0.01f || scale >= 1f) return strokeUnits;
-        float floor = MinBorderScreenUnits / Mathf.Max(0.05f, scale);
-        if(floor <= strokeUnits) return strokeUnits;
-        return Mathf.Min(floor, Mathf.Max(strokeUnits, radiusUnits * 0.85f));
-    }
     private static void ApplyBorderScale(float scale) {
         foreach(Box box in boxes) {
             if(box?.Border == null || box.Dm is { IsGraph: true }) continue;
             float stroke = box.Dm?.BoxBorderWidth ?? BorderWidth;
             if(stroke <= 0.01f) continue;
             float radius = box.Dm?.BorderRadius ?? KeyRadius;
-            float eff = Mathf.Round(ScaledBorderStroke(radius, stroke, scale) * 4f) / 4f;
-            if(Mathf.Approximately(eff, box.AppliedBorderStroke)) continue;
-            box.AppliedBorderStroke = eff;
-            box.Border.sprite = MainCore.Spr.GetRing(Mathf.Max(0.5f, radius), Mathf.Max(0.1f, eff));
+            if(Mathf.Approximately(scale, box.AppliedBorderScale)) continue;
+            box.AppliedBorderScale = scale;
+            box.Border.sprite = MainCore.Spr.GetRing(Mathf.Max(0.5f, radius), Mathf.Max(0.1f, stroke), scale);
         }
     }
     internal static OverlayAnchor Anchor => OverlayAnchors.Parse(Conf.DmAnchor);

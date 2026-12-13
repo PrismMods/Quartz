@@ -101,7 +101,7 @@ public static partial class KeyViewerOverlay {
         public Image Border;
         public GameObject BorderGradMask;
         public RawImage BorderGrad;
-        public float AppliedBorderStroke = -1f;
+        public float AppliedBorderScale = -1f;
         public Image Fill;
         public Mask FillGradMask;
         public Image Glow;
