@@ -18,11 +18,12 @@ public static partial class KeyViewerOverlay {
         dmCanvasHeight = Mathf.Max(60f, maxY - minY) + padding * 2f + track;
         float offsetX = dmCanvasWidth * 0.5f - anchorCx;
         float offsetY = topOffset - anchorMinY;
+        float keysTop = minY + offsetY;
         for(int i = 0; i < specs.Count; i++) {
             DmNoteSpec spec = specs[i];
             spec.X += offsetX;
             spec.Y += offsetY;
-            ResolveDmTrackGeometry(spec, topOffset);
+            ResolveDmTrackGeometry(spec, keysTop);
         }
     }
     private static void ApplyDmRuntimeSettings() {
