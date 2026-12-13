@@ -79,15 +79,8 @@ public static partial class KeyViewerOverlay {
         bool bottom = string.Equals(spec.CounterAlign, "bottom", StringComparison.OrdinalIgnoreCase);
         bool left = string.Equals(spec.CounterAlign, "left", StringComparison.OrdinalIgnoreCase);
         bool right = string.Equals(spec.CounterAlign, "right", StringComparison.OrdinalIgnoreCase);
-        bool between = string.Equals(spec.CounterAlignMode, "between", StringComparison.OrdinalIgnoreCase);
         float gap = Mathf.Max(0f, spec.CounterGap);
         if(!spec.CounterEnabled || counterHidden || spec.CounterOutside || spec.InlineStatCounter || string.IsNullOrWhiteSpace(spec.DisplayText)) {
-            rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.anchoredPosition = Vector2.zero;
-            rt.sizeDelta = new Vector2(spec.W - 4f, spec.H - 4f);
-            return;
-        }
-        if(between && (top || bottom || left || right)) {
             rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);
             rt.anchoredPosition = Vector2.zero;
             rt.sizeDelta = new Vector2(spec.W - 4f, spec.H - 4f);
@@ -169,19 +162,10 @@ public static partial class KeyViewerOverlay {
     }
     internal static TextAlignmentOptions DmCounterAlignment(DmNoteSpec spec, bool counter) {
         string align = spec.CounterAlign;
-        bool between = string.Equals(spec.CounterAlignMode, "between", StringComparison.OrdinalIgnoreCase);
-        if(!between && (string.Equals(align, "top", StringComparison.OrdinalIgnoreCase)
-            || string.Equals(align, "bottom", StringComparison.OrdinalIgnoreCase))) {
-            return TextAlignmentOptions.Center;
-        }
-        if(string.Equals(align, "top", StringComparison.OrdinalIgnoreCase)) return counter ? TextAlignmentOptions.Top : TextAlignmentOptions.Bottom;
-        if(string.Equals(align, "bottom", StringComparison.OrdinalIgnoreCase)) return counter ? TextAlignmentOptions.Bottom : TextAlignmentOptions.Top;
-        if(!between && string.Equals(align, "left", StringComparison.OrdinalIgnoreCase))
+        if(string.Equals(align, "left", StringComparison.OrdinalIgnoreCase))
             return counter ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft;
-        if(!between && string.Equals(align, "right", StringComparison.OrdinalIgnoreCase))
+        if(string.Equals(align, "right", StringComparison.OrdinalIgnoreCase))
             return counter ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.MidlineRight;
-        if(string.Equals(align, "left", StringComparison.OrdinalIgnoreCase)) return counter ? TextAlignmentOptions.MidlineLeft : TextAlignmentOptions.MidlineRight;
-        if(string.Equals(align, "right", StringComparison.OrdinalIgnoreCase)) return counter ? TextAlignmentOptions.MidlineRight : TextAlignmentOptions.MidlineLeft;
         return TextAlignmentOptions.Center;
     }
     private static string DmInlineStatText(DmNoteSpec spec, int value)

@@ -266,14 +266,12 @@ internal sealed partial class KvCanvas {
             CounterFontSize = c?["fontSize"] is JValue { Type: JTokenType.Integer or JTokenType.Float } size
                 ? size.ToObject<int>() : 16,
             CounterAlign = c?["align"]?.ToString() is { Length: > 0 } align ? align : "top",
-            CounterAlignMode = c?["alignMode"]?.ToString() is { Length: > 0 } mode ? mode : "center",
             CounterGap = c?["gap"] is JValue { Type: JTokenType.Integer or JTokenType.Float } gap
                 ? gap.ToObject<float>() : 6f,
             CounterOutside = string.Equals(c?["placement"]?.ToString(), "outside", StringComparison.OrdinalIgnoreCase),
         };
         spec.InlineStatCounter = stat && spec.CounterEnabled && el.LabelEnabled
             && !spec.CounterOutside
-            && string.Equals(spec.CounterAlignMode, "center", StringComparison.OrdinalIgnoreCase)
             && !string.Equals(spec.CounterAlign, "top", StringComparison.OrdinalIgnoreCase)
             && !string.Equals(spec.CounterAlign, "bottom", StringComparison.OrdinalIgnoreCase);
         return spec;

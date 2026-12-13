@@ -26,7 +26,6 @@ public sealed partial class KeyViewerSettings : ISettingsFile {
             [nameof(Rain2Width)] = Rain2Width,
             [nameof(RainOffsetY)] = RainOffsetY,
             [nameof(Rain2OffsetY)] = Rain2OffsetY,
-            [nameof(StatsTogether)] = StatsTogether,
             [nameof(CountFormatting)] = CountFormatting,
             [nameof(HideMainKeyCount)] = HideMainKeyCount,
             [nameof(PerKeyKps)] = PerKeyKps,
@@ -143,7 +142,6 @@ public sealed partial class KeyViewerSettings : ISettingsFile {
         Rain2Width = IOUtils.Read(token, nameof(Rain2Width), Rain2Width);
         RainOffsetY = IOUtils.Read(token, nameof(RainOffsetY), RainOffsetY);
         Rain2OffsetY = IOUtils.Read(token, nameof(Rain2OffsetY), Rain2OffsetY);
-        StatsTogether = IOUtils.Read(token, nameof(StatsTogether), StatsTogether);
         CountFormatting = IOUtils.Read(token, nameof(CountFormatting), CountFormatting);
         HideMainKeyCount = IOUtils.Read(token, nameof(HideMainKeyCount), HideMainKeyCount);
         PerKeyKps = IOUtils.Read(token, nameof(PerKeyKps), PerKeyKps);

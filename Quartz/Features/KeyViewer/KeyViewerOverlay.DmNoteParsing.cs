@@ -264,7 +264,6 @@ public static partial class KeyViewerOverlay {
             ? JInt(counter, "fontSize", 16)
             : 16;
         spec.CounterAlign = counter != null ? JStr(counter, "align", "top") : "top";
-        spec.CounterAlignMode = counter != null ? JStr(counter, "alignMode", "center") : "center";
         spec.CounterGap = counter != null ? JFloat(counter, "gap", 6f) : 6f;
         spec.CounterOutside = counter != null && string.Equals(JStr(counter, "placement", "inside"), "outside", StringComparison.OrdinalIgnoreCase);
         string counterIdle = counterFill != null ? JStr(counterFill, "idle", fontHex) : fontHex;
@@ -287,7 +286,6 @@ public static partial class KeyViewerOverlay {
         spec.IsTotal = stat && spec.KeyName.Equals("total", StringComparison.OrdinalIgnoreCase);
         spec.InlineStatCounter = stat && spec.CounterEnabled
             && !spec.CounterOutside
-            && string.Equals(spec.CounterAlignMode, "center", StringComparison.OrdinalIgnoreCase)
             && !string.Equals(spec.CounterAlign, "top", StringComparison.OrdinalIgnoreCase)
             && !string.Equals(spec.CounterAlign, "bottom", StringComparison.OrdinalIgnoreCase);
         string display = JOptionalString(p, "displayText");

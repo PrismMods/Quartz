@@ -8,7 +8,6 @@ namespace Quartz.Features.KeyViewer.Editor;
 internal sealed partial class KvInspector {
     private static readonly string[] Placements = ["inside", "outside"];
     private static readonly string[] CounterAligns = ["top", "bottom", "left", "right"];
-    private static readonly string[] AlignModes = ["center", "between"];
     private void BuildCounterTab(RectTransform root, List<UIObject> tracked, KvElement[] batch) {
         if(batch.Length == 0) return;
         Header(root, "KVI_SEC_COUNTER", "Counter");
@@ -37,13 +36,7 @@ internal sealed partial class KvInspector {
         Header(root, "KVI_SEC_COUNTER_PLACE", "Placement");
         CounterSegments(root, batch, Placements, PlaceName, PlaceKey, "placement", "inside");
         CounterSegments(root, batch, CounterAligns, CounterAlignName, CounterAlignKey, "align", "top");
-        CounterSegments(root, batch, AlignModes, ModeName, ModeKey, "alignMode", "center");
-        GenerateUI.WrapGrow(GenerateUI.AddLocalizedMutedText(
-            GenerateUI.Row(root, 44f), "KVI_COUNTER_MODE_HINT",
-            "Center draws the label and count as one line; Between pushes them to opposite edges.",
-            15f, 0.45f
-        ));
-        Num(root, tracked, "Counter Gap", "kvi_counter_gap", 6f, 0f, 100f, "0 px", 1f,
+        Num(root, tracked, "Counter Gap", "kvi_counter_gap", 6f, 0f, 128f, "0 px", 1f,
             batch, el => KvProps.Float(Read(el), "gap", 6f),
             (el, v) => KvProps.SetInt(Counter(el), "gap", v));
         Num(root, tracked, "Counter Font Size", "kvi_counter_font", 16f, 1f, 200f, "0 px", 1f,
@@ -120,8 +113,4 @@ internal sealed partial class KvInspector {
         "right" => "KVI_CALIGN_RIGHT",
         _ => "KVI_CALIGN_TOP",
     };
-    private static string ModeName(string s) => s == "between"
-        ? MainCore.Tr.Get("KVI_CMODE_BETWEEN", "Between")
-        : MainCore.Tr.Get("KVI_CMODE_CENTER", "Center");
-    private static string ModeKey(string s) => s == "between" ? "KVI_CMODE_BETWEEN" : "KVI_CMODE_CENTER";
 }

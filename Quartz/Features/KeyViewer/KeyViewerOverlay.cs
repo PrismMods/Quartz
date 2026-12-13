@@ -174,7 +174,6 @@ public static partial class KeyViewerOverlay {
         public bool IsKpsMax;
         public bool IsTotal;
         public string CounterAlign;
-        public string CounterAlignMode;
         public float CounterGap;
         public int FontSize;
         public int CounterFontSize;

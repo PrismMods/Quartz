@@ -25,7 +25,6 @@ public sealed partial class KeyViewerSettings : ISettingsFile {
     public float Rain2Width = 40f;
     public float RainOffsetY = 0f;
     public float Rain2OffsetY = 0f;
-    public bool StatsTogether = true;
     public bool CountFormatting = false;
     public bool HideMainKeyCount = false;
     public bool PerKeyKps = false;
