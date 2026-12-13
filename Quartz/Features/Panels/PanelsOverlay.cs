@@ -36,6 +36,7 @@ public static partial class PanelsOverlay {
         new() { Id = "xscore", Category = "Accuracy", Label = "X-Score", Value = _ => GameStats.XScoreText },
         new() { Id = "musictime", Category = "Time", Label = "Music Time", Value = _ => GameStats.MusicTimeText },
         new() { Id = "maptime", Category = "Time", Label = "Map Time", Value = _ => GameStats.MapTimeText },
+        new() { Id = "musicmaptime", Category = "Time", Label = "Music/Map Time", Value = _ => GameStats.MusicOrMapTimeText },
         new() { Id = "checkpoints", Category = "Map Stats", Label = "Checkpoints", Value = _ =>
             GameStats.CheckpointCount.ToString(CultureInfo.InvariantCulture) },
         new() { Id = "tbpm", Category = "BPM", Label = "TBPM", Value = _ => Bpm(true) },

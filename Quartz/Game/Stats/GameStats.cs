@@ -131,6 +131,16 @@ public static class GameStats {
             } catch(Exception e) { Diag.Ignore(e); return "0:00 / 0:00"; }
         }
     }
+    public static bool HasMusic {
+        get {
+            try {
+                AudioSource song = scrConductor.instance != null ? scrConductor.instance.song : null;
+                return song != null && song.clip != null && song.clip.length > 0f;
+            } catch(Exception e) { Diag.Ignore(e); return false; }
+        }
+    }
+    public static string MusicOrMapTimeText => HasMusic ? MusicTimeText : MapTimeText;
+    public static float MusicOrMapTimeRatio => HasMusic ? MusicTimeRatio : MapTimeRatio;
     public static float MusicTimeRatio => musicRatioCache.Get(static () => {
         try {
             AudioSource song = scrConductor.instance != null ? scrConductor.instance.song : null;

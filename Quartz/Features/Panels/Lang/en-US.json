@@ -76,6 +76,7 @@
     "PANEL_TEXT_PLACEHOLDER": "Custom text…",
     "SECTION_PANELS": "Panels",
     "PANEL_TOO_MANY": "{0} panels is a lot. The game may slow down.",
+    "PANEL_STAT_MUSICMAPTIME": "Music/Map Time",
     "PANEL_CUSTOM_LABEL": "Label",
     "DESC_PANEL_CUSTOM_LABEL": "Text shown before this stat's value. Leave empty to use the default name."
   }

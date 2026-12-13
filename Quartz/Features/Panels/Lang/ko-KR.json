@@ -76,6 +76,7 @@
     "PANEL_TEXT_PLACEHOLDER": "텍스트 입력…",
     "SECTION_PANELS": "패널",
     "PANEL_TOO_MANY": "패널이 {0}개예요. 너무 많으면 게임이 느려질 수 있어요.",
+    "PANEL_STAT_MUSICMAPTIME": "음악/맵 시간",
     "PANEL_CUSTOM_LABEL": "라벨",
     "DESC_PANEL_CUSTOM_LABEL": "스탯 값 앞에 표시할 텍스트예요. 비워 두면 기본 이름을 써요."
   }

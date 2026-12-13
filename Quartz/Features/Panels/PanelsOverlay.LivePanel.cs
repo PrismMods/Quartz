@@ -228,6 +228,7 @@ public static partial class PanelsOverlay {
                     case "maxaccuracy": return GameStats.MaxXAccuracy;
                     case "musictime": return GameStats.MusicTimeRatio;
                     case "maptime": return GameStats.MapTimeRatio;
+                    case "musicmaptime": return GameStats.MusicOrMapTimeRatio;
                     case "best": return GameStats.Best;
                     case "tbpm": {
                         GameStats.GetBpm(out float tbpm, out _);
