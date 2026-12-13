@@ -6,25 +6,36 @@ using Quartz.UI.Objects.Impl;
 using UnityEngine;
 namespace Quartz.Features.Panels;
 internal static partial class PagePanels {
+    private static void BuildLabelInput(
+        Transform parent, string key, string fallback, string value, string defaultStatId, Action<string> set
+    ) {
+        GenerateUI.AddLocalizedMutedText(GenerateUI.Row(parent, 32f), key, fallback);
+        UIInput input = GenerateUI.Input(
+            GenerateUI.Row(parent), "", value,
+            v => set(v ?? ""),
+            PanelsOverlay.FindStat(defaultStatId) is { } stat ? PanelsOverlay.LocalizedStatLabel(stat) : defaultStatId,
+            null, null, 0f
+        );
+        input.InputField.characterLimit = 32;
+        input.Rect.AddToolTip(
+            "DESC_PANEL_CUSTOM_LABEL",
+            "Text shown before this stat's value. Leave empty to use the default name."
+        );
+    }
     private static void BuildStatColorSettings(
         Transform parent, StatEntry entry, Action save, Action rebuild, string idp, Action refreshRow
     ) {
         StatColor color = entry.EnsureColor();
         bool hasRatio = StatColor.HasRatio(entry.Id);
         if(entry.Id == "image") BuildImageSettings(parent, entry, save, idp, refreshRow);
-        if(entry.Id is not ("text" or "image")) {
-            GenerateUI.AddLocalizedMutedText(GenerateUI.Row(parent, 32f), "PANEL_CUSTOM_LABEL", "Label");
-            UIInput labelInput = GenerateUI.Input(
-                GenerateUI.Row(parent), "", entry.Label,
-                v => { entry.Label = v ?? ""; save(); },
-                PanelsOverlay.FindStat(entry.Id) is { } stat ? PanelsOverlay.LocalizedStatLabel(stat) : entry.Id,
-                null, null, 0f
-            );
-            labelInput.InputField.characterLimit = 32;
-            labelInput.Rect.AddToolTip(
-                "DESC_PANEL_CUSTOM_LABEL",
-                "Text shown before this stat's value. Leave empty to use the default name."
-            );
+        if(entry.Id == "musicmaptime") {
+            BuildLabelInput(parent, "PANEL_MUSIC_LABEL", "Music Label", entry.Label, "musictime",
+                v => { entry.Label = v; save(); });
+            BuildLabelInput(parent, "PANEL_MAP_LABEL", "Map Label", entry.MapLabel, "maptime",
+                v => { entry.MapLabel = v; save(); });
+        } else if(entry.Id is not ("text" or "image")) {
+            BuildLabelInput(parent, "PANEL_CUSTOM_LABEL", "Label", entry.Label, entry.Id,
+                v => { entry.Label = v; save(); });
         }
         if(entry.Id == "fps") {
             GenerateUI.SnapSlider(
