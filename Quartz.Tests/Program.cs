@@ -136,6 +136,7 @@ List<(string Name, Action Run)> tests = [
     ("KeyViewer editor duplicate builds a row", KvArrangeTests.TestDuplicateBuildsARow),
     ("KeyViewer editor align uses the selection bounds", KvArrangeTests.TestAlignUsesTheSelectionBounds),
     ("KeyViewer editor spread keeps the ends and evens the middle", KvArrangeTests.TestSpreadKeepsTheEndsAndEvensTheMiddle),
+    ("KeyViewer editor binds keys in reading order", KvArrangeTests.TestReadingOrderGoesAcrossThenDown),
     ("KeyViewer editor undo and redo walk both ways", KvHistoryTests.TestUndoRedoWalksBothWays),
     ("KeyViewer editor editing after undo discards redo", KvHistoryTests.TestEditAfterUndoDiscardsRedo),
     ("KeyViewer editor history drops the oldest entry on overflow", KvHistoryTests.TestDepthDropsOldestNotNewest),

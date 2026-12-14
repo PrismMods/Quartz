@@ -20,6 +20,14 @@ internal sealed partial class KvInspector {
             return;
         }
         if(single && first.Kind == KvElementKind.Key) BuildBinding(root, tracked, first);
+        else if(AllOf(batch, KvElementKind.Key)) {
+            Header(root, "KVI_SEC_BINDING", "Key");
+            Btn(root, tracked, "Bind Keys in Order", "kvi_bind_order", () => StartBindQueue(batch))
+                .Rect.AddToolTip(
+                    "DESC_KVI_BIND_ORDER",
+                    "Click, then press one key for each selected element in turn, left to right and top to bottom. The element waiting for its key is highlighted. Esc stops, keeping the keys you already pressed."
+                );
+        }
         else if(AllOf(batch, KvElementKind.Stat)) {
             Header(root, "KVI_SEC_STAT", "Stat");
             StatSegments(root, batch);
@@ -172,7 +180,40 @@ internal sealed partial class KvInspector {
         KvElement el = Single();
         if(el != null && el.Kind == KvElementKind.Key) Edit(() => el.BindKey(key));
         listening = false;
+        if(bindQueue != null) {
+            bindIndex++;
+            ShowBindStep();
+            return;
+        }
         Push();
+    }
+    private void StartBindQueue(KvElement[] keys) {
+        bindQueue = KvArrange.ReadingOrder(keys);
+        bindIndex = 0;
+        ShowBindStep();
+    }
+    private void ShowBindStep() {
+        if(bindQueue == null || bindIndex >= bindQueue.Count) {
+            FinishBindQueue();
+            return;
+        }
+        bindAdvancing = true;
+        try {
+            canvas.SetSelection([bindQueue[bindIndex]]);
+        } finally {
+            bindAdvancing = false;
+        }
+        listening = true;
+        ghostListening = false;
+        Push();
+        capture.BeginCapture();
+    }
+    private void FinishBindQueue() {
+        List<KvElement> group = bindQueue;
+        bindQueue = null;
+        listening = false;
+        if(group != null) canvas.SetSelection(group);
+        else Push();
     }
     private void BindGhost(KeyCode key) {
         KvElement el = Single();

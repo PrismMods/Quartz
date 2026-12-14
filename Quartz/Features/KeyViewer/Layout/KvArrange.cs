@@ -80,4 +80,23 @@ internal static class KvArrange {
             else ordered[i].Y = target - ordered[i].H * 0.5f;
         }
     }
+    internal static List<KvElement> ReadingOrder(IReadOnlyList<KvElement> els) {
+        List<KvElement> byRow = [];
+        if(els == null) return byRow;
+        byRow.AddRange(els);
+        byRow.Sort((a, b) => (a.Y + a.H * 0.5f).CompareTo(b.Y + b.H * 0.5f));
+        List<KvElement> ordered = [];
+        int start = 0;
+        while(start < byRow.Count) {
+            KvElement lead = byRow[start];
+            float lineY = lead.Y + lead.H * 0.5f;
+            int end = start + 1;
+            while(end < byRow.Count && byRow[end].Y + byRow[end].H * 0.5f - lineY < lead.H * 0.5f) end++;
+            List<KvElement> row = byRow.GetRange(start, end - start);
+            row.Sort((a, b) => a.X.CompareTo(b.X));
+            ordered.AddRange(row);
+            start = end;
+        }
+        return ordered;
+    }
 }

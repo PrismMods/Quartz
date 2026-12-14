@@ -262,6 +262,9 @@
     "DESC_KVI_ALIGN_CENTER_Y": "Line up the selected elements on one horizontal center line.",
     "DESC_KVI_SNAP_BOTTOM": "Line up the bottom edges of the selected elements.",
     "DESC_KVI_SPREAD_H": "Keep the leftmost and rightmost elements in place and space the rest evenly between them. Needs three or more.",
-    "DESC_KVI_SPREAD_V": "Keep the top and bottom elements in place and space the rest evenly between them. Needs three or more."
+    "DESC_KVI_SPREAD_V": "Keep the top and bottom elements in place and space the rest evenly between them. Needs three or more.",
+    "KVI_BIND_ORDER": "Bind Keys in Order",
+    "DESC_KVI_BIND_ORDER": "Click, then press one key for each selected element in turn, left to right and top to bottom. The element waiting for its key is highlighted. Esc stops, keeping the keys you already pressed.",
+    "KVI_BIND_ORDER_STEP": "Press the key for {0} of {1}... (Esc stops)"
   }
 }

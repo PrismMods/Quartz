@@ -38,4 +38,12 @@ static class KvArrangeTests {
         Assert(a.X == 0f && c.X == 100f, "the outermost elements stay");
         Assert(b.X == 50f, "the middle one sits halfway");
     }
+    public static void TestReadingOrderGoesAcrossThenDown() {
+        KvElement topRight = Box(70f, 2f, 60f, 60f), topLeft = Box(0f, 0f, 60f, 60f);
+        KvElement bottom = Box(0f, 70f, 60f, 60f), tall = Box(140f, 0f, 60f, 130f);
+        List<KvElement> order = KvArrange.ReadingOrder([bottom, tall, topRight, topLeft]);
+        Assert(order[0] == topLeft && order[1] == topRight, "a slightly uneven row still reads left to right");
+        Assert(order[2] == bottom && order[3] == tall, "the next row also reads left to right");
+        Assert(KvArrange.ReadingOrder(null).Count == 0, "nothing selected binds nothing");
+    }
 }
