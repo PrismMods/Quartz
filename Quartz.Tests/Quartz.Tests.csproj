@@ -62,6 +62,10 @@
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvMigrationPlan.cs" Link="Source/KvMigrationPlan.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufThumbnail.cs" Link="Source/TufThumbnail.cs" />
 		<Compile Include="../Quartz/Features/Optimizer/DecorationImageScanner.cs" Link="Source/DecorationImageScanner.cs" />
+		<Compile Include="../Quartz/Features/Optimizer/FloorMeshKey.cs" Link="Source/FloorMeshKey.cs" />
+		<Compile Include="../Quartz/Features/Optimizer/DecorationEventIndex.cs" Link="Source/DecorationEventIndex.cs" />
+		<Compile Include="../Quartz/Features/Optimizer/DecoShaderState.cs" Link="Source/DecoShaderState.cs" />
+		<Compile Include="../Quartz/Features/Optimizer/DecoTransformState.cs" Link="Source/DecoTransformState.cs" />
 
 		<!-- The late-binding layer. Refl.cs is deliberately free of game types so it
 		     can be linked here; the one member that needs the game's assembly

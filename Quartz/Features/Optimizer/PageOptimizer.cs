@@ -120,12 +120,48 @@ public static class PageOptimizer {
         );
         GenerateUI.ToggleTip(
             optimizerSec.Body,
+            optDef.SkipIdleDecoShaders,
+            opt.SkipIdleDecoShaders,
+            v => { opt.SkipIdleDecoShaders = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Skip Idle Decoration Shader Updates",
+            "opt_skipidledecoshaders",
+            "Every image decoration rewrites its material color, opacity, tile scale, mesh scale, and texture every frame even when nothing changed or it is hidden. This skips those redundant Unity writes while no filter or alpha mask is active and all values stay the same."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
+            optDef.SkipIdleDecoTransforms,
+            opt.SkipIdleDecoTransforms,
+            v => { opt.SkipIdleDecoTransforms = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Skip Idle Decoration Transform Updates",
+            "opt_skipidledecotransforms",
+            "Every visible decoration rewrites its position, parallax, rotation, and scale into Unity every frame (and floor object decorations rebuild their polygon collider) even when nothing moved. This skips those writes while inputs and relevant camera state stay unchanged."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
             optDef.PauseOffscreenParticles,
             opt.PauseOffscreenParticles,
             v => { opt.PauseOffscreenParticles = v; Optimizer.Apply(); Optimizer.Save(); },
             "Pause Off-Screen Particles",
             "opt_pauseoffscreenparticles",
             "Forces particle decorations to stop simulating on the CPU while they are off camera, instead of the game's default of deciding per system. Saves real CPU on particle-heavy levels, but a system that scrolls back into view resumes where it paused rather than catching up, so its timing can differ. Off by default."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
+            optDef.CacheFloorMeshKeys,
+            opt.CacheFloorMeshKeys,
+            v => { opt.CacheFloorMeshKeys = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Cache Floor Mesh Keys",
+            "opt_cachefloormeshkeys",
+            "Replaces per-tile string formatting in floor mesh lookups with a zero-allocation key cache. Cuts GC pressure and speeds up level loads and editor path rebuilds on large charts."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
+            optDef.IndexDecorationLookup,
+            opt.IndexDecorationLookup,
+            v => { opt.IndexDecorationLookup = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Index Decoration Lookups",
+            "opt_indexdecolookup",
+            "Replaces linear decoration list scans in GetDecoration and GetDecorationIndex with an O(1) self-validating index, and skips empty editor border passes. Speeds up editor selection, reordering, and decoration lists on decoration-heavy charts."
         );
         GenerateUI.ToggleTip(
             optimizerSec.Body,

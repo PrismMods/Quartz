@@ -627,6 +627,10 @@ namespace UnityEngine {
     public sealed unsafe partial class Mesh : global::UnityEngine.Object {
         private Mesh() { }
     }
+    public sealed unsafe partial class MeshFilter : global::UnityEngine.Component {
+        public global::UnityEngine.Mesh sharedMesh { get => throw null; set { } }
+        private MeshFilter() { }
+    }
     public unsafe partial class MeshRenderer : global::UnityEngine.Renderer {
         protected MeshRenderer() { }
     }
@@ -658,6 +662,7 @@ namespace UnityEngine {
         public float x;
         public float y;
         public float z;
+        public global::UnityEngine.Vector3 eulerAngles { get => throw null; set { } }
         public static global::UnityEngine.Quaternion identity { get => throw null; }
         public Quaternion(float x, float y, float z, float w) => throw null;
         public bool Equals(global::UnityEngine.Quaternion other) => throw null;
@@ -729,6 +734,7 @@ namespace UnityEngine {
     }
     public unsafe partial class Renderer : global::UnityEngine.Component {
         public bool enabled { get => throw null; set { } }
+        public bool isVisible { get => throw null; }
         public global::UnityEngine.Material sharedMaterial { get => throw null; set { } }
         public int sortingLayerID { get => throw null; set { } }
         public int sortingOrder { get => throw null; set { } }
@@ -997,6 +1003,7 @@ namespace UnityEngine {
         public global::UnityEngine.Vector3 lossyScale { get => throw null; }
         public global::UnityEngine.Transform parent { get => throw null; set { } }
         public global::UnityEngine.Vector3 position { get => throw null; set { } }
+        public global::UnityEngine.Quaternion rotation { get => throw null; set { } }
         public global::UnityEngine.Transform Find(string n) => throw null;
         public global::UnityEngine.Transform GetChild(int index) => throw null;
         public virtual global::System.Collections.IEnumerator GetEnumerator() => throw null;

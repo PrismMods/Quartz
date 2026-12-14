@@ -145,6 +145,10 @@ List<(string Name, Action Run)> tests = [
     ("Decoration preload scans image names from level text", DecorationImageScannerTests.TestScansDecorationImages),
     ("Decoration preload ignores malformed image entries", DecorationImageScannerTests.TestIgnoresMalformedEntries),
     ("Decoration preload builds escaped file URIs", DecorationImageScannerTests.TestBuildsFileUris),
+    ("FloorMeshKey matches identical geometry and allocates nothing", OptimizerBenchmarkTests.TestFloorMeshKeyEqualityAndZeroAlloc),
+    ("DecorationEventIndex resolves reorders, removals, and hits with zero allocations", OptimizerBenchmarkTests.TestDecorationEventIndexHandlesReordersAndZeroAlloc),
+    ("DecoShaderState detects every visual change and checks with zero allocations", OptimizerBenchmarkTests.TestDecoShaderStateTransitionsAndZeroAlloc),
+    ("DecoTransformState detects every transform change and checks with zero allocations", OptimizerBenchmarkTests.TestDecoTransformStateDetectionAndZeroAlloc),
     ("Proxy addresses are parsed strictly", ProxyTests.TestAddressParsing),
     ("Proxy settings load and fail closed", ProxyTests.TestConfigFile),
     ("Requests go through the proxy", ProxyTests.TestRequestsGoThroughProxy),
@@ -260,6 +264,7 @@ if(args.Contains("--bench")) {
     AllocationTests.ReportBaseline();
     HudOverlayPerfTests.ReportBenchmarks();
     KeyViewerPerfTests.ReportBenchmarks();
+    OptimizerBenchmarkTests.ReportBenchmarks();
 }
 int failed = 0;
 foreach((string name, Action run) in tests) {

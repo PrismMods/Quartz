@@ -196,11 +196,13 @@
           "System.Boolean ADOBase::IsAprilFools()",
           "System.Boolean ADOBase::IsHalloweenWeek()",
           "System.Boolean ADOBase::IsNotAMikoSkipMandatorySprite(System.String)",
+          "System.Boolean ADOBase::get_isEditingLevel()",
           "System.Boolean ADOBase::get_isInternalLevel()",
           "System.Boolean ADOBase::get_isLevelEditor()",
           "System.Boolean ADOBase::get_isLevelSelect()",
           "System.Boolean ADOBase::get_isOfficialLevel()",
           "System.Boolean ADOBase::get_isSwitch()",
+          "System.Boolean ADOBase::isEditingLevel()",
           "System.Boolean ADOBase::isInternalLevel()",
           "System.Boolean ADOBase::isLevelEditor()",
           "System.Boolean ADOBase::isLevelSelect()",
@@ -364,7 +366,9 @@
           "System.Int32 ADOFAI.LevelData::get_pitch()",
           "System.Int32 ADOFAI.LevelData::pitch()",
           "System.Single ADOFAI.LevelData::bpm()",
+          "System.Single ADOFAI.LevelData::camZoom()",
           "System.Single ADOFAI.LevelData::get_bpm()",
+          "System.Single ADOFAI.LevelData::get_camZoom()",
           "System.String ADOFAI.LevelData::Encode()",
           "System.String ADOFAI.LevelData::artist()",
           "System.String ADOFAI.LevelData::get_artist()",
@@ -780,12 +784,15 @@
         "type": "FloorMesh",
         "members": [
           "System.Collections.Generic.Dictionary\u00602\u003CSystem.String,FloorMesh/MeshCache\u003E FloorMesh::cache",
+          "System.String FloorMesh::cacheKey",
           "System.Void FloorMesh::UpdateMesh()"
         ]
       },
       {
         "type": "FloorMesh/MeshCache",
-        "members": []
+        "members": [
+          "UnityEngine.Mesh FloorMesh/MeshCache::mesh"
+        ]
       },
       {
         "type": "FloorRenderer",
@@ -941,6 +948,16 @@
       {
         "type": "LevelSelectBase",
         "members": []
+      },
+      {
+        "type": "MaskingType",
+        "members": [
+          "MaskingType MaskingType::Mask",
+          "MaskingType MaskingType::None",
+          "MaskingType MaskingType::VisibleInsideMask",
+          "MaskingType MaskingType::VisibleOutsideMask",
+          "System.Int32 MaskingType::value__"
+        ]
       },
       {
         "type": "MonsterLove.StateMachine.StateBehaviour",
@@ -1557,6 +1574,7 @@
           "System.Boolean scnEditor::isLoading",
           "System.Boolean scnEditor::playMode()",
           "System.Boolean scnEditor::showFloorNums",
+          "System.Collections.Generic.List\u00601\u003CADOFAI.LevelEvent\u003E scnEditor::selectedDecorations",
           "System.Collections.Generic.List\u00601\u003CscrFloor\u003E scnEditor::floors()",
           "System.Collections.Generic.List\u00601\u003CscrFloor\u003E scnEditor::get_floors()",
           "System.Collections.Generic.List\u00601\u003CscrFloor\u003E scnEditor::selectedFloors",
@@ -1655,6 +1673,7 @@
           "System.Single scrCamera::DefaultCameraOrthoSize",
           "System.Void scrCamera::SetCustomFrameRate(System.Boolean,System.Single)",
           "UnityEngine.Camera scrCamera::Bgcamstatic",
+          "UnityEngine.Camera scrCamera::camobj",
           "UnityEngine.Vector2 scrCamera::topos"
         ]
       },
@@ -1738,19 +1757,43 @@
       {
         "type": "scrDecoration",
         "members": [
+          "ADOFAI.LevelEvent scrDecoration::sourceLevelEvent",
           "DecPlacementType scrDecoration::placementType",
           "System.Boolean scrDecoration::GetVisible()",
           "System.Boolean scrDecoration::forceHide",
+          "System.Boolean scrDecoration::lockRotation",
+          "System.Boolean scrDecoration::lockScale",
+          "System.Boolean scrDecoration::stickToFloor",
           "System.Int32 scrDecoration::HitboxLayer",
-          "System.Void scrDecoration::SetVisible(System.Boolean)"
+          "System.Single scrDecoration::opacity",
+          "System.Single scrDecoration::rotAngle",
+          "System.Single scrDecoration::scaleMultiplier",
+          "System.Single scrDecoration::startRot",
+          "System.Void scrDecoration::SetPlacementType(DecPlacementType)",
+          "System.Void scrDecoration::SetVisible(System.Boolean)",
+          "System.Void scrDecoration::Setup(ADOFAI.LevelEvent,System.Boolean\u0026,System.Boolean)",
+          "System.Void scrDecoration::UpdatePosition()",
+          "UnityEngine.Color scrDecoration::color",
+          "UnityEngine.MonoBehaviour[] scrDecoration::cfpCache",
+          "UnityEngine.Vector2 scrDecoration::parallaxOffset",
+          "UnityEngine.Vector2 scrDecoration::pivotPosVec",
+          "UnityEngine.Vector2 scrDecoration::scaleVec",
+          "UnityEngine.Vector2 scrDecoration::textureScaleMultiplier",
+          "scrParallax scrDecoration::parallax",
+          "scrPlanet scrDecoration::followPlanet"
         ]
       },
       {
         "type": "scrDecorationManager",
         "members": [
+          "ADOFAI.LevelEvent scrDecorationManager::hoveredDecoration",
           "System.Collections.Generic.List\u00601\u003CscrDecoration\u003E scrDecorationManager::allDecorations",
+          "System.Int32 scrDecorationManager::GetDecorationIndex(ADOFAI.LevelEvent)",
+          "System.Void scrDecorationManager::ClearDecorations()",
+          "System.Void scrDecorationManager::CreateDecoration(ADOFAI.LevelEvent,System.Boolean\u0026,System.Int32)",
           "TextureManager scrDecorationManager::imageHolder",
           "scrDecoration scrDecorationManager::GetDecoration(ADOFAI.LevelEvent)",
+          "scrDecoration scrDecorationManager::GetDecoration(System.Int32)",
           "scrDecorationManager scrDecorationManager::get_instance()",
           "scrDecorationManager scrDecorationManager::instance()"
         ]
@@ -1874,6 +1917,24 @@
         ]
       },
       {
+        "type": "scrObjectDecoration",
+        "members": [
+          "System.Void scrObjectDecoration::SetFloorAngle(System.Single)",
+          "System.Void scrObjectDecoration::SetType(ObjectDecorationType)"
+        ]
+      },
+      {
+        "type": "scrParallax",
+        "members": [
+          "System.Boolean scrParallax::clampToScreen",
+          "System.Boolean scrParallax::dontAlterX",
+          "System.Boolean scrParallax::dontAlterY",
+          "System.Single scrParallax::multiplier_x",
+          "System.Single scrParallax::multiplier_y",
+          "UnityEngine.Transform scrParallax::cameraTransform"
+        ]
+      },
+      {
         "type": "scrParticleDecoration",
         "members": [
           "System.Boolean scrParticleDecoration::atStart()",
@@ -1950,6 +2011,10 @@
       {
         "type": "scrVisualDecoration",
         "members": [
+          "System.Single scrVisualDecoration::repeatX",
+          "System.Single scrVisualDecoration::repeatY",
+          "System.Void scrVisualDecoration::UpdateShader(System.Boolean)",
+          "UnityEngine.MeshRenderer scrVisualDecoration::meshRenderer",
           "UnityEngine.RenderTexture scrVisualDecoration::spareRT1",
           "UnityEngine.RenderTexture scrVisualDecoration::spareRT2",
           "UnityEngine.SpriteRenderer scrVisualDecoration::spriteRenderer"
@@ -3938,6 +4003,14 @@
         "members": []
       },
       {
+        "type": "UnityEngine.MeshFilter",
+        "members": [
+          "System.Void UnityEngine.MeshFilter::set_sharedMesh(UnityEngine.Mesh)",
+          "UnityEngine.Mesh UnityEngine.MeshFilter::get_sharedMesh()",
+          "UnityEngine.Mesh UnityEngine.MeshFilter::sharedMesh()"
+        ]
+      },
+      {
         "type": "UnityEngine.MeshRenderer",
         "members": []
       },
@@ -3983,6 +4056,8 @@
           "UnityEngine.Quaternion UnityEngine.Quaternion::Euler(UnityEngine.Vector3)",
           "UnityEngine.Quaternion UnityEngine.Quaternion::get_identity()",
           "UnityEngine.Quaternion UnityEngine.Quaternion::identity()",
+          "UnityEngine.Vector3 UnityEngine.Quaternion::eulerAngles()",
+          "UnityEngine.Vector3 UnityEngine.Quaternion::get_eulerAngles()",
           "UnityEngine.Vector3 UnityEngine.Quaternion::op_Multiply(UnityEngine.Quaternion,UnityEngine.Vector3)"
         ]
       },
@@ -4104,6 +4179,8 @@
         "members": [
           "System.Boolean UnityEngine.Renderer::enabled()",
           "System.Boolean UnityEngine.Renderer::get_enabled()",
+          "System.Boolean UnityEngine.Renderer::get_isVisible()",
+          "System.Boolean UnityEngine.Renderer::isVisible()",
           "System.Int32 UnityEngine.Renderer::get_sortingLayerID()",
           "System.Int32 UnityEngine.Renderer::get_sortingOrder()",
           "System.Int32 UnityEngine.Renderer::sortingLayerID()",
@@ -4503,7 +4580,9 @@
           "System.Void UnityEngine.Transform::set_localScale(UnityEngine.Vector3)",
           "System.Void UnityEngine.Transform::set_position(UnityEngine.Vector3)",
           "UnityEngine.Quaternion UnityEngine.Transform::get_localRotation()",
+          "UnityEngine.Quaternion UnityEngine.Transform::get_rotation()",
           "UnityEngine.Quaternion UnityEngine.Transform::localRotation()",
+          "UnityEngine.Quaternion UnityEngine.Transform::rotation()",
           "UnityEngine.Transform UnityEngine.Transform::Find(System.String)",
           "UnityEngine.Transform UnityEngine.Transform::GetChild(System.Int32)",
           "UnityEngine.Transform UnityEngine.Transform::get_parent()",

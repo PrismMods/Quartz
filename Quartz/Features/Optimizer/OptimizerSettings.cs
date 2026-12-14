@@ -19,6 +19,10 @@ public sealed class OptimizerSettings : ISettingsFile {
     public bool PauseOffscreenParticles = false;
     public bool ParallelDecorationLoading = true;
     public bool ShowDecorationLoadProgress = true;
+    public bool CacheFloorMeshKeys = true;
+    public bool IndexDecorationLookup = true;
+    public bool SkipIdleDecoShaders = false;
+    public bool SkipIdleDecoTransforms = false;
     public JToken Serialize() => new JObject {
         [nameof(SmoothGC)] = SmoothGC,
         [nameof(LeakGuard)] = LeakGuard,
@@ -36,6 +40,10 @@ public sealed class OptimizerSettings : ISettingsFile {
         [nameof(PauseOffscreenParticles)] = PauseOffscreenParticles,
         [nameof(ParallelDecorationLoading)] = ParallelDecorationLoading,
         [nameof(ShowDecorationLoadProgress)] = ShowDecorationLoadProgress,
+        [nameof(CacheFloorMeshKeys)] = CacheFloorMeshKeys,
+        [nameof(IndexDecorationLookup)] = IndexDecorationLookup,
+        [nameof(SkipIdleDecoShaders)] = SkipIdleDecoShaders,
+        [nameof(SkipIdleDecoTransforms)] = SkipIdleDecoTransforms,
     };
     public void Deserialize(JToken token) {
         SmoothGC = IOUtils.Read(token, nameof(SmoothGC), SmoothGC);
@@ -54,5 +62,9 @@ public sealed class OptimizerSettings : ISettingsFile {
         PauseOffscreenParticles = IOUtils.Read(token, nameof(PauseOffscreenParticles), PauseOffscreenParticles);
         ParallelDecorationLoading = IOUtils.Read(token, nameof(ParallelDecorationLoading), ParallelDecorationLoading);
         ShowDecorationLoadProgress = IOUtils.Read(token, nameof(ShowDecorationLoadProgress), ShowDecorationLoadProgress);
+        CacheFloorMeshKeys = IOUtils.Read(token, nameof(CacheFloorMeshKeys), CacheFloorMeshKeys);
+        IndexDecorationLookup = IOUtils.Read(token, nameof(IndexDecorationLookup), IndexDecorationLookup);
+        SkipIdleDecoShaders = IOUtils.Read(token, nameof(SkipIdleDecoShaders), SkipIdleDecoShaders);
+        SkipIdleDecoTransforms = IOUtils.Read(token, nameof(SkipIdleDecoTransforms), SkipIdleDecoTransforms);
     }
 }

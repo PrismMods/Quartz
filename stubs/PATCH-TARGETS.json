@@ -39,6 +39,12 @@
       "assembly": "Assembly-CSharp"
     },
     {
+      "type": "FloorMesh",
+      "member": "UpdateMesh",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
       "type": "ADOFAI.LevelData",
       "member": "Decode",
       "resolved": true,
@@ -555,6 +561,54 @@
       "assembly": "Assembly-CSharp"
     },
     {
+      "type": "scrDecoration",
+      "member": "SetPlacementType",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrDecoration",
+      "member": "Setup",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrDecoration",
+      "member": "UpdatePosition",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrDecorationManager",
+      "member": "ClearDecorations",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrDecorationManager",
+      "member": "CreateDecoration",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrDecorationManager",
+      "member": "GetDecoration",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrDecorationManager",
+      "member": "GetDecorationIndex",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrDecorationManager",
+      "member": "UpdateBordersSizes",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
       "type": "scrFloor",
       "member": "LightUp",
       "resolved": true,
@@ -633,6 +687,18 @@
       "assembly": "Assembly-CSharp"
     },
     {
+      "type": "scrObjectDecoration",
+      "member": "SetFloorAngle",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrObjectDecoration",
+      "member": "SetType",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
       "type": "scrParticleDecoration",
       "member": "ResetParticle",
       "resolved": true,
@@ -695,6 +761,12 @@
     {
       "type": "scrVisualDecoration",
       "member": "OnDestroy",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrVisualDecoration",
+      "member": "UpdateShader",
       "resolved": true,
       "assembly": "Assembly-CSharp"
     }

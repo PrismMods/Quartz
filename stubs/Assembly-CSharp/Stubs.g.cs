@@ -18,6 +18,7 @@ public unsafe partial class ADOBase : global::RDTools.RDBaseDll {
     public static global::scnGame customLevel { get => throw null; }
     public static global::scnEditor editor { get => throw null; }
     public static global::RDConstants gc { get => throw null; }
+    public static bool isEditingLevel { get => throw null; }
     public static bool isInternalLevel { get => throw null; }
     public static bool isLevelEditor { get => throw null; }
     public static bool isLevelSelect { get => throw null; }
@@ -194,9 +195,11 @@ public enum FloorIcon : int {
 }
 public unsafe partial class FloorMesh : global::UnityEngine.MonoBehaviour {
     public static global::System.Collections.Generic.Dictionary<string, global::FloorMesh.MeshCache> cache;
+    public string cacheKey;
     public void UpdateMesh() => throw null;
     protected FloorMesh() { }
     public unsafe partial class MeshCache {
+        public global::UnityEngine.Mesh mesh;
         protected MeshCache() { }
     }
 }
@@ -330,6 +333,12 @@ public enum InputAction : int {
 }
 public abstract unsafe partial class LevelSelectBase : global::ADOBase {
     protected LevelSelectBase() { }
+}
+public enum MaskingType : int {
+    None = 0,
+    Mask = 1,
+    VisibleInsideMask = 2,
+    VisibleOutsideMask = 3,
 }
 public enum ObjectDecorationType : int {
     Floor = 0,
@@ -773,6 +782,7 @@ public unsafe partial class scnEditor : global::ADOBase {
     public static string levelToOpenOnLoad;
     public global::UnityEngine.GameObject notificationPopupContainer;
     public global::UnityEngine.UI.Button popupUnsavedChangesSave;
+    public global::System.Collections.Generic.List<global::ADOFAI.LevelEvent> selectedDecorations;
     public global::System.Collections.Generic.List<global::scrFloor> selectedFloors;
     public global::ADOFAI.InspectorPanel settingsPanel;
     public bool showFloorNums;
@@ -851,6 +861,7 @@ public unsafe partial class scnLevelSelect : global::LevelSelectBase {
 public unsafe partial class scrCamera : global::ADOBase {
     public global::UnityEngine.Camera Bgcamstatic;
     public const float DefaultCameraOrthoSize = 69f;
+    public global::UnityEngine.Camera camobj;
     public bool followMode;
     public global::UnityEngine.Vector2 topos;
     public void SetCustomFrameRate(bool enable, float frame = default) => throw null;
@@ -919,17 +930,41 @@ public unsafe partial class scrController : global::MonsterLove.StateMachine.Sta
 }
 public abstract unsafe partial class scrDecoration : global::ADOBase {
     public const int HitboxLayer = 72;
+    public global::UnityEngine.MonoBehaviour[] cfpCache;
+    public global::UnityEngine.Color color;
+    public global::scrPlanet followPlanet;
     public bool forceHide;
+    public bool lockRotation;
+    public bool lockScale;
+    public float opacity;
+    public global::scrParallax parallax;
+    public global::UnityEngine.Vector2 parallaxOffset;
+    public global::UnityEngine.Vector2 pivotPosVec;
     public global::DecPlacementType placementType;
+    public float rotAngle;
+    public float scaleMultiplier;
+    public global::UnityEngine.Vector2 scaleVec;
+    public global::ADOFAI.LevelEvent sourceLevelEvent;
+    public float startRot;
+    public bool stickToFloor;
+    public global::UnityEngine.Vector2 textureScaleMultiplier;
     public virtual bool GetVisible() => throw null;
+    public void SetPlacementType(global::DecPlacementType placementType) => throw null;
     public virtual void SetVisible(bool visible) => throw null;
+    public void Setup(global::ADOFAI.LevelEvent ev, out bool spritesLoaded, bool refreshCache = default) => throw null;
+    public void UpdatePosition() => throw null;
     protected scrDecoration() { }
 }
 public unsafe partial class scrDecorationManager : global::ADOBase {
     public global::System.Collections.Generic.List<global::scrDecoration> allDecorations;
+    public global::ADOFAI.LevelEvent hoveredDecoration;
     public global::TextureManager imageHolder;
     public static global::scrDecorationManager instance { get => throw null; }
+    public void ClearDecorations() => throw null;
+    public void CreateDecoration(global::ADOFAI.LevelEvent levelEvent, out bool spritesLoaded, int index = default) => throw null;
     public static global::scrDecoration GetDecoration(global::ADOFAI.LevelEvent source) => throw null;
+    public static global::scrDecoration GetDecoration(int index) => throw null;
+    public static int GetDecorationIndex(global::ADOFAI.LevelEvent dec) => throw null;
     protected scrDecorationManager() { }
 }
 public unsafe partial class scrFloor : global::ADOBase {
@@ -1025,6 +1060,20 @@ public unsafe partial class scrMistakesManager : global::ADOClass {
     public void RevertToLastCheckpoint() => throw null;
     protected scrMistakesManager() { }
 }
+public unsafe partial class scrObjectDecoration : global::scrDecoration {
+    public void SetFloorAngle(float angle) => throw null;
+    public void SetType(global::ObjectDecorationType type) => throw null;
+    protected scrObjectDecoration() { }
+}
+public unsafe partial class scrParallax : global::ADOBase {
+    public global::UnityEngine.Transform cameraTransform;
+    public bool clampToScreen;
+    public bool dontAlterX;
+    public bool dontAlterY;
+    public float multiplier_x;
+    public float multiplier_y;
+    protected scrParallax() { }
+}
 public unsafe partial class scrParticleDecoration : global::scrDecoration {
     public global::UnityEngine.ParticleSystem particleSystem;
     public global::UnityEngine.Vector2 scale;
@@ -1080,9 +1129,13 @@ public unsafe partial class scrVfxPlus : global::ADOBase {
     protected scrVfxPlus() { }
 }
 public unsafe partial class scrVisualDecoration : global::scrDecoration {
+    public global::UnityEngine.MeshRenderer meshRenderer;
+    public float repeatX;
+    public float repeatY;
     public global::UnityEngine.RenderTexture spareRT1;
     public global::UnityEngine.RenderTexture spareRT2;
     public global::UnityEngine.SpriteRenderer spriteRenderer;
+    public virtual void UpdateShader(bool disable = default) => throw null;
     protected scrVisualDecoration() { }
 }
 namespace ADOFAI {
@@ -1204,6 +1257,7 @@ namespace ADOFAI {
         public global::ADOFAI.LevelEvent trackSettings;
         public string artist { get => throw null; set { } }
         public float bpm { get => throw null; }
+        public float camZoom { get => throw null; }
         public int pitch { get => throw null; }
         public string song { get => throw null; }
         public void Decode(global::System.Collections.Generic.Dictionary<string, object> dict, out global::ADOFAI.LoadResult status) => throw null;
