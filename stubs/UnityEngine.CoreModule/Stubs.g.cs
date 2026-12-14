@@ -657,6 +657,10 @@ namespace UnityEngine {
         public override int GetHashCode() => throw null;
         protected Object() { }
     }
+    public sealed unsafe partial class QualitySettings : global::UnityEngine.Object {
+        public static int maxQueuedFrames { get => throw null; set { } }
+        private QualitySettings() { }
+    }
     public unsafe partial struct Quaternion : global::System.IEquatable<global::UnityEngine.Quaternion> {
         public const float kEpsilon = 9f;
         public float w;

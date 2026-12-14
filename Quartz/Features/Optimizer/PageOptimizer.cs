@@ -156,6 +156,15 @@ public static class PageOptimizer {
         );
         GenerateUI.ToggleTip(
             optimizerSec.Body,
+            optDef.LowLatencyFrameQueue,
+            opt.LowLatencyFrameQueue,
+            v => { opt.LowLatencyFrameQueue = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Low-Latency Frame Queue",
+            "opt_lowlatencyqueue",
+            "Lets the CPU prepare at most one frame ahead of the GPU instead of the default two or more. What you see on screen lags your key presses less, which some players feel in hit timing, but when the GPU is the bottleneck your FPS can drop. This changes display latency only, not the game's timing or judgement, and does not change how anything looks. Some graphics APIs ignore it. Off by default."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
             optDef.PauseOffscreenParticles,
             opt.PauseOffscreenParticles,
             v => { opt.PauseOffscreenParticles = v; Optimizer.Apply(); Optimizer.Save(); },

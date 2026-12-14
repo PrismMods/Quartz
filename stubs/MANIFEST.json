@@ -4062,6 +4062,14 @@
         ]
       },
       {
+        "type": "UnityEngine.QualitySettings",
+        "members": [
+          "System.Int32 UnityEngine.QualitySettings::get_maxQueuedFrames()",
+          "System.Int32 UnityEngine.QualitySettings::maxQueuedFrames()",
+          "System.Void UnityEngine.QualitySettings::set_maxQueuedFrames(System.Int32)"
+        ]
+      },
+      {
         "type": "UnityEngine.Quaternion",
         "members": [
           "System.Boolean UnityEngine.Quaternion::Equals(UnityEngine.Quaternion)",
