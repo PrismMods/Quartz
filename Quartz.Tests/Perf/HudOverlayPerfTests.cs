@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text;
+using Quartz.Features.Judgement;
 using Quartz.Features.Panels;
 using static Asserts;
 static class HudOverlayPerfTests {
@@ -123,6 +124,90 @@ static class HudOverlayPerfTests {
             Alloc.Consume(dst.Length);
         });
         Console.WriteLine($"  PanelTemplate.Append (warm):        before {beforeTpl} B/op, {beforeTplNs:F1} ns/op -> after {afterTpl} B/op, {afterTplNs:F1} ns/op");
+        string[] slotHex = ["C759FF", "FF3838", "FF704F", "A1FF4F", "61FF4F", "A1FF4F", "FF704F", "FF3838", "C759FF"];
+        string[] slotPrefix = Array.ConvertAll(slotHex, h => "<color=#" + h + ">");
+        int[] counts = [0, 1, 2, 14, 1234, 11, 3, 0, 0];
+        StringBuilder rowSb = new(512);
+        StringBuilder borderSb = new(320);
+        char[] rowBuf = new char[512];
+        char[] borderBuf = new char[320];
+        long beforeJudge = Alloc.BytesPerOp(() => {
+            LegacyCompactRow(rowSb, borderSb, slotHex, "61FF4F", "4DCCFF", "7.4", counts, true, 42, 37, 4);
+            Alloc.Consume(rowSb.ToString());
+            Alloc.Consume(borderSb.ToString());
+        });
+        double beforeJudgeNs = NsPerOp(() => {
+            LegacyCompactRow(rowSb, borderSb, slotHex, "61FF4F", "4DCCFF", "7.4", counts, true, 42, 37, 4);
+            Alloc.Consume(rowSb.ToString());
+            Alloc.Consume(borderSb.ToString());
+        });
+        long afterJudge = Alloc.BytesPerOp(() => {
+            JudgementRowFormatter.BuildCompactRow(
+                ref rowBuf, out int rLen, ref borderBuf, out int bLen, true,
+                slotPrefix, "<color=#61FF4F>", "<color=#4DCCFF>", "<space=7.4px>", counts, true, 42, 37, 4
+            );
+            Alloc.Consume(rLen + bLen);
+        });
+        double afterJudgeNs = NsPerOp(() => {
+            JudgementRowFormatter.BuildCompactRow(
+                ref rowBuf, out int rLen, ref borderBuf, out int bLen, true,
+                slotPrefix, "<color=#61FF4F>", "<color=#4DCCFF>", "<space=7.4px>", counts, true, 42, 37, 4
+            );
+            Alloc.Consume(rLen + bLen);
+        });
+        Console.WriteLine($"  JudgementRowFormatter (row+border): before {beforeJudge} B/op, {beforeJudgeNs:F1} ns/op -> after {afterJudge} B/op, {afterJudgeNs:F1} ns/op");
+    }
+    private static void LegacyCompactRow(
+        StringBuilder sb, StringBuilder bb, string[] slotHex, string plusMinusHex, string xHex,
+        string gap, int[] counts, bool xpMode, int xpPlus, int xpMinus, int perfectSlot
+    ) {
+        sb.Clear();
+        bb?.Clear();
+        for(int i = 0; i < counts.Length; i++) {
+            if(i > 0) {
+                sb.Append("<space=").Append(gap).Append("px>");
+                bb?.Append("<space=").Append(gap).Append("px>");
+            }
+            if(i == perfectSlot && xpMode) {
+                sb.Append("<color=#").Append(plusMinusHex).Append('>').Append(xpPlus).Append("</color>");
+                bb?.Append("<alpha=#00>").Append(xpPlus);
+                sb.Append("<space=").Append(gap).Append("px>");
+                bb?.Append("<space=").Append(gap).Append("px>");
+                sb.Append("<color=#").Append(xHex).Append('>').Append(counts[i]).Append("</color>");
+                bb?.Append("<alpha=#FF>").Append(counts[i]);
+                sb.Append("<space=").Append(gap).Append("px>");
+                bb?.Append("<space=").Append(gap).Append("px>");
+                sb.Append("<color=#").Append(plusMinusHex).Append('>').Append(xpMinus).Append("</color>");
+                bb?.Append("<alpha=#00>").Append(xpMinus);
+            } else {
+                sb.Append("<color=#").Append(slotHex[i]).Append('>').Append(counts[i]).Append("</color>");
+                bb?.Append("<alpha=#00>").Append(counts[i]);
+            }
+        }
+    }
+    public static void TestJudgementRowFormatterMatchesLegacyAndAllocatesZero() {
+        string[] slotHex = ["C759FF", "FF3838", "FF704F", "A1FF4F", "61FF4F", "A1FF4F", "FF704F", "FF3838", "C759FF"];
+        string[] slotPrefix = Array.ConvertAll(slotHex, h => "<color=#" + h + ">");
+        int[] counts = [0, 1, 2, 14, 1234, 11, 3, 0, 99999];
+        StringBuilder sb1 = new(512), bb1 = new(320);
+        char[] rowBuf = new char[512], borderBuf = new char[320];
+        foreach(bool xp in new[] { false, true }) {
+            LegacyCompactRow(sb1, bb1, slotHex, "61FF4F", "4DCCFF", "7.4", counts, xp, 42, 37, 4);
+            JudgementRowFormatter.BuildCompactRow(
+                ref rowBuf, out int rLen, ref borderBuf, out int bLen, true,
+                slotPrefix, "<color=#61FF4F>", "<color=#4DCCFF>", "<space=7.4px>", counts, xp, 42, 37, 4
+            );
+            AssertEq(sb1.ToString(), new string(rowBuf, 0, rLen), "compact row mismatch xp=" + xp);
+            AssertEq(bb1.ToString(), new string(borderBuf, 0, bLen), "border row mismatch xp=" + xp);
+        }
+        long bytes = Alloc.BytesPerOp(() => {
+            JudgementRowFormatter.BuildCompactRow(
+                ref rowBuf, out int rLen, ref borderBuf, out int bLen, true,
+                slotPrefix, "<color=#61FF4F>", "<color=#4DCCFF>", "<space=7.4px>", counts, true, 42, 37, 4
+            );
+            Alloc.Consume(rLen + bLen);
+        });
+        Assert(bytes == 0, "JudgementRowFormatter must allocate 0 B/op when warmed, measured " + bytes);
     }
     public static void TestPanelTextMemoMatchesLegacyAndSkipsSubPrecisionAllocs() {
         PanelTextMemo memo = new();

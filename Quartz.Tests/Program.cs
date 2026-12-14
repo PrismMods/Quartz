@@ -246,6 +246,7 @@ List<(string Name, Action Run)> tests = [
     ("Element gradients round-trip and survive style copy/paste", DmGradientSpecTests.TestElementGradientsSurviveRoundTripAndStyleCopy),
     ("Panel text memo matches legacy formatting and skips sub-precision allocations", HudOverlayPerfTests.TestPanelTextMemoMatchesLegacyAndSkipsSubPrecisionAllocs),
     ("Panel template interpolation matches legacy output and allocates zero when warm", HudOverlayPerfTests.TestPanelTemplateMatchesLegacyAndAllocatesZero),
+    ("Judgement compact row formatter matches legacy output and allocates zero", HudOverlayPerfTests.TestJudgementRowFormatterMatchesLegacyAndAllocatesZero),
 ];
 if(args.Contains("--bench")) {
     AllocationTests.ReportBaseline();
