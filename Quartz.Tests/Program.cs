@@ -146,6 +146,7 @@ List<(string Name, Action Run)> tests = [
     ("DecorationEventIndex resolves reorders, removals, and hits with zero allocations", OptimizerBenchmarkTests.TestDecorationEventIndexHandlesReordersAndZeroAlloc),
     ("DecoShaderState detects every visual change and checks with zero allocations", OptimizerBenchmarkTests.TestDecoShaderStateTransitionsAndZeroAlloc),
     ("DecoTransformState detects every transform change and checks with zero allocations", OptimizerBenchmarkTests.TestDecoTransformStateDetectionAndZeroAlloc),
+    ("DecoTagMatcher matches overlapping tags and allocates nothing", OptimizerBenchmarkTests.TestDecoTagMatcherMatchesAndAllocatesNothing),
     ("Proxy addresses are parsed strictly", ProxyTests.TestAddressParsing),
     ("Proxy settings load and fail closed", ProxyTests.TestConfigFile),
     ("Requests go through the proxy", ProxyTests.TestRequestsGoThroughProxy),

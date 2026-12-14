@@ -138,6 +138,15 @@ public static class PageOptimizer {
         );
         GenerateUI.ToggleTip(
             optimizerSec.Body,
+            optDef.SkipEmptyHitboxChecks,
+            opt.SkipEmptyHitboxChecks,
+            v => { opt.SkipEmptyHitboxChecks = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Skip Empty Decoration Hitbox Scans",
+            "opt_skipemptyhitboxchecks",
+            "Every frame during play, the game loops over every decoration in the level to check decoration hitboxes even when none exist, and allocates LINQ closures during hitbox tag checks. This tracks only active decoration hitboxes and removes those per-frame allocations."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
             optDef.PauseOffscreenParticles,
             opt.PauseOffscreenParticles,
             v => { opt.PauseOffscreenParticles = v; Optimizer.Apply(); Optimizer.Save(); },

@@ -300,6 +300,10 @@ public enum HitMargin : int {
     Midspin = 14,
     FailedFloor = 15,
 }
+public enum HitboxDetectTarget : int {
+    Planet = 0,
+    Decoration = 1,
+}
 public enum HitboxType : int {
     None = 0,
     Kill = 1,
@@ -873,7 +877,9 @@ public unsafe partial class scrCamera : global::ADOBase {
     public const float DefaultCameraOrthoSize = 69f;
     public global::UnityEngine.Camera camobj;
     public bool followMode;
+    public bool lockCustomFrameUpdate;
     public global::UnityEngine.Vector2 topos;
+    public static global::scrCamera instance { get => throw null; set { } }
     public void SetCustomFrameRate(bool enable, float frame = default) => throw null;
     protected scrCamera() { }
 }
@@ -944,8 +950,11 @@ public abstract unsafe partial class scrDecoration : global::ADOBase {
     public global::UnityEngine.Color color;
     public global::scrPlanet followPlanet;
     public bool forceHide;
+    public global::System.Collections.Generic.HashSet<string> hitboxDecoTags;
+    public global::HitboxDetectTarget hitboxDetectTarget;
     public bool lockRotation;
     public bool lockScale;
+    public global::scrDecorationManager manager;
     public float opacity;
     public global::scrParallax parallax;
     public global::UnityEngine.Vector2 parallaxOffset;
@@ -957,8 +966,12 @@ public abstract unsafe partial class scrDecoration : global::ADOBase {
     public global::ADOFAI.LevelEvent sourceLevelEvent;
     public float startRot;
     public bool stickToFloor;
+    public global::System.Collections.Generic.HashSet<string> tags;
     public global::UnityEngine.Vector2 textureScaleMultiplier;
+    public bool useHitbox { get => throw null; }
+    public void CheckHitboxHit() => throw null;
     public virtual bool GetVisible() => throw null;
+    public void HitboxTriggerAction(global::scrPlanet planet = default) => throw null;
     public void SetPlacementType(global::DecPlacementType placementType) => throw null;
     public virtual void SetVisible(bool visible) => throw null;
     public void Setup(global::ADOFAI.LevelEvent ev, out bool spritesLoaded, bool refreshCache = default) => throw null;
@@ -975,6 +988,7 @@ public unsafe partial class scrDecorationManager : global::ADOBase {
     public static global::scrDecoration GetDecoration(global::ADOFAI.LevelEvent source) => throw null;
     public static global::scrDecoration GetDecoration(int index) => throw null;
     public static int GetDecorationIndex(global::ADOFAI.LevelEvent dec) => throw null;
+    public void ResetDecorations() => throw null;
     protected scrDecorationManager() { }
 }
 public unsafe partial class scrFloor : global::ADOBase {
@@ -1145,6 +1159,7 @@ public unsafe partial class scrVisualDecoration : global::scrDecoration {
     public global::UnityEngine.RenderTexture spareRT1;
     public global::UnityEngine.RenderTexture spareRT2;
     public global::UnityEngine.SpriteRenderer spriteRenderer;
+    public virtual void UpdateHitbox() => throw null;
     public virtual void UpdateShader(bool disable = default) => throw null;
     protected scrVisualDecoration() { }
 }
