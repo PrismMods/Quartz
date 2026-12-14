@@ -86,6 +86,7 @@ internal static class PageProfiles {
         BuildPresetsSection(content.transform);
         var statusRow = GenerateUI.Row(content.transform, 32f);
         statusText = GenerateUI.AddMutedText(statusRow, 18f, 0.45f, true);
+        GenerateUI.WrapGrow(statusText);
         statusText.text = "";
         GameObject list = new("Profiles");
         list.transform.SetParent(content.transform, false);
