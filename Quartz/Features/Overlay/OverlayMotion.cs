@@ -44,11 +44,12 @@ public static class OverlayMotion {
     private sealed class Layer {
         internal Canvas Canvas;
         internal RectTransform Rect;
+        internal string Name;
         internal readonly List<Slot> Slots = [];
         internal bool Hid;
-        internal bool OutsideGame;
     }
     private static readonly List<Layer> layers = [];
+    private static readonly HashSet<string> outsideGame = new(StringComparer.Ordinal);
     private static readonly List<RectTransform> scratch = [];
     private static GameObject runnerObject;
     private static OverlayMotionRunner runner;
@@ -76,6 +77,7 @@ public static class OverlayMotion {
         UnwrapAll();
         ShowAll();
         layers.Clear();
+        outsideGame.Clear();
         rootChildCount = -1;
         phase = Phase.Shown;
         fraction = 0f;
@@ -241,7 +243,7 @@ public static class OverlayMotion {
         }
         for(int i = 0; i < layers.Count; i++) {
             Layer layer = layers[i];
-            if(layer.OutsideGame) {
+            if(outsideGame.Contains(layer.Name)) {
                 UnwrapLayer(layer);
                 Show(layer);
                 continue;
@@ -263,7 +265,8 @@ public static class OverlayMotion {
             bool visible = false;
             for(int j = 0; j < layer.Rect.childCount && !visible; j++)
                 visible = layer.Rect.GetChild(j).gameObject.activeInHierarchy;
-            layer.OutsideGame = visible && layer.Canvas != null && layer.Canvas.enabled;
+            if(visible && layer.Canvas != null && layer.Canvas.enabled) outsideGame.Add(layer.Name);
+            else outsideGame.Remove(layer.Name);
         }
     }
     private static void EnsureLayers() {
@@ -291,7 +294,7 @@ public static class OverlayMotion {
             if(child is not RectTransform rect) continue;
             if(Array.IndexOf(CanvasNames, child.name) < 0) continue;
             if(!child.TryGetComponent(out Canvas canvas)) continue;
-            layers.Add(new Layer { Canvas = canvas, Rect = rect });
+            layers.Add(new Layer { Canvas = canvas, Rect = rect, Name = child.name });
         }
     }
     private static void ApplyLayer(Layer layer, OverlayPopEdge edge) {
