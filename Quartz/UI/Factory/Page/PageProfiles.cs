@@ -129,7 +129,7 @@ internal static class PageProfiles {
                             UICore.Rebuild(true);
                         } else {
                             if(statusText != null)
-                                statusText.text = GenerateUI.Tr("PROFILE_STATUS_PRESET_FAILED", "Couldn't apply preset.");
+                                statusText.text = GenerateUI.Tr("PROFILE_STATUS_PRESET_FAILED", "Couldn't apply the preset. Check the log.");
                             RebuildList();
                         }
                     });
@@ -157,7 +157,7 @@ internal static class PageProfiles {
             if(ProfileManager.Create(name)) UICore.Rebuild(true);
             else {
                 if(statusText != null)
-                    statusText.text = GenerateUI.Tr("PROFILE_STATUS_CREATE_FAILED", "Couldn't create the profile.");
+                    statusText.text = GenerateUI.Tr("PROFILE_STATUS_CREATE_FAILED", "Couldn't create the profile. Check the log.");
                 RebuildList();
             }
         });
@@ -206,7 +206,7 @@ internal static class PageProfiles {
         }
         statusText.text = ProfileManager.Export(name, path)
             ? string.Format(GenerateUI.Tr("PROFILE_STATUS_EXPORTED", "Exported '{0}'."), Path.GetFileName(path))
-            : GenerateUI.Tr("PROFILE_STATUS_EXPORT_FAILED", "Export failed.");
+            : GenerateUI.Tr("PROFILE_STATUS_EXPORT_FAILED", "Couldn't export. Pick a folder you can save to, then try again.");
     }
     private static void SelectProfile(string name, UIButton button) {
         button.SetBlocked(true);
