@@ -157,6 +157,33 @@ static class HudOverlayPerfTests {
             Alloc.Consume(rLen + bLen);
         });
         Console.WriteLine($"  JudgementRowFormatter (row+border): before {beforeJudge} B/op, {beforeJudgeNs:F1} ns/op -> after {afterJudge} B/op, {afterJudgeNs:F1} ns/op");
+        long afterJudgeStr = Alloc.BytesPerOp(() => {
+            JudgementRowFormatter.BuildCompactRow(
+                ref rowBuf, out int rLen, ref borderBuf, out int bLen, true,
+                slotPrefix, "<color=#61FF4F>", "<color=#4DCCFF>", "<space=7.4px>", counts, true, 42, 37, 4
+            );
+            Alloc.Consume(new string(rowBuf, 0, rLen));
+            Alloc.Consume(new string(borderBuf, 0, bLen));
+        });
+        double afterJudgeStrNs = NsPerOp(() => {
+            JudgementRowFormatter.BuildCompactRow(
+                ref rowBuf, out int rLen, ref borderBuf, out int bLen, true,
+                slotPrefix, "<color=#61FF4F>", "<color=#4DCCFF>", "<space=7.4px>", counts, true, 42, 37, 4
+            );
+            Alloc.Consume(new string(rowBuf, 0, rLen));
+            Alloc.Consume(new string(borderBuf, 0, bLen));
+        });
+        long beforeJudgeMono = Alloc.BytesPerOp(() => {
+            LegacyCompactRow(rowSb, borderSb, slotHex, "61FF4F", "4DCCFF", "7.4", counts, true, 42, 37, 4, true);
+            Alloc.Consume(rowSb.ToString());
+            Alloc.Consume(borderSb.ToString());
+        });
+        double beforeJudgeMonoNs = NsPerOp(() => {
+            LegacyCompactRow(rowSb, borderSb, slotHex, "61FF4F", "4DCCFF", "7.4", counts, true, 42, 37, 4, true);
+            Alloc.Consume(rowSb.ToString());
+            Alloc.Consume(borderSb.ToString());
+        });
+        Console.WriteLine($"  Judgement compact row as shipped:   before {beforeJudge} B/op, {beforeJudgeNs:F1} ns/op (Mono Append(int): {beforeJudgeMono} B/op, {beforeJudgeMonoNs:F1} ns/op) -> after {afterJudgeStr} B/op, {afterJudgeStrNs:F1} ns/op");
         int outExpoIdx = ComboEase.Resolve("OutExpo");
         long beforeEase = Alloc.BytesPerOp(() => Alloc.Consume(LegacyComboEaseEvaluate("OutExpo", 0.35f)));
         double beforeEaseNs = NsPerOp(() => Alloc.Consume(LegacyComboEaseEvaluate("OutExpo", 0.35f)));
@@ -221,8 +248,12 @@ static class HudOverlayPerfTests {
     }
     private static void LegacyCompactRow(
         StringBuilder sb, StringBuilder bb, string[] slotHex, string plusMinusHex, string xHex,
-        string gap, int[] counts, bool xpMode, int xpPlus, int xpMinus, int perfectSlot
+        string gap, int[] counts, bool xpMode, int xpPlus, int xpMinus, int perfectSlot, bool monoIntAppend = false
     ) {
+        if(monoIntAppend) {
+            LegacyCompactRowMono(sb, bb, slotHex, plusMinusHex, xHex, gap, counts, xpMode, xpPlus, xpMinus, perfectSlot);
+            return;
+        }
         sb.Clear();
         bb?.Clear();
         for(int i = 0; i < counts.Length; i++) {
@@ -244,6 +275,34 @@ static class HudOverlayPerfTests {
             } else {
                 sb.Append("<color=#").Append(slotHex[i]).Append('>').Append(counts[i]).Append("</color>");
                 bb?.Append("<alpha=#00>").Append(counts[i]);
+            }
+        }
+    }
+    private static void LegacyCompactRowMono(
+        StringBuilder sb, StringBuilder bb, string[] slotHex, string plusMinusHex, string xHex,
+        string gap, int[] counts, bool xpMode, int xpPlus, int xpMinus, int perfectSlot
+    ) {
+        sb.Clear();
+        bb?.Clear();
+        for(int i = 0; i < counts.Length; i++) {
+            if(i > 0) {
+                sb.Append("<space=").Append(gap).Append("px>");
+                bb?.Append("<space=").Append(gap).Append("px>");
+            }
+            if(i == perfectSlot && xpMode) {
+                sb.Append("<color=#").Append(plusMinusHex).Append('>').Append(xpPlus.ToString(CultureInfo.CurrentCulture)).Append("</color>");
+                bb?.Append("<alpha=#00>").Append(xpPlus.ToString(CultureInfo.CurrentCulture));
+                sb.Append("<space=").Append(gap).Append("px>");
+                bb?.Append("<space=").Append(gap).Append("px>");
+                sb.Append("<color=#").Append(xHex).Append('>').Append(counts[i].ToString(CultureInfo.CurrentCulture)).Append("</color>");
+                bb?.Append("<alpha=#FF>").Append(counts[i].ToString(CultureInfo.CurrentCulture));
+                sb.Append("<space=").Append(gap).Append("px>");
+                bb?.Append("<space=").Append(gap).Append("px>");
+                sb.Append("<color=#").Append(plusMinusHex).Append('>').Append(xpMinus.ToString(CultureInfo.CurrentCulture)).Append("</color>");
+                bb?.Append("<alpha=#00>").Append(xpMinus.ToString(CultureInfo.CurrentCulture));
+            } else {
+                sb.Append("<color=#").Append(slotHex[i]).Append('>').Append(counts[i].ToString(CultureInfo.CurrentCulture)).Append("</color>");
+                bb?.Append("<alpha=#00>").Append(counts[i].ToString(CultureInfo.CurrentCulture));
             }
         }
     }

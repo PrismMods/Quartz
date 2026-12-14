@@ -1,5 +1,4 @@
 using System.Globalization;
-using System.Text;
 using Quartz.Core;
 using Quartz.Features.Interop;
 using Quartz.Game.Stats;
@@ -49,12 +48,11 @@ public static class JudgementOverlay {
     private static TextMeshProUGUI xPlusLabel;
     private static TextMeshProUGUI xMinusLabel;
     private static TextMeshProUGUI xBorder;
-    private static string xHex;
-    private static readonly StringBuilder borderBuilder = new(160);
+    private static string xPrefix;
     private static readonly Color XPerfectColor = new(0.30f, 0.80f, 1f, 1f);
     private static readonly Color PlusMinusPerfectColor = new(0.38f, 1f, 0.31f, 1f);
-    private static readonly string[] SlotHex =
-        System.Array.ConvertAll(Judgement.SlotColors, ColorUtility.ToHtmlStringRGB);
+    private static readonly string[] SlotPrefix =
+        System.Array.ConvertAll(Judgement.SlotColors, c => "<color=#" + ColorUtility.ToHtmlStringRGB(c) + ">");
     private static Color XColor() => XPerfectBridge.Native ? XPerfectBridge.NativeXColor() : XPerfectColor;
     private static void SyncBorder(TextMeshProUGUI target, bool show, string text) {
         if(!show) {
@@ -65,8 +63,7 @@ public static class JudgementOverlay {
         if(!xBorder.gameObject.activeSelf) xBorder.gameObject.SetActive(true);
         XPerfectBorder.Sync(target, xBorder, text);
     }
-    private static readonly string PlusMinusHex = ColorUtility.ToHtmlStringRGB(PlusMinusPerfectColor);
-    private static readonly StringBuilder rowBuilder = new(160);
+    private static readonly string PlusMinusPrefix = "<color=#" + ColorUtility.ToHtmlStringRGB(PlusMinusPerfectColor) + ">";
     public static void EnsureConf() => ConfMgr ??= SettingsFile<JudgementSettings>.Loaded("Judgement.json");
     internal static void Rescale(float fx, float fy) {
         EnsureConf();
@@ -256,6 +253,8 @@ public static class JudgementOverlay {
         private TMP_FontAsset lastFont;
         private float lastRowSpacing = float.NaN;
         private string lastGap;
+        private char[] rowChars = new char[512];
+        private char[] borderChars = new char[320];
         private float lastGapSpacing = float.NaN;
         private bool lastUseUnderlay = TMPTextShadow.UseMaterialUnderlay;
         private float lastUnderlayScale = TMPTextShadow.UnderlayOffsetScale;
@@ -389,42 +388,21 @@ public static class JudgementOverlay {
             lastXpMode = xpMode;
             lastRowSpacing = rowSpacing;
             if(!changed) return;
-            if(xpModeChanged || xHex == null) xHex = ColorUtility.ToHtmlStringRGB(XColor());
+            if(xpModeChanged || xPrefix == null) xPrefix = "<color=#" + ColorUtility.ToHtmlStringRGB(XColor()) + ">";
             bool border = xpMode && XPerfectBridge.Native;
-            StringBuilder sb = rowBuilder;
-            sb.Clear();
-            StringBuilder bb = border ? borderBuilder : null;
-            bb?.Clear();
             if(lastGap == null || rowSpacing != lastGapSpacing) {
-                lastGap = rowSpacing.ToString("0.##", CultureInfo.InvariantCulture);
+                lastGap = "<space=" + rowSpacing.ToString("0.##", CultureInfo.InvariantCulture) + "px>";
                 lastGapSpacing = rowSpacing;
             }
-            string gap = lastGap;
-            for(int i = 0; i < Judgement.Slots; i++) {
-                if(i > 0) AppendGap(sb, bb, gap);
-                if(i == PerfectSlot && xpMode) {
-                    AppendCount(sb, bb, PlusMinusHex, cachedPlus, false);
-                    AppendGap(sb, bb, gap);
-                    AppendCount(sb, bb, xHex, cached[i], true);
-                    AppendGap(sb, bb, gap);
-                    AppendCount(sb, bb, PlusMinusHex, cachedMinus, false);
-                } else {
-                    AppendCount(sb, bb, SlotHex[i], cached[i], false);
-                }
-            }
-            rowLabel.text = sb.ToString();
+            JudgementRowFormatter.BuildCompactRow(
+                ref rowChars, out int rowLen, ref borderChars, out int borderLen, border,
+                SlotPrefix, PlusMinusPrefix, xPrefix, lastGap, cached, xpMode, cachedPlus, cachedMinus, PerfectSlot
+            );
+            rowLabel.text = new string(rowChars, 0, rowLen);
             if(layoutChanged || (!useUnderlay && Conf.TextShadowEnabled))
                 LayoutRebuilder.ForceRebuildLayoutImmediate(root);
-            SyncBorder(rowLabel, border, bb?.ToString());
+            SyncBorder(rowLabel, border, border ? new string(borderChars, 0, borderLen) : null);
             if(styleChanged || !useUnderlay) ApplyTextStyle(rowLabel, fontSize);
-        }
-        private static void AppendGap(StringBuilder sb, StringBuilder bb, string gap) {
-            sb.Append("<space=").Append(gap).Append("px>");
-            bb?.Append("<space=").Append(gap).Append("px>");
-        }
-        private static void AppendCount(StringBuilder sb, StringBuilder bb, string hex, int count, bool border) {
-            sb.Append("<color=#").Append(hex).Append('>').Append(count).Append("</color>");
-            bb?.Append(border ? "<alpha=#FF>" : "<alpha=#00>").Append(count);
         }
         private void UpdateXPerfectLabels(
             bool xpMode, bool xpModeChanged, TMP_FontAsset font, float fontSize,
