@@ -97,11 +97,76 @@ static class OptimizerBenchmarkTests {
         long bytes = Alloc.BytesPerOp(() => Alloc.Consume(state.Matches(1f, 2f, 0.5f, -0.5f, 0.2f, 0.3f, 10f, 20f, 1.5f, 2f, 1f, 1f, 1f, true, true, 5f, 6f, 45f, 5f, 100f)));
         Assert(bytes == 0, $"DecoTransformState.Matches must allocate 0 B/op, measured {bytes}");
     }
+    private static HoldRenderInputs SampleHold(object head, object tail, object next) => new() {
+        Head = head,
+        Tail = tail,
+        Next = next,
+        StartExtend = -1f,
+        NextExtend = -1f,
+        TileSize = 1.5f,
+        StartX = 3f,
+        StartY = 4f,
+        HeadX = 1.5f,
+        TailX = 4.5f,
+        StartRadius = 1f,
+        TailRadius = 1f,
+        HeadScale = 1f,
+        TailScale = 1f,
+        ExitAngle = 1.5707963267948966,
+        TouchR = 1f,
+        TouchA = 1f,
+        CompletionEased = 1f,
+        Completion = 1f,
+        HeadOpacity = 1f,
+        TailOpacity = 1f,
+        HoldOpacity = 1f,
+        RendererEnabled = true,
+    };
+    public static void TestHoldRenderStateDetectionAndZeroAlloc() {
+        object head = new();
+        object tail = new();
+        object next = new();
+        HoldRenderState state = new();
+        HoldRenderInputs inputs = SampleHold(head, tail, next);
+        Assert(!state.Matches(inputs, 0), "unprimed hold state must miss");
+        state.Record(inputs, 0);
+        Assert(state.Matches(inputs, 0), "identical hold inputs must match");
+        Assert(!state.Matches(inputs, 1), "a new epoch must miss");
+        HoldRenderInputs moved = inputs;
+        moved.TailY = 0.25f;
+        Assert(!state.Matches(moved, 0), "moved tail floor must miss");
+        HoldRenderInputs faded = inputs;
+        faded.HeadOpacity = 0.5f;
+        Assert(!state.Matches(faded, 0), "head opacity change must miss");
+        HoldRenderInputs filling = inputs;
+        filling.CompletionEased = 0.5f;
+        Assert(!state.Matches(filling, 0), "hold progress change must miss");
+        HoldRenderInputs hidden = inputs;
+        hidden.RendererEnabled = false;
+        Assert(!state.Matches(hidden, 0), "externally toggled renderer must miss");
+        HoldRenderInputs retargeted = inputs;
+        retargeted.Tail = new object();
+        Assert(!state.Matches(retargeted, 0), "a different tail floor must miss");
+        HoldRenderInputs extending = inputs;
+        extending.NextExtend = 0.5f;
+        Assert(!state.Matches(extending, 0), "extend animation change must miss");
+        HoldRenderInputs nan = inputs;
+        nan.HeadScale = float.NaN;
+        state.Record(nan, 0);
+        Assert(!state.Matches(nan, 0), "NaN inputs must never match");
+        state.Record(inputs, 0);
+        state.Invalidate();
+        Assert(!state.Matches(inputs, 0), "Invalidate must force re-prime");
+        state.Record(inputs, 0);
+        long bytes = Alloc.BytesPerOp(() => Alloc.Consume(state.Matches(inputs, 0)));
+        Assert(bytes == 0, $"HoldRenderState.Matches must allocate 0 B/op, measured {bytes}");
+    }
     public static void ReportBenchmarks() {
         ReportFloorMeshKeyBench();
         ReportDecorationLookupBench();
         ReportDecoShaderStateBench();
         ReportDecoTransformStateBench();
+        ReportHoldRenderStateBench();
     }
     private static void ReportFloorMeshKeyBench() {
         const int n = 20000;
@@ -173,6 +238,13 @@ static class OptimizerBenchmarkTests {
             Alloc.Consume(state.Matches(1f, 2f, 0.5f, -0.5f, 0f, 0f, 10f, 20f, 1.5f, 2f, 1f, 1f, 1f, false, false, 0f, 0f, 0f, 0f, 0f));
         }, 50000);
         Console.WriteLine($"  DecoTransformState match    : {b,4} B/op, {ns,7:F1} ns/op");
+    }
+    private static void ReportHoldRenderStateBench() {
+        HoldRenderState state = new();
+        HoldRenderInputs inputs = SampleHold(new object(), new object(), new object());
+        state.Record(inputs, 0);
+        (long b, double ns) = Measure(() => Alloc.Consume(state.Matches(inputs, 0)), 50000);
+        Console.WriteLine($"  HoldRenderState match       : {b,4} B/op, {ns,7:F1} ns/op");
     }
     private static (long bytesPerOp, double nsPerOp) Measure(Action body, int iterations) {
         long bytes = Alloc.BytesPerOp(body, Math.Min(iterations, 4096));

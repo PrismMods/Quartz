@@ -138,6 +138,15 @@ public static class PageOptimizer {
         );
         GenerateUI.ToggleTip(
             optimizerSec.Body,
+            optDef.SkipIdleHoldRenderers,
+            opt.SkipIdleHoldRenderers,
+            v => { opt.SkipIdleHoldRenderers = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Skip Idle Hold Updates",
+            "opt_skipidleholds",
+            "Every hold tile in the level redraws its mesh bounds and rewrites about ten shader values every frame, even far off screen and long after it was played. This skips that work while the hold's tiles, colors, opacity, and progress stay the same, and runs it normally the moment any of them change. Off by default."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
             optDef.PauseOffscreenParticles,
             opt.PauseOffscreenParticles,
             v => { opt.PauseOffscreenParticles = v; Optimizer.Apply(); Optimizer.Save(); },

@@ -34,6 +34,7 @@ public static class Optimizer {
     private static bool indexDecorationLookupActive;
     private static bool skipIdleDecoShadersActive;
     private static bool skipIdleDecoTransformsActive;
+    private static bool skipIdleHoldRenderersActive;
     public static void EnsureConf() => ConfMgr ??= SettingsFile<OptimizerSettings>.Loaded("Optimizer.json");
     public static void Save() => ConfMgr?.RequestSave();
     public static void Initialize() {
@@ -72,6 +73,7 @@ public static class Optimizer {
         if(!renderAllHitSoundsActive) HitSoundRenderer.StopAll("disabled");
         if(!parallelDecorationLoadingActive) DecorationPreloader.DiscardPending();
         if(!cacheFloorMeshKeysActive) FloorMeshCachePatches.Clear();
+        HoldRendererPatches.Reset();
         IridiumPatches.InvalidateScreenScale();
         IridiumPatches.ApplyParticleCulling();
     }
@@ -92,6 +94,7 @@ public static class Optimizer {
     internal static bool IndexDecorationLookupActive => indexDecorationLookupActive;
     internal static bool SkipIdleDecoShadersActive => skipIdleDecoShadersActive;
     internal static bool SkipIdleDecoTransformsActive => skipIdleDecoTransformsActive;
+    internal static bool SkipIdleHoldRenderersActive => skipIdleHoldRenderersActive;
     private static void CacheRuntimeFlags(bool on) {
         optimizerActive = on;
         smoothGcActive = on && Conf != null && Conf.SmoothGC;
@@ -108,6 +111,7 @@ public static class Optimizer {
         indexDecorationLookupActive = on && Conf != null && Conf.IndexDecorationLookup;
         skipIdleDecoShadersActive = on && Conf != null && Conf.SkipIdleDecoShaders;
         skipIdleDecoTransformsActive = on && Conf != null && Conf.SkipIdleDecoTransforms;
+        skipIdleHoldRenderersActive = on && Conf != null && Conf.SkipIdleHoldRenderers;
     }
     private static void SetPriority(ProcessPriorityClass priority) {
         try {

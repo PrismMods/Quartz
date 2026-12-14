@@ -88,6 +88,7 @@
 		<Compile Include="../Quartz/Features/Optimizer/DecorationEventIndex.cs" Link="Source/DecorationEventIndex.cs" />
 		<Compile Include="../Quartz/Features/Optimizer/DecoShaderState.cs" Link="Source/DecoShaderState.cs" />
 		<Compile Include="../Quartz/Features/Optimizer/DecoTransformState.cs" Link="Source/DecoTransformState.cs" />
+		<Compile Include="../Quartz/Features/Optimizer/HoldRenderState.cs" Link="Source/HoldRenderState.cs" />
 
 		<!-- The late-binding layer. Refl.cs is deliberately free of game types so it
 		     can be linked here; the one member that needs the game's assembly

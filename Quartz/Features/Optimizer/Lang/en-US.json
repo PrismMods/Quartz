@@ -40,6 +40,8 @@
     "OPT_SKIPIDLEDECOSHADERS": "Skip Idle Decoration Shader Updates",
     "DESC_OPT_SKIPIDLEDECOSHADERS": "Every image decoration rewrites its material color, opacity, tile scale, mesh scale, and texture every frame even when nothing changed or it is hidden. This skips those redundant Unity writes while no filter or alpha mask is active and all values stay the same.",
     "OPT_SKIPIDLEDECOTRANSFORMS": "Skip Idle Decoration Transform Updates",
-    "DESC_OPT_SKIPIDLEDECOTRANSFORMS": "Every visible decoration rewrites its position, parallax, rotation, and scale into Unity every frame (and floor object decorations rebuild their polygon collider) even when nothing moved. This skips those writes while inputs and relevant camera state stay unchanged."
+    "DESC_OPT_SKIPIDLEDECOTRANSFORMS": "Every visible decoration rewrites its position, parallax, rotation, and scale into Unity every frame (and floor object decorations rebuild their polygon collider) even when nothing moved. This skips those writes while inputs and relevant camera state stay unchanged.",
+    "OPT_SKIPIDLEHOLDS": "Skip Idle Hold Updates",
+    "DESC_OPT_SKIPIDLEHOLDS": "Every hold tile in the level redraws its mesh bounds and rewrites about ten shader values every frame, even far off screen and long after it was played. This skips that work while the hold's tiles, colors, opacity, and progress stay the same, and runs it normally the moment any of them change. Off by default."
   }
 }
