@@ -407,7 +407,7 @@
     "PROFILE_STATUS_CREATE_FAILED": "Couldn't create the profile.",
     "PROFILE_STATUS_EXPORTED": "Exported '{0}'.",
     "PROFILE_STATUS_EXPORT_FAILED": "Export failed.",
-    "PROFILE_STATUS_IMPORTED": "Imported as '{0}'.",
+    "PROFILE_STATUS_IMPORTED": "Imported as '{0}'. Press Select next to it to use it.",
     "PROFILE_STATUS_IMPORT_FAILED": "Import failed. Not a Quartz profile file.",
     "PROFILE_STATUS_NAME_INVALID": "Enter a name first.",
     "PROFILE_STATUS_NAME_TAKEN": "That name is already used.",
@@ -549,6 +549,10 @@
     "DESC_REORGANIZE_RECOVER": "Moves every overlay that sits partly or fully off the screen back inside it. Ctrl+Z puts them back.",
     "REORGANIZE_RECOVERED": "Moved {0} overlay(s) back on screen.",
     "REORGANIZE_RECOVERED_NONE": "Every overlay is already on screen.",
-    "FIRST_RUN_DONE": "Nice! Press {0} any time to open or close Quartz."
+    "FIRST_RUN_DONE": "Nice! Press {0} any time to open or close Quartz.",
+    "PROFILE_STATUS_SWITCH_FAILED": "Couldn't switch to '{0}'. You're still on your current profile. Check the log.",
+    "PROFILE_STATUS_DELETED": "Deleted '{0}'.",
+    "PROFILE_STATUS_DELETE_FAILED": "Couldn't delete '{0}'. Check the log.",
+    "DESC_PROFILE_DELETE": "Hold to delete this profile for good. Shift-click deletes it at once."
   }
 }

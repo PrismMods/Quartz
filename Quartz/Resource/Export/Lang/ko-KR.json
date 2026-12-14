@@ -407,7 +407,7 @@
     "PROFILE_STATUS_CREATE_FAILED": "프로필을 만들지 못했어요.",
     "PROFILE_STATUS_EXPORTED": "'{0}' 내보냈어요.",
     "PROFILE_STATUS_EXPORT_FAILED": "내보내지 못했어요.",
-    "PROFILE_STATUS_IMPORTED": "'{0}' 프로필로 가져왔어요.",
+    "PROFILE_STATUS_IMPORTED": "'{0}' 프로필로 가져왔어요. 옆의 선택을 누르면 바로 쓸 수 있어요.",
     "PROFILE_STATUS_IMPORT_FAILED": "가져오지 못했어요. Quartz 프로필 파일이 아니에요.",
     "PROFILE_STATUS_NAME_INVALID": "이름을 먼저 입력해야 해요.",
     "PROFILE_STATUS_NAME_TAKEN": "이미 쓰고 있는 이름이에요.",
@@ -549,6 +549,10 @@
     "DESC_REORGANIZE_RECOVER": "화면 밖으로 조금이라도 나간 오버레이를 모두 화면 안으로 옮겨요. Ctrl+Z로 되돌릴 수 있어요.",
     "REORGANIZE_RECOVERED": "오버레이 {0}개를 화면 안으로 옮겼어요.",
     "REORGANIZE_RECOVERED_NONE": "모든 오버레이가 이미 화면 안에 있어요.",
-    "FIRST_RUN_DONE": "잘했어요! 언제든 {0}을(를) 누르면 Quartz를 열고 닫을 수 있어요."
+    "FIRST_RUN_DONE": "잘했어요! 언제든 {0}을(를) 누르면 Quartz를 열고 닫을 수 있어요.",
+    "PROFILE_STATUS_SWITCH_FAILED": "'{0}' 프로필로 바꾸지 못했어요. 지금 프로필은 그대로예요. 자세한 내용은 로그에 있어요.",
+    "PROFILE_STATUS_DELETED": "'{0}' 프로필을 삭제했어요.",
+    "PROFILE_STATUS_DELETE_FAILED": "'{0}' 프로필을 삭제하지 못했어요. 자세한 내용은 로그에 있어요.",
+    "DESC_PROFILE_DELETE": "꾹 누르고 있으면 이 프로필이 완전히 삭제돼요. Shift를 누른 채 클릭하면 바로 삭제돼요."
   }
 }

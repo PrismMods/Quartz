@@ -180,7 +180,7 @@ internal static class PageProfiles {
             statusText.text = GenerateUI.Tr("PROFILE_STATUS_IMPORT_FAILED", "Import failed — not a Quartz profile file.");
             return;
         }
-        statusText.text = string.Format(GenerateUI.Tr("PROFILE_STATUS_IMPORTED", "Imported as '{0}'."), name);
+        statusText.text = string.Format(GenerateUI.Tr("PROFILE_STATUS_IMPORTED", "Imported as '{0}'. Press Select next to it to use it."), name);
         RebuildList();
     }
     private static void ExportProfile(string name) {
@@ -213,6 +213,8 @@ internal static class PageProfiles {
             if(ProfileManager.Apply(name)) {
                 UICore.Rebuild(true);
             } else {
+                if(statusText != null)
+                    statusText.text = string.Format(GenerateUI.Tr("PROFILE_STATUS_SWITCH_FAILED", "Couldn't switch to '{0}'. You're still on your current profile. Check the log."), name);
                 RebuildList();
             }
         });
@@ -252,10 +254,13 @@ internal static class PageProfiles {
         if(!active) {
             UIButton deleteBtn = GenerateUI.Button(row, null, "Delete", "profile_delete").SetSecondary();
             HoldToConfirm.Attach(deleteBtn, () => {
-                if(!ProfileManager.Delete(name)) return;
-                statusText.text = "";
-                RebuildList();
+                bool deleted = ProfileManager.Delete(name);
+                statusText.text = string.Format(deleted
+                    ? GenerateUI.Tr("PROFILE_STATUS_DELETED", "Deleted '{0}'.")
+                    : GenerateUI.Tr("PROFILE_STATUS_DELETE_FAILED", "Couldn't delete '{0}'. Check the log."), name);
+                if(deleted) RebuildList();
             });
+            deleteBtn.Rect.AddToolTip("DESC_PROFILE_DELETE", "Hold to delete this profile for good. Shift-click deletes it at once.");
             GenerateUI.FixWidth(deleteBtn, 110f);
         }
     }
