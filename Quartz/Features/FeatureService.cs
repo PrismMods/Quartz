@@ -157,16 +157,18 @@ public static class FeatureService {
         MainCore.OnModEnabledChanged += modChangedHandler;
         Sync();
     }
-    // A disabled feature never runs OnLoad, so its name on the Features page would stay untranslated.
+    private static readonly HashSet<string> builtinTranslationResources = new(StringComparer.Ordinal);
+    internal static bool HasBuiltinTranslation(string resourceName) =>
+        !string.IsNullOrEmpty(resourceName) && builtinTranslationResources.Contains(resourceName);
     private static void RegisterBuiltinTranslations() {
+        builtinTranslationResources.Clear();
         foreach(string name in MainCore.Asm.GetManifestResourceNames()) {
             if(!name.StartsWith("Quartz.Features.", StringComparison.Ordinal) || !name.Contains(".Lang.")
                 || !name.EndsWith(".json", StringComparison.Ordinal)) continue;
             try {
                 using System.IO.Stream stream = MainCore.Asm.GetManifestResourceStream(name);
                 if(stream == null) continue;
-                using System.IO.StreamReader reader = new(stream);
-                MainCore.Tr.Merge(reader.ReadToEnd(), "builtin " + name);
+                if(MainCore.Tr.Merge(stream, "builtin " + name)) builtinTranslationResources.Add(name);
             } catch(Exception e) {
                 MainCore.Log.Wrn($"[Features] couldn't read translations '{name}': {e.Message}");
             }

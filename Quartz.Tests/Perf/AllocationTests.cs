@@ -1,4 +1,8 @@
+using Newtonsoft.Json.Linq;
 using Quartz.Compat.Game;
+using Quartz.Core;
+using Quartz.Localization;
+using Quartz.Utility;
 using static Asserts;
 static class AllocationTests {
     sealed class Owner {
@@ -8,8 +12,29 @@ static class AllocationTests {
         public string Name = "owner";
         public float RatioProp => Ratio;
         public int Hits(HitKind kind) => (int)kind + Count;
+        public int Extra(int a, int b = 1, string c = "x") => a + b + c.Length;
     }
     enum HitKind { Perfect, Early, Late }
+    private static void Report(string label, Action body, int iterations = 4096) {
+        long b = Alloc.BytesPerOp(body, iterations);
+        double ns = Alloc.NsPerOp(body, iterations);
+        Console.WriteLine($"  {label,-38} {b,8} B/op  {ns,10:F1} ns/op");
+    }
+    private static Dictionary<string, Dictionary<string, string>> ParseLangLegacy(string json) {
+        Dictionary<string, Dictionary<string, string>> result = [];
+        JObject root = JObject.Parse(json);
+        foreach(JProperty property in root.Properties()) {
+            if(property.Value is not JObject block) continue;
+            if(!block.TryGetValue("0KTL", out JToken kt) || kt.ToString() != "DO_NOT_TRANSLATE_THIS_KEY!") continue;
+            Dictionary<string, string> dict = [];
+            foreach(KeyValuePair<string, JToken> kv in block) {
+                if(kv.Key == "0KTL" || kv.Value is JArray) continue;
+                dict[kv.Key] = kv.Value?.ToString() ?? "";
+            }
+            result[property.Name] = dict;
+        }
+        return result;
+    }
     public static void ReportBaseline() {
         Owner owner = new();
         Refl.Member ratioField = new(typeof(Owner), nameof(Owner.Ratio));
@@ -18,17 +43,62 @@ static class AllocationTests {
         Refl.Member flagField = new(typeof(Owner), nameof(Owner.Flag));
         Refl.Member nameField = new(typeof(Owner), nameof(Owner.Name));
         System.Reflection.MethodInfo hits = Refl.Method(typeof(Owner), nameof(Owner.Hits), 1);
-        Console.WriteLine("  Refl.Member.Get<float>  (field)    " + Alloc.BytesPerOp(() => Alloc.Consume(ratioField.Get<float>(owner))) + " B/op");
-        Console.WriteLine("  Refl.Member.Get<float>  (property) " + Alloc.BytesPerOp(() => Alloc.Consume(ratioProp.Get<float>(owner))) + " B/op");
-        Console.WriteLine("  Refl.Member.Get<int>    (field)    " + Alloc.BytesPerOp(() => Alloc.Consume(countField.Get<int>(owner))) + " B/op");
-        Console.WriteLine("  Refl.Member.Get<bool>   (field)    " + Alloc.BytesPerOp(() => Alloc.Consume(flagField.Get<bool>(owner))) + " B/op");
-        Console.WriteLine("  Refl.Member.Get<string> (field)    " + Alloc.BytesPerOp(() => Alloc.Consume(nameField.Get<string>(owner))) + " B/op");
-        Console.WriteLine("  Refl.Invoke(m, inst, enumArg)      " + Alloc.BytesPerOp(() => Alloc.Consume(Refl.Invoke(hits, owner, HitKind.Late))) + " B/op");
-        Console.WriteLine("  Refl.Method cache hit              " + Alloc.BytesPerOp(() => Alloc.Consume(Refl.Method(typeof(Owner), nameof(Owner.Hits), 1))) + " B/op");
         Func<Owner, float> boundGetter = ratioProp.BindGetter<Owner, float>();
         Func<Owner, HitKind, int> boundMethod = Refl.BindMethod<Func<Owner, HitKind, int>>(hits);
-        Console.WriteLine("  bound getter  -> float             " + Alloc.BytesPerOp(() => Alloc.Consume(boundGetter(owner))) + " B/op");
-        Console.WriteLine("  bound method  -> int (enum arg)    " + Alloc.BytesPerOp(() => Alloc.Consume(boundMethod(owner, HitKind.Late))) + " B/op");
+        Report("Refl.Member.Get<float> (field)", () => Alloc.Consume(ratioField.Get<float>(owner)));
+        Report("Refl.Member.Get<float> (property)", () => Alloc.Consume(ratioProp.Get<float>(owner)));
+        Report("Refl.Member.Get<int> (field)", () => Alloc.Consume(countField.Get<int>(owner)));
+        Report("Refl.Member.Get<bool> (field)", () => Alloc.Consume(flagField.Get<bool>(owner)));
+        Report("Refl.Member.Get<string> (field)", () => Alloc.Consume(nameField.Get<string>(owner)));
+        Report("Refl.Invoke(m, inst, enumArg)", () => Alloc.Consume(Refl.Invoke(hits, owner, HitKind.Late)));
+        Report("Refl.Method cache hit", () => Alloc.Consume(Refl.Method(typeof(Owner), nameof(Owner.Hits), 1)));
+        Report("new Refl.Member(type, name)", () => Alloc.Consume(new Refl.Member(typeof(Owner), nameof(Owner.Ratio))));
+        Report("bound getter -> float", () => Alloc.Consume(boundGetter(owner)));
+        Report("bound method -> int (enum arg)", () => Alloc.Consume(boundMethod(owner, HitKind.Late)));
+        Report("SemVer.TryParse(prerelease)", () => Alloc.Consume(SemVer.TryParse("v3.0.7-alpha.12", out _)));
+        Report("SemVer.TryParse(stable)", () => Alloc.Consume(SemVer.TryParse("3.0.7", out _)));
+        string[] searchCorpus = [
+            "Default (Cookie Run Bold)", "godoMaum (ADOFAI)", "Maplestory Bold", "Gmarket Sans Medium",
+            "SUIT Medium", "Noto Sans SC", "Pretendard Bold", "JetBrains Mono", "Inter Regular",
+            "Roboto Medium", "Open Sans", "Source Han Sans", "Nanum Gothic", "Spoqa Han Sans",
+            "Key Viewer", "Judgement Restriction", "Effect Remover", "Visual Tweaks", "Planet Colors",
+            "Auto Deafen", "Calibration", "Tile Arc", "UI Hiding", "Key Limiter",
+        ];
+        Report("StringUtils.Search(24 items)", () => Alloc.Consume(StringUtils.Search("sans", searchCorpus)));
+        static T ReadLegacy<T>(JToken t, string k, T fb) {
+            JToken v = t[k];
+            return v == null ? fb : v.Value<T>();
+        }
+        JObject sampleSettings = JObject.Parse("{\"Active\":true,\"Count\":42,\"Scale\":0.85,\"Opacity\":1,\"Name\":\"Quartz\",\"Empty\":null}");
+        Report("IOUtils.Read legacy (5 scalars)", () => {
+            Alloc.Consume(ReadLegacy(sampleSettings, "Active", false));
+            Alloc.Consume(ReadLegacy(sampleSettings, "Count", 0));
+            Alloc.Consume(ReadLegacy(sampleSettings, "Scale", 1f));
+            Alloc.Consume(ReadLegacy(sampleSettings, "Opacity", 1f));
+            Alloc.Consume(ReadLegacy(sampleSettings, "Name", ""));
+        });
+        string repo = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../"));
+        string enPath = Path.Combine(repo, "Quartz", "Resource", "Export", "Lang", "en-US.json");
+        if(File.Exists(enPath)) {
+            string enJson = File.ReadAllText(enPath);
+            Report("Lang JObject.Parse(en-US.json)", () => Alloc.Consume(ParseLangLegacy(enJson)), 128);
+            Report("Lang LangJsonParser(en-US.json)", () => {
+                using StringReader sr = new(enJson);
+                Alloc.Consume(LangJsonParser.Parse(sr, "0KTL", "DO_NOT_TRANSLATE_THIS_KEY!"));
+            }, 128);
+            string[] featLangs = Directory.GetFiles(Path.Combine(repo, "Quartz", "Features"), "*.json", SearchOption.AllDirectories)
+                .Where(p => p.Contains(Path.DirectorySeparatorChar + "Lang" + Path.DirectorySeparatorChar)).ToArray();
+            string[] featJsons = featLangs.Select(File.ReadAllText).ToArray();
+            Report($"Lang JObject.Parse({featJsons.Length} feat files)", () => {
+                for(int i = 0; i < featJsons.Length; i++) Alloc.Consume(ParseLangLegacy(featJsons[i]));
+            }, 32);
+            Report($"Lang LangJsonParser({featJsons.Length} feat files)", () => {
+                for(int i = 0; i < featJsons.Length; i++) {
+                    using StringReader sr = new(featJsons[i]);
+                    Alloc.Consume(LangJsonParser.Parse(sr, "0KTL", "DO_NOT_TRANSLATE_THIS_KEY!"));
+                }
+            }, 32);
+        }
     }
     public static void TestABoundPropertyGetterDoesNotBox() {
         Owner owner = new();

@@ -144,7 +144,6 @@ namespace Newtonsoft.Json.Linq {
         public static global::Newtonsoft.Json.Linq.JObject Parse(string json) => throw null;
         public global::System.Collections.Generic.IEnumerable<global::Newtonsoft.Json.Linq.JProperty> Properties() => throw null;
         public virtual bool Remove(string propertyName) => throw null;
-        public virtual bool TryGetValue(string propertyName, out global::Newtonsoft.Json.Linq.JToken value) => throw null;
         public bool TryGetValue(string propertyName, global::System.StringComparison comparison, out global::Newtonsoft.Json.Linq.JToken value) => throw null;
         void global::System.Collections.Generic.ICollection<global::System.Collections.Generic.KeyValuePair<string, global::Newtonsoft.Json.Linq.JToken>>.Add(global::System.Collections.Generic.KeyValuePair<string, global::Newtonsoft.Json.Linq.JToken> item) => throw null;
         void global::System.Collections.Generic.ICollection<global::System.Collections.Generic.KeyValuePair<string, global::Newtonsoft.Json.Linq.JToken>>.Clear() => throw null;

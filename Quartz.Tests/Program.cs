@@ -50,6 +50,8 @@ List<(string Name, Action Run)> tests = [
     ("Importing an exported profile keeps its Language", ProfileBundleTests.TestImportButtonKeepsLanguage),
     ("A new profile keeps only the imposed fields", ProfileBundleTests.TestNewProfileCarriesOnlyImposedFields),
     ("Localization keys stay in parity", LocalizationParityTests.TestLocalizationParity),
+    ("Streaming lang parser matches JObject across all shipped files", LangJsonParserTests.TestMatchesJObjectAcrossAllShippedFiles),
+    ("Streaming lang parser handles invalid KTL, non-objects, and scalars", LangJsonParserTests.TestHandlesInvalidKtlNonObjectsAndScalars),
     ("FAQ ships a usable default in every language it claims", FaqDocumentTests.TestShippedDefaultIsUsable),
     ("FAQ text falls back exact language then en-US then anything", FaqDocumentTests.TestLanguagePicksExactThenEnglishThenAnything),
     ("FAQ reads the shapes a user is likely to hand-write", FaqDocumentTests.TestShapesUsersAreLikelyToWrite),
