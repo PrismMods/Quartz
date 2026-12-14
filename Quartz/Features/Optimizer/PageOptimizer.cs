@@ -138,6 +138,15 @@ public static class PageOptimizer {
         );
         GenerateUI.ToggleTip(
             optimizerSec.Body,
+            optDef.IdlePauseCamera,
+            opt.IdlePauseCamera,
+            v => { opt.IdlePauseCamera = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Stop Idle Pause Camera",
+            "opt_idlepausecamera",
+            "The first time you pause, the game turns on a camera that draws the pause-menu planets into a full-screen texture, and it never turns it off again, so it keeps rendering every frame of every run after that. This switches that camera off while the pause menu is closed and back on the moment it opens. The pause menu looks the same."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
             optDef.PauseOffscreenParticles,
             opt.PauseOffscreenParticles,
             v => { opt.PauseOffscreenParticles = v; Optimizer.Apply(); Optimizer.Save(); },

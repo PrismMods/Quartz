@@ -40,6 +40,8 @@
     "OPT_SKIPIDLEDECOSHADERS": "Skip Idle Decoration Shader Updates",
     "DESC_OPT_SKIPIDLEDECOSHADERS": "Every image decoration rewrites its material color, opacity, tile scale, mesh scale, and texture every frame even when nothing changed or it is hidden. This skips those redundant Unity writes while no filter or alpha mask is active and all values stay the same.",
     "OPT_SKIPIDLEDECOTRANSFORMS": "Skip Idle Decoration Transform Updates",
-    "DESC_OPT_SKIPIDLEDECOTRANSFORMS": "Every visible decoration rewrites its position, parallax, rotation, and scale into Unity every frame (and floor object decorations rebuild their polygon collider) even when nothing moved. This skips those writes while inputs and relevant camera state stay unchanged."
+    "DESC_OPT_SKIPIDLEDECOTRANSFORMS": "Every visible decoration rewrites its position, parallax, rotation, and scale into Unity every frame (and floor object decorations rebuild their polygon collider) even when nothing moved. This skips those writes while inputs and relevant camera state stay unchanged.",
+    "OPT_IDLEPAUSECAMERA": "Stop Idle Pause Camera",
+    "DESC_OPT_IDLEPAUSECAMERA": "The first time you pause, the game turns on a camera that draws the pause-menu planets into a full-screen texture, and it never turns it off again, so it keeps rendering every frame of every run after that. This switches that camera off while the pause menu is closed and back on the moment it opens. The pause menu looks the same."
   }
 }

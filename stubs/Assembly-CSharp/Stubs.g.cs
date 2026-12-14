@@ -864,6 +864,7 @@ public unsafe partial class scrCamera : global::ADOBase {
     public global::UnityEngine.Camera camobj;
     public bool followMode;
     public global::UnityEngine.Vector2 topos;
+    public static global::scrCamera instance { get => throw null; set { } }
     public void SetCustomFrameRate(bool enable, float frame = default) => throw null;
     protected scrCamera() { }
 }

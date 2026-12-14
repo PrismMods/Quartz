@@ -1674,7 +1674,9 @@
           "System.Void scrCamera::SetCustomFrameRate(System.Boolean,System.Single)",
           "UnityEngine.Camera scrCamera::Bgcamstatic",
           "UnityEngine.Camera scrCamera::camobj",
-          "UnityEngine.Vector2 scrCamera::topos"
+          "UnityEngine.Vector2 scrCamera::topos",
+          "scrCamera scrCamera::get_instance()",
+          "scrCamera scrCamera::instance()"
         ]
       },
       {
