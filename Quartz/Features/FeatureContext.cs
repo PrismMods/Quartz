@@ -116,8 +116,6 @@ public sealed class FeatureContext {
     public ResourceManager Resources(Type anyTypeInModule, string prefix) =>
         new(anyTypeInModule.Assembly, prefix);
     public bool RegisterTranslations(string json) => MainCore.Tr.Merge(json, "feature " + Id);
-    private bool RegisterTranslations(string json, string resourceName) =>
-        MainCore.Tr.Merge(json, "feature " + Id + " " + resourceName);
     public bool RegisterTranslations(Type anyTypeInModule, string resourceName) {
         if(anyTypeInModule == null) return false;
         if(anyTypeInModule.Assembly == MainCore.Asm && FeatureService.HasBuiltinTranslation(resourceName))
