@@ -188,7 +188,7 @@ public static class PagePractice {
             PracticeSettings.MinPitch, PracticeSettings.MaxPitch, binding.Pitch, pitchFilter, null, null,
             "Pitch", idp + "_speed"
         );
-        pitch.Format = "0 %";
+        pitch.Format = "0' %'";
         pitch.OnChanged = v => binding.Pitch = PracticeSettings.ClampPitch(Mathf.RoundToInt(v));
         pitch.OnComplete = v => {
             binding.Pitch = PracticeSettings.ClampPitch(Mathf.RoundToInt(v));
