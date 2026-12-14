@@ -169,6 +169,18 @@ namespace UnityEngine.EventSystems {
     }
 }
 namespace UnityEngine.UI {
+    public unsafe partial class AspectRatioFitter : global::UnityEngine.EventSystems.UIBehaviour {
+        public global::UnityEngine.UI.AspectRatioFitter.AspectMode aspectMode { get => throw null; set { } }
+        public float aspectRatio { get => throw null; set { } }
+        protected AspectRatioFitter() { }
+        public enum AspectMode : int {
+            None = 0,
+            WidthControlsHeight = 1,
+            HeightControlsWidth = 2,
+            FitInParent = 3,
+            EnvelopeParent = 4,
+        }
+    }
     public abstract unsafe partial class BaseMeshEffect : global::UnityEngine.EventSystems.UIBehaviour {
         protected global::UnityEngine.UI.Graphic graphic { get => throw null; }
         protected BaseMeshEffect() => throw null;

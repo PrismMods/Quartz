@@ -4,7 +4,7 @@ internal static class KvQuickTour {
     internal const string PageKey = "overlay.keyviewer";
     internal static IReadOnlyList<TourStep> Steps() => [
         Step("kvq_layout", "KvQuickLayouts", "Pick a layout",
-            "Click how many keys you play with. Foot Keys below adds pedal keys. If you changed your layout in the editor, you're asked first, and Undo brings it back."),
+            "Pick how many keys you play with, then one of your layouts or the stock one. A layout you changed in the editor is never overwritten: picking stock adds it as a new layout. Foot Keys below adds pedal keys."),
         Step("kvq_bind", "KvQuickBind", "Press to bind",
             "Click Bind Keys, then press your keys left to right, top to bottom. The box you're on blinks in the preview. Esc stops early."),
         Step("kvq_theme", "KvQuickThemes", "Choose a look",

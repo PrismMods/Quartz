@@ -128,4 +128,35 @@ static class KvQuickSetupTests {
         List<KvElement> order = KvQuickSetup.BindOrder(doc, "t", null!);
         Assert(order.Count == 4 && order[0].GlobalKey == "Z" && order[3].GlobalKey == "V", "binding goes left to right, top to bottom");
     }
+    const string Ghosts = """
+        {"selectedKeyType":"t",
+         "customTabs":[{"id":"t","name":"Main"}],
+         "keys":{"t":["Z","","X","C"]},
+         "keyPositions":{"t":[
+           {"dx":0,"dy":0,"width":60,"height":60,"count":0},
+           {"dx":65,"dy":0,"width":60,"height":60,"count":0},
+           {"dx":130,"dy":0,"width":60,"height":60,"count":0,"hidden":true},
+           {"dx":195,"dy":0,"width":60,"height":60,"count":0}]},
+         "statPositions":{"t":[{"statType":"kps","dx":0,"dy":100,"width":100,"height":30,"count":0}]}}
+        """;
+    public static void TestBoundKeyCountSkipsGhosts() {
+        KvDocument doc = KvDocument.Parse(Ghosts);
+        Assert(KvQuickSetup.BoundKeyCount(doc, "t") == 2, "unbound, hidden and stat elements are not counted");
+        Assert(KvQuickSetup.BoundKeyCount(doc, "t", el => el.GlobalKey != "C") == 1, "the caller decides what counts as bound");
+        Assert(KvQuickSetup.BoundKeyCount(doc, "missing") == 0 && KvQuickSetup.BoundKeyCount(null!, "t") == 0, "a missing tab has no keys");
+    }
+    public static void TestStockPickNeverOverwritesCustomLayout() {
+        KvDocument doc = KvDocument.Parse(Legacy);
+        List<string> generated = [];
+        string tab = KvQuickSetup.PickLayout(doc, "10 Keys", t => {
+            generated.Add(t);
+            doc.Add(t, KvElement.Wrap(new JObject { ["dx"] = 0, ["dy"] = 0 }, KvElementKind.Key, "A"));
+        });
+        Assert(tab != "t" && generated.Count == 1 && generated[0] == tab, "a customized layout gets a new tab instead");
+        Assert(doc.SelectedTab == tab && doc.TabName(tab) == "10 Keys", "the new layout is selected and named");
+        Assert(Keys(doc).Count == 4 && Keys(doc)[0].GlobalKey == "Z" && Keys(doc)[3].Count == 44, "the old layout is left intact");
+        KvQuickSetup.Stamp(doc, tab, 0);
+        string again = KvQuickSetup.PickLayout(doc, "10 Keys", _ => { });
+        Assert(again == tab && doc.CustomTabCount == 2, "an untouched Quick Setup layout is regenerated in place");
+    }
 }

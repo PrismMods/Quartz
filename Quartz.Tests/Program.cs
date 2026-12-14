@@ -89,6 +89,8 @@ List<(string Name, Action Run)> tests = [
     ("Quick Setup outline and gap edit every key", KvQuickSetupTests.TestOutlineStatsAndGap),
     ("Key Viewer page remembers Quick or Advanced view", KvQuickSetupTests.TestPageViewPersists),
     ("Quick Setup binds keys row by row", KvQuickSetupTests.TestRowsGroupReadingOrder),
+    ("Quick Setup counts only bound visible keys", KvQuickSetupTests.TestBoundKeyCountSkipsGhosts),
+    ("Quick Setup stock pick never overwrites a custom layout", KvQuickSetupTests.TestStockPickNeverOverwritesCustomLayout),
     ("KeyViewer import carries DM Note embedded preset images", KvDocumentTests.TestMergeCarriesDmNoteEmbeddedImages),
     ("KeyViewer authored elements carry DM Note's required fields", KvDocumentTests.TestAuthoredElementsCarryRequiredFields),
     ("KeyViewer layout rejects non-presets and normalizes legacy positions", KvDocumentTests.TestParseRejectsNonPresets),

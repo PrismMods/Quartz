@@ -33,7 +33,7 @@ resources, and no types the mod never touches.
 | `UnityEngine.ParticleSystemModule` | 9 | 53 |
 | `UnityEngine.TextCoreFontEngineModule` | 4 | 54 |
 | `UnityEngine.TextRenderingModule` | 3 | 20 |
-| `UnityEngine.UI` | 98 | 387 |
+| `UnityEngine.UI` | 100 | 397 |
 | `UnityEngine.UIElementsModule` | 13 | 7 |
 | `UnityEngine.UIModule` | 7 | 42 |
 | `UnityEngine.UnityWebRequestAudioModule` | 2 | 2 |
@@ -41,7 +41,7 @@ resources, and no types the mod never touches.
 | `UnityEngine.UnityWebRequestTextureModule` | 4 | 9 |
 | `UnityModManager` | 4 | 12 |
 
-**484 types, 3723 members.**
+**486 types, 3733 members.**
 
 ## How it is used
 

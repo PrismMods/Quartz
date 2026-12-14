@@ -16,6 +16,11 @@ internal static partial class KvPresets {
     internal const int Style24 = 100;
     internal const int Style108 = 101;
     internal static readonly int[] Styles = [4, 0, 1, 5, 2, 3, Style24, Style108];
+    internal static readonly int[] StyleKeys = [8, 10, 12, 14, 16, 20, 24, 108];
+    internal static int StyleForKeys(int keys) {
+        int i = Array.IndexOf(StyleKeys, keys);
+        return i < 0 ? KvQuickSetup.NoStyle : Styles[i];
+    }
     internal static readonly KeyViewerSettings Stock = new();
     private static readonly int[] ThirdRowKeys = [
         (int)KeyCode.Z, (int)KeyCode.X, (int)KeyCode.C, (int)KeyCode.V,

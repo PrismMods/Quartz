@@ -5282,6 +5282,26 @@
         ]
       },
       {
+        "type": "UnityEngine.UI.AspectRatioFitter",
+        "members": [
+          "System.Single UnityEngine.UI.AspectRatioFitter::aspectRatio()",
+          "System.Void UnityEngine.UI.AspectRatioFitter::set_aspectMode(UnityEngine.UI.AspectRatioFitter/AspectMode)",
+          "System.Void UnityEngine.UI.AspectRatioFitter::set_aspectRatio(System.Single)",
+          "UnityEngine.UI.AspectRatioFitter/AspectMode UnityEngine.UI.AspectRatioFitter::aspectMode()"
+        ]
+      },
+      {
+        "type": "UnityEngine.UI.AspectRatioFitter/AspectMode",
+        "members": [
+          "System.Int32 UnityEngine.UI.AspectRatioFitter/AspectMode::value__",
+          "UnityEngine.UI.AspectRatioFitter/AspectMode UnityEngine.UI.AspectRatioFitter/AspectMode::EnvelopeParent",
+          "UnityEngine.UI.AspectRatioFitter/AspectMode UnityEngine.UI.AspectRatioFitter/AspectMode::FitInParent",
+          "UnityEngine.UI.AspectRatioFitter/AspectMode UnityEngine.UI.AspectRatioFitter/AspectMode::HeightControlsWidth",
+          "UnityEngine.UI.AspectRatioFitter/AspectMode UnityEngine.UI.AspectRatioFitter/AspectMode::None",
+          "UnityEngine.UI.AspectRatioFitter/AspectMode UnityEngine.UI.AspectRatioFitter/AspectMode::WidthControlsHeight"
+        ]
+      },
+      {
         "type": "UnityEngine.UI.BaseMeshEffect",
         "members": [
           "System.Void UnityEngine.UI.BaseMeshEffect::.ctor()",

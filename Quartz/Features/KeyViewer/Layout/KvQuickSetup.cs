@@ -92,6 +92,28 @@ internal static partial class KvQuickSetup {
     internal static void RememberGap(KvDocument doc, float gap) {
         if(Record(doc, true) is JObject r) r[GapKey] = Math.Round(gap, 2);
     }
+    internal static int BoundKeyCount(KvDocument doc, string tab, Func<KvElement, bool> bound = null) {
+        if(doc == null || !doc.HasTab(tab)) return 0;
+        int n = 0;
+        foreach(KvElement el in doc.BoundKeyElements(tab))
+            if(bound == null || bound(el)) n++;
+        return n;
+    }
+    internal static string AddLayoutTab(KvDocument doc, string name, Action<string> generate) {
+        if(doc == null || doc.CustomTabCount >= KvDocument.MaxCustomTabs) return null;
+        string tab = doc.NewTabId();
+        doc.EnsureTab(tab, doc.UniqueTabName(name));
+        generate(tab);
+        doc.SelectedTab = tab;
+        return tab;
+    }
+    internal static string PickLayout(KvDocument doc, string name, Action<string> generate) {
+        if(doc == null) return null;
+        string current = doc.SelectedTab;
+        if(IsCustomized(doc, current)) return AddLayoutTab(doc, name, generate);
+        generate(current);
+        return current;
+    }
     internal static int Stashed(KvDocument doc, string globalKey) {
         if(string.IsNullOrEmpty(globalKey) || doc?.Root?[StashKey] is not JObject stash) return 0;
         return stash[globalKey] is JValue { Type: JTokenType.Integer } v ? Math.Max(0, v.ToObject<int>()) : 0;

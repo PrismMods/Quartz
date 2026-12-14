@@ -62,9 +62,11 @@ internal static class KvQuickActions {
         }
     }
     internal static void ApplyLayout(int style) {
-        KvDocument doc = Doc;
-        string tab = doc.SelectedTab;
         Snapshot();
+        Generate(Doc, Doc.SelectedTab, style);
+        Commit();
+    }
+    private static void Generate(KvDocument doc, string tab, int style) {
         int previous = KvQuickSetup.StyleOf(doc, tab);
         List<KvElement> before = doc.AllElements(tab);
         int beforeKeys = doc.Elements(tab, KvElementKind.Key).Count;
@@ -74,7 +76,51 @@ internal static class KvQuickActions {
         KvQuickSetup.CarryOver(doc, before, doc.AllElements(tab), byOrder);
         Reapply(doc, tab, false);
         KvQuickSetup.Stamp(doc, tab, style);
+    }
+    internal static bool Streaming => streaming != null;
+    private static bool AtTabLimit => Doc.CustomTabCount >= KvDocument.MaxCustomTabs;
+    internal static int LayoutKeys(KvDocument doc, string tab) {
+        int bound = KvQuickSetup.BoundKeyCount(doc, tab, static el => el.KeyCodeValue != KeyCode.None);
+        if(bound > 0 || doc == null || !doc.HasTab(tab)) return bound;
+        int shown = 0;
+        foreach(KvElement el in doc.Elements(tab, KvElementKind.Key))
+            if(!el.Hidden) shown++;
+        return shown;
+    }
+    internal static void SelectLayout(string tab) {
+        KvDocument doc = Doc;
+        if(!doc.HasTab(tab) || doc.IsFootTab(tab) || doc.SelectedTab == tab) return;
+        Snapshot();
+        doc.SelectedTab = tab;
         Commit();
+    }
+    internal static bool PickStock(int style, string name) {
+        KvDocument doc = Doc;
+        bool customized = LayoutCustomized;
+        if(!customized && CurrentStyle == style) return true;
+        if(customized && AtTabLimit) return false;
+        Snapshot();
+        KvQuickSetup.PickLayout(doc, name, tab => Generate(doc, tab, style));
+        Commit();
+        return true;
+    }
+    internal static bool AddLayout(int style, string name) {
+        KvDocument doc = Doc;
+        if(AtTabLimit) return false;
+        Snapshot();
+        KvQuickSetup.AddLayoutTab(doc, name, tab => Generate(doc, tab, style));
+        Commit();
+        return true;
+    }
+    internal static bool DuplicateLayout(string source) {
+        KvDocument doc = Doc;
+        if(!doc.HasTab(source)) return true;
+        if(AtTabLimit) return false;
+        Snapshot();
+        string copy = doc.DuplicateTab(source);
+        if(copy != null) doc.SelectedTab = copy;
+        Commit();
+        return true;
     }
     internal static bool SetFootCount(int count) {
         KvDocument doc = Doc;

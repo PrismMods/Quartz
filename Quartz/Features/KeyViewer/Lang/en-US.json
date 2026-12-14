@@ -278,9 +278,6 @@
     "KVQ_PREVIEW_HINT": "Press your keys to try the preview. It lights up just like in game.",
     "KVQ_UNBOUND": "?",
     "KVQ_LAYOUT_HEADER": "1. Layout",
-    "KVQ_REPLACE": "Replace My Layout",
-    "KVQ_KEEP": "Keep Mine",
-    "KVQ_REPLACE_WARNING": "Your layout was changed in the editor. Switching to {0} replaces it. Press counts are kept, and Undo brings your layout back.",
     "KVQ_LAYOUT_APPLIED": "Switched to {0}. Now press Bind Keys to set your keys.",
     "KVQ_FOOT_LABEL": "Foot Keys",
     "DESC_KVQ_FOOT": "Adds a row of foot-pedal keys under your hand keys. Pick None to hide it; its press counts are kept.",
@@ -333,6 +330,14 @@
     "DESC_KVQ_FOOT_SCALE": "Size of the foot keys, on top of the overall size.",
     "DESC_KVQ_REVERSE": "Rain falls down from the keys instead of rising up.",
     "DESC_KVQ_FADE": "How far the rain takes to fade out at its far end.",
-    "DESC_KVQ_ANCHOR": "Which screen corner or edge the key viewer stays pinned to when the window size changes. Closest picks it for you."
+    "DESC_KVQ_ANCHOR": "Which screen corner or edge the key viewer stays pinned to when the window size changes. Closest picks it for you.",
+    "KVQ_YOUR_LAYOUT": "Your layout: {0} keys",
+    "DESC_KVQ_LAYOUT_COUNT": "How many keys you play with. Ghost keys with no key bound are not counted.",
+    "KVQ_KEY_COUNT": "{0} Keys",
+    "KVQ_STOCK_LAYOUT": "Stock {0}",
+    "KVQ_NEW_LAYOUT": "+ New Layout",
+    "DESC_KVQ_NEW_LAYOUT": "Adds another layout with this many keys. Your other layouts stay as they are, and you can switch between them here.",
+    "KVQ_LAYOUT_ADDED": "Added {0} as a new layout. Your other layouts are kept.",
+    "KVQ_LAYOUT_SELECTED": "Now using {0}."
   }
 }
