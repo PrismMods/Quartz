@@ -41,9 +41,7 @@
       {
         "type": "HarmonyLib.CodeInstructionExtensions",
         "members": [
-          "HarmonyLib.CodeInstruction HarmonyLib.CodeInstructionExtensions::MoveBlocksFrom(HarmonyLib.CodeInstruction,HarmonyLib.CodeInstruction)",
-          "HarmonyLib.CodeInstruction HarmonyLib.CodeInstructionExtensions::MoveLabelsFrom(HarmonyLib.CodeInstruction,HarmonyLib.CodeInstruction)",
-          "System.Boolean HarmonyLib.CodeInstructionExtensions::Calls(HarmonyLib.CodeInstruction,System.Reflection.MethodInfo)"
+          "HarmonyLib.CodeInstruction HarmonyLib.CodeInstructionExtensions::MoveLabelsFrom(HarmonyLib.CodeInstruction,HarmonyLib.CodeInstruction)"
         ]
       },
       {
@@ -803,6 +801,7 @@
           "UnityEngine.Color FloorRenderer::cachedColor",
           "UnityEngine.Color FloorRenderer::color()",
           "UnityEngine.Color FloorRenderer::deselectedColor",
+          "UnityEngine.Material FloorRenderer::material",
           "UnityEngine.Renderer FloorRenderer::renderer"
         ]
       },
@@ -1395,15 +1394,6 @@
         ]
       },
       {
-        "type": "TrackColorPulse",
-        "members": [
-          "System.Int32 TrackColorPulse::value__",
-          "TrackColorPulse TrackColorPulse::Backward",
-          "TrackColorPulse TrackColorPulse::Forward",
-          "TrackColorPulse TrackColorPulse::None"
-        ]
-      },
-      {
         "type": "TrackColorType",
         "members": [
           "System.Int32 TrackColorType::value__",
@@ -1685,7 +1675,9 @@
           "System.Void scrCamera::SetCustomFrameRate(System.Boolean,System.Single)",
           "UnityEngine.Camera scrCamera::Bgcamstatic",
           "UnityEngine.Camera scrCamera::camobj",
-          "UnityEngine.Vector2 scrCamera::topos"
+          "UnityEngine.Vector2 scrCamera::topos",
+          "scrCamera scrCamera::get_instance()",
+          "scrCamera scrCamera::instance()"
         ]
       },
       {
@@ -1742,10 +1734,8 @@
           "System.Int32 scrController::currentSeqID",
           "System.Single scrController::boothModeDebounceCooldownTime",
           "System.Single scrController::get_percentComplete()",
-          "System.Single scrController::get_tileSize()",
           "System.Single scrController::percentComplete()",
           "System.Single scrController::startVolume",
-          "System.Single scrController::tileSize()",
           "System.Void scrController::EnterLevel(System.String,System.Boolean)",
           "System.Void scrController::FailAction(System.Boolean,System.Boolean,System.String,System.Boolean)",
           "System.Void scrController::OnLandOnPortal(scrPlanet,Portal,System.String)",
@@ -1818,30 +1808,21 @@
           "FloorRenderer scrFloor::floorRenderer",
           "System.Boolean scrFloor::auto",
           "System.Boolean scrFloor::disableGlow",
-          "System.Boolean scrFloor::freeroam",
           "System.Boolean scrFloor::isSafe",
           "System.Boolean scrFloor::midSpin",
-          "System.Boolean scrFloor::showHoldTiming",
           "System.Collections.Generic.List\u00601\u003CffxPlusBase\u003E scrFloor::plusEffects",
-          "System.Collections.Generic.List\u00601\u003CscrFloor\u003E scrFloor::freeroamFloors",
           "System.Double scrFloor::angleLength",
           "System.Double scrFloor::entryTime",
           "System.Double scrFloor::entryTimeAfterExtraBeats()",
-          "System.Double scrFloor::exitangle",
           "System.Double scrFloor::get_entryTimeAfterExtraBeats()",
           "System.Double scrFloor::marginScale",
           "System.Int32 scrFloor::SortingOrderOffset",
           "System.Int32 scrFloor::holdLength",
           "System.Int32 scrFloor::numPlanets",
           "System.Int32 scrFloor::seqID",
-          "System.Single scrFloor::extendAnim",
           "System.Single scrFloor::extraBeats",
           "System.Single scrFloor::floatDirection",
-          "System.Single scrFloor::holdCompletion",
-          "System.Single scrFloor::holdCompletionEased",
-          "System.Single scrFloor::holdOpacity",
           "System.Single scrFloor::opacity",
-          "System.Single scrFloor::radiusScale",
           "System.Single scrFloor::speed",
           "System.String scrFloor::checkpointIconFilename",
           "System.String scrFloor::gizmoIconFilename",
@@ -1849,7 +1830,6 @@
           "System.Void scrFloor::SetToRandomColor()",
           "System.Void scrFloor::Start()",
           "System.Void scrFloor::UpdateIconSprite(System.Boolean)",
-          "TrackColorPulse scrFloor::specialColorPulse",
           "TrackColorType scrFloor::specialColorType",
           "UnityEngine.LineRenderer scrFloor::multiplanetLine",
           "UnityEngine.SpriteRenderer scrFloor::bottomGlow",
@@ -1886,16 +1866,7 @@
       {
         "type": "scrHoldRenderer",
         "members": [
-          "System.Boolean scrHoldRenderer::hit",
-          "System.Boolean scrHoldRenderer::unfilling",
-          "System.Void scrHoldRenderer::Update()",
-          "System.Void scrHoldRenderer::UpdateColor(System.Single)",
-          "System.Void scrHoldRenderer::UpdateColor(UnityEngine.Color,System.Single)",
-          "System.Void scrHoldRenderer::UpdateMesh()",
-          "UnityEngine.Color scrHoldRenderer::touchColor",
-          "UnityEngine.Mesh scrHoldRenderer::m_mesh",
-          "UnityEngine.MeshRenderer scrHoldRenderer::m_meshRenderer",
-          "scrFloor scrHoldRenderer::startFloor"
+          "UnityEngine.MeshRenderer scrHoldRenderer::m_meshRenderer"
         ]
       },
       {
@@ -2084,27 +2055,7 @@
   },
   {
     "assembly": "DOTween",
-    "types": [
-      {
-        "type": "DG.Tweening.Core.ABSSequentiable",
-        "members": []
-      },
-      {
-        "type": "DG.Tweening.DOTween",
-        "members": [
-          "DG.Tweening.Sequence DG.Tweening.DOTween::Sequence()",
-          "DG.Tweening.Sequence DG.Tweening.DOTween::Sequence(System.Object)"
-        ]
-      },
-      {
-        "type": "DG.Tweening.Sequence",
-        "members": []
-      },
-      {
-        "type": "DG.Tweening.Tween",
-        "members": []
-      }
-    ]
+    "types": []
   },
   {
     "assembly": "MelonLoader",
@@ -3366,7 +3317,14 @@
           "System.Single UnityEngine.Camera::kMinAperture",
           "System.Single UnityEngine.Camera::orthographicSize()",
           "System.Void UnityEngine.Camera::set_clearFlags(UnityEngine.CameraClearFlags)",
+          "UnityEngine.Camera/CameraCallback UnityEngine.Camera::onPreCull",
           "UnityEngine.CameraClearFlags UnityEngine.Camera::clearFlags()"
+        ]
+      },
+      {
+        "type": "UnityEngine.Camera/CameraCallback",
+        "members": [
+          "System.Void UnityEngine.Camera/CameraCallback::.ctor(System.Object,System.IntPtr)"
         ]
       },
       {
@@ -4002,6 +3960,7 @@
       {
         "type": "UnityEngine.Material",
         "members": [
+          "System.Single UnityEngine.Material::GetFloat(System.Int32)",
           "System.Void UnityEngine.Material::.ctor(UnityEngine.Material)",
           "System.Void UnityEngine.Material::.ctor(UnityEngine.Shader)",
           "System.Void UnityEngine.Material::DisableKeyword(System.String)",
@@ -4100,6 +4059,14 @@
           "T UnityEngine.Object::Instantiate(T,UnityEngine.Transform)",
           "T[] UnityEngine.Object::FindObjectsByType(UnityEngine.FindObjectsSortMode)",
           "UnityEngine.HideFlags UnityEngine.Object::hideFlags()"
+        ]
+      },
+      {
+        "type": "UnityEngine.QualitySettings",
+        "members": [
+          "System.Int32 UnityEngine.QualitySettings::get_maxQueuedFrames()",
+          "System.Int32 UnityEngine.QualitySettings::maxQueuedFrames()",
+          "System.Void UnityEngine.QualitySettings::set_maxQueuedFrames(System.Int32)"
         ]
       },
       {
@@ -4238,7 +4205,9 @@
         "type": "UnityEngine.Renderer",
         "members": [
           "System.Boolean UnityEngine.Renderer::enabled()",
+          "System.Boolean UnityEngine.Renderer::forceRenderingOff()",
           "System.Boolean UnityEngine.Renderer::get_enabled()",
+          "System.Boolean UnityEngine.Renderer::get_forceRenderingOff()",
           "System.Boolean UnityEngine.Renderer::get_isVisible()",
           "System.Boolean UnityEngine.Renderer::isVisible()",
           "System.Int32 UnityEngine.Renderer::get_sortingLayerID()",
@@ -4246,10 +4215,13 @@
           "System.Int32 UnityEngine.Renderer::sortingLayerID()",
           "System.Int32 UnityEngine.Renderer::sortingOrder()",
           "System.Void UnityEngine.Renderer::set_enabled(System.Boolean)",
+          "System.Void UnityEngine.Renderer::set_forceRenderingOff(System.Boolean)",
           "System.Void UnityEngine.Renderer::set_sortingLayerID(System.Int32)",
           "System.Void UnityEngine.Renderer::set_sortingOrder(System.Int32)",
           "UnityEngine.Material UnityEngine.Renderer::get_sharedMaterial()",
-          "UnityEngine.Material UnityEngine.Renderer::sharedMaterial()"
+          "UnityEngine.Material UnityEngine.Renderer::sharedMaterial()",
+          "UnityEngine.Material[] UnityEngine.Renderer::get_sharedMaterials()",
+          "UnityEngine.Material[] UnityEngine.Renderer::sharedMaterials()"
         ]
       },
       {

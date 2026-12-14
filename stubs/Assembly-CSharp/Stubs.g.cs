@@ -206,6 +206,7 @@ public unsafe partial class FloorMesh : global::UnityEngine.MonoBehaviour {
 public abstract unsafe partial class FloorRenderer : global::ADOBase {
     public global::UnityEngine.Color cachedColor;
     public global::UnityEngine.Color deselectedColor;
+    public global::UnityEngine.Material material;
     public global::UnityEngine.Renderer renderer;
     public virtual global::UnityEngine.Color color { get => throw null; set { } }
     protected FloorRenderer() { }
@@ -869,6 +870,7 @@ public unsafe partial class scrCamera : global::ADOBase {
     public global::UnityEngine.Camera camobj;
     public bool followMode;
     public global::UnityEngine.Vector2 topos;
+    public static global::scrCamera instance { get => throw null; set { } }
     public void SetCustomFrameRate(bool enable, float frame = default) => throw null;
     protected scrCamera() { }
 }

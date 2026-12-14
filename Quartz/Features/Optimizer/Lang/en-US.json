@@ -44,6 +44,12 @@
     "OPT_SKIPIDLEHOLDS": "Skip Idle Hold Updates",
     "DESC_OPT_SKIPIDLEHOLDS": "Every hold tile in the level redraws its mesh bounds and rewrites about ten shader values every frame, even far off screen and long after it was played. This skips that work while the hold's tiles, colors, opacity, and progress stay the same, and runs it normally the moment any of them change. Off by default.",
     "OPT_SKIPEMPTYTRACKTWEENS": "Skip Empty Track Tweens",
-    "DESC_OPT_SKIPEMPTYTRACKTWEENS": "Tiles with the Volume track color and no pulse start a new, empty tween every frame that does nothing and is thrown away. This stops creating it. The tiles look exactly the same, with less CPU and garbage on levels that use Volume coloring."
+    "DESC_OPT_SKIPEMPTYTRACKTWEENS": "Tiles with the Volume track color and no pulse start a new, empty tween every frame that does nothing and is thrown away. This stops creating it. The tiles look exactly the same, with less CPU and garbage on levels that use Volume coloring.",
+    "OPT_IDLEPAUSECAMERA": "Stop Idle Pause Camera",
+    "DESC_OPT_IDLEPAUSECAMERA": "The first time you pause, the game turns on a camera that draws the pause-menu planets into a full-screen texture, and it never turns it off again, so it keeps rendering every frame of every run after that. This switches that camera off while the pause menu is closed and back on the moment it opens. The pause menu looks the same.",
+    "OPT_CULLTRANSPARENTTILES": "Skip Drawing Invisible Tiles",
+    "DESC_OPT_CULLTRANSPARENTTILES": "Tiles faded to fully transparent (opacity 0, common on charts that hide the track) are still drawn by the game: each one is its own draw call and blends over the whole tile area, adding nothing to the image. This skips drawing a tile while the value its shader actually uses is exactly 0, and brings it back the moment its opacity changes, before that frame is drawn. Should look identical; off by default until it has been checked in-game.",
+    "OPT_LOWLATENCYQUEUE": "Low-Latency Frame Queue",
+    "DESC_OPT_LOWLATENCYQUEUE": "Lets the CPU prepare at most one frame ahead of the GPU instead of the default two or more. What you see on screen lags your key presses less, which some players feel in hit timing, but when the GPU is the bottleneck your FPS can drop. This changes display latency only, not the game's timing or judgement, and does not change how anything looks. Some graphics APIs ignore it. Off by default."
   }
 }

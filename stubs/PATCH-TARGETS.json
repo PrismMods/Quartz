@@ -622,6 +622,12 @@
     },
     {
       "type": "scrFloor",
+      "member": "LateUpdate",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrFloor",
       "member": "LightUp",
       "resolved": true,
       "assembly": "Assembly-CSharp"

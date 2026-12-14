@@ -62,6 +62,7 @@ namespace UnityEngine {
         public const int kMaxBladeCount = 1;
         public const float kMinAperture = 2f;
         public const int kMinBladeCount = 3;
+        public static global::UnityEngine.Camera.CameraCallback onPreCull;
         public float aspect { get => throw null; set { } }
         public global::UnityEngine.CameraClearFlags clearFlags { get => throw null; set { } }
         public float orthographicSize { get => throw null; set { } }
@@ -90,6 +91,7 @@ namespace UnityEngine {
             Off = 0,
             ShowFiltered = 1,
         }
+        public unsafe delegate void CameraCallback(global::UnityEngine.Camera cam);
     }
     public enum CameraClearFlags : int {
         Skybox = 1,
@@ -579,6 +581,7 @@ namespace UnityEngine {
         public Material(global::UnityEngine.Shader shader) => throw null;
         public void DisableKeyword(string keyword) => throw null;
         public void EnableKeyword(string keyword) => throw null;
+        public float GetFloat(int nameID) => throw null;
         public void SetColor(string name, global::UnityEngine.Color value) => throw null;
         public void SetColor(int nameID, global::UnityEngine.Color value) => throw null;
         public void SetFloat(string name, float value) => throw null;
@@ -653,6 +656,10 @@ namespace UnityEngine {
         public override bool Equals(object obj) => throw null;
         public override int GetHashCode() => throw null;
         protected Object() { }
+    }
+    public sealed unsafe partial class QualitySettings : global::UnityEngine.Object {
+        public static int maxQueuedFrames { get => throw null; set { } }
+        private QualitySettings() { }
     }
     public unsafe partial struct Quaternion : global::System.IEquatable<global::UnityEngine.Quaternion> {
         public const float kEpsilon = 9f;
@@ -732,8 +739,10 @@ namespace UnityEngine {
     }
     public unsafe partial class Renderer : global::UnityEngine.Component {
         public bool enabled { get => throw null; set { } }
+        public bool forceRenderingOff { get => throw null; set { } }
         public bool isVisible { get => throw null; }
         public global::UnityEngine.Material sharedMaterial { get => throw null; set { } }
+        public global::UnityEngine.Material[] sharedMaterials { get => throw null; set { } }
         public int sortingLayerID { get => throw null; set { } }
         public int sortingOrder { get => throw null; set { } }
         protected Renderer() { }

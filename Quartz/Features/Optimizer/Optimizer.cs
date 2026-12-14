@@ -36,6 +36,10 @@ public static class Optimizer {
     private static bool skipIdleDecoTransformsActive;
     private static bool skipIdleHoldRenderersActive;
     private static bool skipEmptyTrackSequencesActive;
+    private static bool idlePauseCameraActive;
+    private static bool cullTransparentTilesActive;
+    private static bool queueLowered;
+    private static int defaultQueuedFrames;
     public static void EnsureConf() => ConfMgr ??= SettingsFile<OptimizerSettings>.Loaded("Optimizer.json");
     public static void Save() => ConfMgr?.RequestSave();
     public static void Initialize() {
@@ -75,6 +79,9 @@ public static class Optimizer {
         if(!parallelDecorationLoadingActive) DecorationPreloader.DiscardPending();
         if(!cacheFloorMeshKeysActive) FloorMeshCachePatches.Clear();
         HoldRendererPatches.Reset();
+        if(!idlePauseCameraActive) PauseCameraPatches.Release();
+        TransparentFloorPatches.Apply();
+        SetLowLatencyQueue(on && Conf.LowLatencyFrameQueue);
         IridiumPatches.InvalidateScreenScale();
         IridiumPatches.ApplyParticleCulling();
     }
@@ -97,6 +104,8 @@ public static class Optimizer {
     internal static bool SkipIdleDecoTransformsActive => skipIdleDecoTransformsActive;
     internal static bool SkipIdleHoldRenderersActive => skipIdleHoldRenderersActive;
     internal static bool SkipEmptyTrackSequencesActive => skipEmptyTrackSequencesActive;
+    internal static bool IdlePauseCameraActive => idlePauseCameraActive;
+    internal static bool CullTransparentTilesActive => cullTransparentTilesActive;
     private static void CacheRuntimeFlags(bool on) {
         optimizerActive = on;
         smoothGcActive = on && Conf != null && Conf.SmoothGC;
@@ -115,11 +124,26 @@ public static class Optimizer {
         skipIdleDecoTransformsActive = on && Conf != null && Conf.SkipIdleDecoTransforms;
         skipIdleHoldRenderersActive = on && Conf != null && Conf.SkipIdleHoldRenderers;
         skipEmptyTrackSequencesActive = on && Conf != null && Conf.SkipEmptyTrackSequences;
+        idlePauseCameraActive = on && Conf != null && Conf.IdlePauseCamera;
+        cullTransparentTilesActive = on && Conf != null && Conf.CullTransparentTiles;
     }
     private static void SetPriority(ProcessPriorityClass priority) {
         try {
             Process proc = Process.GetCurrentProcess();
             if(proc.PriorityClass != priority) proc.PriorityClass = priority;
+        } catch(Exception e) { Diag.Ignore(e); }
+    }
+    private static void SetLowLatencyQueue(bool low) {
+        try {
+            if(low) {
+                if(!queueLowered) defaultQueuedFrames = QualitySettings.maxQueuedFrames;
+                queueLowered = true;
+                QualitySettings.maxQueuedFrames = 1;
+                return;
+            }
+            if(!queueLowered) return;
+            queueLowered = false;
+            QualitySettings.maxQueuedFrames = defaultQueuedFrames;
         } catch(Exception e) { Diag.Ignore(e); }
     }
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode) {
@@ -141,6 +165,8 @@ public static class Optimizer {
         }
         HitSoundRenderer.Pump();
         DecorationPreloader.Tick();
+        PauseCameraPatches.Tick();
+        TransparentFloorPatches.Tick();
     }
     private static void DeferGC() {
         if(GarbageCollector.isIncremental) {

@@ -156,6 +156,33 @@ public static class PageOptimizer {
         );
         GenerateUI.ToggleTip(
             optimizerSec.Body,
+            optDef.IdlePauseCamera,
+            opt.IdlePauseCamera,
+            v => { opt.IdlePauseCamera = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Stop Idle Pause Camera",
+            "opt_idlepausecamera",
+            "The first time you pause, the game turns on a camera that draws the pause-menu planets into a full-screen texture, and it never turns it off again, so it keeps rendering every frame of every run after that. This switches that camera off while the pause menu is closed and back on the moment it opens. The pause menu looks the same."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
+            optDef.CullTransparentTiles,
+            opt.CullTransparentTiles,
+            v => { opt.CullTransparentTiles = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Skip Drawing Invisible Tiles",
+            "opt_culltransparenttiles",
+            "Tiles faded to fully transparent (opacity 0, common on charts that hide the track) are still drawn by the game: each one is its own draw call and blends over the whole tile area, adding nothing to the image. This skips drawing a tile while the value its shader actually uses is exactly 0, and brings it back the moment its opacity changes, before that frame is drawn. Should look identical; off by default until it has been checked in-game."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
+            optDef.LowLatencyFrameQueue,
+            opt.LowLatencyFrameQueue,
+            v => { opt.LowLatencyFrameQueue = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Low-Latency Frame Queue",
+            "opt_lowlatencyqueue",
+            "Lets the CPU prepare at most one frame ahead of the GPU instead of the default two or more. What you see on screen lags your key presses less, which some players feel in hit timing, but when the GPU is the bottleneck your FPS can drop. This changes display latency only, not the game's timing or judgement, and does not change how anything looks. Some graphics APIs ignore it. Off by default."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
             optDef.PauseOffscreenParticles,
             opt.PauseOffscreenParticles,
             v => { opt.PauseOffscreenParticles = v; Optimizer.Apply(); Optimizer.Save(); },

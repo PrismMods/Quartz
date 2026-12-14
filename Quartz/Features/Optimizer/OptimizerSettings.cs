@@ -25,6 +25,9 @@ public sealed class OptimizerSettings : ISettingsFile {
     public bool SkipIdleDecoTransforms = false;
     public bool SkipIdleHoldRenderers = false;
     public bool SkipEmptyTrackSequences = true;
+    public bool IdlePauseCamera = true;
+    public bool CullTransparentTiles = false;
+    public bool LowLatencyFrameQueue = false;
     public JToken Serialize() => new JObject {
         [nameof(SmoothGC)] = SmoothGC,
         [nameof(LeakGuard)] = LeakGuard,
@@ -48,6 +51,9 @@ public sealed class OptimizerSettings : ISettingsFile {
         [nameof(SkipIdleDecoTransforms)] = SkipIdleDecoTransforms,
         [nameof(SkipIdleHoldRenderers)] = SkipIdleHoldRenderers,
         [nameof(SkipEmptyTrackSequences)] = SkipEmptyTrackSequences,
+        [nameof(IdlePauseCamera)] = IdlePauseCamera,
+        [nameof(CullTransparentTiles)] = CullTransparentTiles,
+        [nameof(LowLatencyFrameQueue)] = LowLatencyFrameQueue,
     };
     public void Deserialize(JToken token) {
         SmoothGC = IOUtils.Read(token, nameof(SmoothGC), SmoothGC);
@@ -72,5 +78,8 @@ public sealed class OptimizerSettings : ISettingsFile {
         SkipIdleDecoTransforms = IOUtils.Read(token, nameof(SkipIdleDecoTransforms), SkipIdleDecoTransforms);
         SkipIdleHoldRenderers = IOUtils.Read(token, nameof(SkipIdleHoldRenderers), SkipIdleHoldRenderers);
         SkipEmptyTrackSequences = IOUtils.Read(token, nameof(SkipEmptyTrackSequences), SkipEmptyTrackSequences);
+        IdlePauseCamera = IOUtils.Read(token, nameof(IdlePauseCamera), IdlePauseCamera);
+        CullTransparentTiles = IOUtils.Read(token, nameof(CullTransparentTiles), CullTransparentTiles);
+        LowLatencyFrameQueue = IOUtils.Read(token, nameof(LowLatencyFrameQueue), LowLatencyFrameQueue);
     }
 }

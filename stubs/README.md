@@ -16,10 +16,10 @@ resources, and no types the mod never touches.
 
 | Assembly | Types | Members |
 |---|---:|---:|
-| `0Harmony` | 16 | 104 |
-| `Assembly-CSharp` | 137 | 1191 |
+| `0Harmony` | 16 | 102 |
+| `Assembly-CSharp` | 136 | 1169 |
 | `Assembly-CSharp-firstpass` | 2 | 12 |
-| `DOTween` | 4 | 2 |
+| `DOTween` | 0 | 0 |
 | `MelonLoader` | 8 | 23 |
 | `Newtonsoft.Json` | 22 | 130 |
 | `RDTools` | 2 | 0 |
@@ -27,7 +27,7 @@ resources, and no types the mod never touches.
 | `Unity.TextMeshPro` | 36 | 355 |
 | `UnityEngine` | 0 | 0 |
 | `UnityEngine.AudioModule` | 18 | 75 |
-| `UnityEngine.CoreModule` | 82 | 1062 |
+| `UnityEngine.CoreModule` | 84 | 1073 |
 | `UnityEngine.ImageConversionModule` | 1 | 1 |
 | `UnityEngine.InputLegacyModule` | 2 | 16 |
 | `UnityEngine.ParticleSystemModule` | 9 | 53 |
@@ -41,7 +41,7 @@ resources, and no types the mod never touches.
 | `UnityEngine.UnityWebRequestTextureModule` | 4 | 9 |
 | `UnityModManager` | 4 | 12 |
 
-**482 types, 3708 members.**
+**479 types, 3693 members.**
 
 ## How it is used
 
