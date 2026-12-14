@@ -2201,6 +2201,12 @@
         ]
       },
       {
+        "type": "Newtonsoft.Json.JsonTextWriter",
+        "members": [
+          "System.Void Newtonsoft.Json.JsonTextWriter::.ctor(System.IO.TextWriter)"
+        ]
+      },
+      {
         "type": "Newtonsoft.Json.JsonToken",
         "members": [
           "Newtonsoft.Json.JsonToken Newtonsoft.Json.JsonToken::Boolean",
@@ -2227,10 +2233,13 @@
       {
         "type": "Newtonsoft.Json.JsonWriter",
         "members": [
+          "Newtonsoft.Json.Formatting Newtonsoft.Json.JsonWriter::Formatting()",
           "System.Void Newtonsoft.Json.JsonWriter::WriteEndObject()",
           "System.Void Newtonsoft.Json.JsonWriter::WritePropertyName(System.String)",
           "System.Void Newtonsoft.Json.JsonWriter::WriteStartObject()",
-          "System.Void Newtonsoft.Json.JsonWriter::WriteValue(System.Single)"
+          "System.Void Newtonsoft.Json.JsonWriter::WriteValue(System.Int32)",
+          "System.Void Newtonsoft.Json.JsonWriter::WriteValue(System.Single)",
+          "System.Void Newtonsoft.Json.JsonWriter::set_Formatting(Newtonsoft.Json.Formatting)"
         ]
       },
       {
@@ -3388,8 +3397,6 @@
           "UnityEngine.Color UnityEngine.Color::get_red()",
           "UnityEngine.Color UnityEngine.Color::get_white()",
           "UnityEngine.Color UnityEngine.Color::magenta()",
-          "UnityEngine.Color UnityEngine.Color::op_Addition(UnityEngine.Color,UnityEngine.Color)",
-          "UnityEngine.Color UnityEngine.Color::op_Multiply(UnityEngine.Color,System.Single)",
           "UnityEngine.Color UnityEngine.Color::op_Multiply(UnityEngine.Color,UnityEngine.Color)",
           "UnityEngine.Color UnityEngine.Color::red()",
           "UnityEngine.Color UnityEngine.Color::white()"

@@ -21,13 +21,13 @@ resources, and no types the mod never touches.
 | `Assembly-CSharp-firstpass` | 2 | 12 |
 | `DOTween` | 0 | 0 |
 | `MelonLoader` | 8 | 23 |
-| `Newtonsoft.Json` | 21 | 127 |
+| `Newtonsoft.Json` | 22 | 130 |
 | `RDTools` | 2 | 0 |
 | `SkyHook.Unity` | 4 | 130 |
 | `Unity.TextMeshPro` | 36 | 355 |
 | `UnityEngine` | 0 | 0 |
 | `UnityEngine.AudioModule` | 18 | 75 |
-| `UnityEngine.CoreModule` | 82 | 1064 |
+| `UnityEngine.CoreModule` | 82 | 1062 |
 | `UnityEngine.ImageConversionModule` | 1 | 1 |
 | `UnityEngine.InputLegacyModule` | 2 | 16 |
 | `UnityEngine.ParticleSystemModule` | 9 | 53 |
@@ -41,7 +41,7 @@ resources, and no types the mod never touches.
 | `UnityEngine.UnityWebRequestTextureModule` | 4 | 9 |
 | `UnityModManager` | 4 | 12 |
 
-**476 types, 3677 members.**
+**477 types, 3678 members.**
 
 ## How it is used
 

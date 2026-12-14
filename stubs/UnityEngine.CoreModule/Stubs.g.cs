@@ -115,10 +115,8 @@ namespace UnityEngine {
         public static global::UnityEngine.Color Lerp(global::UnityEngine.Color a, global::UnityEngine.Color b, float t) => throw null;
         public static global::UnityEngine.Color LerpUnclamped(global::UnityEngine.Color a, global::UnityEngine.Color b, float t) => throw null;
         public static void RGBToHSV(global::UnityEngine.Color rgbColor, out float H, out float S, out float V) => throw null;
-        public static global::UnityEngine.Color operator +(global::UnityEngine.Color a, global::UnityEngine.Color b) => throw null;
         public static bool operator ==(global::UnityEngine.Color lhs, global::UnityEngine.Color rhs) => throw null;
         public static bool operator !=(global::UnityEngine.Color lhs, global::UnityEngine.Color rhs) => throw null;
-        public static global::UnityEngine.Color operator *(global::UnityEngine.Color a, float b) => throw null;
         public static global::UnityEngine.Color operator *(global::UnityEngine.Color a, global::UnityEngine.Color b) => throw null;
         public override bool Equals(object obj) => throw null;
         public override int GetHashCode() => throw null;

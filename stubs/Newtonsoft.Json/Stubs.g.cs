@@ -60,6 +60,10 @@ namespace Newtonsoft.Json {
         public JsonTextReader(global::System.IO.TextReader reader) => throw null;
         protected JsonTextReader() { }
     }
+    public unsafe partial class JsonTextWriter : global::Newtonsoft.Json.JsonWriter {
+        public JsonTextWriter(global::System.IO.TextWriter textWriter) => throw null;
+        protected JsonTextWriter() { }
+    }
     public enum JsonToken : int {
         None = 0,
         StartObject = 1,
@@ -81,10 +85,12 @@ namespace Newtonsoft.Json {
         Bytes = 17,
     }
     public abstract unsafe partial class JsonWriter : global::System.IDisposable {
+        public global::Newtonsoft.Json.Formatting Formatting { get => throw null; set { } }
         public virtual void WriteEndObject() => throw null;
         public virtual void WritePropertyName(string name) => throw null;
         public virtual void WriteStartObject() => throw null;
         public virtual void WriteValue(float value) => throw null;
+        public virtual void WriteValue(int value) => throw null;
         protected JsonWriter() { }
         void global::System.IDisposable.Dispose() => throw null;
     }
