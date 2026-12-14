@@ -14,7 +14,7 @@ internal static partial class PageKeyViewer {
     private static void CanvasHint(RectTransform canvasHost) {
         TextMeshProUGUI hint = GenerateUI.AddLocalizedMutedText(
             canvasHost, "KVI_TOOLBAR_HINT",
-            "Scroll to pan, or drag with the middle or right mouse button. Press + and - to zoom, 0 for actual size. Arrow keys nudge, Delete removes.",
+            "Scroll, or drag with the middle or right mouse button, to pan. + and - zoom, 0 resets. Arrows nudge (Shift: 10 px), Ctrl+A selects all, Ctrl+D duplicates, Delete removes.",
             13f, 0.4f, true
         );
         hint.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;

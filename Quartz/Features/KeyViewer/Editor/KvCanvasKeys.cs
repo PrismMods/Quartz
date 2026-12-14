@@ -53,6 +53,14 @@ internal sealed partial class KvCanvas {
                 Paste();
                 return;
             }
+            if(Input.GetKeyDown(KeyCode.D)) {
+                DuplicateSelection();
+                return;
+            }
+            if(Input.GetKeyDown(KeyCode.A)) {
+                SelectAll();
+                return;
+            }
         }
         if(Input.GetKeyDown(KeyCode.Escape) && selection.Count > 0) {
             UICore.ConsumeEscape();
@@ -118,7 +126,12 @@ internal sealed partial class KvCanvas {
             return;
         }
     }
+    internal const int ShiftNudge = 10;
     private void ApplyNudge(int dx, int dy) {
+        if(ShiftHeld()) {
+            dx *= ShiftNudge;
+            dy *= ShiftNudge;
+        }
         float now = Time.unscaledTime;
         if(now - nudgeSnapshotAt >= KvHistory.NudgeCoalesceSeconds * 0.5f) {
             nudgeSnapshotAt = now;
@@ -131,6 +144,12 @@ internal sealed partial class KvCanvas {
         foreach(KvElement el in selection) el.MoveTo(el.X + dx, el.Y + dy);
         SyncGeometry();
         Mutated();
+    }
+    internal void SelectAll() {
+        if(doc == null || string.IsNullOrEmpty(tab)) return;
+        selectionScratch.Clear();
+        foreach(Visual v in visuals) selectionScratch.Add(v.El);
+        SetSelection([.. selectionScratch]);
     }
     internal void DeleteSelection() {
         if(selection.Count == 0) return;
