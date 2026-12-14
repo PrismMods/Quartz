@@ -91,6 +91,7 @@ public static partial class PanelsOverlay {
                 }
                 string separator = p.Separator;
                 if(!string.IsNullOrEmpty(c.Prefix)) sb.AppendLine(c.Prefix);
+                if(p.Templates.Count > c.Stats.Count) p.Templates.Clear();
                 for(int i = 0; i < c.Stats.Count; i++) {
                     StatEntry entry = c.Stats[i];
                     if(!entry.Enabled) continue;
