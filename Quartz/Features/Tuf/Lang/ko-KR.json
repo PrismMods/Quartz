@@ -127,6 +127,7 @@
     "TUF_HOME_INSTALLED": "레벨 {0}개가 설치돼 있어요",
     "TUF_RATE_LIMITED": "TUF에 요청이 너무 많아요. 1분쯤 기다렸다가 다시 시도할 수 있어요.",
     "TUF_SERVER_DOWN": "TUF 서버에 문제가 생겼어요. 몇 분 뒤에 다시 시도할 수 있어요.",
-    "TUF_NOT_FOUND": "TUF에서 찾을 수 없어요. 삭제됐을 수 있어요."
+    "TUF_NOT_FOUND": "TUF에서 찾을 수 없어요. 삭제됐을 수 있어요.",
+    "TUF_BAD_LEVEL_FILE": "이 레벨의 다운로드 파일이 깨졌거나 플레이할 차트가 없어요. 다시 시도하거나 TUF에 신고할 수 있어요. ({0})"
   }
 }

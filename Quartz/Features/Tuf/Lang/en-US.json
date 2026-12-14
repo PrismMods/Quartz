@@ -127,6 +127,7 @@
     "TUF_HOME_INSTALLED": "{0} levels installed",
     "TUF_RATE_LIMITED": "TUF is getting too many requests. Wait a minute, then try again.",
     "TUF_SERVER_DOWN": "TUF's server is having trouble. Try again in a few minutes.",
-    "TUF_NOT_FOUND": "TUF couldn't find this. It may have been removed."
+    "TUF_NOT_FOUND": "TUF couldn't find this. It may have been removed.",
+    "TUF_BAD_LEVEL_FILE": "This level's download is broken or has no playable chart. Retry, or report the level on TUF. ({0})"
   }
 }
