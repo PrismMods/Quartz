@@ -275,6 +275,7 @@ public static partial class KeyViewerOverlay {
     private static void TryFlushCounts(float now, bool inGame) {
         if(KeyViewerPersistence.ShouldFlushCounts(countsDirty, inGame, now, nextCountsSave)) FlushCounts();
     }
+    internal static void CaptureLiveCounts() => CaptureCounts();
     private static void CaptureCounts() {
         if(!countsDirty) return;
         foreach(Box box in boxes) {

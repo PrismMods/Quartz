@@ -15,6 +15,7 @@ public static class TourRunner {
     public static event Action Ended;
     public static void StartMain() => TourCatalog.Start(TourCatalog.Basics);
     public static void StartKeyViewer() => TourCatalog.Start(TourCatalog.KeyViewerPage);
+    public static void StartKeyViewerEditor() => Start(TourScripts.KeyViewer(), null);
     public static void StartReorganize() => TourCatalog.Start(TourCatalog.Arrange);
     public static void Start(IReadOnlyList<TourStep> script, string markDone) {
         End(false);

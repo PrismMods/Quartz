@@ -81,11 +81,15 @@ internal static class KvArrange {
         }
     }
     internal static List<KvElement> ReadingOrder(IReadOnlyList<KvElement> els) {
-        List<KvElement> byRow = [];
-        if(els == null) return byRow;
-        byRow.AddRange(els);
-        byRow.Sort((a, b) => (a.Y + a.H * 0.5f).CompareTo(b.Y + b.H * 0.5f));
         List<KvElement> ordered = [];
+        foreach(List<KvElement> row in Rows(els)) ordered.AddRange(row);
+        return ordered;
+    }
+    internal static List<List<KvElement>> Rows(IReadOnlyList<KvElement> els) {
+        List<List<KvElement>> rows = [];
+        if(els == null) return rows;
+        List<KvElement> byRow = [.. els];
+        byRow.Sort((a, b) => (a.Y + a.H * 0.5f).CompareTo(b.Y + b.H * 0.5f));
         int start = 0;
         while(start < byRow.Count) {
             KvElement lead = byRow[start];
@@ -94,9 +98,9 @@ internal static class KvArrange {
             while(end < byRow.Count && byRow[end].Y + byRow[end].H * 0.5f - lineY < lead.H * 0.5f) end++;
             List<KvElement> row = byRow.GetRange(start, end - start);
             row.Sort((a, b) => a.X.CompareTo(b.X));
-            ordered.AddRange(row);
+            rows.Add(row);
             start = end;
         }
-        return ordered;
+        return rows;
     }
 }

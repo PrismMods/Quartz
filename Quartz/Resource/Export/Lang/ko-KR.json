@@ -657,7 +657,7 @@
     "TOURS_ARRANGE_TITLE": "오버레이 배치",
     "TOURS_ARRANGE_DESC": "배치 화면에서 오버레이를 옮기고, 크기를 바꾸고, 다시 불러와요.",
     "TOURS_OVERLAY_KEYVIEWER_TITLE": "키뷰어",
-    "TOURS_OVERLAY_KEYVIEWER_DESC": "편집기에서 키 레이아웃을 만들고 키를 지정해요.",
+    "TOURS_OVERLAY_KEYVIEWER_DESC": "레이아웃을 고르고, 키를 지정하고, 모양을 골라요.",
     "TOURS_OVERLAY_PANELS_TITLE": "패널",
     "TOURS_OVERLAY_PANELS_DESC": "정확도나 BPM 같은 스탯을 화면의 상자에 실시간으로 보여 줘요.",
     "TOURS_OVERLAY_COMBO_TITLE": "콤보",

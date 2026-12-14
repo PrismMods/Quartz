@@ -122,20 +122,38 @@ internal static partial class PageKeyViewer {
             RefreshCssStatus();
         };
     }
-    private static Action AppendDmTuning(
-        RectTransform body, KeyViewerSettings conf, bool compact = false, bool includeOffsets = true
-    ) {
+    private static void SettingsHeader(RectTransform body, bool compact, string text, string id) {
+        if(compact) KvWidgets.Header(body, GenerateUI.LocaleKeyFromId(id), text);
+        else GenerateUI.Header(body, text, id);
+    }
+    private static Action AppendDisplayTuning(RectTransform body, KeyViewerSettings conf, bool compact) {
         KeyViewerSettings def = new();
         void Save() => KeyViewerOverlay.Save();
         void Apply() => KeyViewerOverlay.Apply();
-        UIToggle noteEffect = DmToggle(
+        UISlider scale = compact ? DmSlider(body, compact, "Scale", "keyviewer_dm_scale",
+            def.DmScale, 0.2f, 4f, conf.DmScale, "0.00 x", 0.01f,
+            v => { conf.DmScale = v; Apply(); }, Save) : null;
+        UISlider footScale = DmSlider(body, compact, "Foot Scale", "keyviewer_dm_foot_scale",
+            def.DmFootScale, 0.2f, 4f, conf.DmFootScale, "0.00 x", 0.01f,
+            v => { conf.DmFootScale = v; Apply(); }, Save);
+        footScale.Rect.AddToolTip("DESC_KVQ_FOOT_SCALE", "Size of the foot keys, on top of the overall size.");
+        return () => {
+            scale?.SetOnlyValue(conf.DmScale, true);
+            footScale.SetOnlyValue(conf.DmFootScale, true);
+        };
+    }
+    private static Action AppendRainTuning(RectTransform body, KeyViewerSettings conf, bool compact) {
+        KeyViewerSettings def = new();
+        void Save() => KeyViewerOverlay.Save();
+        void Apply() => KeyViewerOverlay.Apply();
+        UIToggle noteEffect = compact ? DmToggle(
             body, compact,
             def.DmNoteEffect,
             conf.DmNoteEffect,
             v => { conf.DmNoteEffect = v; KeyViewerOverlay.Rebuild(); Save(); },
             "Note Rain",
             "keyviewer_dm_note"
-        );
+        ) : null;
         UIToggle reverse = DmToggle(
             body, compact,
             def.DmNoteReverse,
@@ -144,41 +162,29 @@ internal static partial class PageKeyViewer {
             "Reverse Rain",
             "keyviewer_dm_reverse"
         );
-        UIToggle showCounter = DmToggle(
-            body, compact,
-            def.DmShowCounter,
-            conf.DmShowCounter,
-            v => { conf.DmShowCounter = v; KeyViewerOverlay.Rebuild(); Save(); },
-            "Show Counter",
-            "keyviewer_dm_counter"
-        );
-        UISlider scale = DmSlider(body, compact, "Scale", "keyviewer_dm_scale",
-            def.DmScale, 0.2f, 4f, conf.DmScale, "0.00 x", 0.01f,
-            v => { conf.DmScale = v; Apply(); }, Save);
-        UISlider offsetX = includeOffsets ? DmSlider(body, compact, "Offset X", "keyviewer_dm_offsetx",
-            def.DmOffsetX, -2000f, 2000f, conf.DmOffsetX, "0 px", 1f,
-            v => { conf.DmOffsetX = v; Apply(); }, Save) : null;
-        UISlider offsetY = includeOffsets ? DmSlider(body, compact, "Offset Y", "keyviewer_dm_offsety",
-            def.DmOffsetY, -2000f, 2000f, conf.DmOffsetY, "0 px", 1f,
-            v => { conf.DmOffsetY = v; Apply(); }, Save) : null;
-        UISlider footScale = DmSlider(body, compact, "Foot Scale", "keyviewer_dm_foot_scale",
-            def.DmFootScale, 0.2f, 4f, conf.DmFootScale, "0.00 x", 0.01f,
-            v => { conf.DmFootScale = v; Apply(); }, Save);
-        UISlider footOffsetX = includeOffsets ? DmSlider(body, compact, "Foot Offset X", "keyviewer_dm_foot_offsetx",
-            def.DmFootOffsetX, -2000f, 2000f, conf.DmFootOffsetX, "0 px", 1f,
-            v => { conf.DmFootOffsetX = v; Apply(); }, Save) : null;
-        UISlider footOffsetY = includeOffsets ? DmSlider(body, compact, "Foot Offset Y", "keyviewer_dm_foot_offsety",
-            def.DmFootOffsetY, -2000f, 2000f, conf.DmFootOffsetY, "0 px", 1f,
-            v => { conf.DmFootOffsetY = v; Apply(); }, Save) : null;
-        UISlider speed = DmSlider(body, compact, "Note Speed", "keyviewer_dm_speed",
+        reverse.Rect.AddToolTip("DESC_KVQ_REVERSE", "Rain falls down from the keys instead of rising up.");
+        UISlider speed = compact ? DmSlider(body, compact, "Note Speed", "keyviewer_dm_speed",
             def.DmNoteSpeed, 10f, 1000f, conf.DmNoteSpeed, "0 px/s", 1f,
-            v => { conf.DmNoteSpeed = v; Apply(); }, Save);
-        UISlider track = DmSlider(body, compact, "Track Height", "keyviewer_dm_track",
+            v => { conf.DmNoteSpeed = v; Apply(); }, Save) : null;
+        UISlider track = compact ? DmSlider(body, compact, "Track Height", "keyviewer_dm_track",
             def.DmTrackHeight, 0f, 1000f, conf.DmTrackHeight, "0 px", 1f,
-            v => { conf.DmTrackHeight = v; KeyViewerOverlay.Rebuild(); }, Save);
+            v => { conf.DmTrackHeight = v; KeyViewerOverlay.Rebuild(); }, Save) : null;
         UISlider fade = DmSlider(body, compact, "Fade (px)", "keyviewer_dm_fade",
             def.DmFadePx, 0f, 500f, conf.DmFadePx, "0 px", 1f,
             v => { conf.DmFadePx = v; Apply(); }, Save);
+        fade.Rect.AddToolTip("DESC_KVQ_FADE", "How far the rain takes to fade out at its far end.");
+        return () => {
+            noteEffect?.Set(conf.DmNoteEffect, false);
+            reverse.Set(conf.DmNoteReverse, false);
+            speed?.SetOnlyValue(conf.DmNoteSpeed, true);
+            track?.SetOnlyValue(conf.DmTrackHeight, true);
+            fade.SetOnlyValue(conf.DmFadePx, true);
+        };
+    }
+    private static Action AppendTimingTuning(RectTransform body, KeyViewerSettings conf, bool compact) {
+        KeyViewerSettings def = new();
+        void Save() => KeyViewerOverlay.Save();
+        void Apply() => KeyViewerOverlay.Apply();
         UIToggle delayed = DmToggle(
             body, compact,
             def.DmDelayedNoteEnabled,
@@ -205,18 +211,6 @@ internal static partial class PageKeyViewer {
             def.DmMinLitMs, 0f, 500f, conf.DmMinLitMs, "0 ms", 1f,
             v => { conf.DmMinLitMs = v; Apply(); }, Save);
         return () => {
-            noteEffect.Set(conf.DmNoteEffect, false);
-            reverse.Set(conf.DmNoteReverse, false);
-            showCounter.Set(conf.DmShowCounter, false);
-            scale.SetOnlyValue(conf.DmScale, true);
-            offsetX?.SetOnlyValue(conf.DmOffsetX, true);
-            offsetY?.SetOnlyValue(conf.DmOffsetY, true);
-            footScale.SetOnlyValue(conf.DmFootScale, true);
-            footOffsetX?.SetOnlyValue(conf.DmFootOffsetX, true);
-            footOffsetY?.SetOnlyValue(conf.DmFootOffsetY, true);
-            speed.SetOnlyValue(conf.DmNoteSpeed, true);
-            track.SetOnlyValue(conf.DmTrackHeight, true);
-            fade.SetOnlyValue(conf.DmFadePx, true);
             delayed.Set(conf.DmDelayedNoteEnabled, false);
             shortThreshold.SetOnlyValue(conf.DmShortNoteThresholdMs, true);
             keyDelay.SetOnlyValue(conf.DmKeyDisplayDelayMs, true);

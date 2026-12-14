@@ -657,7 +657,7 @@
     "TOURS_ARRANGE_TITLE": "Arrange overlays",
     "TOURS_ARRANGE_DESC": "Move, resize and recover overlays on the arrange screen.",
     "TOURS_OVERLAY_KEYVIEWER_TITLE": "Key Viewer",
-    "TOURS_OVERLAY_KEYVIEWER_DESC": "Build a key layout in the editor and bind its keys.",
+    "TOURS_OVERLAY_KEYVIEWER_DESC": "Pick a layout, bind your keys and choose a look.",
     "TOURS_OVERLAY_PANELS_TITLE": "Panels",
     "TOURS_OVERLAY_PANELS_DESC": "Show live stats like accuracy and BPM in boxes on screen.",
     "TOURS_OVERLAY_COMBO_TITLE": "Combo",

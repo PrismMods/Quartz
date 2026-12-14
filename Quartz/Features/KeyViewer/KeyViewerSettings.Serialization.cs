@@ -12,6 +12,7 @@ public sealed partial class KeyViewerSettings : ISettingsFile {
         return new JObject {
             [nameof(Enabled)] = Enabled,
             [nameof(ShowOutsideGame)] = ShowOutsideGame,
+            [KvPageView.Key] = KvPageView.Normalize(PageView),
             [nameof(Mode)] = NormalizeMode(Mode),
             [nameof(Style)] = Style,
             [nameof(Size)] = Size,
@@ -128,6 +129,7 @@ public sealed partial class KeyViewerSettings : ISettingsFile {
     public void Deserialize(JToken token) {
         Enabled = IOUtils.Read(token, nameof(Enabled), Enabled);
         ShowOutsideGame = IOUtils.Read(token, nameof(ShowOutsideGame), ShowOutsideGame);
+        PageView = KvPageView.Read(token);
         Mode = NormalizeMode(IOUtils.Read(token, nameof(Mode), Mode));
         Style = Mathf.Clamp(IOUtils.Read(token, nameof(Style), Style), 0, MaxStyle);
         Size = IOUtils.Read(token, nameof(Size), Size);
