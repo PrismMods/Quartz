@@ -21,8 +21,8 @@ public sealed class OptimizerSettings : ISettingsFile {
     public bool ShowDecorationLoadProgress = true;
     public bool CacheFloorMeshKeys = true;
     public bool IndexDecorationLookup = true;
-    public bool SkipIdleDecoShaders = true;
-    public bool SkipIdleDecoTransforms = true;
+    public bool SkipIdleDecoShaders = false;
+    public bool SkipIdleDecoTransforms = false;
     public JToken Serialize() => new JObject {
         [nameof(SmoothGC)] = SmoothGC,
         [nameof(LeakGuard)] = LeakGuard,
