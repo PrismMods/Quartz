@@ -85,7 +85,7 @@ internal static class PageCombo {
         GenerateUI.SnapSlider(sec.Body, "Caption Offset", "combo_captionoffset",
             def.CaptionOffsetY, -200f, 200f, conf.CaptionOffsetY, "0 px", 1f,
             v => conf.CaptionOffsetY = v, Apply, Save);
-        GenerateUI.Toggle(
+        UIToggle captionShadow = GenerateUI.Toggle(
             GenerateUI.Row(sec.Body),
             def.CaptionShadowEnabled,
             conf.CaptionShadowEnabled,
@@ -93,16 +93,16 @@ internal static class PageCombo {
             "Caption Shadow",
             "combo_caption_shadow_enabled"
         );
-        GenerateUI.SnapSlider(sec.Body, "Caption Shadow X", "combo_caption_shadow_x",
+        UISlider captionShadow0 = GenerateUI.SnapSlider(sec.Body, "Caption Shadow X", "combo_caption_shadow_x",
             def.CaptionShadowX, -10f, 10f, conf.CaptionShadowX, "0.0 px", 0.1f,
             v => conf.CaptionShadowX = v, ApplyCaptionShadow, Save);
-        GenerateUI.SnapSlider(sec.Body, "Caption Shadow Y", "combo_caption_shadow_y",
+        UISlider captionShadow1 = GenerateUI.SnapSlider(sec.Body, "Caption Shadow Y", "combo_caption_shadow_y",
             def.CaptionShadowY, -10f, 10f, conf.CaptionShadowY, "0.0 px", 0.1f,
             v => conf.CaptionShadowY = v, ApplyCaptionShadow, Save);
-        GenerateUI.SnapSlider(sec.Body, "Caption Shadow Softness", "combo_caption_shadow_softness",
+        UISlider captionShadow2 = GenerateUI.SnapSlider(sec.Body, "Caption Shadow Softness", "combo_caption_shadow_softness",
             def.CaptionShadowSoftness, 0f, 20f, conf.CaptionShadowSoftness, "0.0 px", 0.1f,
             v => conf.CaptionShadowSoftness = v, ApplyCaptionShadow, Save);
-        GenerateUI.ColorPicker(
+        UIColorPicker captionShadow3 = GenerateUI.ColorPicker(
             GenerateUI.Row(sec.Body),
             def.GetCaptionShadowColor(),
             conf.GetCaptionShadowColor(),
@@ -111,11 +111,12 @@ internal static class PageCombo {
             "Caption Shadow Color",
             "combo_caption_shadow_color"
         );
+        captionShadow.Dims(captionShadow0, captionShadow1, captionShadow2, captionShadow3);
         GenerateUI.Localize(GenerateUI.AddTextH1(GenerateUI.Row(sec.Body)), "HEADING_COUNT", "Count");
         GenerateUI.SnapSlider(sec.Body, "Thickness", "combo_count_thickness",
             def.CountThickness, -0.5f, 0.5f, conf.CountThickness, "0.00", 0.01f,
             v => conf.CountThickness = v, Apply, Save);
-        GenerateUI.Toggle(
+        UIToggle countShadow = GenerateUI.Toggle(
             GenerateUI.Row(sec.Body),
             def.CountShadowEnabled,
             conf.CountShadowEnabled,
@@ -123,16 +124,16 @@ internal static class PageCombo {
             "Count Shadow",
             "combo_count_shadow_enabled"
         );
-        GenerateUI.SnapSlider(sec.Body, "Count Shadow X", "combo_count_shadow_x",
+        UISlider countShadow0 = GenerateUI.SnapSlider(sec.Body, "Count Shadow X", "combo_count_shadow_x",
             def.CountShadowX, -10f, 10f, conf.CountShadowX, "0.0 px", 0.1f,
             v => conf.CountShadowX = v, ApplyCountShadow, Save);
-        GenerateUI.SnapSlider(sec.Body, "Count Shadow Y", "combo_count_shadow_y",
+        UISlider countShadow1 = GenerateUI.SnapSlider(sec.Body, "Count Shadow Y", "combo_count_shadow_y",
             def.CountShadowY, -10f, 10f, conf.CountShadowY, "0.0 px", 0.1f,
             v => conf.CountShadowY = v, ApplyCountShadow, Save);
-        GenerateUI.SnapSlider(sec.Body, "Count Shadow Softness", "combo_count_shadow_softness",
+        UISlider countShadow2 = GenerateUI.SnapSlider(sec.Body, "Count Shadow Softness", "combo_count_shadow_softness",
             def.CountShadowSoftness, 0f, 20f, conf.CountShadowSoftness, "0.0 px", 0.1f,
             v => conf.CountShadowSoftness = v, ApplyCountShadow, Save);
-        GenerateUI.ColorPicker(
+        UIColorPicker countShadow3 = GenerateUI.ColorPicker(
             GenerateUI.Row(sec.Body),
             def.GetCountShadowColor(),
             conf.GetCountShadowColor(),
@@ -141,6 +142,7 @@ internal static class PageCombo {
             "Count Shadow Color",
             "combo_count_shadow_color"
         );
+        countShadow.Dims(countShadow0, countShadow1, countShadow2, countShadow3);
         GenerateUI.Localize(GenerateUI.AddTextH1(GenerateUI.Row(sec.Body)), "HEADING_ANIMATION", "Animation");
         GenerateUI.Toggle(
             GenerateUI.Row(sec.Body),

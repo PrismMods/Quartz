@@ -21,6 +21,7 @@ public class UIToggle : UIObject {
     internal Action<RectTransform, TextMeshProUGUI> OnBindLabelCreated;
     private GTween circleSeq;
     private GTween changeSeq;
+    private UIObject[] dimmed = [];
     public UIToggle(
         string id,
         RectTransform rect,
@@ -47,7 +48,16 @@ public class UIToggle : UIObject {
         Value = value;
         if(invoke) OnChanged?.Invoke(value);
         UpdateVisual(!changed);
+        ApplyDims(!changed);
         FlashIfExternal(changed, invoke);
+    }
+    public UIToggle Dims(params UIObject[] children) {
+        dimmed = children;
+        ApplyDims(true);
+        return this;
+    }
+    private void ApplyDims(bool noAnimate) {
+        foreach(UIObject child in dimmed) child?.SetDimmed(!Value, noAnimate);
     }
     public void Toggle() => Set(!Value);
     public void Reset() => Set(DefaultValue);

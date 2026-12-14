@@ -308,7 +308,7 @@ internal static partial class PagePanels {
             "Off: this panel's stat labels stay English (X-Acc, Max X-Acc…). On: they follow the UI language."
         );
         GenerateUI.Localize(GenerateUI.AddTextH1(GenerateUI.Row(sec.Body)), "HEADING_SHADOW", "Shadow");
-        GenerateUI.Toggle(
+        UIToggle shadow = GenerateUI.Toggle(
             GenerateUI.Row(sec.Body),
             def.TextShadowEnabled,
             panel.TextShadowEnabled,
@@ -316,16 +316,16 @@ internal static partial class PagePanels {
             "Text Shadow",
             idp + "_textshadow"
         );
-        GenerateUI.SnapSlider(sec.Body, "Shadow X", idp + "_shadow_x",
+        UISlider shadow0 = GenerateUI.SnapSlider(sec.Body, "Shadow X", idp + "_shadow_x",
             def.TextShadowX, -20f, 20f, panel.TextShadowX, "0.0 px", 0.1f,
             v => panel.TextShadowX = v, PanelsOverlay.Apply, Save);
-        GenerateUI.SnapSlider(sec.Body, "Shadow Y", idp + "_shadow_y",
+        UISlider shadow1 = GenerateUI.SnapSlider(sec.Body, "Shadow Y", idp + "_shadow_y",
             def.TextShadowY, -20f, 20f, panel.TextShadowY, "0.0 px", 0.1f,
             v => panel.TextShadowY = v, PanelsOverlay.Apply, Save);
-        GenerateUI.SnapSlider(sec.Body, "Shadow Softness", idp + "_shadow_softness",
+        UISlider shadow2 = GenerateUI.SnapSlider(sec.Body, "Shadow Softness", idp + "_shadow_softness",
             def.TextShadowSoftness, 0f, 20f, panel.TextShadowSoftness, "0.0 px", 0.1f,
             v => panel.TextShadowSoftness = v, PanelsOverlay.Apply, Save);
-        GenerateUI.ColorPicker(
+        UIColorPicker shadow3 = GenerateUI.ColorPicker(
             GenerateUI.Row(sec.Body),
             def.GetTextShadowColor(),
             panel.GetTextShadowColor(),
@@ -334,6 +334,7 @@ internal static partial class PagePanels {
             "Shadow Color",
             idp + "_shadow_color"
         );
+        shadow.Dims(shadow0, shadow1, shadow2, shadow3);
         GenerateUI.Localize(GenerateUI.AddTextH1(GenerateUI.Row(sec.Body)), "HEADING_ACTIONS", "Actions");
         GenerateUI.Button(
             GenerateUI.Row(sec.Body),
