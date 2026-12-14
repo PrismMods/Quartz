@@ -145,8 +145,7 @@
     "FAQ_RELOAD": "새로고침",
     "FEATURES": "기능",
     "FEATURES_FILTER": "기능 검색",
-    "FIRST_RUN_GREAT_JOB": "잘했어요",
-    "FIRST_RUN_PRESS": "{0} 누르기",
+    "FIRST_RUN_PRESS": "{0}을(를) 누르면 Quartz가 열려요",
     "FONT": "폰트",
     "FONT_ADD": "＋  내 폰트 추가…",
     "FONT_ADDED": "'{0}' 추가했어요.",
@@ -549,6 +548,7 @@
     "REORGANIZE_RECOVER": "화면 밖 오버레이 불러오기",
     "DESC_REORGANIZE_RECOVER": "화면 밖으로 조금이라도 나간 오버레이를 모두 화면 안으로 옮겨요. Ctrl+Z로 되돌릴 수 있어요.",
     "REORGANIZE_RECOVERED": "오버레이 {0}개를 화면 안으로 옮겼어요.",
-    "REORGANIZE_RECOVERED_NONE": "모든 오버레이가 이미 화면 안에 있어요."
+    "REORGANIZE_RECOVERED_NONE": "모든 오버레이가 이미 화면 안에 있어요.",
+    "FIRST_RUN_DONE": "잘했어요! 언제든 {0}을(를) 누르면 Quartz를 열고 닫을 수 있어요."
   }
 }

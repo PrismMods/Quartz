@@ -145,8 +145,7 @@
     "FAQ_RELOAD": "Reload",
     "FEATURES": "Features",
     "FEATURES_FILTER": "Filter features",
-    "FIRST_RUN_GREAT_JOB": "Great Job",
-    "FIRST_RUN_PRESS": "Press {0}",
+    "FIRST_RUN_PRESS": "Press {0} to open Quartz",
     "FONT": "Font",
     "FONT_ADD": "＋  Add custom font…",
     "FONT_ADDED": "Added '{0}'.",
@@ -549,6 +548,7 @@
     "REORGANIZE_RECOVER": "Bring Overlays On Screen",
     "DESC_REORGANIZE_RECOVER": "Moves every overlay that sits partly or fully off the screen back inside it. Ctrl+Z puts them back.",
     "REORGANIZE_RECOVERED": "Moved {0} overlay(s) back on screen.",
-    "REORGANIZE_RECOVERED_NONE": "Every overlay is already on screen."
+    "REORGANIZE_RECOVERED_NONE": "Every overlay is already on screen.",
+    "FIRST_RUN_DONE": "Nice! Press {0} any time to open or close Quartz."
   }
 }
