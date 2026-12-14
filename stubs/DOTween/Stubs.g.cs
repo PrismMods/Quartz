@@ -11,3 +11,21 @@
 // </auto-generated>
 #pragma warning disable CS0067, CS0169, CS0649, CS0108, CS0109, CS0114, CS0465, CS0824
 
+namespace DG.Tweening {
+    public unsafe partial class DOTween {
+        public static global::DG.Tweening.Sequence Sequence() => throw null;
+        public static global::DG.Tweening.Sequence Sequence(object target) => throw null;
+        protected DOTween() { }
+    }
+    public sealed unsafe partial class Sequence : global::DG.Tweening.Tween {
+        private Sequence() { }
+    }
+    public abstract unsafe partial class Tween : global::DG.Tweening.Core.ABSSequentiable {
+        protected Tween() { }
+    }
+}
+namespace DG.Tweening.Core {
+    public abstract unsafe partial class ABSSequentiable {
+        protected ABSSequentiable() { }
+    }
+}

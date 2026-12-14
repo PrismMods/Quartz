@@ -656,6 +656,11 @@ public enum TrackAnimationType : int {
     Drop = 7,
     Rise = 8,
 }
+public enum TrackColorPulse : int {
+    None = 0,
+    Forward = 1,
+    Backward = 2,
+}
 public enum TrackColorType : int {
     Single = 0,
     Stripes = 1,
@@ -915,6 +920,7 @@ public unsafe partial class scrController : global::MonsterLove.StateMachine.Sta
     public static global::scrController instance { get => throw null; }
     public bool paused { get => throw null; set { } }
     public float percentComplete { get => throw null; }
+    public float tileSize { get => throw null; }
     public void EnterLevel(string worldAndLevel, bool speedTrial = default) => throw null;
     public void FailAction(bool overload = default, bool multipress = default, string failMessage = default, bool hitbox = default) => throw null;
     public void OnLandOnPortal(global::scrPlanet planetThatWon, global::Portal portalDestination, string portalArguments) => throw null;
@@ -976,12 +982,19 @@ public unsafe partial class scrFloor : global::ADOBase {
     public bool disableGlow;
     public global::scrLetterPress editorNumText;
     public double entryTime;
+    public double exitangle;
+    public float extendAnim;
     public float extraBeats;
     public float floatDirection;
     public global::FloorIcon floorIcon;
     public global::FloorRenderer floorRenderer;
+    public bool freeroam;
+    public global::System.Collections.Generic.List<global::scrFloor> freeroamFloors;
     public const string gizmoIconFilename = "gizmoIconFilename";
+    public float holdCompletion;
+    public float holdCompletionEased;
     public int holdLength;
+    public float holdOpacity;
     public global::scrHoldRenderer holdRenderer;
     public global::UnityEngine.SpriteRenderer iconsprite;
     public bool isSafe;
@@ -991,10 +1004,14 @@ public unsafe partial class scrFloor : global::ADOBase {
     public global::UnityEngine.LineRenderer multiplanetLine;
     public global::scrFloor nextfloor;
     public int numPlanets;
+    public float opacity;
     public global::UnityEngine.SpriteRenderer outlineSprite;
     public global::System.Collections.Generic.List<global::ffxPlusBase> plusEffects;
     public global::scrFloor prevfloor;
+    public float radiusScale;
     public int seqID;
+    public bool showHoldTiming;
+    public global::TrackColorPulse specialColorPulse;
     public global::TrackColorType specialColorType;
     public float speed;
     public global::UnityEngine.SpriteRenderer topGlow;
@@ -1020,7 +1037,16 @@ public unsafe partial class scrHitTextMesh : global::ADOBase {
     protected scrHitTextMesh() { }
 }
 public unsafe partial class scrHoldRenderer : global::ADOBase {
+    public bool hit;
+    public global::UnityEngine.Mesh m_mesh;
     public global::UnityEngine.MeshRenderer m_meshRenderer;
+    public global::scrFloor startFloor;
+    public global::UnityEngine.Color touchColor;
+    public bool unfilling;
+    public void Update() => throw null;
+    public void UpdateColor(float percentageToColor) => throw null;
+    public void UpdateColor(global::UnityEngine.Color holdColor, float percentageToColor) => throw null;
+    public void UpdateMesh() => throw null;
     protected scrHoldRenderer() { }
 }
 public unsafe partial class scrLetterPress : global::UnityEngine.MonoBehaviour {

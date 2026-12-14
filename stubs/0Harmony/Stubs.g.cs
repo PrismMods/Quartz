@@ -34,6 +34,8 @@ namespace HarmonyLib {
         protected CodeInstruction() { }
     }
     public static unsafe partial class CodeInstructionExtensions {
+        public static bool Calls(this global::HarmonyLib.CodeInstruction code, global::System.Reflection.MethodInfo method) => throw null;
+        public static global::HarmonyLib.CodeInstruction MoveBlocksFrom(this global::HarmonyLib.CodeInstruction code, global::HarmonyLib.CodeInstruction other) => throw null;
         public static global::HarmonyLib.CodeInstruction MoveLabelsFrom(this global::HarmonyLib.CodeInstruction code, global::HarmonyLib.CodeInstruction other) => throw null;
     }
     public unsafe partial class Harmony {
