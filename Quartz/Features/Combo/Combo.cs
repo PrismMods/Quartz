@@ -10,6 +10,20 @@ namespace Quartz.Features.Combo;
 internal static class Combo {
     internal static int Count;
     internal static float PulseStartTime = -1f;
+    private static string cachedPopEaseName;
+    private static int cachedPopEaseIndex;
+    private static string cachedSettleEaseName;
+    private static int cachedSettleEaseIndex;
+    private static int ResolvePopEase(string name) {
+        if(ReferenceEquals(name, cachedPopEaseName)) return cachedPopEaseIndex;
+        cachedPopEaseName = name;
+        return cachedPopEaseIndex = ComboEase.Resolve(name);
+    }
+    private static int ResolveSettleEase(string name) {
+        if(ReferenceEquals(name, cachedSettleEaseName)) return cachedSettleEaseIndex;
+        cachedSettleEaseName = name;
+        return cachedSettleEaseIndex = ComboEase.Resolve(name);
+    }
     private static void Reset() {
         Count = 0;
         PulseStartTime = -1f;
@@ -27,7 +41,7 @@ internal static class Combo {
         float elapsed = Time.realtimeSinceStartup - PulseStartTime;
         if(elapsed <= outDur) {
             float t = outDur <= 0f ? 1f : elapsed / outDur;
-            float eased = ComboEase.Evaluate(conf?.PopEase, t);
+            float eased = ComboEase.Evaluate(ResolvePopEase(conf?.PopEase), t);
             return (Mathf.LerpUnclamped(1f, peak, eased), eased);
         }
         float settleElapsed = elapsed - outDur;
@@ -35,7 +49,7 @@ internal static class Combo {
             PulseStartTime = -1f;
             return (1f, 0f);
         }
-        float k = ComboEase.Evaluate(conf?.SettleEase, settleElapsed / settleDur);
+        float k = ComboEase.Evaluate(ResolveSettleEase(conf?.SettleEase), settleElapsed / settleDur);
         return (Mathf.LerpUnclamped(peak, 1f, k), 1f - k);
     }
     [HarmonyPatch(typeof(scnGame), "Play")]

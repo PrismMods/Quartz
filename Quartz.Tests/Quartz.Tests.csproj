@@ -142,6 +142,7 @@
 		<Compile Include="../Quartz/Features/Panels/PanelTextMemo.cs" Link="Source/PanelTextMemo.cs" />
 		<Compile Include="../Quartz/Features/Judgement/JudgementRowFormatter.cs" Link="Source/JudgementRowFormatter.cs" />
 		<Compile Include="../Quartz/Features/Combo/ComboRule.cs" Link="Source/ComboRule.cs" />
+		<Compile Include="../Quartz/Features/Combo/ComboEase.cs" Link="Source/ComboEase.cs" />
 		<Compile Include="../Quartz/Features/SongTitle/SongTitleFormatting.cs" Link="Source/SongTitleFormatting.cs" />
 		<Compile Include="../Quartz/Features/FeatureState.Model.cs" Link="Source/FeatureState.Model.cs" />
 		<Compile Include="../Quartz/Features/EffectRemover/EffectRemoverSaveGuardState.cs" Link="Source/EffectRemoverSaveGuardState.cs" />

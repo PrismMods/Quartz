@@ -247,6 +247,7 @@ List<(string Name, Action Run)> tests = [
     ("Panel text memo matches legacy formatting and skips sub-precision allocations", HudOverlayPerfTests.TestPanelTextMemoMatchesLegacyAndSkipsSubPrecisionAllocs),
     ("Panel template interpolation matches legacy output and allocates zero when warm", HudOverlayPerfTests.TestPanelTemplateMatchesLegacyAndAllocatesZero),
     ("Judgement compact row formatter matches legacy output and allocates zero", HudOverlayPerfTests.TestJudgementRowFormatterMatchesLegacyAndAllocatesZero),
+    ("Combo easing lookup matches legacy curves and allocates zero", HudOverlayPerfTests.TestComboEaseMatchesLegacyAndAllocatesZero),
 ];
 if(args.Contains("--bench")) {
     AllocationTests.ReportBaseline();

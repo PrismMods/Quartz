@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.Text;
+using Quartz.Features.Combo;
 using Quartz.Features.Judgement;
 using Quartz.Features.Panels;
 using static Asserts;
@@ -156,6 +157,67 @@ static class HudOverlayPerfTests {
             Alloc.Consume(rLen + bLen);
         });
         Console.WriteLine($"  JudgementRowFormatter (row+border): before {beforeJudge} B/op, {beforeJudgeNs:F1} ns/op -> after {afterJudge} B/op, {afterJudgeNs:F1} ns/op");
+        int outExpoIdx = ComboEase.Resolve("OutExpo");
+        long beforeEase = Alloc.BytesPerOp(() => Alloc.Consume(LegacyComboEaseEvaluate("OutExpo", 0.35f)));
+        double beforeEaseNs = NsPerOp(() => Alloc.Consume(LegacyComboEaseEvaluate("OutExpo", 0.35f)));
+        long afterEase = Alloc.BytesPerOp(() => Alloc.Consume(ComboEase.Evaluate(outExpoIdx, 0.35f)));
+        double afterEaseNs = NsPerOp(() => Alloc.Consume(ComboEase.Evaluate(outExpoIdx, 0.35f)));
+        Console.WriteLine($"  ComboEase.Evaluate (OutExpo):       before {beforeEase} B/op, {beforeEaseNs:F1} ns/op -> after {afterEase} B/op, {afterEaseNs:F1} ns/op");
+    }
+    private static readonly string[] LegacyEaseKinds = ["Sine", "Quad", "Cubic", "Quart", "Quint", "Expo", "Circ", "Back", "Elastic", "Bounce"];
+    private static float LegacyComboEaseEvaluate(string name, float t) {
+        t = Math.Clamp(t, 0f, 1f);
+        int index = Array.IndexOf(ComboEase.Names, name);
+        if(index <= 0) return t;
+        string kind = LegacyEaseKinds[(index - 1) / 3];
+        return ((index - 1) % 3) switch {
+            0 => LegacyComboEaseIn(kind, t),
+            1 => 1f - LegacyComboEaseIn(kind, 1f - t),
+            _ => t < 0.5f ? LegacyComboEaseIn(kind, t * 2f) * 0.5f : 1f - LegacyComboEaseIn(kind, 2f - t * 2f) * 0.5f,
+        };
+    }
+    private static float LegacyComboEaseIn(string kind, float t) {
+        const float back = 1.70158f;
+        switch(kind) {
+            case "Sine": return 1f - MathF.Cos(t * MathF.PI * 0.5f);
+            case "Quad": return t * t;
+            case "Cubic": return t * t * t;
+            case "Quart": return t * t * t * t;
+            case "Quint": return t * t * t * t * t;
+            case "Expo": return t <= 0f ? 0f : MathF.Pow(2f, 10f * t - 10f);
+            case "Circ": return 1f - MathF.Sqrt(1f - t * t);
+            case "Back": return (back + 1f) * t * t * t - back * t * t;
+            case "Elastic":
+                return t <= 0f ? 0f : t >= 1f ? 1f
+                    : -MathF.Pow(2f, 10f * t - 10f) * MathF.Sin((10f * t - 10.75f) * (2f * MathF.PI / 3f));
+            case "Bounce": {
+                float u = 1f - t;
+                const float n = 7.5625f, d = 2.75f;
+                float b = u < 1f / d ? n * u * u
+                    : u < 2f / d ? n * (u -= 1.5f / d) * u + 0.75f
+                    : u < 2.5f / d ? n * (u -= 2.25f / d) * u + 0.9375f
+                    : n * (u -= 2.625f / d) * u + 0.984375f;
+                return 1f - b;
+            }
+            default: return t;
+        }
+    }
+    public static void TestComboEaseMatchesLegacyAndAllocatesZero() {
+        float[] samples = [-0.5f, 0f, 0.15f, 0.35f, 0.5f, 0.75f, 1f, 1.5f];
+        foreach(string name in ComboEase.Names) {
+            int idx = ComboEase.Resolve(name);
+            foreach(float t in samples) {
+                float expected = LegacyComboEaseEvaluate(name, t);
+                float byName = ComboEase.Evaluate(name, t);
+                float byIdx = ComboEase.Evaluate(idx, t);
+                Assert(MathF.Abs(expected - byName) < 1e-6f, $"ComboEase name mismatch {name} at {t}");
+                Assert(MathF.Abs(expected - byIdx) < 1e-6f, $"ComboEase index mismatch {name} at {t}");
+            }
+        }
+        Assert(MathF.Abs(ComboEase.Evaluate("UnknownEase", 0.4f) - 0.4f) < 1e-6f, "unknown ease must fall back to linear");
+        int outExpo = ComboEase.Resolve("OutExpo");
+        long bytes = Alloc.BytesPerOp(() => Alloc.Consume(ComboEase.Evaluate(outExpo, 0.35f)));
+        Assert(bytes == 0, "ComboEase.Evaluate must allocate 0 B/op, measured " + bytes);
     }
     private static void LegacyCompactRow(
         StringBuilder sb, StringBuilder bb, string[] slotHex, string plusMinusHex, string xHex,
