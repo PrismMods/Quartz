@@ -6,6 +6,7 @@ using Quartz.UI.Objects;
 using Quartz.UI.Objects.Impl;
 using TMPro;
 using UnityEngine;
+using Quartz.UI;
 namespace Quartz.Features.KeyViewer.Editor;
 internal sealed partial class KvInspector {
     private static readonly string[] StatTypes = ["kps", "kpsAvg", "kpsMax", "total"];
@@ -130,6 +131,15 @@ internal sealed partial class KvInspector {
         Header(root, "KVI_SEC_BINDING", "Key");
         TextMeshProUGUI bound = GenerateUI.AddMutedText(GenerateUI.Row(root, 30f), 17f, 0.6f);
         bound.text = string.Format(MainCore.Tr.Get("KVI_KEY_CURRENT", "Bound key: {0}"), KeyLabel(el.KeyCodeValue, el.GlobalKey));
+        int clashes = SameKeyCount(el);
+        if(clashes > 0) {
+            TextMeshProUGUI clash = GenerateUI.AddMutedText(GenerateUI.Row(root, 30f), 17f, 0.9f);
+            clash.color = UIColors.SoftRed;
+            clash.text = string.Format(
+                MainCore.Tr.Get("KVI_KEY_CLASH", "{0} other element(s) on this tab use this key too."), clashes
+            );
+            GenerateUI.WrapGrow(clash);
+        }
         Btn(root, tracked, "Rebind Key", "kvi_rebind", () => {
             listening = true;
             ghostListening = false;
@@ -214,6 +224,14 @@ internal sealed partial class KvInspector {
         listening = false;
         if(group != null) canvas.SetSelection(group);
         else Push();
+    }
+    private int SameKeyCount(KvElement el) {
+        if(string.IsNullOrEmpty(el.GlobalKey) || canvas.Document == null) return 0;
+        int n = 0;
+        foreach(KvElement other in canvas.Document.AllElements(canvas.Tab))
+            if(other != el && other.Kind == KvElementKind.Key
+                && string.Equals(other.GlobalKey, el.GlobalKey, StringComparison.Ordinal)) n++;
+        return n;
     }
     private void BindGhost(KeyCode key) {
         KvElement el = Single();
