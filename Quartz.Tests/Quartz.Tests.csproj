@@ -141,6 +141,7 @@
 		<Compile Include="../Quartz/UI/Tour/TourSequence.cs" Link="Source/TourSequence.cs" />
 		<Compile Include="../Quartz/UI/Tour/TourPlacement.cs" Link="Source/TourPlacement.cs" />
 		<Compile Include="../Quartz/UI/Tour/TourProgress.cs" Link="Source/TourProgress.cs" />
+		<Compile Include="../Quartz/UI/Tour/TourRegistry.cs" Link="Source/TourRegistry.cs" />
 		<Compile Include="../Quartz/Utility/StringUtils.cs" Link="Source/StringUtils.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Editor/KvTabDragState.cs" Link="Source/KvTabDragState.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufModels.cs" Link="Source/TufModels.cs" />

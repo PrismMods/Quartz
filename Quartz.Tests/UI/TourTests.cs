@@ -78,6 +78,58 @@ static class TourTests {
         Assert(width <= tiny.W - 2f * TourPlacement.Margin, "card narrows to fit a small screen");
         Assert(card.Y == 0f, "a card taller than the screen centers instead of running off");
     }
+    private sealed class Entry(string id, int order, bool auto, string tag = null) : ITourEntry {
+        public string Id { get; } = id;
+        public int Order { get; } = order;
+        public bool AutoOnVisit { get; } = auto;
+        public string Tag { get; } = tag;
+    }
+    public static void TestPageToursRegisterByPageId() {
+        TourRegistry<Entry> tours = new();
+        tours.Register(new Entry("basics", 0, false));
+        tours.Register(new Entry("overlay.panels", 50, true));
+        tours.Register(new Entry("overlay.keyviewer", 40, false, "editor chapter"));
+        Assert(tours.AutoFor("overlay.panels") != null, "a page tour starts on its page");
+        Assert(tours.AutoFor("overlay.keyviewer") == null, "a manual-only tour never auto-starts");
+        Assert(tours.AutoFor("settings.main") == null && tours.Get(null) == null, "an unregistered page has no tour");
+        tours.Register(new Entry("overlay.keyviewer", 40, true, "page tour"));
+        Assert(tours.Get("overlay.keyviewer").Tag == "page tour", "a later registration for the same page replaces the fallback");
+        Assert(tours.AutoFor("overlay.keyviewer") != null, "and it auto-starts once registered as a page tour");
+        IReadOnlyList<Entry> ordered = tours.Ordered();
+        Assert(ordered.Count == 3, "replacing does not add a duplicate");
+        Assert(ordered[0].Id == "basics" && ordered[1].Id == "overlay.keyviewer" && ordered[2].Id == "overlay.panels", "listed by order");
+        bool threw = false;
+        try {
+            tours.Register(new Entry("", 0, false));
+        } catch(ArgumentException) {
+            threw = true;
+        }
+        Assert(threw, "a tour without an id is rejected");
+    }
+    public static void TestPageTourShowsOncePerPage() {
+        HashSet<string> seen = ["overlay.panels"];
+        JObject saved = new() { [TourProgress.SeenKey] = TourProgress.WriteSeen(seen) };
+        HashSet<string> loaded = TourProgress.ReadSeen(JObject.Parse(saved.ToString()));
+        Assert(loaded.Contains("overlay.panels") && loaded.Count == 1, "seen pages survive a save and load");
+        Assert(TourProgress.ShouldAutoStartPage(true, false, true, false, false), "an unseen page shows its tour");
+        Assert(!TourProgress.ShouldAutoStartPage(true, loaded.Contains("overlay.panels"), true, false, false), "a finished or skipped page tour never shows again");
+        Assert(!TourProgress.ShouldAutoStartPage(true, false, false, false, false), "page tips turned off stop every page tour");
+        Assert(!TourProgress.ShouldAutoStartPage(false, false, true, false, false), "a page without a tour shows nothing");
+        Assert(TourProgress.ReadSeen(JObject.Parse("""{"TourSeen":"overlay.panels"}""")).Count == 0, "a garbled list loads as nothing seen");
+        Assert(TourProgress.ReadSeen(JObject.Parse("""{"TourSeen":[1,null,"","tuf.levels"]}""")).SetEquals(["tuf.levels"]), "junk entries are dropped");
+    }
+    public static void TestBasicsAndPageToursNeverOverlap() {
+        Assert(!TourProgress.ShouldAutoStartPage(true, false, true, true, false), "no page tour while another tour runs");
+        Assert(!TourProgress.ShouldAutoStartPage(true, false, true, false, true), "no page tour while the basics tour waits to start");
+    }
+    public static void TestOldTourDoneFilesMigrate() {
+        JObject old = JObject.Parse("""{"IsFirstRun":false,"TourDone":true}""");
+        Assert(TourProgress.Read(old), "a finished old tour counts as basics done");
+        Assert(!TourProgress.ShouldAutoStart(true, TourProgress.Read(old)), "so basics are not shown again");
+        Assert(TourProgress.ReadSeen(old).Count == 0 && TourProgress.ReadTips(old), "page tips start on with nothing seen");
+        Assert(TourProgress.ShouldAutoStartPage(true, false, TourProgress.ReadTips(old), false, false), "so page tours still show on first visit");
+        Assert(TourProgress.ReadTips(JObject.Parse("""{"PageTips":false}""")) == false, "turning page tips off is saved");
+    }
     private static bool Inside(TourBox bounds, TourBox card) =>
         card.Left >= bounds.Left && card.Right <= bounds.Right && card.Bottom >= bounds.Bottom && card.Top <= bounds.Top;
 }

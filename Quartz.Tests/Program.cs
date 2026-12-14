@@ -280,6 +280,10 @@ List<(string Name, Action Run)> tests = [
     ("Tour with no usable step does not start", TourTests.TestEmptyAndThrowingToursDoNotStart),
     ("Tour progress round-trips and old settings load", TourTests.TestProgressRoundTripsAndOldFilesLoad),
     ("Tour card stays on screen", TourTests.TestCardStaysOnScreen),
+    ("Page tours register by page id", TourTests.TestPageToursRegisterByPageId),
+    ("Page tour shows once per page", TourTests.TestPageTourShowsOncePerPage),
+    ("Basics and page tours never overlap", TourTests.TestBasicsAndPageToursNeverOverlap),
+    ("Old TourDone settings migrate", TourTests.TestOldTourDoneFilesMigrate),
 ];
 if(args.Contains("--bench")) {
     AllocationTests.ReportBaseline();
