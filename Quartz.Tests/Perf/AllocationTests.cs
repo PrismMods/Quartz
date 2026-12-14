@@ -14,7 +14,10 @@ static class AllocationTests {
         public float RatioProp => Ratio;
         public int Hits(HitKind kind) => (int)kind + Count;
         public int Extra(int a, int b = 1, string c = "x") => a + b + c.Length;
+        public float Painted;
+        public void Paint(Rgba c) => Painted = c.R + c.A;
     }
+    struct Rgba { public float R, A; }
     enum HitKind { Perfect, Early, Late }
     private static void Report(string label, Action body, int iterations = 4096) {
         long b = Alloc.BytesPerOp(body, iterations);
@@ -57,6 +60,13 @@ static class AllocationTests {
         Report("new Refl.Member(type, name)", () => Alloc.Consume(new Refl.Member(typeof(Owner), nameof(Owner.Ratio))));
         Report("bound getter -> float", () => Alloc.Consume(boundGetter(owner)));
         Report("bound method -> int (enum arg)", () => Alloc.Consume(boundMethod(owner, HitKind.Late)));
+        System.Reflection.MethodInfo paint = typeof(Owner).GetMethod(nameof(Owner.Paint))!;
+        object[] paintArgs = new object[1];
+        Rgba rgba = new() { R = 1f, A = 0.5f };
+        Action<Owner, Rgba> boundPaint = Refl.BindMethod<Action<Owner, Rgba>>(paint)!;
+        Report("Refl.TryRead(ref field)", () => { Refl.TryRead(owner, nameof(Owner.Name), out object v); Alloc.Consume(v); });
+        Report("MethodInfo.Invoke(struct arg)", () => { paintArgs[0] = rgba; paint.Invoke(owner, paintArgs); });
+        Report("bound Action(struct arg)", () => boundPaint(owner, rgba));
         Report("SemVer.TryParse(prerelease)", () => Alloc.Consume(SemVer.TryParse("v3.0.7-alpha.12", out _)));
         Report("SemVer.TryParse(stable)", () => Alloc.Consume(SemVer.TryParse("3.0.7", out _)));
         string[] searchCorpus = [

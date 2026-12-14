@@ -32,7 +32,7 @@ public static partial class PlanetColors {
         }
     }
     private static void ReconcileOverlayVisibility(PlanetRenderer renderer) {
-        if(renderer == null) return;
+        if(overlayMap.Count == 0 || renderer == null) return;
         if(!overlayMap.TryGetValue(renderer.GetInstanceID(), out OverlayEntry entry)) return;
         if(entry == null) return;
         SpriteRenderer overlay = entry.Overlay;

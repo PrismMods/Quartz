@@ -25,8 +25,13 @@ public static partial class PlanetColors {
     }
     private static bool applying;
     private static readonly Dictionary<int, int> rendererSlots = [];
-    private static readonly Dictionary<string, MethodInfo> colorMethodCache = [];
+    private static readonly Dictionary<string, Action<PlanetRenderer, Color>> colorActionCache = new(StringComparer.Ordinal);
+    private static readonly Dictionary<string, MethodInfo> colorMethodCache = new(StringComparer.Ordinal);
     private static readonly object[] colorInvokeArgs = new object[1];
+    private static readonly Refl.Member TailParticlesMember = new(typeof(PlanetRenderer), "tailParticles");
+    private static readonly Refl.Member TailParticlesCoopMember = new(typeof(PlanetRenderer), "tailParticlesCoop");
+    private static readonly Func<PlanetRenderer, ParticleSystem> TailParticlesFast = TailParticlesMember.BindAnyGetter<PlanetRenderer, ParticleSystem>();
+    private static readonly Func<PlanetRenderer, ParticleSystem> TailParticlesCoopFast = TailParticlesCoopMember.BindAnyGetter<PlanetRenderer, ParticleSystem>();
     private static MethodInfo setParticleSystemColorMethod;
     private static Action<PlanetRenderer, ParticleSystem, Color, Color> setParticleSystemColorFast;
     private static bool setParticleSystemColorResolved;
@@ -244,8 +249,8 @@ public static partial class PlanetColors {
     private static void ApplyTailParticleColor(PlanetRenderer renderer, Color tailColor) {
         if(renderer == null) return;
         Color startColor = tailColor * TailStartColorMultiplier;
-        ParticleSystem tail = GetParticles(renderer, "tailParticles");
-        ParticleSystem tailCoop = GetParticles(renderer, "tailParticlesCoop");
+        ParticleSystem tail = TailParticlesFast != null ? TailParticlesFast(renderer) : GetParticles(renderer, "tailParticles");
+        ParticleSystem tailCoop = TailParticlesCoopFast != null ? TailParticlesCoopFast(renderer) : GetParticles(renderer, "tailParticlesCoop");
         ApplyTailParticleSystemColor(renderer, tail, tailColor, startColor);
         if(tailCoop != tail) ApplyTailParticleSystemColor(renderer, tailCoop, tailColor, startColor);
     }
@@ -321,11 +326,19 @@ public static partial class PlanetColors {
         => TryGetMemberValue(renderer, name, out object value) ? value as ParticleSystem : null;
     private static void InvokeRendererColor(PlanetRenderer renderer, string methodName, Color color) {
         try {
-            if(!colorMethodCache.TryGetValue(methodName, out MethodInfo method)) {
-                method = AccessTools.Method(typeof(PlanetRenderer), methodName, [typeof(Color)]);
-                colorMethodCache[methodName] = method;
+            if(!colorActionCache.TryGetValue(methodName, out Action<PlanetRenderer, Color> action)) {
+                if(!colorMethodCache.TryGetValue(methodName, out MethodInfo cached)) {
+                    cached = AccessTools.Method(typeof(PlanetRenderer), methodName, [typeof(Color)]);
+                    colorMethodCache[methodName] = cached;
+                }
+                action = Refl.BindMethod<Action<PlanetRenderer, Color>>(cached);
+                colorActionCache[methodName] = action;
             }
-            if(method != null) {
+            if(action != null) {
+                action(renderer, color);
+                return;
+            }
+            if(colorMethodCache.TryGetValue(methodName, out MethodInfo method) && method != null) {
                 colorInvokeArgs[0] = color;
                 method.Invoke(renderer, colorInvokeArgs);
             }
