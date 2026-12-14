@@ -139,12 +139,14 @@ internal sealed class CssBucket {
     public Dictionary<string, string> Flatten(HashSet<string> keyClasses) {
         if(!HasAnyFor(keyClasses)) return EmptyDecls;
         if(Classes.Count == 0 || keyClasses.Count == 0) return Global;
-        var merged = new Dictionary<string, string>(Global, StringComparer.OrdinalIgnoreCase);
+        Dictionary<string, string>? merged = null;
         for(int i = 0; i < Classes.Count; i++) {
             (string[] classes, Dictionary<string, string> decls, _) = Classes[i];
-            if(AllPresent(classes, keyClasses)) { KeyViewerStylesheet.Overlay(merged, decls); }
+            if(!AllPresent(classes, keyClasses)) continue;
+            merged ??= new Dictionary<string, string>(Global, StringComparer.OrdinalIgnoreCase);
+            KeyViewerStylesheet.Overlay(merged, decls);
         }
-        return merged;
+        return merged ?? Global;
     }
     private static bool AllPresent(string[] classes, HashSet<string> have) {
         for(int i = 0; i < classes.Length; i++) {

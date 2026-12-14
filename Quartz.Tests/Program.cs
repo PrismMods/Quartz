@@ -252,10 +252,14 @@ List<(string Name, Action Run)> tests = [
     ("Panel template interpolation matches legacy output and allocates zero when warm", HudOverlayPerfTests.TestPanelTemplateMatchesLegacyAndAllocatesZero),
     ("Judgement compact row formatter matches legacy output and allocates zero", HudOverlayPerfTests.TestJudgementRowFormatterMatchesLegacyAndAllocatesZero),
     ("Combo easing lookup matches legacy curves and allocates zero", HudOverlayPerfTests.TestComboEaseMatchesLegacyAndAllocatesZero),
+    ("KeyViewer CSS color parsing never allocates", KeyViewerPerfTests.TestCssColorParseIsAllocationFree),
+    ("KeyViewer warm stylesheet resolution never allocates", KeyViewerPerfTests.TestStylesheetResolveWarmIsAllocationFree),
+    ("KeyViewer JS template cache hit never allocates", KeyViewerPerfTests.TestJsTemplateCacheHitIsAllocationFree),
 ];
 if(args.Contains("--bench")) {
     AllocationTests.ReportBaseline();
     HudOverlayPerfTests.ReportBenchmarks();
+    KeyViewerPerfTests.ReportBenchmarks();
 }
 int failed = 0;
 foreach((string name, Action run) in tests) {

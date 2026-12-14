@@ -99,11 +99,11 @@ public sealed partial class KeyViewerStylesheet {
         return 180f;
     }
     private static bool LooksLikeColor(string p) {
-        string t = p.Trim();
+        ReadOnlySpan<char> t = p.AsSpan().Trim();
         return t.Length > 0
             && (t[0] == '#'
-                || t.StartsWith("rgb", StringComparison.OrdinalIgnoreCase)
-                || t.StartsWith("hsl", StringComparison.OrdinalIgnoreCase)
+                || t.StartsWith("rgb".AsSpan(), StringComparison.OrdinalIgnoreCase)
+                || t.StartsWith("hsl".AsSpan(), StringComparison.OrdinalIgnoreCase)
                 || NamedColor(t, out _));
     }
     internal static Dictionary<string, string> ParseDeclarations(string body) {
@@ -128,8 +128,11 @@ public sealed partial class KeyViewerStylesheet {
         return d;
     }
     internal static string StripComments(string css) {
+        int first = css.IndexOf("/*", StringComparison.Ordinal);
+        if(first < 0) { return css; }
         var sb = new StringBuilder(css.Length);
-        for(int i = 0; i < css.Length; i++) {
+        sb.Append(css, 0, first);
+        for(int i = first; i < css.Length; i++) {
             if(i + 1 < css.Length && css[i] == '/' && css[i + 1] == '*') {
                 int end = css.IndexOf("*/", i + 2, StringComparison.Ordinal);
                 if(end < 0) { break; }

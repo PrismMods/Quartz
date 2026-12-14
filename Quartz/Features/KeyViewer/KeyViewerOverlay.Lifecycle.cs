@@ -33,10 +33,13 @@ public static partial class KeyViewerOverlay {
         raycaster.enabled = false;
         GameObject gridObj = new("KeyViewerGrid");
         gridObj.transform.SetParent(canvasObj.transform, false);
+        rootObj = gridObj;
         root = gridObj.AddComponent<RectTransform>();
         GameObject footObj = new("KeyViewerFootGrid");
         footObj.transform.SetParent(canvasObj.transform, false);
+        footRootObj = footObj;
         footRoot = footObj.AddComponent<RectTransform>();
+        visStateValid = false;
         rainManager = canvasObj.AddComponent<RainManager>();
         footRainManager = canvasObj.AddComponent<RainManager>();
         canvasObj.AddComponent<Updater>();
@@ -51,7 +54,10 @@ public static partial class KeyViewerOverlay {
         Quartz.UI.Generator.GenerateUI.ClearChildren(root);
         if(footRoot != null) Quartz.UI.Generator.GenerateUI.ClearChildren(footRoot);
         boxes.Clear();
+        statBoxes.Clear();
+        activeBoxes.Clear();
         counterBounces.Clear();
+        visStateValid = false;
         cssFx.Clear();
         cachedGradOwners.Clear();
         cssGlowLayer = null;
@@ -253,6 +259,7 @@ public static partial class KeyViewerOverlay {
         foreach(Box box in boxes) {
             box.Count = 0;
             box.LastShown = int.MinValue;
+            if(!box.IsStat) ActivateBox(box);
             if(box.Source != null && box.Source.Count != 0) {
                 box.Source.Count = 0;
                 layout = true;
@@ -291,8 +298,10 @@ public static partial class KeyViewerOverlay {
         if(canvasObj == null) return;
         Js.KvJs.Detach();
         KvInputQueue.Shutdown();
-        keyMap.Clear();
+        ClearKeyTable();
+        keyMapOverflow.Clear();
         pollBoxes.Clear();
+        uncoveredBoxes.Clear();
         drainBuffer.Clear();
         uncoveredBindings = 0;
         hookWasActive = false;
@@ -303,7 +312,10 @@ public static partial class KeyViewerOverlay {
         canvasObj = null;
         raycaster = null;
         root = null;
+        rootObj = null;
         footRoot = null;
+        footRootObj = null;
+        visStateValid = false;
         dragObj = null;
         dragRect = null;
         rainLayerRef = null;
@@ -314,6 +326,8 @@ public static partial class KeyViewerOverlay {
         footRainManager = null;
         footBuilt = false;
         boxes.Clear();
+        statBoxes.Clear();
+        activeBoxes.Clear();
         pressLog.Clear();
         kpsMax = 0;
         kpsSum = 0;

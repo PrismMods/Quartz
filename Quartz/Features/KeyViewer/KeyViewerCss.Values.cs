@@ -20,15 +20,21 @@ public sealed partial class KeyViewerStylesheet {
         return null;
     }
     private static bool IsBold(string v) {
-        string t = v.Trim();
-        if(t.Equals("bold", StringComparison.OrdinalIgnoreCase) || t.Equals("bolder", StringComparison.OrdinalIgnoreCase)) { return true; }
+        ReadOnlySpan<char> t = v.AsSpan().Trim();
+        if(t.Equals("bold".AsSpan(), StringComparison.OrdinalIgnoreCase)
+            || t.Equals("bolder".AsSpan(), StringComparison.OrdinalIgnoreCase)) { return true; }
         return int.TryParse(t, NumberStyles.Integer, CultureInfo.InvariantCulture, out int w) && w >= 600;
     }
-    private static bool TryLen(string v, out float px) {
+    private static bool TryLen(string v, out float px) => TryLen(v.AsSpan(), out px);
+    private static bool TryLen(ReadOnlySpan<char> v, out float px) {
         px = 0f;
-        string t = v.Trim();
+        ReadOnlySpan<char> t = v.Trim();
         int i = 0;
-        if(i < t.Length && (t[i] == '+' || t[i] == '-')) { i++; }
+        int signStart = 0;
+        if(i < t.Length && (t[i] == '+' || t[i] == '-')) {
+            if(t[i] == '+') signStart = 1;
+            i++;
+        }
         int start = i;
         bool dot = false;
         while(i < t.Length && (char.IsDigit(t[i]) || (t[i] == '.' && !dot))) {
@@ -36,20 +42,27 @@ public sealed partial class KeyViewerStylesheet {
             i++;
         }
         if(i == start) { return false; }
-        string num = (t.Length > 0 && t[0] == '-' ? "-" : "") + t.Substring(start, i - start);
-        return float.TryParse(num, NumberStyles.Float, CultureInfo.InvariantCulture, out px);
+        return float.TryParse(t.Slice(signStart, i - signStart), NumberStyles.Float, CultureInfo.InvariantCulture, out px);
     }
     private static bool TryDuration(string v, out float seconds) {
         seconds = 0f;
-        foreach(string tok in v.Split(Space, StringSplitOptions.RemoveEmptyEntries)) {
-            string t = tok.Trim();
-            if(t.EndsWith("ms", StringComparison.OrdinalIgnoreCase)) {
-                if(float.TryParse(t[..^2], NumberStyles.Float, CultureInfo.InvariantCulture, out float ms)) {
-                    seconds = ms / 1000f; return true;
+        ReadOnlySpan<char> s = v.AsSpan();
+        int i = 0, n = s.Length;
+        while(i < n) {
+            while(i < n && char.IsWhiteSpace(s[i])) i++;
+            if(i >= n) break;
+            int start = i;
+            while(i < n && !char.IsWhiteSpace(s[i])) i++;
+            ReadOnlySpan<char> t = s.Slice(start, i - start);
+            if(t.EndsWith("ms".AsSpan(), StringComparison.OrdinalIgnoreCase)) {
+                if(float.TryParse(t.Slice(0, t.Length - 2), NumberStyles.Float, CultureInfo.InvariantCulture, out float ms)) {
+                    seconds = ms / 1000f;
+                    return true;
                 }
-            } else if(t.EndsWith("s", StringComparison.OrdinalIgnoreCase)) {
-                if(float.TryParse(t[..^1], NumberStyles.Float, CultureInfo.InvariantCulture, out float s)) {
-                    seconds = s; return true;
+            } else if(t.EndsWith("s".AsSpan(), StringComparison.OrdinalIgnoreCase)) {
+                if(float.TryParse(t.Slice(0, t.Length - 1), NumberStyles.Float, CultureInfo.InvariantCulture, out float sec)) {
+                    seconds = sec;
+                    return true;
                 }
             }
         }
@@ -77,16 +90,30 @@ public sealed partial class KeyViewerStylesheet {
         }
     }
     private static void ParseInset(string v, CssLayer layer) {
-        var vals = new List<float>();
-        foreach(string tok in v.Split(Space, StringSplitOptions.RemoveEmptyEntries)) {
-            if(TryLen(tok, out float n)) { vals.Add(n); }
+        ReadOnlySpan<char> s = v.AsSpan();
+        float v0 = 0f, v1 = 0f, v2 = 0f, v3 = 0f;
+        int count = 0;
+        int i = 0, n = s.Length;
+        while(i < n && count < 4) {
+            while(i < n && char.IsWhiteSpace(s[i])) i++;
+            if(i >= n) break;
+            int start = i;
+            while(i < n && !char.IsWhiteSpace(s[i])) i++;
+            if(TryLen(s.Slice(start, i - start), out float val)) {
+                switch(count) {
+                    case 0: v0 = val; break;
+                    case 1: v1 = val; break;
+                    case 2: v2 = val; break;
+                    case 3: v3 = val; break;
+                }
+                count++;
+            }
         }
-        if(vals.Count == 0) { return; }
-        float top = vals[0];
-        float right = vals.Count >= 2 ? vals[1] : vals[0];
-        float bottom = vals.Count >= 3 ? vals[2] : vals[0];
-        float left = vals.Count >= 4 ? vals[3] : (vals.Count >= 2 ? vals[1] : vals[0]);
-        layer.InsetT = top; layer.InsetR = right; layer.InsetB = bottom; layer.InsetL = left;
+        if(count == 0) { return; }
+        layer.InsetT = v0;
+        layer.InsetR = count >= 2 ? v1 : v0;
+        layer.InsetB = count >= 3 ? v2 : v0;
+        layer.InsetL = count >= 4 ? v3 : (count >= 2 ? v1 : v0);
         layer.Has = true;
     }
     private static CssShadow? ParseShadow(string v) {
@@ -160,20 +187,25 @@ public sealed partial class KeyViewerStylesheet {
         return false;
     }
     private static bool TryAmount(string v, out float amount) {
-        string t = v.Trim();
-        if(t.EndsWith("%", StringComparison.Ordinal)) {
-            if(float.TryParse(t.TrimEnd('%').Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out float pct)) {
+        ReadOnlySpan<char> t = v.AsSpan().Trim();
+        if(t.Length > 0 && t[t.Length - 1] == '%') {
+            ReadOnlySpan<char> num = t.Slice(0, t.Length - 1).Trim();
+            if(float.TryParse(num, NumberStyles.Float, CultureInfo.InvariantCulture, out float pct)) {
                 amount = pct / 100f; return true;
             }
         }
         return float.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out amount);
     }
-    private static CssBlend ParseBlend(string v) => v.Trim().ToLowerInvariant() switch {
-        "multiply" => CssBlend.Multiply,
-        "screen" => CssBlend.Screen,
-        "plus-lighter" or "lighter" or "add" or "additive" => CssBlend.Additive,
-        "darken" => CssBlend.Darken,
-        "lighten" => CssBlend.Lighten,
-        _ => CssBlend.Normal,
-    };
+    private static CssBlend ParseBlend(string v) {
+        ReadOnlySpan<char> t = v.AsSpan().Trim();
+        if(t.Equals("multiply".AsSpan(), StringComparison.OrdinalIgnoreCase)) return CssBlend.Multiply;
+        if(t.Equals("screen".AsSpan(), StringComparison.OrdinalIgnoreCase)) return CssBlend.Screen;
+        if(t.Equals("plus-lighter".AsSpan(), StringComparison.OrdinalIgnoreCase)
+            || t.Equals("lighter".AsSpan(), StringComparison.OrdinalIgnoreCase)
+            || t.Equals("add".AsSpan(), StringComparison.OrdinalIgnoreCase)
+            || t.Equals("additive".AsSpan(), StringComparison.OrdinalIgnoreCase)) return CssBlend.Additive;
+        if(t.Equals("darken".AsSpan(), StringComparison.OrdinalIgnoreCase)) return CssBlend.Darken;
+        if(t.Equals("lighten".AsSpan(), StringComparison.OrdinalIgnoreCase)) return CssBlend.Lighten;
+        return CssBlend.Normal;
+    }
 }

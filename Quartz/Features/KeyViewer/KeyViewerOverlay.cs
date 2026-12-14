@@ -34,14 +34,23 @@ public static partial class KeyViewerOverlay {
     private static GameObject canvasObj;
     private static GraphicRaycaster raycaster;
     private static RectTransform root;
+    private static GameObject rootObj;
     private static RectTransform footRoot;
+    private static GameObject footRootObj;
     private static GameObject dragObj;
     private static RectTransform dragRect;
     private static RectTransform rainLayerRef;
     private static GameObject footDragObj;
     private static RectTransform footDragRect;
     private static RectTransform footRainLayerRef;
+    private static bool visStateValid;
+    private static bool lastShow;
+    private static bool lastShowFoot;
+    private static bool lastReorganizing;
+    private static bool lastShowFootDrag;
     private static readonly List<Box> boxes = [];
+    private static readonly List<Box> statBoxes = [];
+    private static readonly List<Box> activeBoxes = [];
     private static readonly List<Box> counterBounces = [];
     private static bool built;
     private static bool footBuilt;
@@ -63,8 +72,12 @@ public static partial class KeyViewerOverlay {
     private static bool tabubEnabled;
     private static float tabubPercent = 50f;
     private static bool tabubActive;
-    private static readonly Dictionary<KeyCode, List<Box>> keyMap = new();
+    private const int KeyTableSize = 512;
+    private static readonly List<Box>[] keyTable = new List<Box>[KeyTableSize];
+    private static readonly List<int> usedKeySlots = [];
+    private static readonly Dictionary<int, List<Box>> keyMapOverflow = [];
     private static readonly List<Box> pollBoxes = [];
+    private static readonly List<Box> uncoveredBoxes = [];
     private static int uncoveredBindings;
     private static readonly List<KvInputQueue.Ev> drainBuffer = [];
     private static bool hookWasActive;
@@ -120,6 +133,7 @@ public static partial class KeyViewerOverlay {
         public float TransStart = -1f;
         public TextMeshProUGUI Label;
         public TextMeshProUGUI Value;
+        public RectTransform ValueRect;
         public Material CounterStrokeMat;
         public bool Pressed;
         public bool GhostPressed;
@@ -127,6 +141,11 @@ public static partial class KeyViewerOverlay {
         public float LitUntil;
         public bool HookCovered;
         public bool GhostHookCovered;
+        public KeyCode KeyTwin = KeyCode.None;
+        public KeyCode GhostTwin = KeyCode.None;
+        public bool KeyHookFallback;
+        public bool GhostHookFallback;
+        public bool InUncoveredList;
         public float HookEdgeTime = float.NegativeInfinity;
         public bool DisplayTargetPressed;
         public float DisplayTargetTime;
@@ -147,6 +166,9 @@ public static partial class KeyViewerOverlay {
         public float BounceStart;
         public bool Bouncing;
         public Vector2 BounceBasePos;
+        public Vector2 BouncePivotOffset;
+        public bool BounceHasPivotOffset;
+        public bool InActiveList;
         public DmNoteSpec Dm;
         public bool IsStat => IsKps || IsKpsAvg || IsKpsMax || IsTotal;
     }
