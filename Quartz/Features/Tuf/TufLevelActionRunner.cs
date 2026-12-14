@@ -49,10 +49,10 @@ internal sealed class TufLevelActionRunner {
             ExitChoose(level);
             return;
         }
-        if(downloads.TryGetCachedChart(level.Id, level.InstallFolder, out string cached)) {
-            IReadOnlyList<string> charts = downloads.ListCachedCharts(level.Id, level.InstallFolder);
+        IReadOnlyList<string> charts = downloads.ListCachedCharts(level.Id, level.InstallFolder);
+        if(charts.Count > 0) {
             if(charts.Count > 1) EnterChoose(level, charts);
-            else Launch(level, cached);
+            else Launch(level, charts[0]);
             return;
         }
         if(level.DownloadUri == null) {

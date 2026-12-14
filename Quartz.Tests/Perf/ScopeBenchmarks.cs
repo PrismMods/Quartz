@@ -164,6 +164,11 @@ static class ScopeBenchmarks {
             }, 32, 4);
             string sampleDir = Path.Combine(extractRoot, "r0");
             Print("TufArchive.SelectChart", () => Alloc.Consume(TufArchive.SelectChart(sampleDir)), 256, 16);
+            Print("Play click: SelectChart+ListCharts (old)", () => {
+                Alloc.Consume(TufArchive.SelectChart(sampleDir));
+                Alloc.Consume(TufArchive.ListCharts(sampleDir));
+            }, 256, 16);
+            Print("Play click: ListCharts (new)", () => Alloc.Consume(TufArchive.ListCharts(sampleDir)), 256, 16);
             Print("TufInstallPaths.IsLevelFolderName", () => Alloc.Consume(TufInstallPaths.IsLevelFolderName("tuf-12345", out _)), 4096, 64);
             Print("TufDiskSpace.Describe", () => Alloc.Consume(TufDiskSpace.Describe(128L * 1024 * 1024)), 4096, 64);
             TufInstallIndex idx = new();
