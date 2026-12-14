@@ -406,8 +406,40 @@ public static partial class KeyViewerOverlay {
     }
     internal static Color HexToColor(string hex, float alpha) {
         if(string.IsNullOrEmpty(hex)) return new Color(1f, 1f, 1f, alpha);
-        if(KeyViewerStylesheet.TryParseColor(hex.AsSpan(), alpha, out CssColor c))
-            return new Color(c.R, c.G, c.B, c.A);
+        string s = hex.Trim();
+        try {
+            if(string.Equals(s, "transparent", StringComparison.OrdinalIgnoreCase)) return new Color(0f, 0f, 0f, 0f);
+            if(s.StartsWith("rgb", StringComparison.OrdinalIgnoreCase)) {
+                int lp = s.IndexOf('(');
+                int rp = s.IndexOf(')');
+                if(lp > 0 && rp > lp) {
+                    string inner = s[(lp + 1)..rp];
+                    string[] parts = inner.Split(new[] { ',', '/' }, StringSplitOptions.RemoveEmptyEntries);
+                    if(parts.Length >= 3) {
+                        float r = KeyViewerStylesheet.Comp(parts[0], 255f);
+                        float g = KeyViewerStylesheet.Comp(parts[1], 255f);
+                        float b = KeyViewerStylesheet.Comp(parts[2], 255f);
+                        float a = parts.Length >= 4 ? KeyViewerStylesheet.Alpha(parts[3]) : alpha;
+                        return new Color(r, g, b, a);
+                    }
+                }
+            }
+            string h = s.TrimStart('#');
+            if(h.Length == 3 || h.Length == 4) {
+                int r = Convert.ToInt32(new string(h[0], 2), 16);
+                int g = Convert.ToInt32(new string(h[1], 2), 16);
+                int b = Convert.ToInt32(new string(h[2], 2), 16);
+                int a = h.Length == 4 ? Convert.ToInt32(new string(h[3], 2), 16) : Mathf.RoundToInt(alpha * 255f);
+                return new Color(r / 255f, g / 255f, b / 255f, a / 255f);
+            }
+            if(h.Length == 6 || h.Length == 8) {
+                int r = Convert.ToInt32(h[..2], 16);
+                int g = Convert.ToInt32(h[2..4], 16);
+                int b = Convert.ToInt32(h[4..6], 16);
+                int a = h.Length == 8 ? Convert.ToInt32(h[6..8], 16) : Mathf.RoundToInt(alpha * 255f);
+                return new Color(r / 255f, g / 255f, b / 255f, a / 255f);
+            }
+        } catch(Exception e) { Diag.Ignore(e); }
         return new Color(1f, 1f, 1f, alpha);
     }
     private static string JStr(JObject p, string key, string def) {
