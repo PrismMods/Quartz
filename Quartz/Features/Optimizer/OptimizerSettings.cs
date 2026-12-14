@@ -24,6 +24,7 @@ public sealed class OptimizerSettings : ISettingsFile {
     public bool SkipIdleDecoShaders = false;
     public bool SkipIdleDecoTransforms = false;
     public bool IdlePauseCamera = true;
+    public bool CullTransparentTiles = false;
     public JToken Serialize() => new JObject {
         [nameof(SmoothGC)] = SmoothGC,
         [nameof(LeakGuard)] = LeakGuard,
@@ -46,6 +47,7 @@ public sealed class OptimizerSettings : ISettingsFile {
         [nameof(SkipIdleDecoShaders)] = SkipIdleDecoShaders,
         [nameof(SkipIdleDecoTransforms)] = SkipIdleDecoTransforms,
         [nameof(IdlePauseCamera)] = IdlePauseCamera,
+        [nameof(CullTransparentTiles)] = CullTransparentTiles,
     };
     public void Deserialize(JToken token) {
         SmoothGC = IOUtils.Read(token, nameof(SmoothGC), SmoothGC);
@@ -69,5 +71,6 @@ public sealed class OptimizerSettings : ISettingsFile {
         SkipIdleDecoShaders = IOUtils.Read(token, nameof(SkipIdleDecoShaders), SkipIdleDecoShaders);
         SkipIdleDecoTransforms = IOUtils.Read(token, nameof(SkipIdleDecoTransforms), SkipIdleDecoTransforms);
         IdlePauseCamera = IOUtils.Read(token, nameof(IdlePauseCamera), IdlePauseCamera);
+        CullTransparentTiles = IOUtils.Read(token, nameof(CullTransparentTiles), CullTransparentTiles);
     }
 }

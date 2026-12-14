@@ -801,6 +801,7 @@
           "UnityEngine.Color FloorRenderer::cachedColor",
           "UnityEngine.Color FloorRenderer::color()",
           "UnityEngine.Color FloorRenderer::deselectedColor",
+          "UnityEngine.Material FloorRenderer::material",
           "UnityEngine.Renderer FloorRenderer::renderer"
         ]
       },
@@ -1821,6 +1822,7 @@
           "System.Int32 scrFloor::seqID",
           "System.Single scrFloor::extraBeats",
           "System.Single scrFloor::floatDirection",
+          "System.Single scrFloor::opacity",
           "System.Single scrFloor::speed",
           "System.String scrFloor::checkpointIconFilename",
           "System.String scrFloor::gizmoIconFilename",
@@ -3315,7 +3317,14 @@
           "System.Single UnityEngine.Camera::kMinAperture",
           "System.Single UnityEngine.Camera::orthographicSize()",
           "System.Void UnityEngine.Camera::set_clearFlags(UnityEngine.CameraClearFlags)",
+          "UnityEngine.Camera/CameraCallback UnityEngine.Camera::onPreCull",
           "UnityEngine.CameraClearFlags UnityEngine.Camera::clearFlags()"
+        ]
+      },
+      {
+        "type": "UnityEngine.Camera/CameraCallback",
+        "members": [
+          "System.Void UnityEngine.Camera/CameraCallback::.ctor(System.Object,System.IntPtr)"
         ]
       },
       {
@@ -3951,6 +3960,7 @@
       {
         "type": "UnityEngine.Material",
         "members": [
+          "System.Single UnityEngine.Material::GetFloat(System.Int32)",
           "System.Void UnityEngine.Material::.ctor(UnityEngine.Material)",
           "System.Void UnityEngine.Material::.ctor(UnityEngine.Shader)",
           "System.Void UnityEngine.Material::DisableKeyword(System.String)",
@@ -4187,7 +4197,9 @@
         "type": "UnityEngine.Renderer",
         "members": [
           "System.Boolean UnityEngine.Renderer::enabled()",
+          "System.Boolean UnityEngine.Renderer::forceRenderingOff()",
           "System.Boolean UnityEngine.Renderer::get_enabled()",
+          "System.Boolean UnityEngine.Renderer::get_forceRenderingOff()",
           "System.Boolean UnityEngine.Renderer::get_isVisible()",
           "System.Boolean UnityEngine.Renderer::isVisible()",
           "System.Int32 UnityEngine.Renderer::get_sortingLayerID()",
@@ -4195,10 +4207,13 @@
           "System.Int32 UnityEngine.Renderer::sortingLayerID()",
           "System.Int32 UnityEngine.Renderer::sortingOrder()",
           "System.Void UnityEngine.Renderer::set_enabled(System.Boolean)",
+          "System.Void UnityEngine.Renderer::set_forceRenderingOff(System.Boolean)",
           "System.Void UnityEngine.Renderer::set_sortingLayerID(System.Int32)",
           "System.Void UnityEngine.Renderer::set_sortingOrder(System.Int32)",
           "UnityEngine.Material UnityEngine.Renderer::get_sharedMaterial()",
-          "UnityEngine.Material UnityEngine.Renderer::sharedMaterial()"
+          "UnityEngine.Material UnityEngine.Renderer::sharedMaterial()",
+          "UnityEngine.Material[] UnityEngine.Renderer::get_sharedMaterials()",
+          "UnityEngine.Material[] UnityEngine.Renderer::sharedMaterials()"
         ]
       },
       {

@@ -206,6 +206,7 @@ public unsafe partial class FloorMesh : global::UnityEngine.MonoBehaviour {
 public abstract unsafe partial class FloorRenderer : global::ADOBase {
     public global::UnityEngine.Color cachedColor;
     public global::UnityEngine.Color deselectedColor;
+    public global::UnityEngine.Material material;
     public global::UnityEngine.Renderer renderer;
     public virtual global::UnityEngine.Color color { get => throw null; set { } }
     protected FloorRenderer() { }
@@ -992,6 +993,7 @@ public unsafe partial class scrFloor : global::ADOBase {
     public global::UnityEngine.LineRenderer multiplanetLine;
     public global::scrFloor nextfloor;
     public int numPlanets;
+    public float opacity;
     public global::UnityEngine.SpriteRenderer outlineSprite;
     public global::System.Collections.Generic.List<global::ffxPlusBase> plusEffects;
     public global::scrFloor prevfloor;

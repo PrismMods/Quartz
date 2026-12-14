@@ -147,6 +147,15 @@ public static class PageOptimizer {
         );
         GenerateUI.ToggleTip(
             optimizerSec.Body,
+            optDef.CullTransparentTiles,
+            opt.CullTransparentTiles,
+            v => { opt.CullTransparentTiles = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Skip Drawing Invisible Tiles",
+            "opt_culltransparenttiles",
+            "Tiles faded to fully transparent (opacity 0, common on charts that hide the track) are still drawn by the game: each one is its own draw call and blends over the whole tile area, adding nothing to the image. This skips drawing a tile while the value its shader actually uses is exactly 0, and brings it back the moment its opacity changes, before that frame is drawn. Should look identical; off by default until it has been checked in-game."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
             optDef.PauseOffscreenParticles,
             opt.PauseOffscreenParticles,
             v => { opt.PauseOffscreenParticles = v; Optimizer.Apply(); Optimizer.Save(); },

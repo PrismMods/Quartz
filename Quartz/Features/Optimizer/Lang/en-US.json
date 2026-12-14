@@ -42,6 +42,8 @@
     "OPT_SKIPIDLEDECOTRANSFORMS": "Skip Idle Decoration Transform Updates",
     "DESC_OPT_SKIPIDLEDECOTRANSFORMS": "Every visible decoration rewrites its position, parallax, rotation, and scale into Unity every frame (and floor object decorations rebuild their polygon collider) even when nothing moved. This skips those writes while inputs and relevant camera state stay unchanged.",
     "OPT_IDLEPAUSECAMERA": "Stop Idle Pause Camera",
-    "DESC_OPT_IDLEPAUSECAMERA": "The first time you pause, the game turns on a camera that draws the pause-menu planets into a full-screen texture, and it never turns it off again, so it keeps rendering every frame of every run after that. This switches that camera off while the pause menu is closed and back on the moment it opens. The pause menu looks the same."
+    "DESC_OPT_IDLEPAUSECAMERA": "The first time you pause, the game turns on a camera that draws the pause-menu planets into a full-screen texture, and it never turns it off again, so it keeps rendering every frame of every run after that. This switches that camera off while the pause menu is closed and back on the moment it opens. The pause menu looks the same.",
+    "OPT_CULLTRANSPARENTTILES": "Skip Drawing Invisible Tiles",
+    "DESC_OPT_CULLTRANSPARENTTILES": "Tiles faded to fully transparent (opacity 0, common on charts that hide the track) are still drawn by the game: each one is its own draw call and blends over the whole tile area, adding nothing to the image. This skips drawing a tile while the value its shader actually uses is exactly 0, and brings it back the moment its opacity changes, before that frame is drawn. Should look identical; off by default until it has been checked in-game."
   }
 }

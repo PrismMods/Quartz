@@ -35,6 +35,7 @@ public static class Optimizer {
     private static bool skipIdleDecoShadersActive;
     private static bool skipIdleDecoTransformsActive;
     private static bool idlePauseCameraActive;
+    private static bool cullTransparentTilesActive;
     public static void EnsureConf() => ConfMgr ??= SettingsFile<OptimizerSettings>.Loaded("Optimizer.json");
     public static void Save() => ConfMgr?.RequestSave();
     public static void Initialize() {
@@ -74,6 +75,7 @@ public static class Optimizer {
         if(!parallelDecorationLoadingActive) DecorationPreloader.DiscardPending();
         if(!cacheFloorMeshKeysActive) FloorMeshCachePatches.Clear();
         if(!idlePauseCameraActive) PauseCameraPatches.Release();
+        TransparentFloorPatches.Apply();
         IridiumPatches.InvalidateScreenScale();
         IridiumPatches.ApplyParticleCulling();
     }
@@ -95,6 +97,7 @@ public static class Optimizer {
     internal static bool SkipIdleDecoShadersActive => skipIdleDecoShadersActive;
     internal static bool SkipIdleDecoTransformsActive => skipIdleDecoTransformsActive;
     internal static bool IdlePauseCameraActive => idlePauseCameraActive;
+    internal static bool CullTransparentTilesActive => cullTransparentTilesActive;
     private static void CacheRuntimeFlags(bool on) {
         optimizerActive = on;
         smoothGcActive = on && Conf != null && Conf.SmoothGC;
@@ -112,6 +115,7 @@ public static class Optimizer {
         skipIdleDecoShadersActive = on && Conf != null && Conf.SkipIdleDecoShaders;
         skipIdleDecoTransformsActive = on && Conf != null && Conf.SkipIdleDecoTransforms;
         idlePauseCameraActive = on && Conf != null && Conf.IdlePauseCamera;
+        cullTransparentTilesActive = on && Conf != null && Conf.CullTransparentTiles;
     }
     private static void SetPriority(ProcessPriorityClass priority) {
         try {
@@ -139,6 +143,7 @@ public static class Optimizer {
         HitSoundRenderer.Pump();
         DecorationPreloader.Tick();
         PauseCameraPatches.Tick();
+        TransparentFloorPatches.Tick();
     }
     private static void DeferGC() {
         if(GarbageCollector.isIncremental) {
