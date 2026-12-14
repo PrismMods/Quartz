@@ -35,12 +35,25 @@ public static class SearchMatcher {
         ["scale"] = ["size"],
         ["transparency"] = ["opacity"],
         ["alpha"] = ["opacity"],
+        ["hud"] = ["overlay"],
+        ["hide"] = ["hiding", "hider"],
+        ["offset"] = ["calibration"],
+        ["fps"] = ["optimizer"],
+        ["lag"] = ["optimizer"],
+        ["performance"] = ["optimizer"],
+        ["mute"] = ["deafen"],
+        ["speed"] = ["pitch"],
     };
     public static string[][] Tokens(string query, Func<string, string> norm) {
         string[] words = new SearchText(query, norm).Words;
         string[][] tokens = new string[words.Length][];
-        for(int i = 0; i < words.Length; i++)
-            tokens[i] = Aliases.TryGetValue(words[i], out string[] alt) ? [words[i], .. alt] : [words[i]];
+        for(int i = 0; i < words.Length; i++) {
+            string w = words[i];
+            List<string> alts = [w];
+            if(Aliases.TryGetValue(w, out string[] alt)) alts.AddRange(alt);
+            if(w.Length > 3 && w[^1] == 's' && w[^2] != 's') alts.Add(w[..^1]);
+            tokens[i] = [.. alts];
+        }
         return tokens;
     }
     /// <summary>0 when some query word lands nowhere. <paramref name="phrase"/> is the whole query normalized.</summary>
