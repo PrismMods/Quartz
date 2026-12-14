@@ -366,7 +366,9 @@
           "System.Int32 ADOFAI.LevelData::get_pitch()",
           "System.Int32 ADOFAI.LevelData::pitch()",
           "System.Single ADOFAI.LevelData::bpm()",
+          "System.Single ADOFAI.LevelData::camZoom()",
           "System.Single ADOFAI.LevelData::get_bpm()",
+          "System.Single ADOFAI.LevelData::get_camZoom()",
           "System.String ADOFAI.LevelData::Encode()",
           "System.String ADOFAI.LevelData::artist()",
           "System.String ADOFAI.LevelData::get_artist()",
@@ -1682,6 +1684,7 @@
           "System.Single scrCamera::DefaultCameraOrthoSize",
           "System.Void scrCamera::SetCustomFrameRate(System.Boolean,System.Single)",
           "UnityEngine.Camera scrCamera::Bgcamstatic",
+          "UnityEngine.Camera scrCamera::camobj",
           "UnityEngine.Vector2 scrCamera::topos"
         ]
       },
@@ -1769,11 +1772,26 @@
           "DecPlacementType scrDecoration::placementType",
           "System.Boolean scrDecoration::GetVisible()",
           "System.Boolean scrDecoration::forceHide",
+          "System.Boolean scrDecoration::lockRotation",
+          "System.Boolean scrDecoration::lockScale",
+          "System.Boolean scrDecoration::stickToFloor",
           "System.Int32 scrDecoration::HitboxLayer",
           "System.Single scrDecoration::opacity",
+          "System.Single scrDecoration::rotAngle",
+          "System.Single scrDecoration::scaleMultiplier",
+          "System.Single scrDecoration::startRot",
+          "System.Void scrDecoration::SetPlacementType(DecPlacementType)",
           "System.Void scrDecoration::SetVisible(System.Boolean)",
+          "System.Void scrDecoration::Setup(ADOFAI.LevelEvent,System.Boolean\u0026,System.Boolean)",
+          "System.Void scrDecoration::UpdatePosition()",
           "UnityEngine.Color scrDecoration::color",
-          "UnityEngine.MonoBehaviour[] scrDecoration::cfpCache"
+          "UnityEngine.MonoBehaviour[] scrDecoration::cfpCache",
+          "UnityEngine.Vector2 scrDecoration::parallaxOffset",
+          "UnityEngine.Vector2 scrDecoration::pivotPosVec",
+          "UnityEngine.Vector2 scrDecoration::scaleVec",
+          "UnityEngine.Vector2 scrDecoration::textureScaleMultiplier",
+          "scrParallax scrDecoration::parallax",
+          "scrPlanet scrDecoration::followPlanet"
         ]
       },
       {
@@ -1907,6 +1925,24 @@
         "members": [
           "System.Void scrMistakesManager::MarkCheckpoint(System.Int32)",
           "System.Void scrMistakesManager::RevertToLastCheckpoint()"
+        ]
+      },
+      {
+        "type": "scrObjectDecoration",
+        "members": [
+          "System.Void scrObjectDecoration::SetFloorAngle(System.Single)",
+          "System.Void scrObjectDecoration::SetType(ObjectDecorationType)"
+        ]
+      },
+      {
+        "type": "scrParallax",
+        "members": [
+          "System.Boolean scrParallax::clampToScreen",
+          "System.Boolean scrParallax::dontAlterX",
+          "System.Boolean scrParallax::dontAlterY",
+          "System.Single scrParallax::multiplier_x",
+          "System.Single scrParallax::multiplier_y",
+          "UnityEngine.Transform scrParallax::cameraTransform"
         ]
       },
       {
@@ -4032,6 +4068,8 @@
           "UnityEngine.Quaternion UnityEngine.Quaternion::Euler(UnityEngine.Vector3)",
           "UnityEngine.Quaternion UnityEngine.Quaternion::get_identity()",
           "UnityEngine.Quaternion UnityEngine.Quaternion::identity()",
+          "UnityEngine.Vector3 UnityEngine.Quaternion::eulerAngles()",
+          "UnityEngine.Vector3 UnityEngine.Quaternion::get_eulerAngles()",
           "UnityEngine.Vector3 UnityEngine.Quaternion::op_Multiply(UnityEngine.Quaternion,UnityEngine.Vector3)"
         ]
       },
@@ -4554,7 +4592,9 @@
           "System.Void UnityEngine.Transform::set_localScale(UnityEngine.Vector3)",
           "System.Void UnityEngine.Transform::set_position(UnityEngine.Vector3)",
           "UnityEngine.Quaternion UnityEngine.Transform::get_localRotation()",
+          "UnityEngine.Quaternion UnityEngine.Transform::get_rotation()",
           "UnityEngine.Quaternion UnityEngine.Transform::localRotation()",
+          "UnityEngine.Quaternion UnityEngine.Transform::rotation()",
           "UnityEngine.Transform UnityEngine.Transform::Find(System.String)",
           "UnityEngine.Transform UnityEngine.Transform::GetChild(System.Int32)",
           "UnityEngine.Transform UnityEngine.Transform::get_parent()",

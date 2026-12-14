@@ -93,11 +93,27 @@ static class OptimizerBenchmarkTests {
         long bytes = Alloc.BytesPerOp(() => Alloc.Consume(state.MatchesVisible(sprite, mat, 1f, 0.5f, 0.25f, 1f, 0.8f, 2f, 3f)));
         Assert(bytes == 0, $"DecoShaderState.MatchesVisible must allocate 0 B/op, measured {bytes}");
     }
+    public static void TestDecoTransformStateDetectionAndZeroAlloc() {
+        DecoTransformState state = new();
+        Assert(!state.Matches(1f, 2f, 0f, 0f, 0f, 0f, 0f, 0f, 1f, 1f, 1f, 1f, 1f, false, false, 0f, 0f, 0f, 0f, 0f), "unprimed transform state must miss");
+        state.Record(1f, 2f, 0.5f, -0.5f, 0.2f, 0.3f, 10f, 20f, 1.5f, 2f, 1f, 1f, 1f, true, true, 5f, 6f, 45f, 5f, 100f);
+        Assert(state.Matches(1f, 2f, 0.5f, -0.5f, 0.2f, 0.3f, 10f, 20f, 1.5f, 2f, 1f, 1f, 1f, true, true, 5f, 6f, 45f, 5f, 100f), "identical transform inputs must match");
+        Assert(!state.Matches(1.1f, 2f, 0.5f, -0.5f, 0.2f, 0.3f, 10f, 20f, 1.5f, 2f, 1f, 1f, 1f, true, true, 5f, 6f, 45f, 5f, 100f), "changed pivotX must miss");
+        Assert(!state.Matches(1f, 2f, 0.5f, -0.5f, 0.2f, 0.3f, 10f, 25f, 1.5f, 2f, 1f, 1f, 1f, true, true, 5f, 6f, 45f, 5f, 100f), "changed rotAngle must miss");
+        Assert(!state.Matches(1f, 2f, 0.5f, -0.5f, 0.2f, 0.3f, 10f, 20f, 1.5f, 2f, 1f, 1f, 1f, true, true, 5.5f, 6f, 45f, 5f, 100f), "changed camX must miss");
+        Assert(!state.Matches(1f, 2f, 0.5f, -0.5f, 0.2f, 0.3f, 10f, 20f, 1.5f, 2f, 1f, 1f, 1f, true, true, 5f, 6f, 45f, 6f, 100f), "changed camOrtho must miss");
+        state.Invalidate();
+        Assert(!state.Matches(1f, 2f, 0.5f, -0.5f, 0.2f, 0.3f, 10f, 20f, 1.5f, 2f, 1f, 1f, 1f, true, true, 5f, 6f, 45f, 5f, 100f), "Invalidate must force re-prime");
+        state.Record(1f, 2f, 0.5f, -0.5f, 0.2f, 0.3f, 10f, 20f, 1.5f, 2f, 1f, 1f, 1f, true, true, 5f, 6f, 45f, 5f, 100f);
+        long bytes = Alloc.BytesPerOp(() => Alloc.Consume(state.Matches(1f, 2f, 0.5f, -0.5f, 0.2f, 0.3f, 10f, 20f, 1.5f, 2f, 1f, 1f, 1f, true, true, 5f, 6f, 45f, 5f, 100f)));
+        Assert(bytes == 0, $"DecoTransformState.Matches must allocate 0 B/op, measured {bytes}");
+    }
     public static void ReportBenchmarks() {
         ReportFloorMeshKeyBench();
         ReportTextureModTimeBench();
         ReportDecorationLookupBench();
         ReportDecoShaderStateBench();
+        ReportDecoTransformStateBench();
     }
     private static void ReportFloorMeshKeyBench() {
         const int n = 20000;
@@ -184,6 +200,14 @@ static class OptimizerBenchmarkTests {
             Alloc.Consume(state.MatchesVisible(sprite, mat, 1f, 0.5f, 0.25f, 1f, 0.8f, 2f, 3f));
         }, 50000);
         Console.WriteLine($"  DecoShaderState match check : {b,4} B/op, {ns,7:F1} ns/op");
+    }
+    private static void ReportDecoTransformStateBench() {
+        DecoTransformState state = new();
+        state.Record(1f, 2f, 0.5f, -0.5f, 0f, 0f, 10f, 20f, 1.5f, 2f, 1f, 1f, 1f, false, false, 0f, 0f, 0f, 0f, 0f);
+        (long b, double ns) = Measure(() => {
+            Alloc.Consume(state.Matches(1f, 2f, 0.5f, -0.5f, 0f, 0f, 10f, 20f, 1.5f, 2f, 1f, 1f, 1f, false, false, 0f, 0f, 0f, 0f, 0f));
+        }, 50000);
+        Console.WriteLine($"  DecoTransformState match    : {b,4} B/op, {ns,7:F1} ns/op");
     }
     private static (long bytesPerOp, double nsPerOp) Measure(Action body, int iterations) {
         long bytes = Alloc.BytesPerOp(body, Math.Min(iterations, 4096));

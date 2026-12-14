@@ -579,6 +579,24 @@
       "assembly": "Assembly-CSharp"
     },
     {
+      "type": "scrDecoration",
+      "member": "SetPlacementType",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrDecoration",
+      "member": "Setup",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrDecoration",
+      "member": "UpdatePosition",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
       "type": "scrDecorationManager",
       "member": "ClearDecorations",
       "resolved": true,
@@ -683,6 +701,18 @@
     {
       "type": "scrMistakesManager",
       "member": "RevertToLastCheckpoint",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrObjectDecoration",
+      "member": "SetFloorAngle",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrObjectDecoration",
+      "member": "SetType",
       "resolved": true,
       "assembly": "Assembly-CSharp"
     },

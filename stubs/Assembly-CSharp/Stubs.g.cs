@@ -871,6 +871,7 @@ public unsafe partial class scnLevelSelect : global::LevelSelectBase {
 public unsafe partial class scrCamera : global::ADOBase {
     public global::UnityEngine.Camera Bgcamstatic;
     public const float DefaultCameraOrthoSize = 69f;
+    public global::UnityEngine.Camera camobj;
     public bool followMode;
     public global::UnityEngine.Vector2 topos;
     public void SetCustomFrameRate(bool enable, float frame = default) => throw null;
@@ -941,12 +942,27 @@ public abstract unsafe partial class scrDecoration : global::ADOBase {
     public const int HitboxLayer = 72;
     public global::UnityEngine.MonoBehaviour[] cfpCache;
     public global::UnityEngine.Color color;
+    public global::scrPlanet followPlanet;
     public bool forceHide;
+    public bool lockRotation;
+    public bool lockScale;
     public float opacity;
+    public global::scrParallax parallax;
+    public global::UnityEngine.Vector2 parallaxOffset;
+    public global::UnityEngine.Vector2 pivotPosVec;
     public global::DecPlacementType placementType;
+    public float rotAngle;
+    public float scaleMultiplier;
+    public global::UnityEngine.Vector2 scaleVec;
     public global::ADOFAI.LevelEvent sourceLevelEvent;
+    public float startRot;
+    public bool stickToFloor;
+    public global::UnityEngine.Vector2 textureScaleMultiplier;
     public virtual bool GetVisible() => throw null;
+    public void SetPlacementType(global::DecPlacementType placementType) => throw null;
     public virtual void SetVisible(bool visible) => throw null;
+    public void Setup(global::ADOFAI.LevelEvent ev, out bool spritesLoaded, bool refreshCache = default) => throw null;
+    public void UpdatePosition() => throw null;
     protected scrDecoration() { }
 }
 public unsafe partial class scrDecorationManager : global::ADOBase {
@@ -1053,6 +1069,20 @@ public unsafe partial class scrMistakesManager : global::ADOClass {
     public void MarkCheckpoint(int checkpointTileOffset) => throw null;
     public void RevertToLastCheckpoint() => throw null;
     protected scrMistakesManager() { }
+}
+public unsafe partial class scrObjectDecoration : global::scrDecoration {
+    public void SetFloorAngle(float angle) => throw null;
+    public void SetType(global::ObjectDecorationType type) => throw null;
+    protected scrObjectDecoration() { }
+}
+public unsafe partial class scrParallax : global::ADOBase {
+    public global::UnityEngine.Transform cameraTransform;
+    public bool clampToScreen;
+    public bool dontAlterX;
+    public bool dontAlterY;
+    public float multiplier_x;
+    public float multiplier_y;
+    protected scrParallax() { }
 }
 public unsafe partial class scrParticleDecoration : global::scrDecoration {
     public global::UnityEngine.ParticleSystem particleSystem;
@@ -1237,6 +1267,7 @@ namespace ADOFAI {
         public global::ADOFAI.LevelEvent trackSettings;
         public string artist { get => throw null; set { } }
         public float bpm { get => throw null; }
+        public float camZoom { get => throw null; }
         public int pitch { get => throw null; }
         public string song { get => throw null; }
         public void Decode(global::System.Collections.Generic.Dictionary<string, object> dict, out global::ADOFAI.LoadResult status) => throw null;

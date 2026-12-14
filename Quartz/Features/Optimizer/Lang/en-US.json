@@ -40,6 +40,8 @@
     "OPT_INDEXDECOLOOKUP": "Index Decoration Lookups",
     "DESC_OPT_INDEXDECOLOOKUP": "Replaces linear decoration list scans in GetDecoration and GetDecorationIndex with an O(1) self-validating index, and skips empty editor border passes. Speeds up editor selection, reordering, and decoration lists on decoration-heavy charts.",
     "OPT_SKIPIDLEDECOSHADERS": "Skip Idle Decoration Shader Updates",
-    "DESC_OPT_SKIPIDLEDECOSHADERS": "Every image decoration rewrites its material color, opacity, tile scale, mesh scale, and texture every frame even when nothing changed or it is hidden. This skips those redundant Unity writes while no filter or alpha mask is active and all values stay the same."
+    "DESC_OPT_SKIPIDLEDECOSHADERS": "Every image decoration rewrites its material color, opacity, tile scale, mesh scale, and texture every frame even when nothing changed or it is hidden. This skips those redundant Unity writes while no filter or alpha mask is active and all values stay the same.",
+    "OPT_SKIPIDLEDECOTRANSFORMS": "Skip Idle Decoration Transform Updates",
+    "DESC_OPT_SKIPIDLEDECOTRANSFORMS": "Every visible decoration rewrites its position, parallax, rotation, and scale into Unity every frame (and floor object decorations rebuild their polygon collider) even when nothing moved. This skips those writes while inputs and relevant camera state stay unchanged."
   }
 }

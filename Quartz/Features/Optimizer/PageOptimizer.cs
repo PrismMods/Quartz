@@ -129,6 +129,15 @@ public static class PageOptimizer {
         );
         GenerateUI.ToggleTip(
             optimizerSec.Body,
+            optDef.SkipIdleDecoTransforms,
+            opt.SkipIdleDecoTransforms,
+            v => { opt.SkipIdleDecoTransforms = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Skip Idle Decoration Transform Updates",
+            "opt_skipidledecotransforms",
+            "Every visible decoration rewrites its position, parallax, rotation, and scale into Unity every frame (and floor object decorations rebuild their polygon collider) even when nothing moved. This skips those writes while inputs and relevant camera state stay unchanged."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
             optDef.PauseOffscreenParticles,
             opt.PauseOffscreenParticles,
             v => { opt.PauseOffscreenParticles = v; Optimizer.Apply(); Optimizer.Save(); },
