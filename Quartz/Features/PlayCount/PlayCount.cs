@@ -17,6 +17,7 @@ namespace Quartz.Features.PlayCount;
 public sealed class PlayCount : IRuntimeService, IRuntimeTick {
     private static readonly Dictionary<string, PlayData> playDatas = new();
     private static string currentMapKey = "";
+    private static PlayData currentMapData;
     private static int sessionAttempts;
     private static float bestObservedThisRun;
     private static bool runHadFail;
@@ -25,16 +26,18 @@ public sealed class PlayCount : IRuntimeService, IRuntimeTick {
     private static bool dirty;
     private static bool wasInGame;
     private static bool gameStateKnown;
+    private static readonly object saveLock = new();
+    private static int saveRevision;
     public void Initialize() => Load();
     public void Dispose() => FlushIfDirty();
     public void Tick() {
         if(!MainCore.IsModEnabled) return;
         bool inGame = GameStats.InGame;
-        if(gameStateKnown && wasInGame && !inGame) FlushIfDirty();
+        if(gameStateKnown && wasInGame && !inGame) FlushIfDirtyAsync();
         wasInGame = inGame;
         gameStateKnown = true;
         if(!inGame) return;
-        if(AutoOn) TaintAuto();
+        if(!runUsedAuto && AutoOn) TaintAuto();
         ObserveProgress(GameStats.Progress);
     }
     private static bool AutoOn {
@@ -51,24 +54,25 @@ public sealed class PlayCount : IRuntimeService, IRuntimeTick {
         if(!playDatas.TryGetValue(key, out PlayData d)) {
             d = new PlayData();
             playDatas[key] = d;
+            if(key == currentMapKey) currentMapData = d;
         }
         return d;
     }
     public static int SessionAttempts => sessionAttempts;
     public static int TotalAttemptsForCurrentMap() {
         if(string.IsNullOrEmpty(currentMapKey)) return 0;
-        return playDatas.TryGetValue(currentMapKey, out PlayData d) ? d.TotalAttempts : 0;
+        return currentMapData != null ? currentMapData.TotalAttempts : 0;
     }
     public static float BestForCurrentMap() {
         if(string.IsNullOrEmpty(currentMapKey)) return 0f;
-        playDatas.TryGetValue(currentMapKey, out PlayData d);
+        PlayData d = currentMapData;
         float storedStart = d?.BestStartProgress ?? 0f;
         float storedEnd = d?.BestProgress ?? 0f;
         return LiveRunWins(storedStart, storedEnd) ? bestObservedThisRun : storedEnd;
     }
     public static float BestStartForCurrentMap() {
         if(string.IsNullOrEmpty(currentMapKey)) return 0f;
-        playDatas.TryGetValue(currentMapKey, out PlayData d);
+        PlayData d = currentMapData;
         float storedStart = d?.BestStartProgress ?? 0f;
         float storedEnd = d?.BestProgress ?? 0f;
         return LiveRunWins(storedStart, storedEnd) ? CurrentRunStart() : storedStart;
@@ -96,6 +100,7 @@ public sealed class PlayCount : IRuntimeService, IRuntimeTick {
         string key = ComputeMapKey();
         if(key != currentMapKey) {
             currentMapKey = key;
+            playDatas.TryGetValue(key, out currentMapData);
             sessionAttempts = 0;
         }
         bestObservedThisRun = 0f;
@@ -190,11 +195,23 @@ public sealed class PlayCount : IRuntimeService, IRuntimeTick {
             if(lm != null) {
                 if(lm.isOldLevel && !string.IsNullOrEmpty(lm.leveldata)) return "old:" + Sha256(lm.leveldata);
                 if(lm.floorAngles != null) {
-                    float[] arr = System.Linq.Enumerable.ToArray(lm.floorAngles);
-                    StringBuilder sb = new();
-                    sb.Append("angles:").Append(arr.Length);
-                    for(int i = 0; i < arr.Length; i++) {
-                        sb.Append(':').Append(arr[i].ToString("0.###", CultureInfo.InvariantCulture));
+                    IList<float> list = lm.floorAngles as IList<float>;
+                    int len = list?.Count ?? lm.floorAngles.Count();
+                    StringBuilder sb = new(12 + (len * 5));
+                    sb.Append("angles:").Append(len);
+                    Span<char> fmt = stackalloc char[32];
+                    if(list != null) {
+                        for(int i = 0; i < len; i++) {
+                            if(list[i].TryFormat(fmt, out int written, "0.###", CultureInfo.InvariantCulture))
+                                sb.Append(':').Append(fmt.Slice(0, written));
+                            else sb.Append(':').Append(list[i].ToString("0.###", CultureInfo.InvariantCulture));
+                        }
+                    } else {
+                        foreach(float angle in lm.floorAngles) {
+                            if(angle.TryFormat(fmt, out int written, "0.###", CultureInfo.InvariantCulture))
+                                sb.Append(':').Append(fmt.Slice(0, written));
+                            else sb.Append(':').Append(angle.ToString("0.###", CultureInfo.InvariantCulture));
+                        }
                     }
                     return "new:" + Sha256(sb.ToString());
                 }
@@ -202,66 +219,104 @@ public sealed class PlayCount : IRuntimeService, IRuntimeTick {
         } catch(Exception e) { Diag.Ignore(e); }
         return "unknown";
     }
+    private readonly struct FileStamp : IEquatable<FileStamp> {
+        public readonly string Path;
+        public readonly long Ticks;
+        public readonly long Length;
+        public FileStamp(string path, long ticks, long length) {
+            Path = path;
+            Ticks = ticks;
+            Length = length;
+        }
+        public bool Equals(FileStamp other) =>
+            Ticks == other.Ticks && Length == other.Length && string.Equals(Path, other.Path, StringComparison.Ordinal);
+        public override bool Equals(object obj) => obj is FileStamp other && Equals(other);
+        public override int GetHashCode() => HashCode.Combine(StringComparer.Ordinal.GetHashCode(Path), Ticks, Length);
+    }
     private static readonly object hashGate = new();
-    private static readonly Dictionary<string, string> fileHashCache = new(StringComparer.Ordinal);
-    private static readonly HashSet<string> hashesInFlight = new(StringComparer.Ordinal);
+    private static readonly Dictionary<FileStamp, string> fileHashCache = new();
+    private static readonly HashSet<FileStamp> hashesInFlight = new();
     private static string TryGetLevelFileMapKey() {
         try {
             string path = ADOBase.levelPath;
             if(string.IsNullOrEmpty(path) || !File.Exists(path)) return null;
             FileInfo info = new(path);
-            string cacheKey = path + "|"
-                + info.LastWriteTimeUtc.Ticks.ToString(CultureInfo.InvariantCulture) + "|"
-                + info.Length.ToString(CultureInfo.InvariantCulture);
+            FileStamp stamp = new(path, info.LastWriteTimeUtc.Ticks, info.Length);
             lock(hashGate) {
-                if(fileHashCache.TryGetValue(cacheKey, out string cachedHash)) return "custom:" + cachedHash;
+                if(fileHashCache.TryGetValue(stamp, out string cachedKey)) return cachedKey;
             }
+            string cacheKey = path + "|"
+                + stamp.Ticks.ToString(CultureInfo.InvariantCulture) + "|"
+                + stamp.Length.ToString(CultureInfo.InvariantCulture);
             string pendingKey = "pending:" + Sha256(cacheKey);
             bool start;
             lock(hashGate) {
-                start = hashesInFlight.Add(cacheKey);
+                start = hashesInFlight.Add(stamp);
             }
-            if(start) _ = Task.Run(() => HashLevelFile(path, cacheKey, pendingKey));
+            if(start) _ = Task.Run(() => HashLevelFile(path, stamp, pendingKey));
             return pendingKey;
         } catch(Exception e) {
             Diag.Ignore(e);
             return null;
         }
     }
-    private static void HashLevelFile(string path, string cacheKey, string pendingKey) {
+    private static void HashLevelFile(string path, FileStamp stamp, string pendingKey) {
         string hash = null;
         string legacyHash = null;
         Exception error = null;
         try {
-            byte[] bytes;
-            using(FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite)) {
-                using MemoryStream buffer = new();
-                stream.CopyTo(buffer);
-                bytes = buffer.ToArray();
-            }
+            byte[] bytes = ReadAllBytesShared(path);
             legacyHash = Sha256(bytes);
             string signature = LevelAngleSignature.Extract(DecodeText(bytes));
             hash = signature != null ? "a:" + Sha256(signature) : legacyHash;
         } catch(Exception e) {
             error = e;
         }
+        string finalKey = hash != null ? "custom:" + hash : null;
         MainThread.Enqueue(() => {
             lock(hashGate) {
-                hashesInFlight.Remove(cacheKey);
-                if(hash != null) fileHashCache[cacheKey] = hash;
+                hashesInFlight.Remove(stamp);
+                if(finalKey != null) fileHashCache[stamp] = finalKey;
             }
-            if(hash == null) {
+            if(finalKey == null) {
                 MainCore.Log.Wrn("PlayCount map hash failed: " + error?.Message);
                 return;
             }
-            MigratePendingMapKey("custom:" + legacyHash, "custom:" + hash);
-            MigratePendingMapKey(pendingKey, "custom:" + hash);
+            MigratePendingMapKey("custom:" + legacyHash, finalKey);
+            MigratePendingMapKey(pendingKey, finalKey);
         });
     }
+    private static byte[] ReadAllBytesShared(string path) {
+        using FileStream stream = new(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
+        if(stream.CanSeek && stream.Length is >= 0 and <= int.MaxValue) {
+            int length = (int)stream.Length;
+            byte[] exact = new byte[length];
+            int offset = 0;
+            while(offset < length) {
+                int read = stream.Read(exact, offset, length - offset);
+                if(read == 0) break;
+                offset += read;
+            }
+            if(offset == length) return exact;
+            byte[] trimmed = new byte[offset];
+            Buffer.BlockCopy(exact, 0, trimmed, 0, offset);
+            return trimmed;
+        }
+        using MemoryStream buffer = new();
+        stream.CopyTo(buffer);
+        return buffer.ToArray();
+    }
     private static string DecodeText(byte[] bytes) {
-        using MemoryStream ms = new(bytes);
-        using StreamReader reader = new(ms, Encoding.UTF8, true);
-        return reader.ReadToEnd();
+        if(bytes.Length == 0) return "";
+        if(bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
+            return Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3);
+        if((bytes.Length >= 2 && ((bytes[0] == 0xFF && bytes[1] == 0xFE) || (bytes[0] == 0xFE && bytes[1] == 0xFF)))
+            || (bytes.Length >= 4 && bytes[0] == 0x00 && bytes[1] == 0x00 && bytes[2] == 0xFE && bytes[3] == 0xFF)) {
+            using MemoryStream ms = new(bytes, false);
+            using StreamReader reader = new(ms, Encoding.UTF8, true);
+            return reader.ReadToEnd();
+        }
+        return Encoding.UTF8.GetString(bytes, 0, bytes.Length);
     }
     private static void MigratePendingMapKey(string pendingKey, string finalKey) {
         if(pendingKey == finalKey) return;
@@ -275,24 +330,29 @@ public sealed class PlayCount : IRuntimeService, IRuntimeTick {
             playDatas.Remove(pendingKey);
             dirty = true;
         }
-        if(currentMapKey == pendingKey) currentMapKey = finalKey;
+        if(currentMapKey == pendingKey) {
+            currentMapKey = finalKey;
+            playDatas.TryGetValue(finalKey, out currentMapData);
+        }
     }
     private static string Sha256(string s) => Sha256(Encoding.UTF8.GetBytes(s));
     private static string Sha256(byte[] bytes) {
         using SHA256 sha = SHA256.Create();
         return Hex(sha.ComputeHash(bytes));
     }
-    private static string Hex(byte[] hash) {
-        StringBuilder sb = new(hash.Length * 2);
-        for(int i = 0; i < hash.Length; i++) {
-            sb.Append(hash[i].ToString("x2", CultureInfo.InvariantCulture));
+    private static string Hex(byte[] hash) => string.Create(hash.Length * 2, hash, static (dst, src) => {
+        const string digits = "0123456789abcdef";
+        for(int i = 0; i < src.Length; i++) {
+            byte b = src[i];
+            dst[i * 2] = digits[b >> 4];
+            dst[(i * 2) + 1] = digits[b & 0xF];
         }
-        return sb.ToString();
-    }
+    });
     private static string FilePath => Path.Combine(MainCore.Paths.RootPath, "PlayCount.json");
     private static void Load() {
         playDatas.Clear();
         currentMapKey = "";
+        currentMapData = null;
         sessionAttempts = 0;
         bestObservedThisRun = 0f;
         runHadFail = false;
@@ -314,14 +374,54 @@ public sealed class PlayCount : IRuntimeService, IRuntimeTick {
     private static void FlushIfDirty() {
         if(dirty) Save();
     }
+    private static void FlushIfDirtyAsync() {
+        if(!dirty) return;
+        dirty = false;
+        int rev = System.Threading.Interlocked.Increment(ref saveRevision);
+        string path = FilePath;
+        List<(string Key, float Best, float Start, int Attempts)> snapshot = new(playDatas.Count);
+        foreach(KeyValuePair<string, PlayData> kv in playDatas)
+            snapshot.Add((kv.Key, kv.Value.BestProgress, kv.Value.BestStartProgress, kv.Value.TotalAttempts));
+        _ = Task.Run(() => WriteSnapshot(path, snapshot, rev));
+    }
+    private static void WriteSnapshot(string path, List<(string Key, float Best, float Start, int Attempts)> snapshot, int rev) {
+        try {
+            StringWriter sw = new(CultureInfo.InvariantCulture);
+            using(JsonTextWriter writer = new(sw) { Formatting = Formatting.Indented }) {
+                writer.WriteStartObject();
+                writer.WritePropertyName("maps");
+                writer.WriteStartObject();
+                for(int i = 0; i < snapshot.Count; i++) {
+                    (string key, float best, float start, int attempts) = snapshot[i];
+                    writer.WritePropertyName(key);
+                    writer.WriteStartObject();
+                    writer.WritePropertyName(nameof(PlayData.BestProgress));
+                    writer.WriteValue(best);
+                    writer.WritePropertyName(nameof(PlayData.BestStartProgress));
+                    writer.WriteValue(start);
+                    writer.WritePropertyName(nameof(PlayData.TotalAttempts));
+                    writer.WriteValue(attempts);
+                    writer.WriteEndObject();
+                }
+                writer.WriteEndObject();
+                writer.WriteEndObject();
+            }
+            string json = sw.ToString();
+            lock(saveLock) {
+                if(rev < System.Threading.Volatile.Read(ref saveRevision)) return;
+                AtomicFile.WriteAllText(path, json);
+            }
+        } catch(Exception e) {
+            MainCore.Log.Err("PlayCount save failed: " + e.Message);
+        }
+    }
     public static void Save() {
         try {
-            JObject maps = new();
-            foreach(KeyValuePair<string, PlayData> kv in playDatas) maps[kv.Key] = kv.Value.Serialize();
-            JObject root = new() {
-                ["maps"] = maps,
-            };
-            AtomicFile.WriteAllText(FilePath, root.ToString(Formatting.Indented));
+            int rev = System.Threading.Interlocked.Increment(ref saveRevision);
+            List<(string Key, float Best, float Start, int Attempts)> snapshot = new(playDatas.Count);
+            foreach(KeyValuePair<string, PlayData> kv in playDatas)
+                snapshot.Add((kv.Key, kv.Value.BestProgress, kv.Value.BestStartProgress, kv.Value.TotalAttempts));
+            WriteSnapshot(FilePath, snapshot, rev);
             dirty = false;
         } catch(Exception e) {
             MainCore.Log.Err("PlayCount save failed: " + e.Message);

@@ -245,7 +245,10 @@ List<(string Name, Action Run)> tests = [
     ("DmGradientSpec immutable updates preserve middle stops", DmGradientSpecTests.TestGradientImmutableUpdatesPreserveMiddleStops),
     ("Element gradients round-trip and survive style copy/paste", DmGradientSpecTests.TestElementGradientsSurviveRoundTripAndStyleCopy),
 ];
-if(args.Contains("--bench")) AllocationTests.ReportBaseline();
+if(args.Contains("--bench")) {
+    AllocationTests.ReportBaseline();
+    ScopeBenchmarks.Report();
+}
 int failed = 0;
 foreach((string name, Action run) in tests) {
     try {
