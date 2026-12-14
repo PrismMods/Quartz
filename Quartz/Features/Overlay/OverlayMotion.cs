@@ -61,6 +61,8 @@ public static class OverlayMotion {
     private static float startTime;
     private static States? lastState;
     private static bool hasLastState;
+    private static int wrappedCount;
+    private static int hiddenCount;
     private static Easing easeKind = Easing.OutCubic;
     private static EasingDelegate ease = PresetEasingDelegateFactory.GetEaseDelegate(Easing.OutCubic);
     public static void Attach() {
@@ -79,6 +81,8 @@ public static class OverlayMotion {
         fraction = 0f;
         hasLastState = false;
         lastState = null;
+        wrappedCount = 0;
+        hiddenCount = 0;
         disabledClean = false;
         if(runnerObject != null) Object.Destroy(runnerObject);
         runnerObject = null;
@@ -115,11 +119,13 @@ public static class OverlayMotion {
         obj.AddComponent<OverlayPopLayer>().Content = slot.Rect;
         slot.Rect.SetParent(wrap, false);
         slot.Wrap = wrap;
+        wrappedCount++;
     }
     private static void Unwrap(Slot slot) {
         if(slot.Wrap == null) return;
         RectTransform wrap = slot.Wrap;
         slot.Wrap = null;
+        if(wrappedCount > 0) wrappedCount--;
         int index = wrap.GetSiblingIndex();
         if(slot.Rect != null && wrap.parent != null) {
             slot.Rect.SetParent(wrap.parent, false);
@@ -224,8 +230,9 @@ public static class OverlayMotion {
             : fromFraction + ((1f - fromFraction) * (1f - ease(0f, 1f, 1f - t)));
     }
     private static void Apply(OverlaySettings conf) {
-        EnsureLayers();
         bool inGame = GameStats.InGame;
+        if(inGame && phase == Phase.Shown && wrappedCount == 0 && hiddenCount == 0) return;
+        EnsureLayers();
         if(!inGame) MarkOutsideGame();
         if(!OverlaySwitch.Enabled || !inGame || UICore.IsOpen || UICore.IsReorganizing) {
             UnwrapAll();
@@ -263,6 +270,8 @@ public static class OverlayMotion {
         GameObject rootObject = MainCore.Root;
         if(rootObject == null) {
             layers.Clear();
+            wrappedCount = 0;
+            hiddenCount = 0;
             rootChildCount = -1;
             return;
         }
@@ -274,6 +283,8 @@ public static class OverlayMotion {
         UnwrapAll();
         ShowAll();
         layers.Clear();
+        wrappedCount = 0;
+        hiddenCount = 0;
         rootChildCount = root.childCount;
         for(int i = 0; i < root.childCount; i++) {
             Transform child = root.GetChild(i);
@@ -339,11 +350,13 @@ public static class OverlayMotion {
     private static void Hide(Layer layer) {
         if(layer.Canvas == null || !layer.Canvas.enabled) return;
         layer.Canvas.enabled = false;
+        if(!layer.Hid) hiddenCount++;
         layer.Hid = true;
     }
     private static void Show(Layer layer) {
         if(!layer.Hid) return;
         layer.Hid = false;
+        if(hiddenCount > 0) hiddenCount--;
         if(layer.Canvas != null) layer.Canvas.enabled = true;
     }
     private static void ShowAll() {
