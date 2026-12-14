@@ -10,6 +10,8 @@ public sealed partial class KeyViewerSettings : ISettingsFile {
     public const string ModeEditor = "editor";
     public bool Enabled = true;
     public bool ShowOutsideGame = true;
+    public string PageView = KvPageView.Quick;
+    public bool QuickTourDone = false;
     public string Mode = KvMigrationPlan.LegacyModeSimple;
     public int Style = 2;
     public const int MaxStyle = 5;
