@@ -13,21 +13,12 @@ internal sealed class RainManager : MonoBehaviour {
         raw.Reset();
         return raw;
     }
-    private void RecycleAll() {
-        while(pending.Count > 0) {
-            RawRain raw = pending.Dequeue();
-            if(pool.Count < PoolCap) pool.Push(raw);
-        }
-        for(int g = 0; g < groups.Length; g++) {
-            List<RawRain> active = groups[g];
-            for(int i = 0; i < active.Count; i++) {
-                if(pool.Count < PoolCap) pool.Push(active[i]);
-            }
-            active.Clear();
-        }
+    private void DropAll() {
+        pending.Clear();
+        for(int i = 0; i < groups.Length; i++) groups[i].Clear();
     }
     public void SetLayer(RectTransform value) {
-        RecycleAll();
+        DropAll();
         if(graphic != null) {
             Destroy(graphic.gameObject);
             graphic = null;
@@ -59,12 +50,12 @@ internal sealed class RainManager : MonoBehaviour {
         return true;
     }
     public void Clear() {
-        RecycleAll();
+        DropAll();
         if(graphic != null) graphic.SetVerticesDirty();
     }
     private void LateUpdate() {
         if(graphic == null) {
-            RecycleAll();
+            DropAll();
             return;
         }
         if(pending.Count == 0) return;
@@ -89,7 +80,7 @@ internal sealed class RainManager : MonoBehaviour {
     }
     private void Update() {
         if(graphic == null) {
-            RecycleAll();
+            DropAll();
             return;
         }
         bool dirty = false;
