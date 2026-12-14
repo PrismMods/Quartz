@@ -1,6 +1,7 @@
 using Quartz.Core;
 using Quartz.Features.KeyViewer.Layout;
 using Quartz.Resource;
+using Quartz.UI;
 using Quartz.UI.Generator;
 using Quartz.UI.Objects;
 using Quartz.UI.Objects.Impl;
@@ -56,6 +57,7 @@ internal sealed partial class KvInspector {
             else insp.BindKey(key);
         };
         insp.capture.OnCancelled = () => {
+            if(Input.GetKeyDown(KeyCode.Escape)) UICore.ConsumeEscape();
             insp.listening = false;
             insp.ghostListening = false;
             if(insp.bindQueue != null) {
