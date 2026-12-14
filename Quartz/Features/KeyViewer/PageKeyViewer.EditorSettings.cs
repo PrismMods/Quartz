@@ -164,19 +164,20 @@ internal static partial class PageKeyViewer {
             "DESC_KEYVIEWER_TABUB",
             "Past a point in the level, note rain stops and a picture drops over the key viewer, so nobody watching can read your tapping pattern. Presses are still counted underneath, and everything returns to normal on the next attempt."
         );
-        UISlider tabubPercent = DmSlider(
+        (RectTransform percentSlot, RectTransform scaleSlot) = DmPair(body, compact);
+        IValueControl tabubPercent = DmSlider(
             body, compact, "Hide Tabub From", "keyviewer_tabub_percent",
             def.TabubPercent, 0f, 100f, conf.TabubPercent, "0' %'", 1f,
-            v => { conf.TabubPercent = v; KeyViewerOverlay.Apply(); }, () => KeyViewerOverlay.Save()
+            v => { conf.TabubPercent = v; KeyViewerOverlay.Apply(); }, () => KeyViewerOverlay.Save(), percentSlot
         );
         tabubPercent.Rect.AddToolTip(
             "DESC_KEYVIEWER_TABUB_PERCENT",
             "How far into the level the picture takes over. It fades in over the second leading up to this point, and fades back out over the last second of the level."
         );
-        UISlider tabubScale = DmSlider(
+        IValueControl tabubScale = DmSlider(
             body, compact, "Tabub Image Size", "keyviewer_tabub_scale",
             def.TabubScale, 0.1f, 4f, conf.TabubScale, "0.00'x'", 0.05f,
-            v => { conf.TabubScale = v; KeyViewerOverlay.ApplyTabub(); }, () => KeyViewerOverlay.Save()
+            v => { conf.TabubScale = v; KeyViewerOverlay.ApplyTabub(); }, () => KeyViewerOverlay.Save(), scaleSlot
         );
         tabubScale.Rect.AddToolTip(
             "DESC_KEYVIEWER_TABUB_SCALE",

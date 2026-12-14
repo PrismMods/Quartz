@@ -15,8 +15,8 @@ internal static partial class PageKeyViewer {
     private const float SwatchWidth = 96f;
     private static Action AppendLook(RectTransform root, KeyViewerSettings conf) {
         KeyViewerSettings def = new();
-        GenerateUI.Header(root, "3. Look", "kvq_look_header");
-        RectTransform swatchObj = TileGrid.Create(root, SwatchWidth, 46f, 7, GutterWidth);
+        QuickHeader(root, "3. Look", "kvq_look_header");
+        RectTransform swatchObj = TileGrid.Create(root, SwatchWidth, 40f, 7, GutterWidth);
         swatchObj.name = "KvQuickThemes";
         List<(KvQuickTheme Theme, Image Ring)> swatches = [];
         foreach(KvQuickTheme theme in KvQuickTheme.All) {
@@ -47,16 +47,17 @@ internal static partial class PageKeyViewer {
                 c => SetField(f, c, false), c => SetField(f, c, true), label, id, !note)));
         }
         OverlayFontPicker.Dropdown(root, KeyViewerOverlay.FontKey, "keyviewer_font");
-        UISlider size = GenerateUI.SnapSlider(root, "Size", "kvq_size",
+        (RectTransform sizeSlot, RectTransform gapSlot) = GenerateUI.SplitRow(root, QuickRowHeight, GutterWidth);
+        UIStepper size = GenerateUI.Stepper(sizeSlot, "Size", "kvq_size",
             def.DmScale, 0.2f, 4f, conf.DmScale, "0.00 x", 0.01f,
-            v => conf.DmScale = v, KeyViewerOverlay.Apply, KeyViewerOverlay.Save);
+            v => conf.DmScale = v, KeyViewerOverlay.Apply, KeyViewerOverlay.Save, 0f);
         size.Rect.AddToolTip("DESC_KVQ_SIZE", "How big the whole key viewer is on screen.");
         float lastGap = KvQuickActions.Gap;
-        UISlider gap = GenerateUI.SnapSlider(root, "Gap Between Keys", "kvq_gap",
+        UIStepper gap = GenerateUI.Stepper(gapSlot, "Gap Between Keys", "kvq_gap",
             5f, 0f, 30f, lastGap, "0 px", 1f,
-            v => { lastGap = v; KvQuickActions.SetGap(v, false); }, null, () => KvQuickActions.SetGap(lastGap, true));
+            v => { lastGap = v; KvQuickActions.SetGap(v, false); }, null, () => KvQuickActions.SetGap(lastGap, true), 0f);
         gap.Rect.AddToolTip("DESC_KVQ_GAP", "Space between neighbouring keys. Wide keys stretch so the rows stay lined up.");
-        UIToggle outline = GenerateUI.Toggle(GenerateUI.Row(root), true, KvQuickActions.Outline,
+        UIToggle outline = GenerateUI.Toggle(GenerateUI.Row(root, QuickRowHeight), true, KvQuickActions.Outline,
             KvQuickActions.SetOutline, "Key Outline", "kvq_outline");
         outline.Rect.AddToolTip("DESC_KVQ_OUTLINE", "Draws a border around every key.");
         void SetBase(Color c, bool final) =>
@@ -154,29 +155,33 @@ internal static partial class PageKeyViewer {
     }
     private static Action AppendRainAndCounters(RectTransform root, KeyViewerSettings conf) {
         KeyViewerSettings def = new();
-        GenerateUI.Header(root, "4. Rain and Counters", "kvq_rain_header");
-        UIToggle rain = GenerateUI.Toggle(GenerateUI.Row(root), def.DmNoteEffect, conf.DmNoteEffect,
+        QuickHeader(root, "4. Rain and Counters", "kvq_rain_header");
+        (RectTransform rainSlot, RectTransform countersSlot) = GenerateUI.SplitRow(root, QuickRowHeight, GutterWidth);
+        UIToggle rain = GenerateUI.Toggle(rainSlot, def.DmNoteEffect, conf.DmNoteEffect,
             v => { conf.DmNoteEffect = v; KeyViewerOverlay.Rebuild(); KeyViewerOverlay.Save(); },
-            "Note Rain", "keyviewer_dm_note");
+            "Note Rain", "keyviewer_dm_note", 0f);
         rain.Rect.AddToolTip("DESC_KVQ_RAIN", "A bar rises from each key while you hold it, like falling notes in reverse.");
-        UISlider speed = GenerateUI.SnapSlider(root, "Rain Speed", "kvq_rain_speed",
-            def.DmNoteSpeed, 10f, 1000f, conf.DmNoteSpeed, "0 px/s", 1f,
-            v => conf.DmNoteSpeed = v, KeyViewerOverlay.Apply, KeyViewerOverlay.Save);
-        UISlider height = GenerateUI.SnapSlider(root, "Rain Height", "kvq_rain_height",
-            def.DmTrackHeight, 0f, 1000f, conf.DmTrackHeight, "0 px", 1f,
-            v => conf.DmTrackHeight = v, KeyViewerOverlay.Rebuild, KeyViewerOverlay.Save);
-        UIToggle counters = GenerateUI.Toggle(GenerateUI.Row(root), def.DmShowCounter, conf.DmShowCounter,
+        UIToggle counters = GenerateUI.Toggle(countersSlot, def.DmShowCounter, conf.DmShowCounter,
             v => { conf.DmShowCounter = v; KeyViewerOverlay.Rebuild(); KeyViewerOverlay.Save(); },
-            "Press Counters", "kvq_counters");
+            "Press Counters", "kvq_counters", 0f);
+        (RectTransform speedSlot, RectTransform heightSlot) = GenerateUI.SplitRow(root, QuickRowHeight, GutterWidth);
+        UIStepper speed = GenerateUI.Stepper(speedSlot, "Rain Speed", "kvq_rain_speed",
+            def.DmNoteSpeed, 10f, 1000f, conf.DmNoteSpeed, "0 px/s", 1f,
+            v => conf.DmNoteSpeed = v, KeyViewerOverlay.Apply, KeyViewerOverlay.Save, 0f);
+        UIStepper height = GenerateUI.Stepper(heightSlot, "Rain Height", "kvq_rain_height",
+            def.DmTrackHeight, 0f, 1000f, conf.DmTrackHeight, "0 px", 1f,
+            v => conf.DmTrackHeight = v, KeyViewerOverlay.Rebuild, KeyViewerOverlay.Save, 0f);
         counters.Rect.AddToolTip("DESC_KVQ_COUNTERS", "Shows how many times you pressed each key.");
-        UIToggle kps = GenerateUI.Toggle(GenerateUI.Row(root), true, KvQuickActions.StatShown("kps"),
-            v => KvQuickActions.SetStatShown("kps", v), "KPS Box", "kvq_kps");
+        (RectTransform kpsSlot, RectTransform totalSlot) = GenerateUI.SplitRow(root, QuickRowHeight, GutterWidth);
+        UIToggle kps = GenerateUI.Toggle(kpsSlot, true, KvQuickActions.StatShown("kps"),
+            v => KvQuickActions.SetStatShown("kps", v), "KPS Box", "kvq_kps", 0f);
         kps.Rect.AddToolTip("DESC_KVQ_KPS", "The box showing your keys per second.");
-        UIToggle total = GenerateUI.Toggle(GenerateUI.Row(root), true, KvQuickActions.StatShown("total"),
-            v => KvQuickActions.SetStatShown("total", v), "Total Box", "kvq_total");
+        UIToggle total = GenerateUI.Toggle(totalSlot, true, KvQuickActions.StatShown("total"),
+            v => KvQuickActions.SetStatShown("total", v), "Total Box", "kvq_total", 0f);
         total.Rect.AddToolTip("DESC_KVQ_TOTAL", "The box adding up every key press.");
-        UIToggle outside = GenerateUI.Toggle(GenerateUI.Row(root), def.ShowOutsideGame, conf.ShowOutsideGame,
+        UIToggle outside = GenerateUI.Toggle(GenerateUI.Row(root, QuickRowHeight), def.ShowOutsideGame, conf.ShowOutsideGame,
             v => { conf.ShowOutsideGame = v; KeyViewerOverlay.Save(); }, "Show Outside Gameplay", "keyviewer_showoutside");
+        foreach(UIToggle half in new[] { rain, counters, kps, total }) GenerateUI.FitLine(half.Label, 13f);
         outside.Rect.AddToolTip(
             "DESC_KEYVIEWER_SHOWOUTSIDE",
             "Keep the key viewer visible in menus and outside of gameplay, not just while a level is playing."

@@ -8,12 +8,16 @@ using Quartz.UI.Objects.Impl;
 using Quartz.UI.Utility;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 namespace Quartz.Features.KeyViewer;
 internal static partial class PageKeyViewer {
-    private const float PreviewHeight = 230f;
+    private const float PreviewHeight = 165f;
+    private const float QuickRowHeight = 44f;
+    private const float QuickHeaderHeight = 40f;
     private static void AppendQuick(RectTransform host, KeyViewerSettings conf, Action toAdvanced) {
         RectTransform root = GenerateUI.MakeBody(host, "KvQuickSetup");
-        RectTransform intro = GenerateUI.Row(root, 50f);
+        root.GetComponent<VerticalLayoutGroup>().spacing = 6f;
+        RectTransform intro = GenerateUI.Row(root, QuickRowHeight);
         intro.name = "KvQuickIntro";
         TextMeshProUGUI introText = GenerateUI.AddLocalizedMutedText(
             intro, "KVQ_INTRO", "Pick a layout, press your keys and choose a look. That's all most players need.", 18f, 0.7f
@@ -29,7 +33,7 @@ internal static partial class PageKeyViewer {
             .Rect.AddToolTip("DESC_KVQ_TOUR", "Shows you around this page.");
         RectTransform previewRow = GenerateUI.Row(root, PreviewHeight);
         KvQuickPreview preview = KvQuickPreview.Create(previewRow, GutterWidth);
-        TextMeshProUGUI status = GenerateUI.AddMutedText(GenerateUI.Row(root, 30f), 16f, 0.6f);
+        TextMeshProUGUI status = GenerateUI.AddMutedText(GenerateUI.Row(root, 24f), 16f, 0.6f);
         status.rectTransform.offsetMax = new Vector2(-GutterWidth, 0f);
         GenerateUI.FitLine(status, 12f);
         status.text = MainCore.Tr.Get("KVQ_PREVIEW_HINT", "Press your keys to try the preview. It lights up just like in game.");
@@ -57,18 +61,23 @@ internal static partial class PageKeyViewer {
         Refresh();
     }
     private static void AppendQuickActions(RectTransform root, Action toAdvanced) {
-        GenerateUI.Header(root, "Finish", "kvq_finish_header");
-        UIButton arrange = GenerateUI.Button(GenerateUI.Row(root), UICore.EnterReorganize, "Move It on Screen", "kvq_arrange");
+        QuickHeader(root, "Finish", "kvq_finish_header");
+        UIButton arrange = GenerateUI.Button(GenerateUI.Row(root, QuickRowHeight), UICore.EnterReorganize, "Move It on Screen", "kvq_arrange");
         arrange.Rect.name = "KvQuickArrange";
         arrange.Rect.AddToolTip(
             "DESC_KVQ_ARRANGE",
             "Opens the arrange screen. Drag the key viewer where you want it, or a corner to resize it."
         );
-        UIButton undo = GenerateUI.Button(GenerateUI.Row(root), () => KvQuickActions.Undo(), "Undo Last Change", "kvq_undo");
+        (RectTransform undoSlot, RectTransform editorSlot) = GenerateUI.SplitRow(root, QuickRowHeight, GutterWidth);
+        UIButton undo = GenerateUI.Button(undoSlot, () => KvQuickActions.Undo(), "Undo Last Change", "kvq_undo", 0f);
         undo.SetSecondary().Rect.AddToolTip(
             "DESC_KVQ_UNDO",
             "Takes back the last change made on this page, such as a new layout or theme. Ctrl+Z does the same."
         );
-        GenerateUI.Button(GenerateUI.Row(root), toAdvanced, "Customize Layout…", "kvq_to_advanced").SetNeutral();
+        GenerateUI.Button(editorSlot, toAdvanced, "Customize Layout…", "kvq_to_advanced", 0f).SetNeutral();
+    }
+    private static void QuickHeader(RectTransform root, string text, string id) {
+        LayoutElement le = GenerateUI.Header(root, text, id).transform.parent.GetComponent<LayoutElement>();
+        le.preferredHeight = le.minHeight = QuickHeaderHeight;
     }
 }

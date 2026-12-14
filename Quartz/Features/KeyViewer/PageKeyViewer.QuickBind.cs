@@ -9,8 +9,8 @@ using UnityEngine;
 namespace Quartz.Features.KeyViewer;
 internal static partial class PageKeyViewer {
     private static Action AppendBinder(RectTransform root, KvQuickPreview preview, Action<string> say) {
-        GenerateUI.Header(root, "2. Keys", "kvq_keys_header");
-        RectTransform row = GenerateUI.Row(root);
+        QuickHeader(root, "2. Keys", "kvq_keys_header");
+        RectTransform row = GenerateUI.Row(root, QuickRowHeight);
         row.name = "KvQuickBind";
         List<KvElement> queue = null;
         int index = 0;

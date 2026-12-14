@@ -29,12 +29,6 @@ internal static partial class PageKeyViewer {
         Features.KeyViewer.Layout.KvPresets.Style108 => MainCore.Tr.Get("KEYVIEWER_STYLE_108", "108 Keys"),
         _ => MainCore.Tr.Get("KEYVIEWER_STYLE_16", "16 Keys"),
     };
-    private static UISlider AddSlider(
-        Transform body, string label, string id,
-        float defVal, float min, float max, float val,
-        string format, float step,
-        Action<float> setter, Action save
-    ) => GenerateUI.SnapSlider(body, label, id, defVal, min, max, val, format, step, setter, null, save);
     private static void AddColor(
         Transform body, string label, string id,
         Color defColor, Color current, Action<Color> setter,

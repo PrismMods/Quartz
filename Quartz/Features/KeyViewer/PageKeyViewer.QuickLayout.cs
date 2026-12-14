@@ -14,13 +14,13 @@ using static UnityEngine.EventSystems.PointerEventData;
 namespace Quartz.Features.KeyViewer;
 internal static partial class PageKeyViewer {
     private const float ChipWidth = 92f;
-    private const float ChipHeight = 40f;
-    private const float CardWidth = 150f;
-    private const float CardHeight = 124f;
+    private const float ChipHeight = 36f;
+    private const float CardWidth = 130f;
+    private const float CardHeight = 100f;
     private static readonly int[] FootChoices = [0, 2, 4, 6, 8, 10, 12, 14, 16];
     private static Action AppendLayoutPicker(RectTransform root, Action<string> say) {
-        GenerateUI.Header(root, "1. Layout", "kvq_layout_header");
-        TextMeshProUGUI yours = GenerateUI.AddMutedText(GenerateUI.Row(root, 26f), 16f, 0.7f);
+        QuickHeader(root, "1. Layout", "kvq_layout_header");
+        TextMeshProUGUI yours = GenerateUI.AddMutedText(GenerateUI.Row(root, 22f), 16f, 0.7f);
         yours.rectTransform.offsetMax = new Vector2(-GutterWidth, 0f);
         GenerateUI.FitLine(yours, 12f);
         RectTransform chips = TileGrid.Create(root, ChipWidth, ChipHeight, 12, GutterWidth);
@@ -164,8 +164,8 @@ internal static partial class PageKeyViewer {
         RectTransform area = areaObj.AddComponent<RectTransform>();
         area.anchorMin = new Vector2(0f, 0.28f);
         area.anchorMax = Vector2.one;
-        area.offsetMin = new Vector2(12f, 0f);
-        area.offsetMax = new Vector2(-12f, -12f);
+        area.offsetMin = new Vector2(10f, 0f);
+        area.offsetMax = new Vector2(-10f, -8f);
         drawMini(area);
         TextMeshProUGUI label = GenerateUI.AddText(card.transform, true);
         RectTransform labelRect = label.rectTransform;

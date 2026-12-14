@@ -16,12 +16,14 @@ internal static partial class PageKeyViewer {
     ) => compact
         ? KvWidgets.Button(GenerateUI.Row(body, 44f), onClick, text, id)
         : GenerateUI.Button(GenerateUI.Row(body), onClick, text, id);
-    private static UISlider DmSlider(
+    private static IValueControl DmSlider(
         RectTransform body, bool compact, string label, string id,
         float defVal, float min, float max, float val, string format, float step,
-        Action<float> setter, Action save
+        Action<float> setter, Action save, RectTransform slot = null
     ) {
-        if(!compact) return AddSlider(body, label, id, defVal, min, max, val, format, step, setter, save);
+        if(!compact)
+            return GenerateUI.Stepper(slot ?? GenerateUI.Row(body, QuickRowHeight), label, id, defVal, min, max, val,
+                format, step, setter, null, save, slot != null ? 0f : GutterWidth);
         float Snap(float v) => Mathf.Clamp(Mathf.Round(v / step) * step, min, max);
         UISlider s = KvWidgets.Slider(
             GenerateUI.Row(body), defVal, min, max, val, Snap, null, null, label, id
@@ -31,6 +33,8 @@ internal static partial class PageKeyViewer {
         s.OnComplete = v => { setter(v); save?.Invoke(); };
         return s;
     }
+    private static (RectTransform, RectTransform) DmPair(RectTransform body, bool compact) =>
+        compact ? (null, null) : GenerateUI.SplitRow(body, QuickRowHeight, GutterWidth);
     // Null when the key limiter isn't loaded (KeyViewer flavour).
     private static UIToggle DmSyncLimiter(
         RectTransform body, KeyViewerSettings conf, KeyViewerSettings def, bool compact
@@ -66,12 +70,13 @@ internal static partial class PageKeyViewer {
             "DESC_KEYVIEWER_GHOSTRAINDOTTED",
             "Ghost rain draws as a repeating dash pattern instead of a solid streak."
         );
-        UISlider dotLength = DmSlider(body, compact, "Ghost Rain Dot Length", "keyviewer_ghostraindotlength",
+        (RectTransform dotSlot, RectTransform gapSlot) = DmPair(body, compact);
+        IValueControl dotLength = DmSlider(body, compact, "Ghost Rain Dot Length", "keyviewer_ghostraindotlength",
             def.GhostRainDotLength, 1f, 60f, conf.GhostRainDotLength, "0 px", 1f,
-            v => conf.GhostRainDotLength = v, Save);
-        UISlider gapLength = DmSlider(body, compact, "Ghost Rain Gap Length", "keyviewer_ghostraingaplength",
+            v => conf.GhostRainDotLength = v, Save, dotSlot);
+        IValueControl gapLength = DmSlider(body, compact, "Ghost Rain Gap Length", "keyviewer_ghostraingaplength",
             def.GhostRainGapLength, 1f, 60f, conf.GhostRainGapLength, "0 px", 1f,
-            v => conf.GhostRainGapLength = v, Save);
+            v => conf.GhostRainGapLength = v, Save, gapSlot);
         return () => {
             dotted.Set(conf.GhostRainDotted, false);
             dotLength.SetOnlyValue(conf.GhostRainDotLength, true);
@@ -130,10 +135,10 @@ internal static partial class PageKeyViewer {
         KeyViewerSettings def = new();
         void Save() => KeyViewerOverlay.Save();
         void Apply() => KeyViewerOverlay.Apply();
-        UISlider scale = compact ? DmSlider(body, compact, "Scale", "keyviewer_dm_scale",
+        IValueControl scale = compact ? DmSlider(body, compact, "Scale", "keyviewer_dm_scale",
             def.DmScale, 0.2f, 4f, conf.DmScale, "0.00 x", 0.01f,
             v => { conf.DmScale = v; Apply(); }, Save) : null;
-        UISlider footScale = DmSlider(body, compact, "Foot Scale", "keyviewer_dm_foot_scale",
+        IValueControl footScale = DmSlider(body, compact, "Foot Scale", "keyviewer_dm_foot_scale",
             def.DmFootScale, 0.2f, 4f, conf.DmFootScale, "0.00 x", 0.01f,
             v => { conf.DmFootScale = v; Apply(); }, Save);
         footScale.Rect.AddToolTip("DESC_KVQ_FOOT_SCALE", "Size of the foot keys, on top of the overall size.");
@@ -163,13 +168,13 @@ internal static partial class PageKeyViewer {
             "keyviewer_dm_reverse"
         );
         reverse.Rect.AddToolTip("DESC_KVQ_REVERSE", "Rain falls down from the keys instead of rising up.");
-        UISlider speed = compact ? DmSlider(body, compact, "Note Speed", "keyviewer_dm_speed",
+        IValueControl speed = compact ? DmSlider(body, compact, "Note Speed", "keyviewer_dm_speed",
             def.DmNoteSpeed, 10f, 1000f, conf.DmNoteSpeed, "0 px/s", 1f,
             v => { conf.DmNoteSpeed = v; Apply(); }, Save) : null;
-        UISlider track = compact ? DmSlider(body, compact, "Track Height", "keyviewer_dm_track",
+        IValueControl track = compact ? DmSlider(body, compact, "Track Height", "keyviewer_dm_track",
             def.DmTrackHeight, 0f, 1000f, conf.DmTrackHeight, "0 px", 1f,
             v => { conf.DmTrackHeight = v; KeyViewerOverlay.Rebuild(); }, Save) : null;
-        UISlider fade = DmSlider(body, compact, "Fade (px)", "keyviewer_dm_fade",
+        IValueControl fade = DmSlider(body, compact, "Fade (px)", "keyviewer_dm_fade",
             def.DmFadePx, 0f, 500f, conf.DmFadePx, "0 px", 1f,
             v => { conf.DmFadePx = v; Apply(); }, Save);
         fade.Rect.AddToolTip("DESC_KVQ_FADE", "How far the rain takes to fade out at its far end.");
@@ -193,12 +198,13 @@ internal static partial class PageKeyViewer {
             "Delayed Notes",
             "keyviewer_dm_delay_enabled"
         );
-        UISlider shortThreshold = DmSlider(body, compact, "Short Note Threshold", "keyviewer_dm_short_threshold",
+        (RectTransform shortSlot, RectTransform delaySlot) = DmPair(body, compact);
+        IValueControl shortThreshold = DmSlider(body, compact, "Short Note Threshold", "keyviewer_dm_short_threshold",
             def.DmShortNoteThresholdMs, 0f, 2000f, conf.DmShortNoteThresholdMs, "0 ms", 1f,
-            v => { conf.DmShortNoteThresholdMs = v; Apply(); }, Save);
-        UISlider keyDelay = DmSlider(body, compact, "Key Display Delay", "keyviewer_dm_key_delay",
+            v => { conf.DmShortNoteThresholdMs = v; Apply(); }, Save, shortSlot);
+        IValueControl keyDelay = DmSlider(body, compact, "Key Display Delay", "keyviewer_dm_key_delay",
             def.DmKeyDisplayDelayMs, 0f, 9999f, conf.DmKeyDisplayDelayMs, "0 ms", 1f,
-            v => { conf.DmKeyDisplayDelayMs = v; Apply(); }, Save);
+            v => { conf.DmKeyDisplayDelayMs = v; Apply(); }, Save, delaySlot);
         UIToggle independentInput = DmToggle(
             body, compact,
             def.IndependentInput,
@@ -207,7 +213,7 @@ internal static partial class PageKeyViewer {
             "Independent Key Input",
             "keyviewer_dm_independent_input"
         );
-        UISlider minLit = DmSlider(body, compact, "Minimum Lit Time", "keyviewer_dm_min_lit",
+        IValueControl minLit = DmSlider(body, compact, "Minimum Lit Time", "keyviewer_dm_min_lit",
             def.DmMinLitMs, 0f, 500f, conf.DmMinLitMs, "0 ms", 1f,
             v => { conf.DmMinLitMs = v; Apply(); }, Save);
         return () => {
