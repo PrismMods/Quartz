@@ -160,13 +160,20 @@ public static partial class KeyViewerOverlay {
         if(box.IsKpsMax) return kpsMax;
         return box.IsTotal ? totalCount : 0;
     }
-    internal static int GraphStatValue(string statType) {
-        if(string.IsNullOrEmpty(statType)) return pressLog.Count;
-        if(statType.Equals("kpsAvg", StringComparison.OrdinalIgnoreCase)) return kpsSamples > 0 ? Mathf.RoundToInt(kpsSum / (float)kpsSamples) : 0;
-        if(statType.Equals("kpsMax", StringComparison.OrdinalIgnoreCase)) return kpsMax;
-        if(statType.Equals("total", StringComparison.OrdinalIgnoreCase)) return totalCount;
-        return pressLog.Count;
+    internal static byte ParseGraphStatKind(string statType) {
+        if(string.IsNullOrEmpty(statType)) return 0;
+        if(statType.Equals("kpsAvg", StringComparison.OrdinalIgnoreCase)) return 1;
+        if(statType.Equals("kpsMax", StringComparison.OrdinalIgnoreCase)) return 2;
+        if(statType.Equals("total", StringComparison.OrdinalIgnoreCase)) return 3;
+        return 0;
     }
+    internal static int GraphStatValue(byte statKind) => statKind switch {
+        1 => kpsSamples > 0 ? Mathf.RoundToInt(kpsSum / (float)kpsSamples) : 0,
+        2 => kpsMax,
+        3 => totalCount,
+        _ => pressLog.Count,
+    };
+    internal static int GraphStatValue(string statType) => GraphStatValue(ParseGraphStatKind(statType));
     private static void UpdateDmNote(float now) {
         UpdateTabubState(now);
         SyncHookCoverage();
