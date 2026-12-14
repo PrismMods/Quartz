@@ -544,6 +544,11 @@
     "NETWORK_TEST_CERT": "{0}: 믿을 수 없는 인증서예요. 네트워크가 연결을 가로채고 있을 수 있어요",
     "NETWORK_TEST_TIMEOUT": "{0}: 시간이 초과됐어요",
     "NETWORK_TEST_HTTP": "{0}: 예상과 다른 응답이에요 ({1})",
-    "NETWORK_TEST_UNREACHABLE": "{0}: 연결하지 못했어요"
+    "NETWORK_TEST_UNREACHABLE": "{0}: 연결하지 못했어요",
+    "REORGANIZE_HUB_HINT": "오버레이를 끌어서 옮기고, 모서리를 끌면 크기가 바뀌어요. Alt를 누르고 있으면 자석 정렬이 꺼져요. Ctrl+Z로 되돌릴 수 있어요.",
+    "REORGANIZE_RECOVER": "화면 밖 오버레이 불러오기",
+    "DESC_REORGANIZE_RECOVER": "화면 밖으로 조금이라도 나간 오버레이를 모두 화면 안으로 옮겨요. Ctrl+Z로 되돌릴 수 있어요.",
+    "REORGANIZE_RECOVERED": "오버레이 {0}개를 화면 안으로 옮겼어요.",
+    "REORGANIZE_RECOVERED_NONE": "모든 오버레이가 이미 화면 안에 있어요."
   }
 }

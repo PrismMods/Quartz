@@ -1,4 +1,5 @@
 using Quartz.Async;
+using Quartz.Compat.Game;
 using Quartz.Core;
 using Quartz.IO;
 using Quartz.Localization;
@@ -28,7 +29,7 @@ public static partial class UICore {
         rect.anchorMin = new Vector2(0.5f, 0.5f);
         rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = new Vector2(260f, 300f);
+        rect.sizeDelta = new Vector2(260f, 440f);
         reorganizeHubGroup = reorganizeHub.AddComponent<CanvasGroup>();
         GameObject logo = new("Logo");
         logo.transform.SetParent(rect, false);
@@ -63,6 +64,31 @@ public static partial class UICore {
         br.pivot = new Vector2(0.5f, 0f);
         br.sizeDelta = new Vector2(240f, 56f);
         br.anchoredPosition = new Vector2(0f, 64f);
+        var recover = GenerateUI.Button(rect, RecoverOverlays, "Bring Overlays On Screen", "reorganize_recover").SetSecondary();
+        var rr = recover.Rect;
+        rr.anchorMin = new Vector2(0.5f, 0f);
+        rr.anchorMax = new Vector2(0.5f, 0f);
+        rr.pivot = new Vector2(0.5f, 0f);
+        rr.sizeDelta = new Vector2(240f, 56f);
+        rr.anchoredPosition = new Vector2(0f, 128f);
+        rr.AddToolTip("DESC_REORGANIZE_RECOVER", "Moves every overlay that sits partly or fully off the screen back inside it. Ctrl+Z puts them back.");
+        GenerateUI.FitLine(recover.Label, 13f);
+        GameObject hint = new("Hint");
+        hint.transform.SetParent(rect, false);
+        reorganizeHint = hint.AddComponent<TextMeshProUGUI>();
+        reorganizeHint.font = FontManager.MenuFontAsset;
+        reorganizeHint.fontSize = 17f;
+        reorganizeHint.color = new Color(1f, 1f, 1f, 0.8f);
+        reorganizeHint.alignment = TextAlignmentOptions.Center;
+        reorganizeHint.raycastTarget = false;
+        TextCompat.Wrap(reorganizeHint);
+        var hintRect = hint.GetComponent<RectTransform>();
+        hintRect.anchorMin = new Vector2(0.5f, 0f);
+        hintRect.anchorMax = new Vector2(0.5f, 0f);
+        hintRect.pivot = new Vector2(0.5f, 0f);
+        hintRect.sizeDelta = new Vector2(480f, 64f);
+        hintRect.anchoredPosition = new Vector2(0f, 196f);
+        ResetReorganizeHint();
         var close = GenerateUI.Button(rect, () => Close(), "Close", "close").SetSecondary();
         var cr = close.Rect;
         cr.anchorMin = new Vector2(0.5f, 0f);
@@ -92,6 +118,19 @@ public static partial class UICore {
         dimRect.offsetMin = Vector2.zero;
         dimRect.offsetMax = Vector2.zero;
         reorganizeDim.SetActive(false);
+    }
+    private static TextMeshProUGUI reorganizeHint;
+    private static void ResetReorganizeHint() {
+        if(reorganizeHint == null) return;
+        reorganizeHint.text = MainCore.Tr.Get("REORGANIZE_HUB_HINT",
+            "Drag an overlay to move it, or a corner to resize it. Hold Alt to stop snapping. Ctrl+Z undoes a move.");
+    }
+    private static void RecoverOverlays() {
+        int moved = Reorganizer.PullAllOnScreen();
+        if(reorganizeHint == null) return;
+        reorganizeHint.text = moved > 0
+            ? string.Format(MainCore.Tr.Get("REORGANIZE_RECOVERED", "Moved {0} overlay(s) back on screen."), moved)
+            : MainCore.Tr.Get("REORGANIZE_RECOVERED_NONE", "Every overlay is already on screen.");
     }
     private static void ShowPanelOverHub() {
         if(!IsReorganizing || Panel == null) return;
@@ -151,6 +190,7 @@ public static partial class UICore {
         if(Panel == null) return;
         IsReorganizing = true;
         panelOverHub = false;
+        ResetReorganizeHint();
         RaiseReorganize(true);
         if(panelCanvasGroup != null) {
             panelCanvasGroup.interactable = false;

@@ -544,6 +544,11 @@
     "NETWORK_TEST_CERT": "{0}: untrusted certificate, the network may be intercepting it",
     "NETWORK_TEST_TIMEOUT": "{0}: timed out",
     "NETWORK_TEST_HTTP": "{0}: unexpected response ({1})",
-    "NETWORK_TEST_UNREACHABLE": "{0}: couldn't connect"
+    "NETWORK_TEST_UNREACHABLE": "{0}: couldn't connect",
+    "REORGANIZE_HUB_HINT": "Drag an overlay to move it, or a corner to resize it. Hold Alt to stop snapping. Ctrl+Z undoes a move.",
+    "REORGANIZE_RECOVER": "Bring Overlays On Screen",
+    "DESC_REORGANIZE_RECOVER": "Moves every overlay that sits partly or fully off the screen back inside it. Ctrl+Z puts them back.",
+    "REORGANIZE_RECOVERED": "Moved {0} overlay(s) back on screen.",
+    "REORGANIZE_RECOVERED_NONE": "Every overlay is already on screen."
   }
 }
