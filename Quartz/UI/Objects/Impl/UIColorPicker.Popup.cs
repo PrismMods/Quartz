@@ -63,9 +63,6 @@ public sealed partial class UIColorPicker {
         popupRect.pivot = new Vector2(0f, 1f);
         popupRect.sizeDelta = new Vector2(popupWidth, popupHeight);
         popupCanvas = popup.AddComponent<CanvasGroup>();
-        Canvas subCanvas = popup.AddComponent<Canvas>();
-        subCanvas.overrideSorting = false;
-        popup.AddComponent<GraphicRaycaster>();
         bodyRect = body.GetComponent<RectTransform>();
         bodyRect.SetParent(popupRect, false);
         bodyRect.anchorMin = Vector2.zero;
