@@ -5,6 +5,15 @@ using Quartz.Features.Tuf;
 using static Asserts;
 using Quartz.Core;
 static class TufSecurityTests {
+    public static void TestFailureClassification() {
+        Assert(TufNetworkPolicy.Classify(new TufHttpStatusException(429)) == TufFailure.RateLimited, "429 is rate limited");
+        Assert(TufNetworkPolicy.Classify(new TufHttpStatusException(503)) == TufFailure.ServerDown, "5xx is server trouble");
+        Assert(TufNetworkPolicy.Classify(new TufHttpStatusException(404)) == TufFailure.NotFound, "404 is not found");
+        Assert(TufNetworkPolicy.Classify(new TufHttpStatusException(403)) == TufFailure.Other, "403 keeps its own message");
+        Assert(TufNetworkPolicy.Classify(new OperationCanceledException()) == TufFailure.Timeout, "unrequested cancel is a timeout");
+        Assert(TufNetworkPolicy.Classify(new InvalidDataException("x", new TufHttpStatusException(502))) == TufFailure.ServerDown, "status found through inner exceptions");
+        Assert(TufNetworkPolicy.Classify(new InvalidDataException("x")) == TufFailure.Other, "other errors pass through");
+    }
     public static void TestInputAndNetworkPolicy() {
         string noisy = "  hello\t\r\n world  ";
         Assert(TufInput.NormalizeQuery(noisy) == "hello world", "query whitespace collapsed");

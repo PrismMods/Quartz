@@ -161,6 +161,7 @@ List<(string Name, Action Run)> tests = [
     ("A proxy skips local DNS", ProxyTests.TestLocalDnsIsSkipped),
     ("The connection test tells failures apart", ProxyTests.TestConnectionProbe),
     ("TUF inputs and download URLs are validated", TufSecurityTests.TestInputAndNetworkPolicy),
+    ("TUF HTTP failures map to player-facing kinds", TufSecurityTests.TestFailureClassification),
     ("TUF archives reject unsafe entries and select charts", TufSecurityTests.TestArchiveSafetyAndSelection),
     ("TUF archives keep the first copy of a duplicate entry", TufSecurityTests.TestDuplicateEntryKeepsFirstCopy),
     ("TUF difficulty filters clamp, select, and reset", TufFilterTests.TestDifficultyFilterContract),

@@ -125,9 +125,7 @@ public sealed class TufPackService : IRuntimeService {
         } catch(OperationCanceledException e) when(token.IsCancellationRequested) { Diag.Ignore(e); }
         catch(Exception e) {
             bool offline = e is OperationCanceledException || TufNetworkPolicy.IsOfflineError(e);
-            string message = e is OperationCanceledException
-                ? MainCore.Tr.Get("TUF_TIMEOUT", "The request to TUF timed out.")
-                : e.Message;
+            string message = TufErrors.Describe(e);
             MainThread.Enqueue(() => {
                 if(!ListRequestIsCurrent(token, generation, query, sort, ascending)) return;
                 MainCore.Log.Wrn("[TUF] pack list could not be loaded: " + e);
@@ -185,9 +183,7 @@ public sealed class TufPackService : IRuntimeService {
         } catch(OperationCanceledException e) when(token.IsCancellationRequested) { Diag.Ignore(e); }
         catch(Exception e) {
             bool offline = e is OperationCanceledException || TufNetworkPolicy.IsOfflineError(e);
-            string message = e is OperationCanceledException
-                ? MainCore.Tr.Get("TUF_TIMEOUT", "The request to TUF timed out.")
-                : e.Message;
+            string message = TufErrors.Describe(e);
             MainThread.Enqueue(() => {
                 if(!DetailRequestIsCurrent(token, generation, pack)) return;
                 MainCore.Log.Wrn($"[TUF] pack {pack.Id} levels could not be loaded: {e}");

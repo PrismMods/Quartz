@@ -20,7 +20,7 @@
     "TUF_EMPTY": "검색과 맞는 레벨이 없어요.",
     "TUF_END": "마지막 결과예요",
     "TUF_API_ERROR": "TUF 레벨을 불러오지 못했어요.",
-    "TUF_TIMEOUT": "TUF가 응답하지 않아요.",
+    "TUF_TIMEOUT": "TUF가 응답하지 않아요. 잠시 후 다시 시도할 수 있어요.",
     "TUF_OFFLINE": "TUF에 연결하지 못했어요. 인터넷 연결이 끊겼을 수 있어요.",
     "TUF_OFFLINE_SWITCH": "설치됨으로 전환 ({0})",
     "TUF_OFFLINE_SWITCH_EMPTY": "설치됨으로 전환",
@@ -124,6 +124,9 @@
     "TUF_PLAY": "플레이",
     "TUF_MAIN_LAUNCH_FAILED": "기본 게임 레벨을 열지 못했어요.",
     "TUF_BUY_DLC": "DLC 구매",
-    "TUF_HOME_INSTALLED": "레벨 {0}개가 설치돼 있어요"
+    "TUF_HOME_INSTALLED": "레벨 {0}개가 설치돼 있어요",
+    "TUF_RATE_LIMITED": "TUF에 요청이 너무 많아요. 1분쯤 기다렸다가 다시 시도할 수 있어요.",
+    "TUF_SERVER_DOWN": "TUF 서버에 문제가 생겼어요. 몇 분 뒤에 다시 시도할 수 있어요.",
+    "TUF_NOT_FOUND": "TUF에서 찾을 수 없어요. 삭제됐을 수 있어요."
   }
 }

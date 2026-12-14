@@ -31,9 +31,7 @@ public sealed partial class TufService : IRuntimeService {
         } catch(OperationCanceledException e) when(token.IsCancellationRequested) { Diag.Ignore(e); }
         catch(Exception e) {
             bool offline = e is OperationCanceledException || TufNetworkPolicy.IsOfflineError(e);
-            string message = e is OperationCanceledException
-                ? MainCore.Tr.Get("TUF_TIMEOUT", "The request to TUF timed out.")
-                : e.Message;
+            string message = TufErrors.Describe(e);
             MainThread.Enqueue(() => {
                 if(!RequestIsCurrent(token, generation, query, sort, ascending, filter)) return;
                 LoadingMore = false;
