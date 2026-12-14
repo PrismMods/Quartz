@@ -56,6 +56,8 @@ public class UIDropDown<T> : UIObject {
     }
     private string HeaderText(T value) => headerDisplay != null ? headerDisplay(value) : Display(value);
     private readonly List<(T item, TextMeshProUGUI text)> rowTexts = [];
+    private bool listDirty = true;
+    private bool itemFontsApplied;
     private GTween triangleSeq;
     private GTween changeSeq;
     public UIDropDown(
@@ -87,7 +89,6 @@ public class UIDropDown<T> : UIObject {
         Value = value;
         OnChanged = onChanged;
         Label.text = HeaderText(Value);
-        RebuildList();
         UpdateVisual(true);
     }
     public void Set(T value, bool invoke = true) {
@@ -98,32 +99,44 @@ public class UIDropDown<T> : UIObject {
         RefreshIndicator();
         if(invoke) OnChanged?.Invoke(value);
         UpdateVisual(true);
-        OnLayoutChanged?.Invoke();
+        if(Expanded) OnLayoutChanged?.Invoke();
         FlashIfExternal(changed, invoke);
     }
     public void SetValues(IReadOnlyList<T> values) {
         if(IsDisposed) return;
         Values = values;
-        RebuildList();
+        listDirty = true;
+        itemFontsApplied = false;
+        if(Expanded) RebuildList();
+        else RefreshIndicator();
         if(!Values.Contains(Value) && Values.Count > 0) Set(Values[0], false);
-        OnLayoutChanged?.Invoke();
+        if(Expanded) OnLayoutChanged?.Invoke();
     }
     public void Reset() => Set(DefaultValue);
     public void RefreshLanguage() {
         if(Label != null) Label.text = HeaderText(Value);
-        RebuildList();
+        if(listDirty) return;
+        for(int i = 0; i < rowTexts.Count; i++) {
+            (T item, TextMeshProUGUI text) = rowTexts[i];
+            if(text != null) text.text = Display(item);
+        }
     }
     public void SetExpanded(bool expanded) {
         if(IsDisposed) return;
         Expanded = expanded;
-        if(expanded) ApplyItemFonts();
+        if(expanded) {
+            if(listDirty) RebuildList();
+            else if(!itemFontsApplied) ApplyItemFonts();
+        }
         if(ListObject != null) ListObject.SetActive(expanded);
         UpdateVisual();
         OnLayoutChanged?.Invoke();
     }
     private void ApplyItemFonts() {
         if(ItemFont == null) return;
-        foreach((T item, TextMeshProUGUI text) in rowTexts) {
+        itemFontsApplied = true;
+        for(int i = 0; i < rowTexts.Count; i++) {
+            (T item, TextMeshProUGUI text) = rowTexts[i];
             if(text == null) continue;
             TMP_FontAsset font = ItemFont(item);
             if(font == null) continue;
@@ -160,9 +173,13 @@ public class UIDropDown<T> : UIObject {
     }
     public void RebuildList() {
         if(IsDisposed || ListObject == null) return;
-        foreach(Transform child in ListObject.transform) Object.Destroy(child.gameObject);
+        listDirty = false;
+        itemFontsApplied = false;
+        for(int i = ListObject.transform.childCount - 1; i >= 0; i--)
+            Object.Destroy(ListObject.transform.GetChild(i).gameObject);
         rowTexts.Clear();
-        foreach(T item in Values) {
+        for(int i = 0; i < Values.Count; i++) {
+            T item = Values[i];
             GameObject row = new("Row");
             row.transform.SetParent(ListObject.transform, false);
             RectTransform rowRect = row.AddComponent<RectTransform>();
@@ -179,18 +196,14 @@ public class UIDropDown<T> : UIObject {
             rowTexts.Add((item, rowText));
             EventTrigger trigger = row.AddComponent<EventTrigger>();
             GTween hoverSeq = null;
-            UnityUtils.AddEvent(EventTriggerType.PointerEnter, e => {
+            UnityUtils.AddEvent(EventTriggerType.PointerEnter, _ => {
                 hoverSeq?.Kill();
-                hoverSeq = GTweenSequenceBuilder.New()
-                    .Append(rowImage.GTColor(UIColors.ObjectActive, 0.12f).SetEasing(Easing.OutSine))
-                    .Build();
+                hoverSeq = rowImage.GTColor(UIColors.ObjectActive, 0.12f).SetEasing(Easing.OutSine);
                 MainCore.TC.Play(hoverSeq);
             }, trigger);
-            UnityUtils.AddEvent(EventTriggerType.PointerExit, e => {
+            UnityUtils.AddEvent(EventTriggerType.PointerExit, _ => {
                 hoverSeq?.Kill();
-                hoverSeq = GTweenSequenceBuilder.New()
-                    .Append(rowImage.GTColor(Color.clear, 0.12f).SetEasing(Easing.OutSine))
-                    .Build();
+                hoverSeq = rowImage.GTColor(Color.clear, 0.12f).SetEasing(Easing.OutSine);
                 MainCore.TC.Play(hoverSeq);
             }, trigger);
             UnityUtils.AddClickEvent(trigger, e => {
@@ -205,7 +218,7 @@ public class UIDropDown<T> : UIObject {
     }
     public override void SetBlocked(bool blocked, bool noAnimate = false) {
         base.SetBlocked(blocked, noAnimate);
-        SetExpanded(false);
+        if(Expanded) SetExpanded(false);
     }
     public override void Dispose() {
         if(IsDisposed) return;
