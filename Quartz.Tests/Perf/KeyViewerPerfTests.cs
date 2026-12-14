@@ -142,4 +142,16 @@ static class KeyViewerPerfTests {
         }, iterations: 256);
         Assert(bytes == 0, "warm stylesheet resolve across 108 keys must not allocate, measured " + bytes + " B/op");
     }
+    public static void TestJsTemplateCacheHitIsAllocationFree() {
+        KvJsTemplate first = KvJsTemplate.Get(SampleTemplateChunks);
+        KvJsTemplate second = KvJsTemplate.Get(SampleTemplateChunks);
+        Assert(ReferenceEquals(first, second), "cached JS template lookup must return the same instance");
+        KvJsTemplate copy = KvJsTemplate.Get((string[])SampleTemplateChunks.Clone());
+        Assert(ReferenceEquals(first, copy), "equal chunks in a different array must hit the same cached template");
+        KvJsTemplate bold = KvJsTemplate.Get(["<b>", "aXbZc"]);
+        KvJsTemplate italic = KvJsTemplate.Get(["<b>", "aYbWc"]);
+        Assert(!ReferenceEquals(bold, italic), "chunks differing only in the middle must not share a template");
+        long bytes = Alloc.BytesPerOp(static () => Alloc.Consume(KvJsTemplate.Get(SampleTemplateChunks)));
+        Assert(bytes == 0, "warm JS template cache hit must not allocate, measured " + bytes + " B/op");
+    }
 }

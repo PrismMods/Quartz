@@ -246,6 +246,7 @@ List<(string Name, Action Run)> tests = [
     ("Element gradients round-trip and survive style copy/paste", DmGradientSpecTests.TestElementGradientsSurviveRoundTripAndStyleCopy),
     ("KeyViewer CSS color parsing never allocates", KeyViewerPerfTests.TestCssColorParseIsAllocationFree),
     ("KeyViewer warm stylesheet resolution never allocates", KeyViewerPerfTests.TestStylesheetResolveWarmIsAllocationFree),
+    ("KeyViewer JS template cache hit never allocates", KeyViewerPerfTests.TestJsTemplateCacheHitIsAllocationFree),
 ];
 if(args.Contains("--bench")) {
     AllocationTests.ReportBaseline();

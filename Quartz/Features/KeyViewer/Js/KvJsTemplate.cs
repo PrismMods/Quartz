@@ -4,7 +4,31 @@ namespace Quartz.Features.KeyViewer.Js;
 internal sealed class KvJsTemplate {
     private const char PhOpen = '\uE000';
     private const char PhClose = '\uE001';
-    private static readonly Dictionary<string, KvJsTemplate> Cache = new(StringComparer.Ordinal);
+    private readonly struct ChunksKey : IEquatable<ChunksKey> {
+        private readonly string[] chunks;
+        private readonly int hash;
+        public ChunksKey(string[] chunks) {
+            this.chunks = chunks;
+            int h = chunks.Length;
+            for(int i = 0; i < chunks.Length; i++) {
+                string c = chunks[i] ?? "";
+                int n = c.Length;
+                h = (h * 397) ^ n;
+                if(n > 0) h = (h * 397) ^ c[0] ^ (c[n >> 1] << 8) ^ (c[n - 1] << 16);
+            }
+            hash = h;
+        }
+        public bool Equals(ChunksKey other) {
+            if(hash != other.hash || chunks.Length != other.chunks.Length) return false;
+            for(int i = 0; i < chunks.Length; i++) {
+                if(!string.Equals(chunks[i] ?? "", other.chunks[i] ?? "", StringComparison.Ordinal)) return false;
+            }
+            return true;
+        }
+        public override bool Equals(object obj) => obj is ChunksKey other && Equals(other);
+        public override int GetHashCode() => hash;
+    }
+    private static readonly Dictionary<ChunksKey, KvJsTemplate> Cache = [];
     private static readonly HashSet<string> VoidTags = new(StringComparer.OrdinalIgnoreCase) {
         "area", "base", "br", "col", "embed", "hr", "img", "input", "link", "meta", "source", "track", "wbr",
     };
@@ -19,13 +43,13 @@ internal sealed class KvJsTemplate {
         public int Index;
     }
     public static KvJsTemplate Get(string[] chunks) {
+        if(Cache.TryGetValue(new ChunksKey(chunks), out KvJsTemplate cached)) return cached;
         StringBuilder sb = new();
         for(int i = 0; i < chunks.Length; i++) {
             sb.Append(chunks[i]);
             if(i < chunks.Length - 1) sb.Append(PhOpen).Append(i).Append(PhClose);
         }
         string source = sb.ToString();
-        if(Cache.TryGetValue(source, out KvJsTemplate cached)) return cached;
         KvJsTemplate parsed;
         try {
             int pos = 0;
@@ -35,7 +59,7 @@ internal sealed class KvJsTemplate {
             parsed = new KvJsTemplate([]);
         }
         if(Cache.Count > 512) Cache.Clear();
-        Cache[source] = parsed;
+        Cache[new ChunksKey((string[])chunks.Clone())] = parsed;
         return parsed;
     }
     private static List<object> ParseNodes(string s, ref int pos, string closeTag, int depth) {
