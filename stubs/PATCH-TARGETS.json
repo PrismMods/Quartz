@@ -751,6 +751,12 @@
       "member": "OnDestroy",
       "resolved": true,
       "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrVisualDecoration",
+      "member": "UpdateShader",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
     }
   ]
 }

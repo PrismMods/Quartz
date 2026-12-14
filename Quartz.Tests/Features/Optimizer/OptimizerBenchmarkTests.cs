@@ -71,10 +71,33 @@ static class OptimizerBenchmarkTests {
         long hitBytes = Alloc.BytesPerOp(() => Alloc.Consume(index.Find(list, events[17], FakeEventOf)));
         Assert(hitBytes == 0, $"warm DecorationEventIndex.Find must allocate 0 B/op, measured {hitBytes}");
     }
+    public static void TestDecoShaderStateTransitionsAndZeroAlloc() {
+        DecoShaderState state = new();
+        object sprite = new();
+        object mat = new();
+        Assert(!state.MatchesInvisible(), "unprimed state must not skip invisible update");
+        Assert(!state.MatchesVisible(sprite, mat, 1f, 1f, 1f, 1f, 1f, 1f, 1f), "unprimed state must not skip visible update");
+        state.RecordInvisible();
+        Assert(state.MatchesInvisible(), "recorded invisible state must match");
+        Assert(!state.MatchesVisible(sprite, mat, 1f, 1f, 1f, 1f, 1f, 1f, 1f), "invisible state must not match visible");
+        state.RecordVisible(sprite, mat, 1f, 0.5f, 0.25f, 1f, 0.8f, 2f, 3f);
+        Assert(state.MatchesVisible(sprite, mat, 1f, 0.5f, 0.25f, 1f, 0.8f, 2f, 3f), "identical visible inputs must match");
+        Assert(!state.MatchesVisible(new object(), mat, 1f, 0.5f, 0.25f, 1f, 0.8f, 2f, 3f), "changed sprite must miss");
+        Assert(!state.MatchesVisible(sprite, new object(), 1f, 0.5f, 0.25f, 1f, 0.8f, 2f, 3f), "changed material must miss");
+        Assert(!state.MatchesVisible(sprite, mat, 1f, 0.5f, 0.25f, 1f, 0.7f, 2f, 3f), "changed opacity must miss");
+        Assert(!state.MatchesVisible(sprite, mat, 1f, 0.5f, 0.25f, 1f, 0.8f, 1f, 3f), "changed repeatX must miss");
+        state.MarkShaderActive();
+        Assert(state.HadShader && !state.Primed, "active shader must clear primed and flag HadShader");
+        Assert(!state.MatchesVisible(sprite, mat, 1f, 0.5f, 0.25f, 1f, 0.8f, 2f, 3f), "HadShader must block skip until cleaned");
+        state.RecordVisible(sprite, mat, 1f, 0.5f, 0.25f, 1f, 0.8f, 2f, 3f);
+        long bytes = Alloc.BytesPerOp(() => Alloc.Consume(state.MatchesVisible(sprite, mat, 1f, 0.5f, 0.25f, 1f, 0.8f, 2f, 3f)));
+        Assert(bytes == 0, $"DecoShaderState.MatchesVisible must allocate 0 B/op, measured {bytes}");
+    }
     public static void ReportBenchmarks() {
         ReportFloorMeshKeyBench();
         ReportTextureModTimeBench();
         ReportDecorationLookupBench();
+        ReportDecoShaderStateBench();
     }
     private static void ReportFloorMeshKeyBench() {
         const int n = 20000;
@@ -151,6 +174,16 @@ static class OptimizerBenchmarkTests {
             Console.WriteLine($"  DecoLookup N={count,-4} Find(lambda): {findB,4} B/op, {findNs,7:F1} ns/op");
             Console.WriteLine($"  DecoLookup N={count,-4} O(1) index  : {idxB,4} B/op, {idxNs,7:F1} ns/op");
         }
+    }
+    private static void ReportDecoShaderStateBench() {
+        DecoShaderState state = new();
+        object sprite = new();
+        object mat = new();
+        state.RecordVisible(sprite, mat, 1f, 0.5f, 0.25f, 1f, 0.8f, 2f, 3f);
+        (long b, double ns) = Measure(() => {
+            Alloc.Consume(state.MatchesVisible(sprite, mat, 1f, 0.5f, 0.25f, 1f, 0.8f, 2f, 3f));
+        }, 50000);
+        Console.WriteLine($"  DecoShaderState match check : {b,4} B/op, {ns,7:F1} ns/op");
     }
     private static (long bytesPerOp, double nsPerOp) Measure(Action body, int iterations) {
         long bytes = Alloc.BytesPerOp(body, Math.Min(iterations, 4096));

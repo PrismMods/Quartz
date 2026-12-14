@@ -38,6 +38,8 @@
     "OPT_CACHETEXTUREMODTIMES": "Skip Repeat Texture Disk Checks",
     "DESC_OPT_CACHETEXTUREMODTIMES": "When many decorations or events share the same image, the game queries disk timestamps on every reference during load. This remembers already-checked keys until assets reload, cutting redundant disk I/O.",
     "OPT_INDEXDECOLOOKUP": "Index Decoration Lookups",
-    "DESC_OPT_INDEXDECOLOOKUP": "Replaces linear decoration list scans in GetDecoration and GetDecorationIndex with an O(1) self-validating index, and skips empty editor border passes. Speeds up editor selection, reordering, and decoration lists on decoration-heavy charts."
+    "DESC_OPT_INDEXDECOLOOKUP": "Replaces linear decoration list scans in GetDecoration and GetDecorationIndex with an O(1) self-validating index, and skips empty editor border passes. Speeds up editor selection, reordering, and decoration lists on decoration-heavy charts.",
+    "OPT_SKIPIDLEDECOSHADERS": "Skip Idle Decoration Shader Updates",
+    "DESC_OPT_SKIPIDLEDECOSHADERS": "Every image decoration rewrites its material color, opacity, tile scale, mesh scale, and texture every frame even when nothing changed or it is hidden. This skips those redundant Unity writes while no filter or alpha mask is active and all values stay the same."
   }
 }

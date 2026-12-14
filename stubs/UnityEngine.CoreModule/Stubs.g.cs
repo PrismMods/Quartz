@@ -733,6 +733,7 @@ namespace UnityEngine {
     }
     public unsafe partial class Renderer : global::UnityEngine.Component {
         public bool enabled { get => throw null; set { } }
+        public bool isVisible { get => throw null; }
         public global::UnityEngine.Material sharedMaterial { get => throw null; set { } }
         public int sortingLayerID { get => throw null; set { } }
         public int sortingOrder { get => throw null; set { } }

@@ -18,6 +18,7 @@ public unsafe partial class ADOBase : global::RDTools.RDBaseDll {
     public static global::scnGame customLevel { get => throw null; }
     public static global::scnEditor editor { get => throw null; }
     public static global::RDConstants gc { get => throw null; }
+    public static bool isEditingLevel { get => throw null; }
     public static bool isInternalLevel { get => throw null; }
     public static bool isLevelEditor { get => throw null; }
     public static bool isLevelSelect { get => throw null; }
@@ -332,6 +333,12 @@ public enum InputAction : int {
 }
 public abstract unsafe partial class LevelSelectBase : global::ADOBase {
     protected LevelSelectBase() { }
+}
+public enum MaskingType : int {
+    None = 0,
+    Mask = 1,
+    VisibleInsideMask = 2,
+    VisibleOutsideMask = 3,
 }
 public enum ObjectDecorationType : int {
     Floor = 0,
@@ -932,7 +939,10 @@ public unsafe partial class scrController : global::MonsterLove.StateMachine.Sta
 }
 public abstract unsafe partial class scrDecoration : global::ADOBase {
     public const int HitboxLayer = 72;
+    public global::UnityEngine.MonoBehaviour[] cfpCache;
+    public global::UnityEngine.Color color;
     public bool forceHide;
+    public float opacity;
     public global::DecPlacementType placementType;
     public global::ADOFAI.LevelEvent sourceLevelEvent;
     public virtual bool GetVisible() => throw null;
@@ -1099,9 +1109,13 @@ public unsafe partial class scrVfxPlus : global::ADOBase {
     protected scrVfxPlus() { }
 }
 public unsafe partial class scrVisualDecoration : global::scrDecoration {
+    public global::UnityEngine.MeshRenderer meshRenderer;
+    public float repeatX;
+    public float repeatY;
     public global::UnityEngine.RenderTexture spareRT1;
     public global::UnityEngine.RenderTexture spareRT2;
     public global::UnityEngine.SpriteRenderer spriteRenderer;
+    public virtual void UpdateShader(bool disable = default) => throw null;
     protected scrVisualDecoration() { }
 }
 namespace ADOFAI {

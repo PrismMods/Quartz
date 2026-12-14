@@ -196,11 +196,13 @@
           "System.Boolean ADOBase::IsAprilFools()",
           "System.Boolean ADOBase::IsHalloweenWeek()",
           "System.Boolean ADOBase::IsNotAMikoSkipMandatorySprite(System.String)",
+          "System.Boolean ADOBase::get_isEditingLevel()",
           "System.Boolean ADOBase::get_isInternalLevel()",
           "System.Boolean ADOBase::get_isLevelEditor()",
           "System.Boolean ADOBase::get_isLevelSelect()",
           "System.Boolean ADOBase::get_isOfficialLevel()",
           "System.Boolean ADOBase::get_isSwitch()",
+          "System.Boolean ADOBase::isEditingLevel()",
           "System.Boolean ADOBase::isInternalLevel()",
           "System.Boolean ADOBase::isLevelEditor()",
           "System.Boolean ADOBase::isLevelSelect()",
@@ -944,6 +946,16 @@
       {
         "type": "LevelSelectBase",
         "members": []
+      },
+      {
+        "type": "MaskingType",
+        "members": [
+          "MaskingType MaskingType::Mask",
+          "MaskingType MaskingType::None",
+          "MaskingType MaskingType::VisibleInsideMask",
+          "MaskingType MaskingType::VisibleOutsideMask",
+          "System.Int32 MaskingType::value__"
+        ]
       },
       {
         "type": "MonsterLove.StateMachine.StateBehaviour",
@@ -1758,7 +1770,10 @@
           "System.Boolean scrDecoration::GetVisible()",
           "System.Boolean scrDecoration::forceHide",
           "System.Int32 scrDecoration::HitboxLayer",
-          "System.Void scrDecoration::SetVisible(System.Boolean)"
+          "System.Single scrDecoration::opacity",
+          "System.Void scrDecoration::SetVisible(System.Boolean)",
+          "UnityEngine.Color scrDecoration::color",
+          "UnityEngine.MonoBehaviour[] scrDecoration::cfpCache"
         ]
       },
       {
@@ -1971,6 +1986,10 @@
       {
         "type": "scrVisualDecoration",
         "members": [
+          "System.Single scrVisualDecoration::repeatX",
+          "System.Single scrVisualDecoration::repeatY",
+          "System.Void scrVisualDecoration::UpdateShader(System.Boolean)",
+          "UnityEngine.MeshRenderer scrVisualDecoration::meshRenderer",
           "UnityEngine.RenderTexture scrVisualDecoration::spareRT1",
           "UnityEngine.RenderTexture scrVisualDecoration::spareRT2",
           "UnityEngine.SpriteRenderer scrVisualDecoration::spriteRenderer"
@@ -4134,6 +4153,8 @@
         "members": [
           "System.Boolean UnityEngine.Renderer::enabled()",
           "System.Boolean UnityEngine.Renderer::get_enabled()",
+          "System.Boolean UnityEngine.Renderer::get_isVisible()",
+          "System.Boolean UnityEngine.Renderer::isVisible()",
           "System.Int32 UnityEngine.Renderer::get_sortingLayerID()",
           "System.Int32 UnityEngine.Renderer::get_sortingOrder()",
           "System.Int32 UnityEngine.Renderer::sortingLayerID()",

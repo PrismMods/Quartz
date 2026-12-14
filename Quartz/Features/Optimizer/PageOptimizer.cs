@@ -120,6 +120,15 @@ public static class PageOptimizer {
         );
         GenerateUI.ToggleTip(
             optimizerSec.Body,
+            optDef.SkipIdleDecoShaders,
+            opt.SkipIdleDecoShaders,
+            v => { opt.SkipIdleDecoShaders = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Skip Idle Decoration Shader Updates",
+            "opt_skipidledecoshaders",
+            "Every image decoration rewrites its material color, opacity, tile scale, mesh scale, and texture every frame even when nothing changed or it is hidden. This skips those redundant Unity writes while no filter or alpha mask is active and all values stay the same."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
             optDef.PauseOffscreenParticles,
             opt.PauseOffscreenParticles,
             v => { opt.PauseOffscreenParticles = v; Optimizer.Apply(); Optimizer.Save(); },
