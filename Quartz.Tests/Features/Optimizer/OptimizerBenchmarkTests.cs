@@ -108,25 +108,12 @@ static class OptimizerBenchmarkTests {
         long bytes = Alloc.BytesPerOp(() => Alloc.Consume(state.Matches(1f, 2f, 0.5f, -0.5f, 0.2f, 0.3f, 10f, 20f, 1.5f, 2f, 1f, 1f, 1f, true, true, 5f, 6f, 45f, 5f, 100f)));
         Assert(bytes == 0, $"DecoTransformState.Matches must allocate 0 B/op, measured {bytes}");
     }
-    public static void TestDecoTagMatcherMatchesAndAllocatesNothing() {
-        HashSet<string> expected = ["laser", "hazard", "kill"];
-        HashSet<string> actualHit = ["bg", "hazard"];
-        HashSet<string> actualMiss = ["bg", "fg"];
-        Assert(DecoTagMatcher.SharesAnyTag(expected, actualHit), "overlapping tags must match");
-        Assert(!DecoTagMatcher.SharesAnyTag(expected, actualMiss), "disjoint tags must not match");
-        Assert(!DecoTagMatcher.SharesAnyTag(null, actualHit) && !DecoTagMatcher.SharesAnyTag(expected, null), "null sets must not throw or match");
-        long loopBytes = Alloc.BytesPerOp(() => Alloc.Consume(DecoTagMatcher.SharesAnyTag(expected, actualMiss)));
-        long linqBytes = Alloc.BytesPerOp(() => Alloc.Consume(expected.Any(t => actualMiss.Contains(t))));
-        Assert(loopBytes == 0, $"DecoTagMatcher.SharesAnyTag must allocate 0 B/op, measured {loopBytes}");
-        Assert(linqBytes > 0, $"vanilla LINQ .Any(lambda) must allocate >0 B/op, measured {linqBytes}");
-    }
     public static void ReportBenchmarks() {
         ReportFloorMeshKeyBench();
         ReportTextureModTimeBench();
         ReportDecorationLookupBench();
         ReportDecoShaderStateBench();
         ReportDecoTransformStateBench();
-        ReportHitboxTagMatchBench();
     }
     private static void ReportFloorMeshKeyBench() {
         const int n = 20000;
@@ -221,18 +208,6 @@ static class OptimizerBenchmarkTests {
             Alloc.Consume(state.Matches(1f, 2f, 0.5f, -0.5f, 0f, 0f, 10f, 20f, 1.5f, 2f, 1f, 1f, 1f, false, false, 0f, 0f, 0f, 0f, 0f));
         }, 50000);
         Console.WriteLine($"  DecoTransformState match    : {b,4} B/op, {ns,7:F1} ns/op");
-    }
-    private static void ReportHitboxTagMatchBench() {
-        HashSet<string> expected = ["laser", "hazard", "kill"];
-        HashSet<string> actual = ["bg", "fg", "layer2"];
-        (long linqB, double linqNs) = Measure(() => {
-            Alloc.Consume(expected.Any(t => actual.Contains(t)));
-        }, 20000);
-        (long loopB, double loopNs) = Measure(() => {
-            Alloc.Consume(DecoTagMatcher.SharesAnyTag(expected, actual));
-        }, 50000);
-        Console.WriteLine($"  HitboxTag vanilla LINQ Any  : {linqB,4} B/op, {linqNs,7:F1} ns/op");
-        Console.WriteLine($"  HitboxTag zero-alloc loop   : {loopB,4} B/op, {loopNs,7:F1} ns/op");
     }
     private static (long bytesPerOp, double nsPerOp) Measure(Action body, int iterations) {
         long bytes = Alloc.BytesPerOp(body, Math.Min(iterations, 4096));

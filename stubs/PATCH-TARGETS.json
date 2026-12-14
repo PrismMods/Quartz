@@ -580,18 +580,6 @@
     },
     {
       "type": "scrDecoration",
-      "member": "CheckHitboxHit",
-      "resolved": true,
-      "assembly": "Assembly-CSharp"
-    },
-    {
-      "type": "scrDecoration",
-      "member": "HitboxTriggerAction",
-      "resolved": true,
-      "assembly": "Assembly-CSharp"
-    },
-    {
-      "type": "scrDecoration",
       "member": "SetPlacementType",
       "resolved": true,
       "assembly": "Assembly-CSharp"
@@ -629,18 +617,6 @@
     {
       "type": "scrDecorationManager",
       "member": "GetDecorationIndex",
-      "resolved": true,
-      "assembly": "Assembly-CSharp"
-    },
-    {
-      "type": "scrDecorationManager",
-      "member": "ResetDecorations",
-      "resolved": true,
-      "assembly": "Assembly-CSharp"
-    },
-    {
-      "type": "scrDecorationManager",
-      "member": "Update",
       "resolved": true,
       "assembly": "Assembly-CSharp"
     },
@@ -803,12 +779,6 @@
     {
       "type": "scrVisualDecoration",
       "member": "OnDestroy",
-      "resolved": true,
-      "assembly": "Assembly-CSharp"
-    },
-    {
-      "type": "scrVisualDecoration",
-      "member": "UpdateHitbox",
       "resolved": true,
       "assembly": "Assembly-CSharp"
     },

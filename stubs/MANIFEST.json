@@ -903,14 +903,6 @@
         ]
       },
       {
-        "type": "HitboxDetectTarget",
-        "members": [
-          "HitboxDetectTarget HitboxDetectTarget::Decoration",
-          "HitboxDetectTarget HitboxDetectTarget::Planet",
-          "System.Int32 HitboxDetectTarget::value__"
-        ]
-      },
-      {
         "type": "HitboxType",
         "members": [
           "HitboxType HitboxType::Event",
@@ -1689,14 +1681,11 @@
         "type": "scrCamera",
         "members": [
           "System.Boolean scrCamera::followMode",
-          "System.Boolean scrCamera::lockCustomFrameUpdate",
           "System.Single scrCamera::DefaultCameraOrthoSize",
           "System.Void scrCamera::SetCustomFrameRate(System.Boolean,System.Single)",
           "UnityEngine.Camera scrCamera::Bgcamstatic",
           "UnityEngine.Camera scrCamera::camobj",
-          "UnityEngine.Vector2 scrCamera::topos",
-          "scrCamera scrCamera::get_instance()",
-          "scrCamera scrCamera::instance()"
+          "UnityEngine.Vector2 scrCamera::topos"
         ]
       },
       {
@@ -1781,23 +1770,16 @@
         "members": [
           "ADOFAI.LevelEvent scrDecoration::sourceLevelEvent",
           "DecPlacementType scrDecoration::placementType",
-          "HitboxDetectTarget scrDecoration::hitboxDetectTarget",
           "System.Boolean scrDecoration::GetVisible()",
           "System.Boolean scrDecoration::forceHide",
-          "System.Boolean scrDecoration::get_useHitbox()",
           "System.Boolean scrDecoration::lockRotation",
           "System.Boolean scrDecoration::lockScale",
           "System.Boolean scrDecoration::stickToFloor",
-          "System.Boolean scrDecoration::useHitbox()",
-          "System.Collections.Generic.HashSet\u00601\u003CSystem.String\u003E scrDecoration::hitboxDecoTags",
-          "System.Collections.Generic.HashSet\u00601\u003CSystem.String\u003E scrDecoration::tags",
           "System.Int32 scrDecoration::HitboxLayer",
           "System.Single scrDecoration::opacity",
           "System.Single scrDecoration::rotAngle",
           "System.Single scrDecoration::scaleMultiplier",
           "System.Single scrDecoration::startRot",
-          "System.Void scrDecoration::CheckHitboxHit()",
-          "System.Void scrDecoration::HitboxTriggerAction(scrPlanet)",
           "System.Void scrDecoration::SetPlacementType(DecPlacementType)",
           "System.Void scrDecoration::SetVisible(System.Boolean)",
           "System.Void scrDecoration::Setup(ADOFAI.LevelEvent,System.Boolean\u0026,System.Boolean)",
@@ -1808,7 +1790,6 @@
           "UnityEngine.Vector2 scrDecoration::pivotPosVec",
           "UnityEngine.Vector2 scrDecoration::scaleVec",
           "UnityEngine.Vector2 scrDecoration::textureScaleMultiplier",
-          "scrDecorationManager scrDecoration::manager",
           "scrParallax scrDecoration::parallax",
           "scrPlanet scrDecoration::followPlanet"
         ]
@@ -1821,7 +1802,6 @@
           "System.Int32 scrDecorationManager::GetDecorationIndex(ADOFAI.LevelEvent)",
           "System.Void scrDecorationManager::ClearDecorations()",
           "System.Void scrDecorationManager::CreateDecoration(ADOFAI.LevelEvent,System.Boolean\u0026,System.Int32)",
-          "System.Void scrDecorationManager::ResetDecorations()",
           "TextureManager scrDecorationManager::imageHolder",
           "scrDecoration scrDecorationManager::GetDecoration(ADOFAI.LevelEvent)",
           "scrDecoration scrDecorationManager::GetDecoration(System.Int32)",
@@ -2044,7 +2024,6 @@
         "members": [
           "System.Single scrVisualDecoration::repeatX",
           "System.Single scrVisualDecoration::repeatY",
-          "System.Void scrVisualDecoration::UpdateHitbox()",
           "System.Void scrVisualDecoration::UpdateShader(System.Boolean)",
           "UnityEngine.MeshRenderer scrVisualDecoration::meshRenderer",
           "UnityEngine.RenderTexture scrVisualDecoration::spareRT1",

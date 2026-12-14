@@ -35,7 +35,6 @@ public static class Optimizer {
     private static bool indexDecorationLookupActive;
     private static bool skipIdleDecoShadersActive;
     private static bool skipIdleDecoTransformsActive;
-    private static bool skipEmptyHitboxChecksActive;
     public static void EnsureConf() => ConfMgr ??= SettingsFile<OptimizerSettings>.Loaded("Optimizer.json");
     public static void Save() => ConfMgr?.RequestSave();
     public static void Initialize() {
@@ -95,7 +94,6 @@ public static class Optimizer {
     internal static bool IndexDecorationLookupActive => indexDecorationLookupActive;
     internal static bool SkipIdleDecoShadersActive => skipIdleDecoShadersActive;
     internal static bool SkipIdleDecoTransformsActive => skipIdleDecoTransformsActive;
-    internal static bool SkipEmptyHitboxChecksActive => skipEmptyHitboxChecksActive;
     private static void CacheRuntimeFlags(bool on) {
         optimizerActive = on;
         smoothGcActive = on && Conf != null && Conf.SmoothGC;
@@ -113,7 +111,6 @@ public static class Optimizer {
         indexDecorationLookupActive = on && Conf != null && Conf.IndexDecorationLookup;
         skipIdleDecoShadersActive = on && Conf != null && Conf.SkipIdleDecoShaders;
         skipIdleDecoTransformsActive = on && Conf != null && Conf.SkipIdleDecoTransforms;
-        skipEmptyHitboxChecksActive = on && Conf != null && Conf.SkipEmptyHitboxChecks;
     }
     private static void SetPriority(ProcessPriorityClass priority) {
         try {
