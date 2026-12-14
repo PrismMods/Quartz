@@ -244,8 +244,13 @@ List<(string Name, Action Run)> tests = [
     ("DmGradientSpec creates, normalizes, serializes, and parses gradients", DmGradientSpecTests.TestGradientCreateSerializeAndParseRoundTrip),
     ("DmGradientSpec immutable updates preserve middle stops", DmGradientSpecTests.TestGradientImmutableUpdatesPreserveMiddleStops),
     ("Element gradients round-trip and survive style copy/paste", DmGradientSpecTests.TestElementGradientsSurviveRoundTripAndStyleCopy),
+    ("Panel text memo matches legacy formatting and skips sub-precision allocations", HudOverlayPerfTests.TestPanelTextMemoMatchesLegacyAndSkipsSubPrecisionAllocs),
+    ("Panel template interpolation matches legacy output and allocates zero when warm", HudOverlayPerfTests.TestPanelTemplateMatchesLegacyAndAllocatesZero),
 ];
-if(args.Contains("--bench")) AllocationTests.ReportBaseline();
+if(args.Contains("--bench")) {
+    AllocationTests.ReportBaseline();
+    HudOverlayPerfTests.ReportBenchmarks();
+}
 int failed = 0;
 foreach((string name, Action run) in tests) {
     try {
