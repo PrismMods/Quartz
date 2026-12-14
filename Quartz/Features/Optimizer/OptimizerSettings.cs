@@ -24,6 +24,7 @@ public sealed class OptimizerSettings : ISettingsFile {
     public bool SkipIdleDecoShaders = false;
     public bool SkipIdleDecoTransforms = false;
     public bool SkipIdleHoldRenderers = false;
+    public bool SkipEmptyTrackSequences = true;
     public JToken Serialize() => new JObject {
         [nameof(SmoothGC)] = SmoothGC,
         [nameof(LeakGuard)] = LeakGuard,
@@ -46,6 +47,7 @@ public sealed class OptimizerSettings : ISettingsFile {
         [nameof(SkipIdleDecoShaders)] = SkipIdleDecoShaders,
         [nameof(SkipIdleDecoTransforms)] = SkipIdleDecoTransforms,
         [nameof(SkipIdleHoldRenderers)] = SkipIdleHoldRenderers,
+        [nameof(SkipEmptyTrackSequences)] = SkipEmptyTrackSequences,
     };
     public void Deserialize(JToken token) {
         SmoothGC = IOUtils.Read(token, nameof(SmoothGC), SmoothGC);
@@ -69,5 +71,6 @@ public sealed class OptimizerSettings : ISettingsFile {
         SkipIdleDecoShaders = IOUtils.Read(token, nameof(SkipIdleDecoShaders), SkipIdleDecoShaders);
         SkipIdleDecoTransforms = IOUtils.Read(token, nameof(SkipIdleDecoTransforms), SkipIdleDecoTransforms);
         SkipIdleHoldRenderers = IOUtils.Read(token, nameof(SkipIdleHoldRenderers), SkipIdleHoldRenderers);
+        SkipEmptyTrackSequences = IOUtils.Read(token, nameof(SkipEmptyTrackSequences), SkipEmptyTrackSequences);
     }
 }

@@ -147,6 +147,15 @@ public static class PageOptimizer {
         );
         GenerateUI.ToggleTip(
             optimizerSec.Body,
+            optDef.SkipEmptyTrackSequences,
+            opt.SkipEmptyTrackSequences,
+            v => { opt.SkipEmptyTrackSequences = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Skip Empty Track Tweens",
+            "opt_skipemptytracktweens",
+            "Tiles with the Volume track color and no pulse start a new, empty tween every frame that does nothing and is thrown away. This stops creating it. The tiles look exactly the same, with less CPU and garbage on levels that use Volume coloring."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
             optDef.PauseOffscreenParticles,
             opt.PauseOffscreenParticles,
             v => { opt.PauseOffscreenParticles = v; Optimizer.Apply(); Optimizer.Save(); },
