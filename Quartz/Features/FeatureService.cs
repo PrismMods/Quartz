@@ -24,12 +24,26 @@ public static class FeatureService {
     private static readonly string[] KeyViewerIds = ["overlay", "keyviewer"];
     private static List<Handle> all;
     private static List<Handle> features;
+    private static Dictionary<string, Handle> featuresById;
+    private static readonly List<Handle> ticking = [];
+    private static bool tickingDirty = true;
     private static List<Type> allPatchClasses;
     private static List<Type> unownedPatchClasses;
     private static Dictionary<FeatureAttribute, List<Type>> patchesByFeature;
     private static (string Exact, string Prefix)[][] ownerPrefixes;
     private static List<Handle> All => all ??= Scan();
-    public static IReadOnlyList<Handle> Features => features ??= All.FindAll(h => !Info.KeyViewerOnly || Array.IndexOf(KeyViewerIds, h.Id) >= 0);
+    private static List<Handle> FeatureList {
+        get {
+            if(features != null) return features;
+            List<Handle> list = All.FindAll(h => !Info.KeyViewerOnly || Array.IndexOf(KeyViewerIds, h.Id) >= 0);
+            Dictionary<string, Handle> map = new(list.Count, StringComparer.Ordinal);
+            for(int i = 0; i < list.Count; i++) map[list[i].Id] = list[i];
+            featuresById = map;
+            features = list;
+            return features;
+        }
+    }
+    public static IReadOnlyList<Handle> Features => FeatureList;
     private static FeatureState state;
     public static FeatureState State => state ??= FeatureState.Load();
     private static Action<bool, bool> modChangedHandler;
@@ -48,8 +62,7 @@ public static class FeatureService {
         List<Type> patchTypes = [];
         foreach(Type type in AccessTools.GetTypesFromAssembly(MainCore.Asm)) {
             if(Core.Service.HarmonyService.IsPatchClass(type)) patchTypes.Add(type);
-            // Check the attribute before IsAssignableFrom: Mono's IsAssignableFrom runs mono_class_init,
-            // which resolves field types from lazily-loaded bundles (Jint, ImageSharp) on non-feature types.
+            if(!type.IsClass || type.IsNested || type.IsAbstract) continue;
             if(!Attribute.IsDefined(type, typeof(FeatureAttribute), false)) continue;
             if(!typeof(QuartzFeature).IsAssignableFrom(type)) continue;
             FeatureAttribute info = type.GetCustomAttribute<FeatureAttribute>(false);
@@ -61,19 +74,20 @@ public static class FeatureService {
             int byOrder = a.Info.Order.CompareTo(b.Info.Order);
             return byOrder != 0 ? byOrder : string.CompareOrdinal(a.Id, b.Id);
         });
-        // Stable topological order.
         List<Handle> ordered = [];
         HashSet<string> placed = new(StringComparer.Ordinal);
         while(ordered.Count < found.Count) {
             bool progressed = false;
-            foreach(Handle handle in found) {
-                if(placed.Contains(handle.Id) || !handle.Info.Deps.All(placed.Contains)) continue;
+            for(int i = 0; i < found.Count; i++) {
+                Handle handle = found[i];
+                if(placed.Contains(handle.Id) || !DepsSatisfied(handle.Info.Deps, placed)) continue;
                 ordered.Add(handle);
                 placed.Add(handle.Id);
                 progressed = true;
             }
             if(progressed) continue;
-            foreach(Handle handle in found) {
+            for(int i = 0; i < found.Count; i++) {
+                Handle handle = found[i];
                 if(!placed.Add(handle.Id)) continue;
                 handle.Error = "part of a dependency cycle or needs a feature that doesn't exist";
                 ordered.Add(handle);
@@ -105,6 +119,11 @@ public static class FeatureService {
         patchesByFeature = byFeature;
         unownedPatchClasses = unowned;
         return ordered;
+    }
+    private static bool DepsSatisfied(string[] deps, HashSet<string> placed) {
+        for(int i = 0; i < deps.Length; i++)
+            if(!placed.Contains(deps[i])) return false;
+        return true;
     }
     private static (string Exact, string Prefix)[] BuildPrefixes(string[] namespaces) {
         if(namespaces == null || namespaces.Length == 0) return [];
@@ -149,7 +168,9 @@ public static class FeatureService {
         RegisterBuiltinTranslations();
         bool split = FeatureDefaults.InheritSplits(state.Features);
         if(FeatureMasters.Migrate(state, FeatureMasters.ReadFile) | split) state.Save();
-        foreach(Handle handle in Features) {
+        List<Handle> list = FeatureList;
+        for(int i = 0; i < list.Count; i++) {
+            Handle handle = list[i];
             handle.Enabled = state.IsEnabled(handle.Id);
             handle.Paused = handle.Enabled && !state.IsActive(handle.Id);
         }
@@ -185,8 +206,19 @@ public static class FeatureService {
         state?.Save();
         state = null;
     }
+    private static void RebuildTicking() {
+        tickingDirty = false;
+        ticking.Clear();
+        List<Handle> list = FeatureList;
+        for(int i = 0; i < list.Count; i++) {
+            Handle handle = list[i];
+            if(handle.Active && handle.Ticks) ticking.Add(handle);
+        }
+    }
     private static void Tick() {
-        foreach(Handle handle in Features) {
+        if(tickingDirty) RebuildTicking();
+        for(int i = 0; i < ticking.Count; i++) {
+            Handle handle = ticking[i];
             if(!handle.Active || !handle.Ticks) continue;
             try {
                 handle.Instance.OnTick();
@@ -198,9 +230,9 @@ public static class FeatureService {
         }
     }
     public static Handle Find(string id) {
-        foreach(Handle handle in Features)
-            if(handle.Id == id) return handle;
-        return null;
+        if(string.IsNullOrEmpty(id)) return null;
+        _ = FeatureList;
+        return featuresById.TryGetValue(id, out Handle handle) ? handle : null;
     }
     public static bool IsEnabled(string id) => Find(id) is { Enabled: true, Paused: false };
     public static bool IsActive(string id) => Find(id) is { Enabled: true, Paused: false };
@@ -248,16 +280,22 @@ public static class FeatureService {
                 if(Find(dep) is Handle needed) Collect(needed, true, into);
             return;
         }
-        foreach(Handle other in Features)
+        List<Handle> list = FeatureList;
+        for(int i = 0; i < list.Count; i++) {
+            Handle other = list[i];
             if(Array.IndexOf(other.Info.Deps, handle.Id) >= 0) Collect(other, false, into);
+        }
     }
     private static void Sync() {
-        for(int i = Features.Count - 1; i >= 0; i--) {
-            Handle handle = Features[i];
+        List<Handle> list = FeatureList;
+        for(int i = list.Count - 1; i >= 0; i--) {
+            Handle handle = list[i];
             if(handle.Instance != null && !ShouldRun(handle)) Teardown(handle);
         }
-        foreach(Handle handle in Features)
+        for(int i = 0; i < list.Count; i++) {
+            Handle handle = list[i];
             if(handle.Instance == null && handle.Error == null && ShouldRun(handle)) Instantiate(handle);
+        }
         ApplyActive();
     }
     private static bool ShouldRun(Handle handle) {
@@ -297,15 +335,17 @@ public static class FeatureService {
     private static bool ShouldBeActive(Handle handle) =>
         MainCore.IsModEnabled && handle.Enabled && handle.Loaded && !handle.Paused;
     private static void ApplyActive(bool unpatchOnDisable = true) {
-        foreach(Handle handle in Features) {
+        List<Handle> list = FeatureList;
+        for(int i = 0; i < list.Count; i++) {
+            Handle handle = list[i];
             bool should = ShouldBeActive(handle);
             if(should == handle.Active) continue;
             if(should) {
                 try {
                     FeatureContext context = handle.Context;
                     context?.ApplyPatches();
-                    // Mark active before OnEnable so a throwing enable still unwinds its patches.
                     handle.Active = true;
+                    tickingDirty = true;
                     handle.Instance.OnEnable();
                     context?.RunEnableSteps();
                 } catch(Exception e) {
@@ -321,7 +361,7 @@ public static class FeatureService {
     private static void SafeDisable(Handle handle, bool unpatch = true) {
         if(!handle.Active) return;
         handle.Active = false;
-        // Unpatch before disable steps so live refreshes (e.g. TileArc) rebuild vanilla state.
+        tickingDirty = true;
         if(unpatch) handle.Context?.RemovePatches();
         StopInactive(handle);
     }
@@ -346,5 +386,6 @@ public static class FeatureService {
         handle.Instance = null;
         handle.Context = null;
         handle.Ticks = false;
+        tickingDirty = true;
     }
 }

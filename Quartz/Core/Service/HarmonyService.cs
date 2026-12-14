@@ -22,9 +22,9 @@ public sealed class HarmonyService : IRuntimeService, IRuntimeTick {
             }
         }
     }
-    // Harmony's CreateClassProcessor only patches types with [HarmonyPatch] on the type itself;
-    // scanning methods forces Mono to resolve signatures referencing lazily-loaded bundles (ImageSharp, Jint).
-    internal static bool IsPatchClass(Type type) => Attribute.IsDefined(type, typeof(HarmonyPatch), true);
+    internal static bool IsPatchClass(Type type) =>
+        type.IsClass && type.Name.Length > 0 && type.Name[0] != '<'
+        && Attribute.IsDefined(type, typeof(HarmonyPatch), true);
     public void Dispose() {
         Quartz.Compat.HarmonyCompat.UnpatchOwn(Harmony);
         Harmony = null;

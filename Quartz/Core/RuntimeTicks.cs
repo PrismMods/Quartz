@@ -6,6 +6,6 @@ public sealed class RuntimeTicks {
     public void Add(IRuntimeTick tick) => ticks.Add(tick);
     public void Remove(IRuntimeTick tick) => ticks.Remove(tick);
     public void Tick() {
-        foreach(var t in ticks) t.Tick();
+        for(int i = 0; i < ticks.Count; i++) ticks[i].Tick();
     }
 }
