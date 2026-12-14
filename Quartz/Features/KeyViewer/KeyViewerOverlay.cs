@@ -34,14 +34,23 @@ public static partial class KeyViewerOverlay {
     private static GameObject canvasObj;
     private static GraphicRaycaster raycaster;
     private static RectTransform root;
+    private static GameObject rootObj;
     private static RectTransform footRoot;
+    private static GameObject footRootObj;
     private static GameObject dragObj;
     private static RectTransform dragRect;
     private static RectTransform rainLayerRef;
     private static GameObject footDragObj;
     private static RectTransform footDragRect;
     private static RectTransform footRainLayerRef;
+    private static bool visStateValid;
+    private static bool lastShow;
+    private static bool lastShowFoot;
+    private static bool lastReorganizing;
+    private static bool lastShowFootDrag;
     private static readonly List<Box> boxes = [];
+    private static readonly List<Box> statBoxes = [];
+    private static readonly List<Box> activeBoxes = [];
     private static readonly List<Box> counterBounces = [];
     private static bool built;
     private static bool footBuilt;
@@ -120,6 +129,7 @@ public static partial class KeyViewerOverlay {
         public float TransStart = -1f;
         public TextMeshProUGUI Label;
         public TextMeshProUGUI Value;
+        public RectTransform ValueRect;
         public Material CounterStrokeMat;
         public bool Pressed;
         public bool GhostPressed;
@@ -147,6 +157,9 @@ public static partial class KeyViewerOverlay {
         public float BounceStart;
         public bool Bouncing;
         public Vector2 BounceBasePos;
+        public Vector2 BouncePivotOffset;
+        public bool BounceHasPivotOffset;
+        public bool InActiveList;
         public DmNoteSpec Dm;
         public bool IsStat => IsKps || IsKpsAvg || IsKpsMax || IsTotal;
     }

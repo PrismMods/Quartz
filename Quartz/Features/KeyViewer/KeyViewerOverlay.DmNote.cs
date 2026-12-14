@@ -84,12 +84,28 @@ public static partial class KeyViewerOverlay {
             }
         }
     }
+    private static void ActivateBox(Box box) {
+        if(box == null || box.InActiveList || box.IsStat) return;
+        box.InActiveList = true;
+        activeBoxes.Add(box);
+    }
+    private static void DeactivateBoxAt(int index) {
+        activeBoxes[index].InActiveList = false;
+        int last = activeBoxes.Count - 1;
+        if(index != last) activeBoxes[index] = activeBoxes[last];
+        activeBoxes.RemoveAt(last);
+    }
     private static void RecordDmPress(Box box, float now) {
         box.Count++;
+        ActivateBox(box);
         if(box.Value != null && box.Dm is { CounterAnimEnabled: true } spec && spec.CounterAnimScale > 1.001f) {
             if(!box.Bouncing) {
+                RectTransform rt = box.ValueRect != null ? box.ValueRect : (box.ValueRect = box.Value.rectTransform);
                 box.Bouncing = true;
-                box.BounceBasePos = box.Value.rectTransform.anchoredPosition;
+                box.BounceBasePos = rt.anchoredPosition;
+                Vector2 pivotOffset = (new Vector2(0.5f, 0.5f) - rt.pivot) * rt.rect.size;
+                box.BouncePivotOffset = pivotOffset;
+                box.BounceHasPivotOffset = pivotOffset.sqrMagnitude > 1e-6f;
                 counterBounces.Add(box);
             }
             box.BounceStart = now;
@@ -167,24 +183,34 @@ public static partial class KeyViewerOverlay {
             nextKpsSample = now + 0.05f;
         }
         TMP_FontAsset font = FontManager.For(FontKey);
-        bool syncFont = !ReferenceEquals(font, lastSyncedFont);
-        if(syncFont) lastSyncedFont = font;
-        float displayDelay = dmKeyDisplayDelayMs / 1000f;
-        bool instantDisplay = displayDelay <= 0.0001f;
-        foreach(Box box in boxes) {
-            if(syncFont && box.Dm?.CssFont == null) {
+        if(!ReferenceEquals(font, lastSyncedFont)) {
+            lastSyncedFont = font;
+            for(int i = 0; i < boxes.Count; i++) {
+                Box box = boxes[i];
+                if(box.Dm?.CssFont != null) continue;
                 if(box.Label != null) { box.Label.font = font; box.GradLabelText = null; }
                 if(box.Value != null) { box.Value.font = font; box.GradValueText = null; box.CounterStrokeMat = null; }
             }
-            DmNoteSpec spec = box.Dm;
-            if(spec == null) continue;
-            if(spec.IsStat) {
-                int value = DmStatValue(box);
-                if(box.Value != null && box.LastShown != value) {
+        }
+        for(int i = 0; i < statBoxes.Count; i++) {
+            Box box = statBoxes[i];
+            int value = DmStatValue(box);
+            if(box.LastShown != value) {
+                box.LastShown = value;
+                if(box.Value != null) {
                     SetCount(box.Value, value, thousands: false);
                     box.GradValueText = null;
                 }
-                box.LastShown = value;
+            }
+        }
+        if(activeBoxes.Count == 0) return;
+        float displayDelay = dmKeyDisplayDelayMs / 1000f;
+        bool instantDisplay = displayDelay <= 0.0001f;
+        for(int i = activeBoxes.Count - 1; i >= 0; i--) {
+            Box box = activeBoxes[i];
+            DmNoteSpec spec = box.Dm;
+            if(spec == null) {
+                DeactivateBoxAt(i);
                 continue;
             }
             UpdateDelayedDmNote(box, now);
@@ -211,10 +237,17 @@ public static partial class KeyViewerOverlay {
                 while(box.KpsLog.Count > 0 && now - box.KpsLog.Peek() > 1f) box.KpsLog.Dequeue();
                 shown = box.KpsLog.Count;
             }
-            if(box.Value != null && shown != box.LastShown) {
+            if(shown != box.LastShown) {
                 box.LastShown = shown;
-                SetCount(box.Value, shown, thousands: false);
-                box.GradValueText = null;
+                if(box.Value != null) {
+                    SetCount(box.Value, shown, thousands: false);
+                    box.GradValueText = null;
+                }
+            }
+            if(!box.RawPressed && !box.Pressed && now >= box.LitUntil
+                && !box.DisplayTargetPressed && !box.DelayedNotePending
+                && (!box.PerKeyKps || box.KpsLog.Count == 0)) {
+                DeactivateBoxAt(i);
             }
         }
     }

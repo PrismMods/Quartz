@@ -13,6 +13,8 @@ public static partial class KeyViewerOverlay {
     private static GameObject tabubDragObj;
     private static Texture2D tabubCustomTex;
     private static string tabubCustomPath = "";
+    private static bool tabubVisible;
+    private static bool tabubDragVisible;
     private static void BuildTabub() {
         if(canvasObj == null || tabubRoot != null) return;
         GameObject obj = new("KeyViewerTabub");
@@ -36,6 +38,8 @@ public static partial class KeyViewerOverlay {
         );
         ReorganizeHandle.SetRotationSource(tabubDragObj, () => Conf.TabubRotation, v => { Conf.TabubRotation = v; ApplyTabub(); });
         obj.SetActive(false);
+        tabubVisible = false;
+        tabubDragVisible = false;
         ApplyTabub();
     }
     internal static void ApplyTabub() {
@@ -175,7 +179,9 @@ public static partial class KeyViewerOverlay {
         }
     }
     private static void UpdateTabubVisibility(bool show, bool isReorganizing) {
-        if(tabubRoot == null || Conf == null) return;
+        if(Conf == null) return;
+        if(!Conf.TabubEnabled && !tabubVisible && !tabubDragVisible) return;
+        if(tabubRoot == null) return;
         float alpha = isReorganizing ? 1f : TabubTargetAlpha();
         bool want = show && Conf.TabubEnabled && alpha > 0.002f && tabubImage.texture != null;
         if(want && !Mathf.Approximately(alpha, tabubAlpha)) {
@@ -184,9 +190,15 @@ public static partial class KeyViewerOverlay {
             c.a = alpha;
             tabubImage.color = c;
         }
-        if(tabubRoot.gameObject.activeSelf != want) tabubRoot.gameObject.SetActive(want);
+        if(tabubVisible != want) {
+            tabubVisible = want;
+            if(tabubRoot.gameObject.activeSelf != want) tabubRoot.gameObject.SetActive(want);
+        }
         bool dragWanted = want && isReorganizing;
-        if(tabubDragObj != null && tabubDragObj.activeSelf != dragWanted) tabubDragObj.SetActive(dragWanted);
+        if(tabubDragVisible != dragWanted) {
+            tabubDragVisible = dragWanted;
+            if(tabubDragObj != null && tabubDragObj.activeSelf != dragWanted) tabubDragObj.SetActive(dragWanted);
+        }
         if(dragWanted) CaptureTabubPosition();
     }
     private static void DisposeTabub() {
@@ -196,6 +208,8 @@ public static partial class KeyViewerOverlay {
         tabubRoot = null;
         tabubImage = null;
         tabubDragObj = null;
+        tabubVisible = false;
+        tabubDragVisible = false;
         tabubAlpha = -1f;
         tabubTimesValid = false;
         tabubTimesTried = false;

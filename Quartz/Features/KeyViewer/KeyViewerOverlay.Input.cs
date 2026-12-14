@@ -145,6 +145,7 @@ public static partial class KeyViewerOverlay {
     private static void ApplyPhysicalEdge(Box box, bool down, float time, float frameNow) {
         if(down == box.RawPressed) return;
         box.RawPressed = down;
+        ActivateBox(box);
         if(!down) {
             EndDmNoteRain(box, time);
             return;
@@ -240,6 +241,7 @@ public static partial class KeyViewerOverlay {
                 box.DelayedNotePending = false;
                 box.DelayedReleasedBeforeStart = false;
                 box.DelayedReleaseTime = -1f;
+                if(pressed) ActivateBox(box);
                 ApplyBoxColors(box);
                 if(wasPressed != box.Pressed) RaisePressChanged(box);
                 continue;

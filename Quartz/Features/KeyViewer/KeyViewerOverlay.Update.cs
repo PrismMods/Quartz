@@ -29,41 +29,57 @@ public static partial class KeyViewerOverlay {
                     return;
                 }
             }
-            if(layoutRebuildPending && KvClock.Now >= layoutRebuildAt && CanRebuild) {
-                layoutRebuildPending = false;
-                if(Conf != null) {
-                    Rebuild();
-                    return;
+            float now = 0f;
+            bool hasNow = false;
+            if(layoutRebuildPending) {
+                now = KvClock.Now;
+                hasNow = true;
+                if(now >= layoutRebuildAt && CanRebuild) {
+                    layoutRebuildPending = false;
+                    if(Conf != null) {
+                        Rebuild();
+                        return;
+                    }
                 }
             }
-            if(cssFx.Count > 0 && root != null && root.gameObject.activeSelf) CssTick(KvClock.Now);
-            if(counterBounces.Count > 0) TickCounterBounces(KvClock.Now);
+            if(cssFx.Count > 0 && lastShow && root != null) {
+                if(!hasNow) { now = KvClock.Now; hasNow = true; }
+                CssTick(now);
+            }
+            if(counterBounces.Count > 0) {
+                if(!hasNow) now = KvClock.Now;
+                TickCounterBounces(now);
+            }
         }
         private static void TickCounterBounces(float now) {
             for(int i = counterBounces.Count - 1; i >= 0; i--) {
                 Box box = counterBounces[i];
                 DmNoteSpec spec = box.Dm;
-                if(box.Value == null || spec == null) {
+                RectTransform rt = box.ValueRect;
+                if(rt == null || spec == null) {
                     RemoveBounce(i);
                     continue;
                 }
-                float t = Mathf.Clamp01((now - box.BounceStart) * 1000f / spec.CounterAnimDurationMs);
-                float eased = CubicBezierEase(spec.CounterAnimBezier, t);
-                float scale = 1f + (spec.CounterAnimScale - 1f) * (1f - eased);
-                RectTransform rt = box.Value.rectTransform;
-                rt.localScale = new Vector3(scale, scale, 1f);
-                Vector2 centerOffset = (new Vector2(0.5f, 0.5f) - rt.pivot) * rt.rect.size * (scale - 1f);
-                rt.anchoredPosition = box.BounceBasePos - centerOffset;
+                float t = (now - box.BounceStart) * 1000f / spec.CounterAnimDurationMs;
                 if(t >= 1f) {
                     rt.localScale = Vector3.one;
-                    rt.anchoredPosition = box.BounceBasePos;
+                    if(box.BounceHasPivotOffset) rt.anchoredPosition = box.BounceBasePos;
                     RemoveBounce(i);
+                    continue;
                 }
+                if(t < 0f) t = 0f;
+                float eased = CubicBezierEase(spec.CounterAnimBezier, t);
+                float scale = 1f + (spec.CounterAnimScale - 1f) * (1f - eased);
+                rt.localScale = new Vector3(scale, scale, 1f);
+                if(box.BounceHasPivotOffset)
+                    rt.anchoredPosition = box.BounceBasePos - box.BouncePivotOffset * (scale - 1f);
             }
         }
         private static void RemoveBounce(int index) {
             counterBounces[index].Bouncing = false;
-            counterBounces.RemoveAt(index);
+            int last = counterBounces.Count - 1;
+            if(index != last) counterBounces[index] = counterBounces[last];
+            counterBounces.RemoveAt(last);
         }
         private static float CubicBezierEase(Vector4 b, float t) {
             if(t <= 0f) return 0f;
@@ -101,22 +117,33 @@ public static partial class KeyViewerOverlay {
             KvInputQueue.SetWanted(independent);
             KvInputQueue.SetFocused(focused);
             KvInputQueue.Pump(now, independent);
-            if(raycaster != null && raycaster.enabled != isReorganizing) raycaster.enabled = isReorganizing;
-            if(root.gameObject.activeSelf != show) root.gameObject.SetActive(show);
             bool showFoot = show && footBuilt;
-            if(footRoot != null && footRoot.gameObject.activeSelf != showFoot)
-                footRoot.gameObject.SetActive(showFoot);
             bool showDrag = isReorganizing;
-            if(dragObj != null && dragObj.activeSelf != showDrag) {
-                if(showDrag) {
-                    Canvas.ForceUpdateCanvases();
-                    RefreshDragBounds();
-                }
-                dragObj.SetActive(showDrag);
-            }
             bool showFootDrag = isReorganizing && footBuilt;
-            if(footDragObj != null && footDragObj.activeSelf != showFootDrag)
-                footDragObj.SetActive(showFootDrag);
+            if(!visStateValid || isReorganizing != lastReorganizing) {
+                if(raycaster != null && raycaster.enabled != isReorganizing) raycaster.enabled = isReorganizing;
+                if(dragObj != null && dragObj.activeSelf != showDrag) {
+                    if(showDrag) {
+                        Canvas.ForceUpdateCanvases();
+                        RefreshDragBounds();
+                    }
+                    dragObj.SetActive(showDrag);
+                }
+                lastReorganizing = isReorganizing;
+            }
+            if(!visStateValid || show != lastShow) {
+                if(rootObj != null && rootObj.activeSelf != show) rootObj.SetActive(show);
+                lastShow = show;
+            }
+            if(!visStateValid || showFoot != lastShowFoot) {
+                if(footRootObj != null && footRootObj.activeSelf != showFoot) footRootObj.SetActive(showFoot);
+                lastShowFoot = showFoot;
+            }
+            if(!visStateValid || showFootDrag != lastShowFootDrag) {
+                if(footDragObj != null && footDragObj.activeSelf != showFootDrag) footDragObj.SetActive(showFootDrag);
+                lastShowFootDrag = showFootDrag;
+            }
+            visStateValid = true;
             UpdateTabubVisibility(show, isReorganizing);
             if(!show || !focused) {
                 MarkInputInactive(now, clearTransientStats: !show);

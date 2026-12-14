@@ -50,19 +50,21 @@ public static partial class KeyViewerOverlay {
         if(spec.CounterEnabled) {
             Transform counterParent = spec.CounterOutside ? buildRoot : fill.transform;
             box.Value = NewText(counterParent, "Counter", "0", spec.CounterFontSize);
+            box.ValueRect = box.Value.rectTransform;
             box.Value.enableAutoSizing = true;
             box.Value.fontSizeMin = 0f;
             box.Value.fontSizeMax = Mathf.Max(8, spec.CounterFontSize);
             if(spec.CounterFontStyles != FontStyles.Normal) box.Value.fontStyle |= spec.CounterFontStyles;
             if(spec.CounterOutside) {
-                LayoutDmOutsideCounter(box.Value.rectTransform, spec);
+                LayoutDmOutsideCounter(box.ValueRect, spec);
                 box.Value.alignment = TextAlignmentOptions.Center;
             } else {
-                LayoutDmText(box.Value.rectTransform, spec);
+                LayoutDmText(box.ValueRect, spec);
                 box.Value.alignment = DmCounterAlignment(spec, true);
             }
         }
         boxes.Add(box);
+        if(spec.IsStat) statBoxes.Add(box);
         BuildCssFx(box, spec);
         ApplyBoxColors(box);
     }
