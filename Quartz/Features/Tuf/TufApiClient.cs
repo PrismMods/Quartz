@@ -30,7 +30,7 @@ public sealed class TufApiClient : IDisposable {
         using HttpResponseMessage response = await http.GetAsync(path, HttpCompletionOption.ResponseHeadersRead, requestToken)
             .ConfigureAwait(false);
         if((int)response.StatusCode is >= 300 and < 400) throw new HttpRequestException("Unexpected API redirect.");
-        response.EnsureSuccessStatusCode();
+        TufNetworkPolicy.EnsureSuccess(response);
         if(response.Content.Headers.ContentLength > MaxJsonBytes) throw new InvalidDataException("TUF response is too large.");
         using Stream stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
         using MemoryStream ms = await ReadBoundedStreamAsync(stream, MaxJsonBytes, requestToken).ConfigureAwait(false);
@@ -42,7 +42,7 @@ public sealed class TufApiClient : IDisposable {
         using HttpResponseMessage response = await http.GetAsync("v2/database/levels/" + id,
             HttpCompletionOption.ResponseHeadersRead, token).ConfigureAwait(false);
         if((int)response.StatusCode is >= 300 and < 400) throw new HttpRequestException("Unexpected API redirect.");
-        response.EnsureSuccessStatusCode();
+        TufNetworkPolicy.EnsureSuccess(response);
         if(response.Content.Headers.ContentLength > MaxJsonBytes) throw new InvalidDataException("TUF response is too large.");
         using Stream stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
         using MemoryStream ms = await ReadBoundedStreamAsync(stream, MaxJsonBytes, token).ConfigureAwait(false);

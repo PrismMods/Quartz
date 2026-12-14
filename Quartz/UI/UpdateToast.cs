@@ -323,7 +323,7 @@ public static class UpdateToast {
                 ? MainCore.Tr.Get(
                     "UPDATE_RESTART_FAILED",
                     "Couldn't restart automatically — close and reopen the game.")
-                : MainCore.Tr.Get("UPDATE_RESTART_HINT", "Restart to apply it");
+                : MainCore.Tr.Get("UPDATE_RESTART_HINT", "Hold Restart Game to apply it");
             if(restartLabel != null) restartLabel.text = MainCore.Tr.Get("UPDATE_RESTART", "Restart Game");
             return;
         }

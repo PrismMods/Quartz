@@ -194,7 +194,7 @@ public sealed class TufDownloadService : IDisposable {
                     ? response.Headers.Location : new Uri(current, response.Headers.Location);
                 continue;
             }
-            response.EnsureSuccessStatusCode();
+            TufNetworkPolicy.EnsureSuccess(response);
             long? length = response.Content.Headers.ContentLength;
             if(length is > 0 && TufDiskSpace.IsKnownInsufficient(root, length.Value, out long free))
                 throw new IOException(NoSpaceMessage(root, length.Value, free));

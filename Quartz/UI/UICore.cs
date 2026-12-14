@@ -229,6 +229,7 @@ public static partial class UICore {
         panelCanvasGroup = null;
         reorganizeHub = null;
         reorganizeHubGroup = null;
+        reorganizeHint = null;
         reorganizeDimGroup = null;
         pageCanvasGroup = null;
         inactiveOverlay = null;

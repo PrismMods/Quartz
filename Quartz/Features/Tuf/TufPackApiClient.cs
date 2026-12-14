@@ -57,7 +57,7 @@ public sealed class TufPackApiClient : IDisposable {
         using HttpResponseMessage response = await http.GetAsync(path, HttpCompletionOption.ResponseHeadersRead, token)
             .ConfigureAwait(false);
         if((int)response.StatusCode is >= 300 and < 400) throw new HttpRequestException("Unexpected API redirect.");
-        response.EnsureSuccessStatusCode();
+        TufNetworkPolicy.EnsureSuccess(response);
         if(response.Content.Headers.ContentLength > maxBytes) throw new InvalidDataException("TUF response is too large.");
         using Stream stream = await response.Content.ReadAsStreamAsync().ConfigureAwait(false);
         MemoryStream ms = await ReadBoundedStreamAsync(stream, maxBytes, token).ConfigureAwait(false);

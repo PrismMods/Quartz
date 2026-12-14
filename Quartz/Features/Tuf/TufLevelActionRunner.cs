@@ -159,10 +159,7 @@ internal sealed class TufLevelActionRunner {
             MainThread.Enqueue(() => FinishAction(level, TufItemState.Download, "", true));
         }
         catch(Exception e) {
-            // a cancel the user did not ask for is the download's own time cap
-            string message = e is OperationCanceledException
-                ? MainCore.Tr.Get("TUF_TIMEOUT", "The request to TUF timed out.")
-                : e.Message;
+            string message = TufErrors.DescribeInstall(e);
             MainThread.Enqueue(() => {
                 MainCore.Log.Wrn($"[TUF] level {level.Id} could not be downloaded or extracted: {e}");
                 FinishAction(level, TufItemState.Retry, message, true);

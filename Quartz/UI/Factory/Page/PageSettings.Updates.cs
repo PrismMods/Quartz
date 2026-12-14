@@ -172,7 +172,7 @@ internal static partial class PageSettings {
         HoldToConfirm.Attach(updateRestartButton, RestartGame);
         updateRestartButton.Rect.AddToolTip(
             "DESC_UPDATE_RESTART",
-            "Closes the game and starts it again — through Steam when the game was launched from Steam, otherwise by relaunching it directly."
+            "Closes the game and starts it again. Uses Steam if you launched from Steam, otherwise relaunches it directly. Hold to confirm."
         );
         if(!updateHooked) {
             UpdateService.OnChanged += RefreshUpdates;
