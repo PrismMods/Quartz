@@ -194,9 +194,11 @@ public enum FloorIcon : int {
 }
 public unsafe partial class FloorMesh : global::UnityEngine.MonoBehaviour {
     public static global::System.Collections.Generic.Dictionary<string, global::FloorMesh.MeshCache> cache;
+    public string cacheKey;
     public void UpdateMesh() => throw null;
     protected FloorMesh() { }
     public unsafe partial class MeshCache {
+        public global::UnityEngine.Mesh mesh;
         protected MeshCache() { }
     }
 }

@@ -19,6 +19,7 @@ public sealed class OptimizerSettings : ISettingsFile {
     public bool PauseOffscreenParticles = false;
     public bool ParallelDecorationLoading = true;
     public bool ShowDecorationLoadProgress = true;
+    public bool CacheFloorMeshKeys = true;
     public JToken Serialize() => new JObject {
         [nameof(SmoothGC)] = SmoothGC,
         [nameof(LeakGuard)] = LeakGuard,
@@ -36,6 +37,7 @@ public sealed class OptimizerSettings : ISettingsFile {
         [nameof(PauseOffscreenParticles)] = PauseOffscreenParticles,
         [nameof(ParallelDecorationLoading)] = ParallelDecorationLoading,
         [nameof(ShowDecorationLoadProgress)] = ShowDecorationLoadProgress,
+        [nameof(CacheFloorMeshKeys)] = CacheFloorMeshKeys,
     };
     public void Deserialize(JToken token) {
         SmoothGC = IOUtils.Read(token, nameof(SmoothGC), SmoothGC);
@@ -54,5 +56,6 @@ public sealed class OptimizerSettings : ISettingsFile {
         PauseOffscreenParticles = IOUtils.Read(token, nameof(PauseOffscreenParticles), PauseOffscreenParticles);
         ParallelDecorationLoading = IOUtils.Read(token, nameof(ParallelDecorationLoading), ParallelDecorationLoading);
         ShowDecorationLoadProgress = IOUtils.Read(token, nameof(ShowDecorationLoadProgress), ShowDecorationLoadProgress);
+        CacheFloorMeshKeys = IOUtils.Read(token, nameof(CacheFloorMeshKeys), CacheFloorMeshKeys);
     }
 }

@@ -129,6 +129,15 @@ public static class PageOptimizer {
         );
         GenerateUI.ToggleTip(
             optimizerSec.Body,
+            optDef.CacheFloorMeshKeys,
+            opt.CacheFloorMeshKeys,
+            v => { opt.CacheFloorMeshKeys = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Cache Floor Mesh Keys",
+            "opt_cachefloormeshkeys",
+            "Replaces per-tile string formatting in floor mesh lookups with a zero-allocation key cache. Cuts GC pressure and speeds up level loads and editor path rebuilds on large charts."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
             optDef.RenderAllHitSounds,
             opt.RenderAllHitSounds,
             v => { opt.RenderAllHitSounds = v; Optimizer.Apply(); Optimizer.Save(); },

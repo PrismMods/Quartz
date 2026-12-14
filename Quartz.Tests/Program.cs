@@ -141,6 +141,7 @@ List<(string Name, Action Run)> tests = [
     ("Decoration preload scans image names from level text", DecorationImageScannerTests.TestScansDecorationImages),
     ("Decoration preload ignores malformed image entries", DecorationImageScannerTests.TestIgnoresMalformedEntries),
     ("Decoration preload builds escaped file URIs", DecorationImageScannerTests.TestBuildsFileUris),
+    ("FloorMeshKey matches identical geometry and allocates nothing", OptimizerBenchmarkTests.TestFloorMeshKeyEqualityAndZeroAlloc),
     ("Proxy addresses are parsed strictly", ProxyTests.TestAddressParsing),
     ("Proxy settings load and fail closed", ProxyTests.TestConfigFile),
     ("Requests go through the proxy", ProxyTests.TestRequestsGoThroughProxy),
@@ -245,7 +246,10 @@ List<(string Name, Action Run)> tests = [
     ("DmGradientSpec immutable updates preserve middle stops", DmGradientSpecTests.TestGradientImmutableUpdatesPreserveMiddleStops),
     ("Element gradients round-trip and survive style copy/paste", DmGradientSpecTests.TestElementGradientsSurviveRoundTripAndStyleCopy),
 ];
-if(args.Contains("--bench")) AllocationTests.ReportBaseline();
+if(args.Contains("--bench")) {
+    AllocationTests.ReportBaseline();
+    OptimizerBenchmarkTests.ReportBenchmarks();
+}
 int failed = 0;
 foreach((string name, Action run) in tests) {
     try {

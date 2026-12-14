@@ -30,6 +30,7 @@ public static class Optimizer {
     private static bool pauseOffscreenParticlesActive;
     private static bool renderAllHitSoundsActive;
     private static bool parallelDecorationLoadingActive;
+    private static bool cacheFloorMeshKeysActive;
     public static void EnsureConf() => ConfMgr ??= SettingsFile<OptimizerSettings>.Loaded("Optimizer.json");
     public static void Save() => ConfMgr?.RequestSave();
     public static void Initialize() {
@@ -67,6 +68,7 @@ public static class Optimizer {
         TMPTextShadow.UseMaterialUnderlay = on && Conf.LightTextShadows;
         if(!renderAllHitSoundsActive) HitSoundRenderer.StopAll("disabled");
         if(!parallelDecorationLoadingActive) DecorationPreloader.DiscardPending();
+        if(!cacheFloorMeshKeysActive) FloorMeshCachePatches.Clear();
         IridiumPatches.InvalidateScreenScale();
         IridiumPatches.ApplyParticleCulling();
     }
@@ -83,6 +85,7 @@ public static class Optimizer {
     internal static bool PauseOffscreenParticlesActive => pauseOffscreenParticlesActive;
     internal static bool RenderAllHitSoundsActive => renderAllHitSoundsActive;
     internal static bool ParallelDecorationLoadingActive => parallelDecorationLoadingActive;
+    internal static bool CacheFloorMeshKeysActive => cacheFloorMeshKeysActive;
     private static void CacheRuntimeFlags(bool on) {
         optimizerActive = on;
         smoothGcActive = on && Conf != null && Conf.SmoothGC;
@@ -95,6 +98,7 @@ public static class Optimizer {
         pauseOffscreenParticlesActive = on && Conf != null && Conf.PauseOffscreenParticles;
         renderAllHitSoundsActive = on && Conf != null && Conf.RenderAllHitSounds;
         parallelDecorationLoadingActive = on && Conf != null && Conf.ParallelDecorationLoading;
+        cacheFloorMeshKeysActive = on && Conf != null && Conf.CacheFloorMeshKeys;
     }
     private static void SetPriority(ProcessPriorityClass priority) {
         try {
@@ -106,6 +110,7 @@ public static class Optimizer {
         IridiumPatches.InvalidateScreenScale();
         if(!optimizerActive) return;
         if(leakGuardActive) LeakGuardPatches.SweepStaticCaches();
+        FloorMeshCachePatches.Clear();
         if(collectOnLevelLoadActive) GC.Collect();
     }
     public static void Unhook() {

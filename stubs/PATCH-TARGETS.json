@@ -39,6 +39,12 @@
       "assembly": "Assembly-CSharp"
     },
     {
+      "type": "FloorMesh",
+      "member": "UpdateMesh",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
       "type": "ADOFAI.LevelData",
       "member": "Decode",
       "resolved": true,

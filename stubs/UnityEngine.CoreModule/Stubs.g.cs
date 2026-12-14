@@ -627,6 +627,10 @@ namespace UnityEngine {
     public sealed unsafe partial class Mesh : global::UnityEngine.Object {
         private Mesh() { }
     }
+    public sealed unsafe partial class MeshFilter : global::UnityEngine.Component {
+        public global::UnityEngine.Mesh sharedMesh { get => throw null; set { } }
+        private MeshFilter() { }
+    }
     public unsafe partial class MeshRenderer : global::UnityEngine.Renderer {
         protected MeshRenderer() { }
     }

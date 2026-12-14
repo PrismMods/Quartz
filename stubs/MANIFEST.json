@@ -780,12 +780,15 @@
         "type": "FloorMesh",
         "members": [
           "System.Collections.Generic.Dictionary\u00602\u003CSystem.String,FloorMesh/MeshCache\u003E FloorMesh::cache",
+          "System.String FloorMesh::cacheKey",
           "System.Void FloorMesh::UpdateMesh()"
         ]
       },
       {
         "type": "FloorMesh/MeshCache",
-        "members": []
+        "members": [
+          "UnityEngine.Mesh FloorMesh/MeshCache::mesh"
+        ]
       },
       {
         "type": "FloorRenderer",
@@ -3937,6 +3940,14 @@
       {
         "type": "UnityEngine.Mesh",
         "members": []
+      },
+      {
+        "type": "UnityEngine.MeshFilter",
+        "members": [
+          "System.Void UnityEngine.MeshFilter::set_sharedMesh(UnityEngine.Mesh)",
+          "UnityEngine.Mesh UnityEngine.MeshFilter::get_sharedMesh()",
+          "UnityEngine.Mesh UnityEngine.MeshFilter::sharedMesh()"
+        ]
       },
       {
         "type": "UnityEngine.MeshRenderer",
