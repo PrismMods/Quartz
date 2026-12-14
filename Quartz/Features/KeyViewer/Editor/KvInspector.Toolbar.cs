@@ -24,7 +24,7 @@ internal sealed partial class KvInspector {
         RectTransform create = KvToolbar.Pill(bar);
         UIButton add = KvToolbar.Icon(
             create, UISprite.Layer128, "kvi_add", null,
-            "DESC_KVI_ADD", "Add a key, a readout, a KPS graph or an image to the middle of the view."
+            "DESC_KVI_ADD", "Adds a key, readout, KPS graph or image to the middle of the view, next to anything already there."
         );
         add.OnClick = () => KvPopup.Show(
             host, add.Rect,
@@ -44,7 +44,7 @@ internal sealed partial class KvInspector {
         RectTransform element = KvToolbar.Pill(bar);
         Scoped(KvToolbar.Icon(
             element, UISprite.PlusBold128, "kvi_duplicate", canvas.DuplicateSelection,
-            "DESC_KVI_DUPLICATE", "Copies the selected elements, shifted a little from the originals. Ctrl+D does the same."
+            "DESC_KVI_DUPLICATE", "Copies the selected elements into the free space to their right, so pressing it again builds a row. Ctrl+D does the same."
         ));
         Scoped(KvToolbar.Icon(
             element, UISprite.Palette128, "kvi_copy_style", canvas.CopyStyle,
