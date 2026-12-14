@@ -111,6 +111,10 @@ internal static partial class PageKeyViewer {
             "DESC_KEYVIEWER_EDITOR_FILE",
             "Import a DM Note preset from the presets folder, or write this layout out to it."
         );
+        KvToolbar.Icon(
+            pill, UISprite.QuestionMarkCircle128, "kvi_tour", Quartz.UI.Tour.TourRunner.StartKeyViewer,
+            "DESC_KVI_TOUR", "Shows you around the editor, one part at a time."
+        );
         void Export(KvExportFormat format) {
             if(KvStore.Export(format, out string error)) {
                 status.text = format == KvExportFormat.Quartz

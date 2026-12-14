@@ -73,6 +73,14 @@ public static partial class UICore {
         rr.anchoredPosition = new Vector2(0f, 128f);
         rr.AddToolTip("DESC_REORGANIZE_RECOVER", "Moves every overlay that sits partly or fully off the screen back inside it. Ctrl+Z puts them back.");
         GenerateUI.FitLine(recover.Label, 13f);
+        var tour = GenerateUI.Button(rect, Quartz.UI.Tour.TourRunner.StartReorganize, "?", "reorganize_tour").SetSecondary();
+        var tr = tour.Rect;
+        tr.anchorMin = new Vector2(1f, 1f);
+        tr.anchorMax = new Vector2(1f, 1f);
+        tr.pivot = new Vector2(1f, 1f);
+        tr.sizeDelta = new Vector2(44f, 44f);
+        tr.anchoredPosition = Vector2.zero;
+        tr.AddToolTip("DESC_REORGANIZE_TOUR", "Shows you around this screen.");
         GameObject hint = new("Hint");
         hint.transform.SetParent(rect, false);
         reorganizeHint = hint.AddComponent<TextMeshProUGUI>();

@@ -119,7 +119,7 @@ internal static class KvToolbar {
         RectTransform pill, UISprite sprite, string id, Action onClick, string tipKey, string tipText,
         float glyphScale = 1f
     ) {
-        GameObject obj = new("IconButton");
+        GameObject obj = new("IconButton_" + id);
         obj.transform.SetParent(pill, false);
         RectTransform rect = obj.AddComponent<RectTransform>();
         Image bg = obj.AddComponent<Image>();
