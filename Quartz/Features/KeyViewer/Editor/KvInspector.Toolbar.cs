@@ -21,10 +21,11 @@ internal sealed partial class KvInspector {
     private readonly List<UIObject> selectionScoped = [];
     internal void BuildToolbar(RectTransform bar) {
         RectTransform host = PopupHost(bar);
+        canvas.AddFirstKey = () => canvas.AddElement(NewElement(KvElementKind.Key));
         RectTransform create = KvToolbar.Pill(bar);
         UIButton add = KvToolbar.Icon(
             create, UISprite.Layer128, "kvi_add", null,
-            "DESC_KVI_ADD", "Add a key, a readout, a KPS graph or an image to the middle of the view."
+            "DESC_KVI_ADD", "Adds a key, readout, KPS graph or image to the middle of the view, next to anything already there."
         );
         add.OnClick = () => KvPopup.Show(
             host, add.Rect,
@@ -44,7 +45,7 @@ internal sealed partial class KvInspector {
         RectTransform element = KvToolbar.Pill(bar);
         Scoped(KvToolbar.Icon(
             element, UISprite.PlusBold128, "kvi_duplicate", canvas.DuplicateSelection,
-            "DESC_KVI_DUPLICATE", "Copy the selected elements, offset slightly from the originals."
+            "DESC_KVI_DUPLICATE", "Copies the selected elements into the free space to their right, so pressing it again builds a row. Ctrl+D does the same."
         ));
         Scoped(KvToolbar.Icon(
             element, UISprite.Palette128, "kvi_copy_style", canvas.CopyStyle,
@@ -57,20 +58,20 @@ internal sealed partial class KvInspector {
         KvCanvas.StyleClipboardChanged += SyncToolbar;
         UIButton front = KvToolbar.Icon(
             element, UISprite.ChevronDown128, "kvi_z_front", () => canvas.NudgeZ(true),
-            "DESC_KVI_Z_FRONT", "Draw the selected elements one step in front of the ones they overlap.",
+            "DESC_KVI_Z_FRONT", "Moves the selected elements one step in front of what they overlap. The ] key does the same.",
             ChevronScale
         );
         Scoped(front);
         Scoped(KvToolbar.Icon(
             element, UISprite.ChevronDown128, "kvi_z_back", () => canvas.NudgeZ(false),
-            "DESC_KVI_Z_BACK", "Draw the selected elements one step behind the ones they overlap.",
+            "DESC_KVI_Z_BACK", "Moves the selected elements one step behind what they overlap. The [ key does the same.",
             ChevronScale
         ));
         RectTransform precision = KvToolbar.Pill(bar);
         UIButton snap = KvToolbar.Icon(
             precision, UISprite.Grid128, "kvi_snap", null,
             "DESC_KVI_SNAP",
-            "Snap dragging and resizing to the grid and to nearby edges. Turn it off to move and size elements one pixel at a time. The arrow keys always nudge by one pixel, and holding Alt while dragging ignores snapping either way."
+            "Snap dragging and resizing to the grid and to nearby edges. Turn it off to move and size elements one pixel at a time. The arrow keys always nudge by one pixel, or ten with Shift, and holding Alt while dragging ignores snapping either way."
         );
         snap.RestColor = static () => MainCore.Conf.KvSnapToGrid ? KvPalette.ButtonActive : KvPalette.ButtonPrimary;
         snap.OnClick = () => {
@@ -82,11 +83,11 @@ internal sealed partial class KvInspector {
         RectTransform view = KvToolbar.Pill(bar);
         undoButton = KvToolbar.Icon(
             view, UISprite.TurnArrow128, "kvi_undo", () => UndoTimeline.Undo(),
-            "DESC_KVI_UNDO", "Step back through your edits."
+            "DESC_KVI_UNDO", "Step back through your edits. Ctrl+Z does the same."
         );
         redoButton = KvToolbar.Icon(
             view, UISprite.TurnArrow128, "kvi_redo", () => UndoTimeline.Redo(),
-            "DESC_KVI_REDO", "Step forward again through the edits you undid."
+            "DESC_KVI_REDO", "Brings back the edits you undid. Ctrl+Y or Ctrl+Shift+Z does the same."
         );
         KvToolbar.Icon(
             view, UISprite.Minus128, "kvi_zoom_out", () => canvas.ZoomBy(false),
@@ -102,12 +103,12 @@ internal sealed partial class KvInspector {
         );
         KvToolbar.Icon(
             view, UISprite.Move128, "kvi_zoom_fit", canvas.FitToContent,
-            "DESC_KVI_ZOOM_FIT", "Frame every element on this tab. Use this if you have panned the layout out of sight."
+            "DESC_KVI_ZOOM_FIT", "Frames the selected elements, or every element on this tab when nothing is selected. Handy if you've panned the layout out of sight. The F key does the same."
         );
         RectTransform destructive = KvToolbar.Pill(bar);
         Scoped(KvToolbar.Icon(
             destructive, UISprite.Eraser128, "kvi_delete", canvas.DeleteSelection,
-            "DESC_KVI_DELETE", "Remove the selected elements from this tab."
+            "DESC_KVI_DELETE", "Removes the selected elements from this tab. Delete or Backspace does the same."
         ));
         Flip(redoButton.Rect, -1f, 1f);
         Flip(front.Rect, 1f, -1f);

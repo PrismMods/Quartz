@@ -55,6 +55,7 @@ internal sealed partial class KvCanvas {
             ResetView();
             return;
         }
+        if(selection.Count > 0) SelectionBounds(out minX, out minY, out maxX, out maxY);
         Vector2 view = viewport.rect.size;
         float bw = Mathf.Max(1f, maxX - minX);
         float bh = Mathf.Max(1f, maxY - minY);
@@ -84,6 +85,16 @@ internal sealed partial class KvCanvas {
     }
     private bool ViewportReady() =>
         viewport != null && viewport.rect.size.x > 1f && viewport.rect.size.y > 1f;
+    private void SelectionBounds(out float minX, out float minY, out float maxX, out float maxY) {
+        minX = minY = float.MaxValue;
+        maxX = maxY = float.MinValue;
+        foreach(KvElement el in selection) {
+            minX = Mathf.Min(minX, el.X);
+            minY = Mathf.Min(minY, el.Y);
+            maxX = Mathf.Max(maxX, el.X + el.W);
+            maxY = Mathf.Max(maxY, el.Y + el.H);
+        }
+    }
     private bool ContentBounds(out float minX, out float minY, out float maxX, out float maxY) {
         minX = minY = maxX = maxY = 0f;
         bool any = false;

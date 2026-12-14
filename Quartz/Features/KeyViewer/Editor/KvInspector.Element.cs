@@ -6,6 +6,7 @@ using Quartz.UI.Objects;
 using Quartz.UI.Objects.Impl;
 using TMPro;
 using UnityEngine;
+using Quartz.UI;
 namespace Quartz.Features.KeyViewer.Editor;
 internal sealed partial class KvInspector {
     private static readonly string[] StatTypes = ["kps", "kpsAvg", "kpsMax", "total"];
@@ -20,6 +21,14 @@ internal sealed partial class KvInspector {
             return;
         }
         if(single && first.Kind == KvElementKind.Key) BuildBinding(root, tracked, first);
+        else if(AllOf(batch, KvElementKind.Key)) {
+            Header(root, "KVI_SEC_BINDING", "Key");
+            Btn(root, tracked, "Bind Keys in Order", "kvi_bind_order", () => StartBindQueue(batch))
+                .Rect.AddToolTip(
+                    "DESC_KVI_BIND_ORDER",
+                    "Click, then press one key for each selected element in turn, left to right and top to bottom. The element waiting for its key is highlighted. Esc stops, keeping the keys you already pressed."
+                );
+        }
         else if(AllOf(batch, KvElementKind.Stat)) {
             Header(root, "KVI_SEC_STAT", "Stat");
             StatSegments(root, batch);
@@ -122,6 +131,15 @@ internal sealed partial class KvInspector {
         Header(root, "KVI_SEC_BINDING", "Key");
         TextMeshProUGUI bound = GenerateUI.AddMutedText(GenerateUI.Row(root, 30f), 17f, 0.6f);
         bound.text = string.Format(MainCore.Tr.Get("KVI_KEY_CURRENT", "Bound key: {0}"), KeyLabel(el.KeyCodeValue, el.GlobalKey));
+        int clashes = SameKeyCount(el);
+        if(clashes > 0) {
+            TextMeshProUGUI clash = GenerateUI.AddMutedText(GenerateUI.Row(root, 30f), 17f, 0.9f);
+            clash.color = UIColors.SoftRed;
+            clash.text = string.Format(
+                MainCore.Tr.Get("KVI_KEY_CLASH", "{0} other element(s) on this tab use this key too."), clashes
+            );
+            GenerateUI.WrapGrow(clash);
+        }
         Btn(root, tracked, "Rebind Key", "kvi_rebind", () => {
             listening = true;
             ghostListening = false;
@@ -172,7 +190,48 @@ internal sealed partial class KvInspector {
         KvElement el = Single();
         if(el != null && el.Kind == KvElementKind.Key) Edit(() => el.BindKey(key));
         listening = false;
+        if(bindQueue != null) {
+            bindIndex++;
+            ShowBindStep();
+            return;
+        }
         Push();
+    }
+    private void StartBindQueue(KvElement[] keys) {
+        bindQueue = KvArrange.ReadingOrder(keys);
+        bindIndex = 0;
+        ShowBindStep();
+    }
+    private void ShowBindStep() {
+        if(bindQueue == null || bindIndex >= bindQueue.Count) {
+            FinishBindQueue();
+            return;
+        }
+        bindAdvancing = true;
+        try {
+            canvas.SetSelection([bindQueue[bindIndex]]);
+        } finally {
+            bindAdvancing = false;
+        }
+        listening = true;
+        ghostListening = false;
+        Push();
+        capture.BeginCapture();
+    }
+    private void FinishBindQueue() {
+        List<KvElement> group = bindQueue;
+        bindQueue = null;
+        listening = false;
+        if(group != null) canvas.SetSelection(group);
+        else Push();
+    }
+    private int SameKeyCount(KvElement el) {
+        if(string.IsNullOrEmpty(el.GlobalKey) || canvas.Document == null) return 0;
+        int n = 0;
+        foreach(KvElement other in canvas.Document.AllElements(canvas.Tab))
+            if(other != el && other.Kind == KvElementKind.Key
+                && string.Equals(other.GlobalKey, el.GlobalKey, StringComparison.Ordinal)) n++;
+        return n;
     }
     private void BindGhost(KeyCode key) {
         KvElement el = Single();
