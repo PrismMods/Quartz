@@ -6,12 +6,38 @@ using System.Linq;
 using System.Text;
 namespace Quartz.Features.KeyViewer;
 public sealed partial class KeyViewerStylesheet {
-    public CssKeyStyleSet ResolveKey(string? className) => ResolveKey(ClassSet(className));
-    public CssCounterStyleSet ResolveCounter(string? className) => ResolveCounter(ClassSet(className));
+    private static readonly HashSet<string> EmptyClasses = new(StringComparer.OrdinalIgnoreCase);
+    private const int ResolveCacheCap = 256;
+    private CssKeyStyleSet? _defaultKey;
+    private CssCounterStyleSet? _defaultCounter;
+    private CssGraphStyle? _defaultGraph;
+    private Dictionary<string, (CssKeyStyleSet Key, CssCounterStyleSet Counter)>? _resolvedCache;
+    private Dictionary<string, CssGraphStyle>? _graphCache;
+    public CssKeyStyleSet ResolveKey(string? className) {
+        ResolveKeyAndCounter(className, out CssKeyStyleSet key, out _);
+        return key;
+    }
+    public CssCounterStyleSet ResolveCounter(string? className) {
+        ResolveKeyAndCounter(className, out _, out CssCounterStyleSet counter);
+        return counter;
+    }
     internal void ResolveKeyAndCounter(string? className, out CssKeyStyleSet key, out CssCounterStyleSet counter) {
+        if(string.IsNullOrWhiteSpace(className)) {
+            key = _defaultKey ??= ResolveKey(EmptyClasses);
+            counter = _defaultCounter ??= ResolveCounter(EmptyClasses);
+            return;
+        }
+        _resolvedCache ??= new Dictionary<string, (CssKeyStyleSet, CssCounterStyleSet)>(StringComparer.Ordinal);
+        if(_resolvedCache.TryGetValue(className!, out (CssKeyStyleSet Key, CssCounterStyleSet Counter) cached)) {
+            key = cached.Key;
+            counter = cached.Counter;
+            return;
+        }
         HashSet<string> classes = ClassSet(className);
         key = ResolveKey(classes);
         counter = ResolveCounter(classes);
+        if(_resolvedCache.Count >= ResolveCacheCap) _resolvedCache.Clear();
+        _resolvedCache[className!] = (key, counter);
     }
     private CssKeyStyleSet ResolveKey(HashSet<string> classes) {
         var set = new CssKeyStyleSet();
@@ -30,10 +56,20 @@ public sealed partial class KeyViewerStylesheet {
         return set;
     }
     public CssGraphStyle ResolveGraph(string? className) {
+        if(_graph.IsEmpty) return _defaultGraph ??= new CssGraphStyle();
+        if(string.IsNullOrWhiteSpace(className)) {
+            if(_defaultGraph != null) return _defaultGraph;
+            var defStyle = new CssGraphStyle();
+            if(_graph.HasAnyFor(EmptyClasses)) MapGraph(_graph.Flatten(EmptyClasses), defStyle);
+            return _defaultGraph = defStyle;
+        }
+        _graphCache ??= new Dictionary<string, CssGraphStyle>(StringComparer.Ordinal);
+        if(_graphCache.TryGetValue(className!, out CssGraphStyle? cached)) return cached;
         var style = new CssGraphStyle();
-        if(_graph.IsEmpty) return style;
         HashSet<string> classes = ClassSet(className);
         if(_graph.HasAnyFor(classes)) MapGraph(_graph.Flatten(classes), style);
+        if(_graphCache.Count >= ResolveCacheCap) _graphCache.Clear();
+        _graphCache[className!] = style;
         return style;
     }
     private static bool HasGraphVar(Dictionary<string, string> decls) {
@@ -62,10 +98,9 @@ public sealed partial class KeyViewerStylesheet {
     }
     private static void ParseGraphBorder(string v, CssGraphStyle s) => ParseBorderCore(v, ref s.BorderWidth, ref s.BorderColor);
     private static HashSet<string> ClassSet(string? className) {
+        if(string.IsNullOrWhiteSpace(className)) return EmptyClasses;
         var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        if(!string.IsNullOrWhiteSpace(className)) {
-            foreach(string c in className!.Split(Space, StringSplitOptions.RemoveEmptyEntries)) { set.Add(c); }
-        }
+        foreach(string c in className!.Split(Space, StringSplitOptions.RemoveEmptyEntries)) { set.Add(c); }
         return set;
     }
 }

@@ -244,8 +244,13 @@ List<(string Name, Action Run)> tests = [
     ("DmGradientSpec creates, normalizes, serializes, and parses gradients", DmGradientSpecTests.TestGradientCreateSerializeAndParseRoundTrip),
     ("DmGradientSpec immutable updates preserve middle stops", DmGradientSpecTests.TestGradientImmutableUpdatesPreserveMiddleStops),
     ("Element gradients round-trip and survive style copy/paste", DmGradientSpecTests.TestElementGradientsSurviveRoundTripAndStyleCopy),
+    ("KeyViewer CSS color parsing never allocates", KeyViewerPerfTests.TestCssColorParseIsAllocationFree),
+    ("KeyViewer warm stylesheet resolution never allocates", KeyViewerPerfTests.TestStylesheetResolveWarmIsAllocationFree),
 ];
-if(args.Contains("--bench")) AllocationTests.ReportBaseline();
+if(args.Contains("--bench")) {
+    AllocationTests.ReportBaseline();
+    KeyViewerPerfTests.ReportBenchmarks();
+}
 int failed = 0;
 foreach((string name, Action run) in tests) {
     try {
