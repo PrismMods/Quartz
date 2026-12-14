@@ -16,4 +16,26 @@ static class KvArrangeTests {
         Assert(group.W == 125f && group.H == 60f, "bounds cover the whole group");
         Assert(KvArrange.DuplicateShiftX(group, []) == 130f, "a group copy moves by the group's width");
     }
+    static KvElement Box(float x, float y, float w, float h) =>
+        KvElement.Wrap(new Newtonsoft.Json.Linq.JObject { ["dx"] = x, ["dy"] = y, ["width"] = w, ["height"] = h }, KvElementKind.Key);
+    public static void TestAlignUsesTheSelectionBounds() {
+        KvElement a = Box(0f, 0f, 60f, 60f), b = Box(100f, 30f, 40f, 20f);
+        KvArrange.Align([a, b], KvAlign.CenterX);
+        Assert(a.X == 40f && b.X == 50f, "centers meet on the middle of the group's bounds");
+        KvArrange.Align([a, b], KvAlign.CenterY);
+        Assert(a.Y == 0f && b.Y == 20f, "middles meet on the middle of the group's bounds");
+        KvArrange.Align([a, b], KvAlign.Right);
+        Assert(a.X + a.W == 100f && b.X + b.W == 100f, "right edges meet the rightmost edge");
+        KvArrange.Align([a, b], KvAlign.Top);
+        Assert(a.Y == 0f && b.Y == 0f, "top edges meet the topmost edge");
+        KvElement solo = Box(7f, 7f, 10f, 10f);
+        KvArrange.Align([solo], KvAlign.Left);
+        Assert(solo.X == 7f, "a single element has nothing to align to");
+    }
+    public static void TestSpreadKeepsTheEndsAndEvensTheMiddle() {
+        KvElement a = Box(0f, 0f, 10f, 10f), b = Box(15f, 0f, 10f, 10f), c = Box(100f, 0f, 10f, 10f);
+        KvArrange.Spread([c, a, b], true);
+        Assert(a.X == 0f && c.X == 100f, "the outermost elements stay");
+        Assert(b.X == 50f, "the middle one sits halfway");
+    }
 }

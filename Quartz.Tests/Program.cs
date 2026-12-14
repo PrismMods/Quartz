@@ -134,6 +134,8 @@ List<(string Name, Action Run)> tests = [
     ("KeyViewer editor wheel deadzone keeps a slow trackpad scroll", KvSnapTests.TestWheelDeadzoneIgnoresNoiseButNotASlowTrackpad),
     ("KeyViewer editor new element lands beside what is already there", KvArrangeTests.TestNewElementLandsBesideWhatIsAlreadyThere),
     ("KeyViewer editor duplicate builds a row", KvArrangeTests.TestDuplicateBuildsARow),
+    ("KeyViewer editor align uses the selection bounds", KvArrangeTests.TestAlignUsesTheSelectionBounds),
+    ("KeyViewer editor spread keeps the ends and evens the middle", KvArrangeTests.TestSpreadKeepsTheEndsAndEvensTheMiddle),
     ("KeyViewer editor undo and redo walk both ways", KvHistoryTests.TestUndoRedoWalksBothWays),
     ("KeyViewer editor editing after undo discards redo", KvHistoryTests.TestEditAfterUndoDiscardsRedo),
     ("KeyViewer editor history drops the oldest entry on overflow", KvHistoryTests.TestDepthDropsOldestNotNewest),

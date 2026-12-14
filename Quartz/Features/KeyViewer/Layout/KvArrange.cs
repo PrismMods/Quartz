@@ -1,4 +1,12 @@
 namespace Quartz.Features.KeyViewer.Layout;
+internal enum KvAlign {
+    Left,
+    CenterX,
+    Right,
+    Top,
+    CenterY,
+    Bottom,
+}
 internal static class KvArrange {
     internal const float PlacementGap = KvSnap.GridSnap;
     private const int MaxPlacementSteps = 256;
@@ -30,5 +38,46 @@ internal static class KvArrange {
         foreach(KvRect o in others)
             if(r.Intersects(o)) return true;
         return false;
+    }
+    internal static void Align(IReadOnlyList<KvElement> els, KvAlign edge) {
+        if(els == null || els.Count < 2) return;
+        List<KvRect> rects = [];
+        foreach(KvElement el in els) rects.Add(new KvRect(el.X, el.Y, el.W, el.H));
+        KvRect b = Bounds(rects);
+        foreach(KvElement el in els) {
+            switch(edge) {
+                case KvAlign.Left:
+                    el.X = b.Left;
+                    break;
+                case KvAlign.CenterX:
+                    el.X = (float)Math.Round(b.CenterX - el.W * 0.5f);
+                    break;
+                case KvAlign.Right:
+                    el.X = b.Right - el.W;
+                    break;
+                case KvAlign.Top:
+                    el.Y = b.Top;
+                    break;
+                case KvAlign.CenterY:
+                    el.Y = (float)Math.Round(b.CenterY - el.H * 0.5f);
+                    break;
+                default:
+                    el.Y = b.Bottom - el.H;
+                    break;
+            }
+        }
+    }
+    internal static void Spread(IReadOnlyList<KvElement> els, bool horizontal) {
+        if(els == null || els.Count < 3) return;
+        KvElement[] ordered = [.. els];
+        float Centre(KvElement e) => horizontal ? e.X + e.W * 0.5f : e.Y + e.H * 0.5f;
+        Array.Sort(ordered, (a, b) => Centre(a).CompareTo(Centre(b)));
+        float start = Centre(ordered[0]);
+        float step = (Centre(ordered[^1]) - start) / (ordered.Length - 1);
+        for(int i = 1; i < ordered.Length - 1; i++) {
+            float target = start + step * i;
+            if(horizontal) ordered[i].X = target - ordered[i].W * 0.5f;
+            else ordered[i].Y = target - ordered[i].H * 0.5f;
+        }
     }
 }
