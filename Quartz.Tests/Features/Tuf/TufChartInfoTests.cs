@@ -20,6 +20,15 @@ static class TufChartInfoTests {
             Assert(!info.IsEmpty, "populated info is not empty");
         } finally { Cleanup(temp); }
     }
+    public static void TestReadsScalarSettingsAsText() {
+        string temp = NewTemp();
+        try {
+            string chart = Path.Combine(temp, "main.adofai");
+            File.WriteAllText(chart, """{"settings":{"song":1984,"artist":12.5,"author":true,"extra":{"song":"nested"}}}""");
+            TufChartInfo? info = TufChartInfo.Read(chart);
+            Assert(info != null && info.Song == "1984" && info.Artist == "12.5" && info.Creator == "True", "numeric and boolean settings read as text like the JObject reader");
+        } finally { Cleanup(temp); }
+    }
     public static void TestRejectsUnreadableCharts() {
         string temp = NewTemp();
         try {

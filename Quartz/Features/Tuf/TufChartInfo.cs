@@ -67,8 +67,15 @@ public sealed class TufChartInfo {
         return null;
     }
     private static string? ReadString(JsonTextReader reader) {
-        if(reader.TokenType == JsonToken.String) return (string?)reader.Value;
-        if(reader.TokenType != JsonToken.Null) reader.Skip();
-        return null;
+        switch(reader.TokenType) {
+            case JsonToken.String: return (string?)reader.Value;
+            case JsonToken.Integer:
+            case JsonToken.Float:
+            case JsonToken.Boolean: return Convert.ToString(reader.Value, System.Globalization.CultureInfo.InvariantCulture);
+            case JsonToken.Null: return null;
+            default:
+                reader.Skip();
+                return null;
+        }
     }
 }

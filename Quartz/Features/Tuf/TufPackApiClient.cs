@@ -410,9 +410,8 @@ public sealed class TufPackApiClient : IDisposable {
                 download = parsed;
             }
             (string diffName, string diffColor) = difficulties.Resolve(node.DiffId);
-            string? creator = !string.IsNullOrWhiteSpace(node.Creator) ? node.Creator
-                : !string.IsNullOrWhiteSpace(node.Charter) ? node.Charter
-                : node.Credits;
+            string? flat = node.Creator ?? node.Charter;
+            string? creator = !string.IsNullOrWhiteSpace(flat) ? flat : node.Credits;
             total++;
             result.Add(new TufPackItem(key, new TufLevel(
                 id,

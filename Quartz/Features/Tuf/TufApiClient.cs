@@ -196,9 +196,8 @@ public sealed class TufApiClient : IDisposable {
             && TufNetworkPolicy.IsAllowedDownloadUri(parsed)) {
             download = parsed;
         }
-        string creator = !string.IsNullOrWhiteSpace(raw.Creator) ? raw.Creator
-            : !string.IsNullOrWhiteSpace(raw.Charter) ? raw.Charter
-            : raw.Credits;
+        string flat = raw.Creator ?? raw.Charter;
+        string creator = !string.IsNullOrWhiteSpace(flat) ? flat : raw.Credits;
         return new TufLevel(
             raw.Id,
             TufInput.CapDisplay(raw.Song, "Unknown song"),
@@ -247,9 +246,15 @@ public sealed class TufApiClient : IDisposable {
         }
     }
     private static bool ReadBool(JsonTextReader reader) {
-        if(reader.TokenType == JsonToken.Boolean) return reader.Value is true;
-        if(reader.TokenType != JsonToken.Null) reader.Skip();
-        return false;
+        switch(reader.TokenType) {
+            case JsonToken.Boolean: return reader.Value is true;
+            case JsonToken.Integer: return Convert.ToInt64(reader.Value, CultureInfo.InvariantCulture) != 0;
+            case JsonToken.String: return bool.TryParse((string)reader.Value, out bool parsed) && parsed;
+            case JsonToken.Null: return false;
+            default:
+                reader.Skip();
+                return false;
+        }
     }
     private static async Task<MemoryStream> ReadBoundedStreamAsync(Stream stream, int max, CancellationToken token) {
         MemoryStream output = new();

@@ -18,7 +18,7 @@ public sealed class TufDifficultyFilter : IEquatable<TufDifficultyFilter> {
     });
     private static readonly HashSet<string> SpecialSet = new(SpecialNames, StringComparer.Ordinal);
     private static readonly HashSet<string> QuantumSet = new(QuantumNames, StringComparer.Ordinal);
-    public static readonly TufDifficultyFilter AllRanked = new(0, RankedNames.Count - 1, Array.Empty<string>());
+    public static TufDifficultyFilter AllRanked { get; } = new(0, RankedNames.Count - 1, Array.Empty<string>());
     public int MinIndex { get; }
     public int MaxIndex { get; }
     public string MinName => RankedNames[MinIndex];
