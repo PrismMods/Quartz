@@ -20,11 +20,12 @@ internal static partial class PageKeyViewer {
         );
         tabName.InputField.onEndEdit.AddListener(raw => {
             KvDocument doc = KvStore.Current;
+            canvas.PushHistory();
             string result = doc.RenameTab(canvas.Tab, raw);
             tabName.InputField.SetTextWithoutNotify(result ?? doc.TabName(canvas.Tab));
             if(result == null) return;
             refreshTabs();
-            KvStore.RequestSave();
+            canvas.Mutated();
         });
         UIToggle showOutside = DmToggle(
             body, true,
