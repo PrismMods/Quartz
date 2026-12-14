@@ -23,10 +23,20 @@ internal static class CalibrationTimingLogger {
         gameStateKnown = true;
         if(!inGame) EnsureLoaded();
     }
+    private static readonly object saveLock = new();
+    private static long saveSeq;
+    private static long lastWrittenSeq;
     public static void FlushIfDirty() {
         if(!dirty) return;
         dirty = false;
-        Save();
+        if(!TrySerialize(out string path, out string json, out long seq)) return;
+        _ = Task.Run(() => WriteJson(path, json, seq));
+    }
+    public static void FlushSync() {
+        if(!dirty) return;
+        dirty = false;
+        if(!TrySerialize(out string path, out string json, out long seq)) return;
+        WriteJson(path, json, seq);
     }
     internal static IReadOnlyList<float> RecentAll() {
         EnsureLoaded();
@@ -89,7 +99,7 @@ internal static class CalibrationTimingLogger {
             MainCore.Log.Wrn("CalibrationTimingLogger load failed: " + e.Message);
         }
     }
-    private static void Save() {
+    private static bool TrySerialize(out string path, out string json, out long seq) {
         try {
             JObject mapsObj = new();
             foreach(KeyValuePair<string, List<float>> kv in maps) mapsObj[kv.Key] = new JArray(kv.Value);
@@ -97,9 +107,27 @@ internal static class CalibrationTimingLogger {
                 ["all"] = new JArray(all),
                 ["maps"] = mapsObj,
             };
-            AtomicFile.WriteAllText(FilePath, root.ToString(Formatting.Indented));
+            path = FilePath;
+            json = root.ToString(Formatting.Indented);
+            seq = Interlocked.Increment(ref saveSeq);
+            return true;
         } catch(Exception e) {
             MainCore.Log.Err("CalibrationTimingLogger save failed: " + e.Message);
+            path = null;
+            json = null;
+            seq = 0;
+            return false;
+        }
+    }
+    private static void WriteJson(string path, string json, long seq) {
+        lock(saveLock) {
+            if(seq < lastWrittenSeq) return;
+            try {
+                AtomicFile.WriteAllText(path, json);
+                lastWrittenSeq = seq;
+            } catch(Exception e) {
+                MainCore.Log.Err("CalibrationTimingLogger save failed: " + e.Message);
+            }
         }
     }
 }

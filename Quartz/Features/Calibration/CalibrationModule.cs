@@ -40,7 +40,7 @@ public sealed class CalibrationModule : QuartzFeature {
             UICore.OnReorganizeChanged -= reorganizeHandler;
             reorganizeHandler = null;
         }
-        CalibrationTimingLogger.FlushIfDirty();
+        CalibrationTimingLogger.FlushSync();
         CalibrationPopupUI.Dispose();
     }
 }
