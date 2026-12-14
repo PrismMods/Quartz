@@ -553,6 +553,8 @@
     "PROFILE_STATUS_SWITCH_FAILED": "'{0}' 프로필로 바꾸지 못했어요. 지금 프로필은 그대로예요. 자세한 내용은 로그에 있어요.",
     "PROFILE_STATUS_DELETED": "'{0}' 프로필을 삭제했어요.",
     "PROFILE_STATUS_DELETE_FAILED": "'{0}' 프로필을 삭제하지 못했어요. 자세한 내용은 로그에 있어요.",
-    "DESC_PROFILE_DELETE": "꾹 누르고 있으면 이 프로필이 완전히 삭제돼요. Shift를 누른 채 클릭하면 바로 삭제돼요."
+    "DESC_PROFILE_DELETE": "꾹 누르고 있으면 이 프로필이 완전히 삭제돼요. Shift를 누른 채 클릭하면 바로 삭제돼요.",
+    "FEATURES_PAGE_HINT": "기능을 클릭하면 켜지고 꺼져요. 톱니바퀴를 누르면 설정이 열려요. 카테고리 이름을 클릭하면 사이드바에서 보이거나 숨겨져요.",
+    "DESC_FEATURES_CATEGORY": "이 카테고리를 사이드바에서 보이거나 숨겨요. 안의 기능은 그대로예요."
   }
 }

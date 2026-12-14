@@ -553,6 +553,8 @@
     "PROFILE_STATUS_SWITCH_FAILED": "Couldn't switch to '{0}'. You're still on your current profile. Check the log.",
     "PROFILE_STATUS_DELETED": "Deleted '{0}'.",
     "PROFILE_STATUS_DELETE_FAILED": "Couldn't delete '{0}'. Check the log.",
-    "DESC_PROFILE_DELETE": "Hold to delete this profile for good. Shift-click deletes it at once."
+    "DESC_PROFILE_DELETE": "Hold to delete this profile for good. Shift-click deletes it at once.",
+    "FEATURES_PAGE_HINT": "Click a feature to turn it on or off. The gear opens its settings. Click a category name to show or hide it in the sidebar.",
+    "DESC_FEATURES_CATEGORY": "Shows or hides this category in the sidebar. Its features stay as they are."
   }
 }

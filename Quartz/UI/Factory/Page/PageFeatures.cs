@@ -44,6 +44,10 @@ internal static class PageFeatures {
         TextMeshProUGUI line = GenerateUI.AddMutedText(GenerateUI.Row(content.transform, 26f), 17f, 0.45f, true);
         line.text = string.Format(CultureInfo.InvariantCulture, GenerateUI.Tr("FEATURES_LINE", "{0} of {1} on"),
             FeatureService.Features.Count(static h => h.Enabled), FeatureService.Features.Count);
+        TextMeshProUGUI hint = GenerateUI.AddMutedText(GenerateUI.Row(content.transform, 26f), 16f, 0.4f, true);
+        GenerateUI.WrapGrow(hint);
+        GenerateUI.Localize(hint, "FEATURES_PAGE_HINT",
+            "Click a feature to turn it on or off. The gear opens its settings. Click a category name to show or hide it in the sidebar.");
         Toolbar(content);
         foreach(NavCategory category in FeatureCategories.Togglable()) BuildCard(content, category);
         ApplyFilter();
@@ -195,6 +199,7 @@ internal static class PageFeatures {
         GenerateUI.AddPress(obj, button => {
             if(button == InputButton.Left) FeatureCategories.SetEnabled(category.Key, !FeatureCategories.IsEnabled(category.Key));
         });
+        rect.AddToolTip("DESC_FEATURES_CATEGORY", "Shows or hides this category in the sidebar. Its features stay as they are.");
     }
     private static Sprite CategoryIcon(NavCategory category) {
         if(category.IconAsset != null) return SpriteRegistry.Get(category.IconAsset);
