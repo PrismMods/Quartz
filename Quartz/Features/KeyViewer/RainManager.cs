@@ -1,8 +1,6 @@
 using UnityEngine;
 using UnityEngine.UI;
-
 namespace Quartz.Features.KeyViewer;
-
 internal sealed class RainManager : MonoBehaviour {
     private RainGraphic graphic;
     private readonly List<RawRain>[] groups = [new(64), new(64), new(64)];
@@ -15,9 +13,21 @@ internal sealed class RainManager : MonoBehaviour {
         raw.Reset();
         return raw;
     }
+    private void RecycleAll() {
+        while(pending.Count > 0) {
+            RawRain raw = pending.Dequeue();
+            if(pool.Count < PoolCap) pool.Push(raw);
+        }
+        for(int g = 0; g < groups.Length; g++) {
+            List<RawRain> active = groups[g];
+            for(int i = 0; i < active.Count; i++) {
+                if(pool.Count < PoolCap) pool.Push(active[i]);
+            }
+            active.Clear();
+        }
+    }
     public void SetLayer(RectTransform value) {
-        pending.Clear();
-        for(int i = 0; i < groups.Length; i++) groups[i].Clear();
+        RecycleAll();
         if(graphic != null) {
             Destroy(graphic.gameObject);
             graphic = null;
@@ -38,6 +48,7 @@ internal sealed class RainManager : MonoBehaviour {
     }
     public void Enqueue(RawRain raw) {
         if(raw == null) return;
+        raw.Prepare();
         pending.Enqueue(raw);
         if(!enabled) enabled = true;
     }
@@ -48,13 +59,12 @@ internal sealed class RainManager : MonoBehaviour {
         return true;
     }
     public void Clear() {
-        pending.Clear();
-        for(int i = 0; i < groups.Length; i++) groups[i].Clear();
+        RecycleAll();
         if(graphic != null) graphic.SetVerticesDirty();
     }
     private void LateUpdate() {
         if(graphic == null) {
-            pending.Clear();
+            RecycleAll();
             return;
         }
         if(pending.Count == 0) return;
@@ -66,20 +76,20 @@ internal sealed class RainManager : MonoBehaviour {
                 group.Add(raw);
                 continue;
             }
-            int at = count;
-            for(int i = 0; i < count; i++) {
-                if(group[i].Order > raw.Order) {
-                    at = i;
-                    break;
-                }
+            int lo = 0, hi = count;
+            float order = raw.Order;
+            while(lo < hi) {
+                int mid = (lo + hi) >> 1;
+                if(group[mid].Order <= order) lo = mid + 1;
+                else hi = mid;
             }
-            group.Insert(at, raw);
+            group.Insert(lo, raw);
         }
         graphic.SetFrame(KvClock.Now);
     }
     private void Update() {
         if(graphic == null) {
-            pending.Clear();
+            RecycleAll();
             return;
         }
         bool dirty = false;
@@ -90,7 +100,7 @@ internal sealed class RainManager : MonoBehaviour {
             for(int read = 0; read < active.Count; read++) {
                 RawRain raw = active[read];
                 float trail = raw.EndTime < 0f ? 0f : Mathf.Max(0f, (now - raw.EndTime) * raw.Speed);
-                if(trail <= raw.TrackHeight + 8f) {
+                if(trail < raw.TrackHeight - 0.5f) {
                     if(write != read) active[write] = raw;
                     write++;
                     if(raw.EndTime >= 0f || (now - raw.StartTime) * raw.Speed < raw.TrackHeight) dirty = true;
