@@ -41,7 +41,7 @@ public static class PageRestriction {
         UISlider accuracy = GenerateUI.Slider(
             accuracyRow,
             def.JRestrictAccuracy, 0f, 100f, conf.JRestrictAccuracy,
-            null, null, null,
+            v => Mathf.Round(v * 10f) / 10f, null, null,
             "Min Accuracy (%)",
             "jr_acc"
         );

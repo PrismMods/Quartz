@@ -257,7 +257,7 @@ public static class PagePlanetColors {
                 PlanetColorsSettings.MinOverlayScale,
                 PlanetColorsSettings.MaxOverlayScale,
                 conf.OverlayScale[slot],
-                null, null, null,
+                v => Mathf.Round(v * 1000f) / 1000f, null, null,
                 $"Planet {n} Overlay Size",
                 $"pcol_overlay_scale{n}"
             );
