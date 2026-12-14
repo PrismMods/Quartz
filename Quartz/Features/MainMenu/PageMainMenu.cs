@@ -57,7 +57,7 @@ public static class PageMainMenu {
             v => { conf.MenuSlowBpm = v; MenuTweaks.Save(); },
             "Slow BPM", "tw_menuslowbpm"
         );
-        slowBpm.Format = "0";
+        slowBpm.Format = "0 BPM";
         UISlider highBpm = GenerateUI.Slider(
             GenerateUI.Row(mainMenuSec.Body),
             def.MenuHighBpm, 30f, 600f, conf.MenuHighBpm,
@@ -65,6 +65,6 @@ public static class PageMainMenu {
             v => { conf.MenuHighBpm = v; MenuTweaks.Save(); },
             "High BPM", "tw_menuhighbpm"
         );
-        highBpm.Format = "0";
+        highBpm.Format = "0 BPM";
     }
 }

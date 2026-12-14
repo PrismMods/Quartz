@@ -261,7 +261,7 @@ public static class PagePlanetColors {
                 $"Planet {n} Overlay Size",
                 $"pcol_overlay_scale{n}"
             );
-            scale.Format = "0.000'x'";
+            scale.Format = "0.000 x";
             scale.OnChanged = v => { conf.OverlayScale[slot] = v; Apply(); };
             scale.OnComplete = v => { conf.OverlayScale[slot] = v; Apply(); Save(); };
             RefreshStatus();

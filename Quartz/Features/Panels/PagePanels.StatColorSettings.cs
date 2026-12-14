@@ -67,7 +67,7 @@ internal static partial class PagePanels {
                 v => Mathf.Clamp(Mathf.Round(v), 1f, 9999f), null, null,
                 "Color Max BPM", idp + "_statcolor_maxbpm"
             );
-            maxBpm.Format = "0";
+            maxBpm.Format = "0 BPM";
             maxBpm.OnChanged = v => color.MaxBpm = v;
             maxBpm.OnComplete = v => { color.MaxBpm = v; save(); };
             maxBpm.Rect.AddToolTip(
@@ -182,7 +182,7 @@ internal static partial class PagePanels {
         GenerateUI.SnapSlider(
             parent, "Image Size", idp + "_image_size",
             1f, PanelsOverlay.MinImageScale, PanelsOverlay.MaxImageScale, entry.ImageScale,
-            "0.00'x'", 0.05f,
+            "0.00 x", 0.05f,
             v => { entry.ImageScale = v; PanelsOverlay.MarkImagesDirty(); }, null, save
         ).Rect.AddToolTip(
             "DESC_PANEL_IMAGE_SIZE",

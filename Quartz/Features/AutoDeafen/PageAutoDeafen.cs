@@ -46,7 +46,7 @@ public static class PageAutoDeafen {
             "Deafen At %",
             "ad_pct"
         );
-        pct.Format = "0";
+        pct.Format = "0' %'";
         pct.OnChanged = v => conf.DeafenAtPercent = v;
         pct.OnComplete = v => {
             conf.DeafenAtPercent = v;

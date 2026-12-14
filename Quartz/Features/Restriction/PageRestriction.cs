@@ -45,7 +45,7 @@ public static class PageRestriction {
             "Min Accuracy (%)",
             "jr_acc"
         );
-        accuracy.Format = "0.0";
+        accuracy.Format = "0.0' %'";
         accuracy.OnChanged = v => conf.JRestrictAccuracy = v;
         accuracy.OnComplete = v => {
             conf.JRestrictAccuracy = v;
