@@ -298,8 +298,10 @@ public static partial class KeyViewerOverlay {
         if(canvasObj == null) return;
         Js.KvJs.Detach();
         KvInputQueue.Shutdown();
-        keyMap.Clear();
+        ClearKeyTable();
+        keyMapOverflow.Clear();
         pollBoxes.Clear();
+        uncoveredBoxes.Clear();
         drainBuffer.Clear();
         uncoveredBindings = 0;
         hookWasActive = false;
