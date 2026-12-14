@@ -153,7 +153,7 @@ internal static class KvQuickActions {
         return true;
     }
     private static void Reapply(KvDocument doc, string tab, bool foot) {
-        if(KvQuickTheme.Find(KvQuickSetup.Theme(doc)) is KvQuickTheme theme) KvQuickSetup.ApplyTheme(doc, tab, theme, foot);
+        if(KvQuickSetup.ActiveTheme(doc) is KvQuickTheme theme) KvQuickSetup.ApplyTheme(doc, tab, theme, foot);
         if(KvQuickSetup.Outline(doc) is bool outline) KvQuickSetup.SetOutline(doc, tab, outline);
         if(KvQuickSetup.Gap(doc) is float gap) KvQuickSetup.SetGap(doc, tab, gap);
     }
@@ -173,6 +173,25 @@ internal static class KvQuickActions {
         EachTab(doc, (tab, foot) => KvQuickSetup.ApplyTheme(doc, tab, theme, foot));
         KvQuickSetup.RememberTheme(doc, theme.Id);
         Commit();
+    }
+    internal static KvQuickTheme ActiveTheme => KvQuickSetup.ActiveTheme(Doc);
+    internal static KvQuickTheme CustomTheme => KvQuickSetup.CustomTheme(Doc);
+    internal static string BaseColor => KvQuickSetup.BaseColor(Doc);
+    internal static void SetCustom(KvQuickTheme theme, string baseColor, string key, bool final) {
+        if(theme == null) return;
+        KvDocument doc = Doc;
+        if(streaming != key) {
+            Snapshot();
+            streaming = key;
+        }
+        EachTab(doc, (tab, foot) => KvQuickSetup.ApplyTheme(doc, tab, theme, foot));
+        KvQuickSetup.RememberCustom(doc, theme, baseColor);
+        if(final) streaming = null;
+        if(final) Commit();
+        else {
+            KeyViewerOverlay.RequestLayoutRebuild();
+            Changed?.Invoke();
+        }
     }
     internal static bool Outline => KvQuickSetup.OutlineOn(Doc, HandTab);
     internal static void SetOutline(bool on) {

@@ -145,6 +145,22 @@ static class KvQuickSetupTests {
         Assert(KvQuickSetup.BoundKeyCount(doc, "t", el => el.GlobalKey != "C") == 1, "the caller decides what counts as bound");
         Assert(KvQuickSetup.BoundKeyCount(doc, "missing") == 0 && KvQuickSetup.BoundKeyCount(null!, "t") == 0, "a missing tab has no keys");
     }
+    public static void TestFromBaseBuildsReadableTheme() {
+        UnityEngine.Color teal = new(0.2f, 0.6f, 0.8f, 1f);
+        KvQuickTheme theme = KvQuickTheme.FromBase(teal);
+        Assert(theme.Id == KvQuickTheme.CustomId, "a base color makes a custom theme");
+        Assert(theme.Border == "rgba(51, 153, 204, 1)" && theme.Note == "#3399CC", "the outline and first rain row are the base color");
+        Assert(theme.Bg == "rgba(51, 153, 204, 0.196)", "the box is the base color, faint");
+        Assert(theme.BgPressed == "rgba(255, 255, 255, 1)" && theme.FontPressed == "rgba(0, 0, 0, 1)", "pressed text is dark on the light pressed box");
+        KvQuickTheme edited = theme.With("font", "#FF00FF");
+        Assert(edited.Font == "#FF00FF" && edited.Border == theme.Border, "one field changes, the rest stay");
+        KvDocument doc = KvDocument.Parse(Legacy);
+        KvQuickSetup.RememberCustom(doc, edited, "#3399CC");
+        KvDocument back = KvDocument.Parse(doc.ToJson());
+        Assert(KvQuickSetup.Theme(back) == KvQuickTheme.CustomId && KvQuickSetup.BaseColor(back) == "#3399CC", "the custom theme and base are saved");
+        Assert(KvQuickSetup.ActiveTheme(back)!.Font == "#FF00FF", "the saved custom colors come back");
+        Assert(back.Root[KvQuickSetup.RecordKey]!["custom"] != null && back.Root["custom"] == null, "custom colors live inside the Quick Setup record");
+    }
     public static void TestStockPickNeverOverwritesCustomLayout() {
         KvDocument doc = KvDocument.Parse(Legacy);
         List<string> generated = [];

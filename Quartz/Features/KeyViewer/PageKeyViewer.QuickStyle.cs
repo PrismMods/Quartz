@@ -5,29 +5,47 @@ using Quartz.Resource;
 using Quartz.UI;
 using Quartz.UI.Generator;
 using Quartz.UI.Objects.Impl;
+using Quartz.UI.Utility;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using static UnityEngine.EventSystems.PointerEventData;
 namespace Quartz.Features.KeyViewer;
 internal static partial class PageKeyViewer {
-    private const float SwatchWidth = 112f;
+    private const float SwatchWidth = 96f;
     private static Action AppendLook(RectTransform root, KeyViewerSettings conf) {
         KeyViewerSettings def = new();
         GenerateUI.Header(root, "3. Look", "kvq_look_header");
-        GameObject swatchObj = new("KvQuickThemes");
-        swatchObj.transform.SetParent(root, false);
-        swatchObj.AddComponent<RectTransform>();
-        GridLayoutGroup grid = swatchObj.AddComponent<GridLayoutGroup>();
-        grid.cellSize = new Vector2(SwatchWidth, 46f);
-        grid.spacing = new Vector2(8f, 8f);
-        grid.padding = new RectOffset(0, (int)GutterWidth, 0, 0);
+        RectTransform swatchObj = TileGrid.Create(root, SwatchWidth, 46f, 7, GutterWidth);
+        swatchObj.name = "KvQuickThemes";
         List<(KvQuickTheme Theme, Image Ring)> swatches = [];
-        foreach(KvQuickTheme theme in KvQuickTheme.All) swatches.Add((theme, Swatch(swatchObj.transform, theme)));
+        foreach(KvQuickTheme theme in KvQuickTheme.All) {
+            KvQuickTheme captured = theme;
+            swatches.Add((theme, Swatch(swatchObj.transform, theme, () => KvQuickActions.ApplyTheme(captured), out _)));
+        }
+        KvQuickTheme Seed() => KvQuickActions.CustomTheme
+            ?? KvQuickTheme.Custom(f => (KvQuickActions.ActiveTheme ?? KvQuickTheme.All[0]).Get(f));
+        Image customRing = Swatch(swatchObj.transform, KvQuickTheme.Custom(_ => null),
+            () => KvQuickActions.SetCustom(Seed(), null, "custom", true), out Action<KvQuickTheme> paintCustom);
         swatchObj.transform.AddToolTip(
             "DESC_KVQ_THEME",
             "Colors for every key: the box, its outline, its text and the rain."
         );
+        UIColorPicker basePicker = GenerateUI.ColorPicker(
+            GenerateUI.Row(root), Color.red, BaseOf(), c => SetBase(c, false), c => SetBase(c, true), "Base Color", "kvq_base_color", false);
+        basePicker.Rect.AddToolTip(
+            "DESC_KVQ_BASE_COLOR",
+            "Pick one color and the whole scheme is made from it: the box, outline, rain and text. Fine-tune each part below."
+        );
+        RectTransform customBody = GenerateUI.MakeBody(root, "KvQuickCustomColors");
+        List<(string Field, UIColorPicker Picker)> customPickers = [];
+        foreach((string field, string label, string id) in CustomRows) {
+            bool note = field.StartsWith("note", StringComparison.Ordinal);
+            string f = field;
+            customPickers.Add((field, GenerateUI.ColorPicker(
+                GenerateUI.Row(customBody), ThemeColor(KvQuickTheme.All[0].Get(field)), ThemeColor(Seed().Get(field)),
+                c => SetField(f, c, false), c => SetField(f, c, true), label, id, !note)));
+        }
         OverlayFontPicker.Dropdown(root, KeyViewerOverlay.FontKey, "keyviewer_font");
         UISlider size = GenerateUI.SnapSlider(root, "Size", "kvq_size",
             def.DmScale, 0.2f, 4f, conf.DmScale, "0.00 x", 0.01f,
@@ -41,24 +59,58 @@ internal static partial class PageKeyViewer {
         UIToggle outline = GenerateUI.Toggle(GenerateUI.Row(root), true, KvQuickActions.Outline,
             KvQuickActions.SetOutline, "Key Outline", "kvq_outline");
         outline.Rect.AddToolTip("DESC_KVQ_OUTLINE", "Draws a border around every key.");
+        void SetBase(Color c, bool final) =>
+            KvQuickActions.SetCustom(KvQuickTheme.FromBase(c), KvQuickTheme.Hex(c), "base", final);
+        void SetField(string field, Color c, bool final) {
+            string value = field.StartsWith("note", StringComparison.Ordinal) ? KvQuickTheme.Hex(c) : KvQuickTheme.Rgba(c);
+            KvQuickActions.SetCustom(Seed().With(field, value), null, "custom_" + field, final);
+        }
         return () => {
             string active = KvQuickActions.ThemeId;
             foreach((KvQuickTheme theme, Image ring) in swatches) ring.enabled = theme.Id == active;
+            bool custom = active == KvQuickTheme.CustomId;
+            customRing.enabled = custom;
+            KvQuickTheme seed = Seed();
+            paintCustom(seed);
+            SetQuiet(basePicker, BaseOf());
+            customBody.gameObject.SetActive(custom);
+            if(custom)
+                foreach((string field, UIColorPicker picker) in customPickers) SetQuiet(picker, ThemeColor(seed.Get(field)));
             gap.SetOnlyValue(KvQuickActions.Gap, true);
             gap.SetBlocked(!KvQuickActions.HasGap, true);
             outline.Set(KvQuickActions.Outline, false);
             size.SetOnlyValue(conf.DmScale, true);
         };
     }
-    private static Image Swatch(Transform parent, KvQuickTheme theme) {
+    private static readonly (string Field, string Label, string Id)[] CustomRows = [
+        ("bg", "Key", "kvq_color_key"),
+        ("bgPressed", "Key Pressed", "kvq_color_key_pressed"),
+        ("border", "Outline", "kvq_color_outline"),
+        ("borderPressed", "Outline Pressed", "kvq_color_outline_pressed"),
+        ("font", "Text", "kvq_color_text"),
+        ("fontPressed", "Text Pressed", "kvq_color_text_pressed"),
+        ("note", "Rain", "kvq_color_rain"),
+        ("note2", "Rain (Other Rows)", "kvq_color_rain_other"),
+    ];
+    private static Color ThemeColor(string value) => KeyViewerOverlay.HexToColor(value, 1f);
+    private static Color BaseOf() {
+        KvQuickTheme active = KvQuickActions.ActiveTheme;
+        string hex = active?.Id == KvQuickTheme.CustomId ? KvQuickActions.BaseColor : null;
+        Color c = ThemeColor(hex ?? active?.Border ?? KvQuickTheme.All[0].Border);
+        c.a = 1f;
+        return c;
+    }
+    private static void SetQuiet(UIColorPicker picker, Color c) {
+        Color v = picker.Value;
+        if(Mathf.Abs(v.r - c.r) + Mathf.Abs(v.g - c.g) + Mathf.Abs(v.b - c.b) + Mathf.Abs(v.a - c.a) > 0.02f) picker.Set(c, false);
+    }
+    private static Image Swatch(Transform parent, KvQuickTheme theme, Action onClick, out Action<KvQuickTheme> paint) {
         GameObject obj = new("Theme_" + theme.Id);
         obj.transform.SetParent(parent, false);
         obj.AddComponent<RectTransform>();
         Image fill = obj.AddComponent<Image>();
         fill.sprite = MainCore.Spr.Get(UISliceSprite.Circle256P2048);
         fill.type = Image.Type.Sliced;
-        Color bg = KeyViewerOverlay.HexToColor(theme.Bg, 1f);
-        fill.color = Color.Lerp(UIColors.ObjectBG, new Color(bg.r, bg.g, bg.b, 1f), Mathf.Clamp01(bg.a + 0.35f));
         GameObject edgeObj = new("Edge");
         edgeObj.transform.SetParent(obj.transform, false);
         RectTransform edgeRect = edgeObj.AddComponent<RectTransform>();
@@ -68,7 +120,6 @@ internal static partial class PageKeyViewer {
         Image edge = edgeObj.AddComponent<Image>();
         edge.sprite = MainCore.Spr.Get(UISliceSprite.CircleOutline256P2048);
         edge.type = Image.Type.Sliced;
-        edge.color = KeyViewerOverlay.HexToColor(theme.Border, 1f);
         edge.raycastTarget = false;
         GameObject ringObj = new("Selected");
         ringObj.transform.SetParent(obj.transform, false);
@@ -86,12 +137,18 @@ internal static partial class PageKeyViewer {
         TextMeshProUGUI label = GenerateUI.AddText(obj.transform, true);
         label.alignment = TextAlignmentOptions.Center;
         label.fontSize = 18f;
-        label.color = KeyViewerOverlay.HexToColor(theme.Font, 1f);
         GenerateUI.Localize(label, "KVQ_THEME_" + theme.Id.ToUpperInvariant(), theme.Name);
         GenerateUI.FitLine(label, 12f);
         label.raycastTarget = false;
+        paint = t => {
+            Color bg = KeyViewerOverlay.HexToColor(t.Bg, 1f);
+            fill.color = Color.Lerp(UIColors.ObjectBG, new Color(bg.r, bg.g, bg.b, 1f), Mathf.Clamp01(bg.a + 0.35f));
+            edge.color = KeyViewerOverlay.HexToColor(t.Border, 1f);
+            label.color = KeyViewerOverlay.HexToColor(t.Font, 1f);
+        };
+        paint(theme);
         GenerateUI.AddButton(obj, button => {
-            if(button == InputButton.Left) KvQuickActions.ApplyTheme(theme);
+            if(button == InputButton.Left) onClick();
         });
         return ring;
     }

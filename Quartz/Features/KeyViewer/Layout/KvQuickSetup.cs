@@ -13,6 +13,8 @@ internal static partial class KvQuickSetup {
     private const string ThemeKey = "theme";
     private const string OutlineKey = "outline";
     private const string GapKey = "gap";
+    private const string CustomKey = "custom";
+    private const string BaseKey = "base";
     private static JObject Record(KvDocument doc, bool create) {
         if(doc?.Root == null) return null;
         if(doc.Root[RecordKey] is JObject record) return record;
@@ -91,6 +93,21 @@ internal static partial class KvQuickSetup {
     }
     internal static void RememberGap(KvDocument doc, float gap) {
         if(Record(doc, true) is JObject r) r[GapKey] = Math.Round(gap, 2);
+    }
+    internal static KvQuickTheme CustomTheme(KvDocument doc) =>
+        Record(doc, false)?[CustomKey] is JObject custom ? KvQuickTheme.Custom(f => custom[f]?.ToString()) : null;
+    internal static KvQuickTheme ActiveTheme(KvDocument doc) {
+        string id = Theme(doc);
+        return id == KvQuickTheme.CustomId ? CustomTheme(doc) : KvQuickTheme.Find(id);
+    }
+    internal static string BaseColor(KvDocument doc) => Record(doc, false)?[BaseKey]?.ToString();
+    internal static void RememberCustom(KvDocument doc, KvQuickTheme theme, string baseColor) {
+        if(theme == null || Record(doc, true) is not JObject r) return;
+        JObject custom = [];
+        foreach(string f in KvQuickTheme.Fields) custom[f] = theme.Get(f);
+        r[CustomKey] = custom;
+        r[ThemeKey] = KvQuickTheme.CustomId;
+        if(baseColor != null) r[BaseKey] = baseColor;
     }
     internal static int BoundKeyCount(KvDocument doc, string tab, Func<KvElement, bool> bound = null) {
         if(doc == null || !doc.HasTab(tab)) return 0;

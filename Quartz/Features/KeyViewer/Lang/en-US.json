@@ -338,6 +338,17 @@
     "KVQ_NEW_LAYOUT": "+ New Layout",
     "DESC_KVQ_NEW_LAYOUT": "Adds another layout with this many keys. Your other layouts stay as they are, and you can switch between them here.",
     "KVQ_LAYOUT_ADDED": "Added {0} as a new layout. Your other layouts are kept.",
-    "KVQ_LAYOUT_SELECTED": "Now using {0}."
+    "KVQ_LAYOUT_SELECTED": "Now using {0}.",
+    "KVQ_THEME_CUSTOM": "Custom",
+    "KVQ_BASE_COLOR": "Base Color",
+    "DESC_KVQ_BASE_COLOR": "Pick one color and the whole scheme is made from it: the box, outline, rain and text. Fine-tune each part below.",
+    "KVQ_COLOR_KEY": "Key",
+    "KVQ_COLOR_KEY_PRESSED": "Key Pressed",
+    "KVQ_COLOR_OUTLINE": "Outline",
+    "KVQ_COLOR_OUTLINE_PRESSED": "Outline Pressed",
+    "KVQ_COLOR_TEXT": "Text",
+    "KVQ_COLOR_TEXT_PRESSED": "Text Pressed",
+    "KVQ_COLOR_RAIN": "Rain",
+    "KVQ_COLOR_RAIN_OTHER": "Rain (Other Rows)"
   }
 }

@@ -8,7 +8,7 @@ internal static class KvQuickTour {
         Step("kvq_bind", "KvQuickBind", "Press to bind",
             "Click Bind Keys, then press your keys left to right, top to bottom. The box you're on blinks in the preview. Esc stops early."),
         Step("kvq_theme", "KvQuickThemes", "Choose a look",
-            "One click colors every key. Size, gap, outline, rain and counters sit right below."),
+            "One click colors every key. Custom and Base Color make a scheme from your own color. Size, gap, outline, rain and counters sit right below."),
         Step("kvq_preview", "KvQuickPreview", "Preview",
             "This is what you'll see in game. Press your keys to light it up."),
         Step("kvq_advanced", "KvQuickAdvancedButton", "Advanced editor",

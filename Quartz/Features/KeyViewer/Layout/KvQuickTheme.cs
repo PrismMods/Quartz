@@ -1,3 +1,5 @@
+using System.Globalization;
+using UnityEngine;
 namespace Quartz.Features.KeyViewer.Layout;
 internal sealed class KvQuickTheme(
     string id, string name,
@@ -15,6 +17,39 @@ internal sealed class KvQuickTheme(
     internal string Note { get; } = note;
     internal string Note2 { get; } = note2;
     internal const string QuartzId = "quartz";
+    internal const string CustomId = "custom";
+    internal static readonly string[] Fields = ["bg", "bgPressed", "border", "borderPressed", "font", "fontPressed", "note", "note2"];
+    internal string Get(string field) => field switch {
+        "bg" => Bg,
+        "bgPressed" => BgPressed,
+        "border" => Border,
+        "borderPressed" => BorderPressed,
+        "font" => Font,
+        "fontPressed" => FontPressed,
+        "note" => Note,
+        "note2" => Note2,
+        _ => null,
+    };
+    internal static KvQuickTheme Custom(Func<string, string> pick) {
+        string[] v = new string[Fields.Length];
+        for(int i = 0; i < v.Length; i++) v[i] = pick(Fields[i]) ?? All[0].Get(Fields[i]);
+        return new(CustomId, "Custom", v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7]);
+    }
+    internal KvQuickTheme With(string field, string value) =>
+        Custom(f => string.Equals(f, field, StringComparison.Ordinal) ? value : Get(f));
+    internal static KvQuickTheme FromBase(Color c) {
+        string white = "rgba(255, 255, 255, 1)";
+        return new(CustomId, "Custom",
+            Rgba(c, 0.196f), white, Rgba(c, 1f), white,
+            white, "rgba(0, 0, 0, 1)", Hex(c), "#FFFFFF");
+    }
+    private static int Byte(float v) => (int)Math.Round(Math.Max(0f, Math.Min(1f, v)) * 255f);
+    internal static string Rgba(Color c, float alpha) => string.Format(
+        CultureInfo.InvariantCulture, "rgba({0}, {1}, {2}, {3})",
+        Byte(c.r), Byte(c.g), Byte(c.b), Math.Round(Math.Max(0f, Math.Min(1f, alpha)), 3));
+    internal static string Rgba(Color c) => Rgba(c, c.a);
+    internal static string Hex(Color c) => string.Format(
+        CultureInfo.InvariantCulture, "#{0:X2}{1:X2}{2:X2}", Byte(c.r), Byte(c.g), Byte(c.b));
     internal static readonly KvQuickTheme[] All = [
         new(QuartzId, "Quartz",
             "rgba(255, 60, 60, 0.196)", "rgba(255, 255, 255, 1)", "rgba(255, 0, 0, 1)", "rgba(255, 255, 255, 1)",

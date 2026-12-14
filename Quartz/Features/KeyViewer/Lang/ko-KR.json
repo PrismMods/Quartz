@@ -338,6 +338,17 @@
     "KVQ_NEW_LAYOUT": "+ 새 레이아웃",
     "DESC_KVQ_NEW_LAYOUT": "이 키 수로 레이아웃을 하나 더 만들어요. 다른 레이아웃은 그대로 남고, 여기서 언제든 바꿔 쓸 수 있어요.",
     "KVQ_LAYOUT_ADDED": "{0}(을)를 새 레이아웃으로 추가했어요. 다른 레이아웃은 그대로 남아 있어요.",
-    "KVQ_LAYOUT_SELECTED": "이제 {0}(을)를 써요."
+    "KVQ_LAYOUT_SELECTED": "이제 {0}(을)를 써요.",
+    "KVQ_THEME_CUSTOM": "직접 설정",
+    "KVQ_BASE_COLOR": "기본 색상",
+    "DESC_KVQ_BASE_COLOR": "색 하나만 고르면 상자, 테두리, 레인, 글자 색이 알아서 맞춰져요. 아래에서 하나씩 다듬을 수도 있어요.",
+    "KVQ_COLOR_KEY": "키",
+    "KVQ_COLOR_KEY_PRESSED": "누른 키",
+    "KVQ_COLOR_OUTLINE": "테두리",
+    "KVQ_COLOR_OUTLINE_PRESSED": "누른 테두리",
+    "KVQ_COLOR_TEXT": "글자",
+    "KVQ_COLOR_TEXT_PRESSED": "누른 글자",
+    "KVQ_COLOR_RAIN": "레인",
+    "KVQ_COLOR_RAIN_OTHER": "레인 (다른 줄)"
   }
 }
