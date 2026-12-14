@@ -37,11 +37,8 @@ public static class OverlayMotion {
         internal RectTransform Rect;
         internal RectTransform Wrap;
         internal Vector2 Travel;
-        internal Vector2 LastRectSize;
         internal OverlayPopEdge Edge;
         internal int Measured;
-        internal int LastChildCount;
-        internal int SettleFrames;
         internal bool Seen;
     }
     private sealed class Layer {
@@ -64,25 +61,16 @@ public static class OverlayMotion {
     private static float startTime;
     private static States? lastState;
     private static bool hasLastState;
-    private static States pendingState;
-    private static bool hasPendingState;
-    private static int wrappedCount;
-    private static int hiddenCount;
-    private static bool lastInGame;
-    private static float nextOutsideCheck;
-    private const float OutsideGamePollInterval = 0.25f;
     private static Easing easeKind = Easing.OutCubic;
     private static EasingDelegate ease = PresetEasingDelegateFactory.GetEaseDelegate(Easing.OutCubic);
     public static void Attach() {
         if(runnerObject != null || MainCore.Root == null) return;
         disabledClean = false;
-        ProgressTracker.OnGameStateChanged = OnStateChanged;
         runnerObject = new GameObject("QuartzOverlayMotion");
         runnerObject.transform.SetParent(MainCore.Root.transform, false);
         runner = runnerObject.AddComponent<OverlayMotionRunner>();
     }
     public static void Detach() {
-        if(ProgressTracker.OnGameStateChanged == OnStateChanged) ProgressTracker.OnGameStateChanged = null;
         UnwrapAll();
         ShowAll();
         layers.Clear();
@@ -91,20 +79,10 @@ public static class OverlayMotion {
         fraction = 0f;
         hasLastState = false;
         lastState = null;
-        hasPendingState = false;
-        wrappedCount = 0;
-        hiddenCount = 0;
-        lastInGame = false;
-        nextOutsideCheck = 0f;
         disabledClean = false;
         if(runnerObject != null) Object.Destroy(runnerObject);
         runnerObject = null;
         runner = null;
-    }
-    private static void OnStateChanged(States state) {
-        if(runner == null || !runner.enabled) return;
-        pendingState = state;
-        hasPendingState = true;
     }
     internal static void SyncEnabled() {
         if(runner == null) return;
@@ -137,13 +115,11 @@ public static class OverlayMotion {
         obj.AddComponent<OverlayPopLayer>().Content = slot.Rect;
         slot.Rect.SetParent(wrap, false);
         slot.Wrap = wrap;
-        wrappedCount++;
     }
     private static void Unwrap(Slot slot) {
         if(slot.Wrap == null) return;
         RectTransform wrap = slot.Wrap;
         slot.Wrap = null;
-        if(wrappedCount > 0) wrappedCount--;
         int index = wrap.GetSiblingIndex();
         if(slot.Rect != null && wrap.parent != null) {
             slot.Rect.SetParent(wrap.parent, false);
@@ -160,31 +136,18 @@ public static class OverlayMotion {
                 phase = Phase.Shown;
                 fraction = 0f;
                 hasLastState = false;
-                hasPendingState = false;
                 disabledClean = true;
             }
             if(runner != null && runner.enabled) runner.enabled = false;
             return;
         }
         disabledClean = false;
-        bool inGame = GameStats.InGame;
-        PollState(conf, inGame);
+        PollState(conf);
         Advance(conf);
-        Apply(conf, inGame);
+        Apply(conf);
     }
-    private static void PollState(OverlaySettings conf, bool inGame) {
-        if(inGame && hasLastState && lastState.HasValue && !hasPendingState) return;
-        States? now;
-        if(hasPendingState) {
-            hasPendingState = false;
-            now = InGameWorld(inGame) ? pendingState : null;
-        } else if(!hasLastState) {
-            now = ReadState();
-        } else if(!InGameWorld(inGame)) {
-            now = null;
-        } else {
-            return;
-        }
+    private static void PollState(OverlaySettings conf) {
+        States? now = ReadState();
         if(hasLastState && now == lastState) return;
         hasLastState = true;
         lastState = now;
@@ -209,16 +172,6 @@ public static class OverlayMotion {
             case States.Won:
                 BeginExit(conf);
                 break;
-        }
-    }
-    private static bool InGameWorld(bool inGame) {
-        if(inGame) return true;
-        try {
-            scrController controller = scrController.instance;
-            return controller != null && controller.gameworld;
-        } catch(Exception e) {
-            Diag.Ignore(e);
-            return false;
         }
     }
     private static States? ReadState() {
@@ -270,27 +223,15 @@ public static class OverlayMotion {
             ? fromFraction * (1f - ease(0f, 1f, t))
             : fromFraction + ((1f - fromFraction) * (1f - ease(0f, 1f, 1f - t)));
     }
-    private static void Apply(OverlaySettings conf, bool inGame) {
-        if(!inGame) {
-            float now = Time.unscaledTime;
-            if(lastInGame || now >= nextOutsideCheck) {
-                EnsureLayers();
-                MarkOutsideGame();
-                nextOutsideCheck = now + OutsideGamePollInterval;
-            }
-            lastInGame = false;
-            if(wrappedCount > 0) UnwrapAll();
-            if(hiddenCount > 0) ShowAll();
-            return;
-        }
-        lastInGame = true;
-        if(!OverlaySwitch.Enabled || UICore.IsOpen || UICore.IsReorganizing) {
-            if(wrappedCount > 0) UnwrapAll();
-            if(hiddenCount > 0) ShowAll();
-            return;
-        }
-        if(phase == Phase.Shown && wrappedCount == 0 && hiddenCount == 0) return;
+    private static void Apply(OverlaySettings conf) {
         EnsureLayers();
+        bool inGame = GameStats.InGame;
+        if(!inGame) MarkOutsideGame();
+        if(!OverlaySwitch.Enabled || !inGame || UICore.IsOpen || UICore.IsReorganizing) {
+            UnwrapAll();
+            ShowAll();
+            return;
+        }
         for(int i = 0; i < layers.Count; i++) {
             Layer layer = layers[i];
             if(layer.OutsideGame) {
@@ -365,28 +306,16 @@ public static class OverlayMotion {
             Wrap(slot, layer);
             if(slot.Wrap == null) continue;
             bool fresh = slot.Measured != generation;
-            Vector2 rectSize = rect.rect.size;
-            int childCount = rect.childCount;
-            bool needMeasure = fresh
-                || (phase == Phase.Entering && slot.SettleFrames < 2)
-                || rectSize != slot.LastRectSize
-                || childCount != slot.LastChildCount;
-            if(needMeasure) {
-                if(Offscreen(rect, slot.Wrap, layer.Rect, fresh ? edge : slot.Edge, out Vector2 travel, out OverlayPopEdge used)) {
-                    if(fresh) {
-                        slot.Edge = used;
-                        slot.Travel = travel;
-                        slot.Measured = generation;
-                        slot.SettleFrames = 0;
-                    } else {
-                        if(travel.sqrMagnitude > slot.Travel.sqrMagnitude) slot.Travel = travel;
-                        if(slot.SettleFrames < 2) slot.SettleFrames++;
-                    }
-                    slot.LastRectSize = rectSize;
-                    slot.LastChildCount = childCount;
-                } else if(fresh) {
-                    continue;
+            if(Offscreen(rect, slot.Wrap, layer.Rect, fresh ? edge : slot.Edge, out Vector2 travel, out OverlayPopEdge used)) {
+                if(fresh) {
+                    slot.Edge = used;
+                    slot.Travel = travel;
+                    slot.Measured = generation;
+                } else if(travel.sqrMagnitude > slot.Travel.sqrMagnitude) {
+                    slot.Travel = travel;
                 }
+            } else if(fresh) {
+                continue;
             }
             slot.Wrap.anchoredPosition = slot.Travel * fraction;
         }
@@ -410,15 +339,11 @@ public static class OverlayMotion {
     private static void Hide(Layer layer) {
         if(layer.Canvas == null || !layer.Canvas.enabled) return;
         layer.Canvas.enabled = false;
-        if(!layer.Hid) {
-            layer.Hid = true;
-            hiddenCount++;
-        }
+        layer.Hid = true;
     }
     private static void Show(Layer layer) {
         if(!layer.Hid) return;
         layer.Hid = false;
-        if(hiddenCount > 0) hiddenCount--;
         if(layer.Canvas != null) layer.Canvas.enabled = true;
     }
     private static void ShowAll() {

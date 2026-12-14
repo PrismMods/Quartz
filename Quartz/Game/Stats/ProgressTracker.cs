@@ -11,7 +11,6 @@ public static class ProgressTracker {
     public static bool RunTimeFrozen;
     public static float FrozenMapTimeSeconds;
     public static float FrozenMusicTimeSeconds;
-    internal static Action<States> OnGameStateChanged;
     public static void FreezeRunTime() {
         if(RunTimeFrozen) return;
         FrozenMapTimeSeconds = GameStats.RawMapTimeSeconds();
@@ -111,7 +110,6 @@ public static class ProgressTracker {
         private static void Postfix(Enum newState) {
             if(!MainCore.IsModEnabled) return;
             if(newState is not States state) return;
-            OnGameStateChanged?.Invoke(state);
             if(state == States.Won) {
                 RunCleared = true;
                 FreezeRunTime();
