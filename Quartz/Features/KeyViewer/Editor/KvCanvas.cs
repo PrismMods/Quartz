@@ -98,6 +98,7 @@ internal sealed partial class KvCanvas {
         c.BuildGuides();
         c.BuildHandles();
         c.BuildZoomLabel();
+        c.BuildEmptyState();
         c.driver = viewObj.AddComponent<KvCanvasDriver>();
         c.driver.Owner = c;
         UIScrollController.AddInputCapture(c.viewport);
@@ -197,6 +198,7 @@ internal sealed partial class KvCanvas {
         foreach(Visual v in ghosts) ApplyShape(v, v.El);
         SyncHandles();
         SyncZoomLabel();
+        SyncEmptyState();
         grid?.Sync(zoom, content.anchoredPosition);
     }
     internal void SetSelection(IEnumerable<KvElement> elements) {

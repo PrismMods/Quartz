@@ -91,6 +91,7 @@ internal sealed partial class KvInspector {
         canvas.Changed -= SyncToolbar;
         KvCanvas.StyleClipboardChanged -= SyncToolbar;
         canvas.InputSuppressed = null;
+        canvas.AddFirstKey = null;
         DisposeTracked();
         host = null;
         tabsHost = null;

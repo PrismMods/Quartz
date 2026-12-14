@@ -21,6 +21,7 @@ internal sealed partial class KvInspector {
     private readonly List<UIObject> selectionScoped = [];
     internal void BuildToolbar(RectTransform bar) {
         RectTransform host = PopupHost(bar);
+        canvas.AddFirstKey = () => canvas.AddElement(NewElement(KvElementKind.Key));
         RectTransform create = KvToolbar.Pill(bar);
         UIButton add = KvToolbar.Icon(
             create, UISprite.Layer128, "kvi_add", null,
