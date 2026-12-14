@@ -544,6 +544,7 @@
     "NETWORK_TEST_CERT": "{0}: 믿을 수 없는 인증서예요. 네트워크가 연결을 가로채고 있을 수 있어요",
     "NETWORK_TEST_TIMEOUT": "{0}: 시간이 초과됐어요",
     "NETWORK_TEST_HTTP": "{0}: 예상과 다른 응답이에요 ({1})",
-    "NETWORK_TEST_UNREACHABLE": "{0}: 연결하지 못했어요"
+    "NETWORK_TEST_UNREACHABLE": "{0}: 연결하지 못했어요",
+    "SEARCH_ARROW_HINT": "방향키로 고르고 Enter로 이동해요."
   }
 }

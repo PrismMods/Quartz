@@ -48,6 +48,8 @@ internal static class SettingsSearch {
     private static float cachedIndexTime;
     private static string cachedIndexLang;
     private static Entry topMatch;
+    private static readonly List<Entry> shownEntries = [];
+    private static int selected;
     private sealed class ResultRow {
         public RectTransform Row;
         public UIButton Button;
@@ -123,6 +125,10 @@ internal static class SettingsSearch {
         if(box == null) return;
         FitBox();
         if(popup == null || !popup.gameObject.activeSelf) return;
+        if(input != null && input.InputField.isFocused && shownEntries.Count > 1) {
+            if(Input.GetKeyDown(KeyCode.DownArrow)) Select(selected + 1);
+            else if(Input.GetKeyDown(KeyCode.UpArrow)) Select(selected - 1);
+        }
         if(!UICore.IsOpen || (Input.GetMouseButtonDown(0) && !PointerOver(popup) && !PointerOver(box))) HidePopup();
     }
     private static void FitBox() {
@@ -178,6 +184,7 @@ internal static class SettingsSearch {
     private static void RunSearch(string query) {
         if(popup == null) return;
         topMatch = null;
+        shownEntries.Clear();
         string[][] tokens = SearchMatcher.Tokens(query ?? "", StringUtils.Normalize);
         if(tokens.Length == 0) {
             HidePopup();
@@ -199,12 +206,16 @@ internal static class SettingsSearch {
             if(a.Text.Length != b.Text.Length) return a.Text.Length.CompareTo(b.Text.Length);
             return string.Compare(a.Text, b.Text, StringComparison.OrdinalIgnoreCase);
         });
-        topMatch = matches[0];
         int shown = Mathf.Min(matches.Count, RowsThatFit());
-        for(int i = 0; i < shown; i++)
+        for(int i = 0; i < shown; i++) {
             ShowResultRow(i, matches[i]);
+            shownEntries.Add(matches[i]);
+        }
         HideRowsFrom(shown);
-        string enter = GenerateUI.Tr("SEARCH_ENTER_HINT", "Press Enter to jump to the top result.");
+        Select(0);
+        string enter = shown > 1
+            ? GenerateUI.Tr("SEARCH_ARROW_HINT", "Up/Down to pick, Enter to jump.")
+            : GenerateUI.Tr("SEARCH_ENTER_HINT", "Press Enter to jump to the top result.");
         footerText.text = matches.Count > shown
             ? string.Format(GenerateUI.Tr("SEARCH_RESULTS_CAPPED", "{0} results (showing first {1})"), matches.Count, shown) + " · " + enter
             : enter;
@@ -236,6 +247,15 @@ internal static class SettingsSearch {
         slot.Button.OnClick = () => Go(e);
         slot.Button.Label.text = string.IsNullOrEmpty(path) || path == text ? text : $"<alpha=#77>{path} ›<alpha=#FF> {text}";
         slot.Row.gameObject.SetActive(true);
+    }
+    private static void Select(int index) {
+        if(shownEntries.Count == 0) return;
+        selected = Mathf.Clamp(index, 0, shownEntries.Count - 1);
+        topMatch = shownEntries[selected];
+        for(int i = 0; i < shownEntries.Count && i < resultRows.Count; i++) {
+            if(i == selected) resultRows[i].Button.SetNeutral();
+            else resultRows[i].Button.SetSecondary();
+        }
     }
     private static void HideRowsFrom(int from) {
         for(int i = from; i < resultRows.Count; i++)

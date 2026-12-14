@@ -544,6 +544,7 @@
     "NETWORK_TEST_CERT": "{0}: untrusted certificate, the network may be intercepting it",
     "NETWORK_TEST_TIMEOUT": "{0}: timed out",
     "NETWORK_TEST_HTTP": "{0}: unexpected response ({1})",
-    "NETWORK_TEST_UNREACHABLE": "{0}: couldn't connect"
+    "NETWORK_TEST_UNREACHABLE": "{0}: couldn't connect",
+    "SEARCH_ARROW_HINT": "Up/Down to pick, Enter to jump."
   }
 }
