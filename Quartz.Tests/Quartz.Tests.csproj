@@ -136,6 +136,10 @@
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvArrange.cs" Link="Source/KvArrange.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvMouseNames.cs" Link="Source/KvMouseNames.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvHistory.cs" Link="Source/KvHistory.cs" />
+		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvQuickSetup.cs" Link="Source/KvQuickSetup.cs" />
+		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvQuickSetup.Style.cs" Link="Source/KvQuickSetup.Style.cs" />
+		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvQuickTheme.cs" Link="Source/KvQuickTheme.cs" />
+		<Compile Include="../Quartz/Features/KeyViewer/KvPageView.cs" Link="Source/KvPageView.cs" />
 		<Compile Include="../Quartz/UI/Utility/UndoTimeline.cs" Link="Source/UndoTimeline.cs" />
 		<Compile Include="../Quartz/UI/Search/SearchMatcher.cs" Link="Source/SearchMatcher.cs" />
 		<Compile Include="../Quartz/UI/Tour/TourSequence.cs" Link="Source/TourSequence.cs" />
