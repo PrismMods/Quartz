@@ -42,7 +42,7 @@ public static class PageRestriction {
             accuracyRow,
             def.JRestrictAccuracy, 0f, 100f, conf.JRestrictAccuracy,
             v => Mathf.Round(v * 10f) / 10f, null, null,
-            "Min Accuracy (%)",
+            "Min Accuracy",
             "jr_acc"
         );
         accuracy.Format = "0.0' %'";
@@ -179,7 +179,7 @@ public static class PageRestriction {
         UISlider start = GenerateUI.Slider(
             GenerateUI.Row(body),
             0f, 0f, 100f, section.Start, PercentFilter, null, null,
-            "Start (%)", idp + "_start"
+            "Start", idp + "_start"
         );
         start.Format = "0.0' %'";
         start.OnChanged = v => section.Start = PercentFilter(v);
@@ -190,7 +190,7 @@ public static class PageRestriction {
         UISlider end = GenerateUI.Slider(
             GenerateUI.Row(body),
             100f, 0f, 100f, section.End, PercentFilter, null, null,
-            "End (%)", idp + "_end"
+            "End", idp + "_end"
         );
         end.Format = "0.0' %'";
         end.OnChanged = v => section.End = PercentFilter(v);
