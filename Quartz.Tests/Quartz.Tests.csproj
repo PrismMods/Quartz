@@ -77,6 +77,7 @@
 		<Compile Include="../Quartz/GTweens/Source/Tweens/GTween.cs" Link="Source/GTween.cs" />
 		<Compile Include="../Quartz/GTweens/Source/Builders/GTweenSequenceBuilder.cs" Link="Source/GTweenSequenceBuilder.cs" />
 		<Compile Include="../Quartz/UI/Utility/IndexIndicatorLayout.cs" Link="Source/IndexIndicatorLayout.cs" />
+		<Compile Include="../Quartz/UI/Utility/StepperMath.cs" Link="Source/StepperMath.cs" />
 		<Compile Include="../Quartz/Interop/ImportKeys.cs" Link="Source/ImportKeys.cs" />
 		<Compile Include="../Quartz/Plugins/PluginIdentityResolver.cs" Link="Source/PluginIdentityResolver.cs" />
 		<Compile Include="../Quartz/Plugins/PluginImage.cs" Link="Source/PluginImage.cs" />
