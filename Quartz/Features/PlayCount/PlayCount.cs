@@ -28,8 +28,12 @@ public sealed class PlayCount : IRuntimeService, IRuntimeTick {
     private static bool gameStateKnown;
     private static readonly object saveLock = new();
     private static int saveRevision;
+    private static Task pendingSave;
     public void Initialize() => Load();
-    public void Dispose() => FlushIfDirty();
+    public void Dispose() {
+        try { pendingSave?.Wait(TimeSpan.FromSeconds(2)); } catch(Exception e) { Diag.Ignore(e); }
+        FlushIfDirty();
+    }
     public void Tick() {
         if(!MainCore.IsModEnabled) return;
         bool inGame = GameStats.InGame;
@@ -382,9 +386,11 @@ public sealed class PlayCount : IRuntimeService, IRuntimeTick {
         List<(string Key, float Best, float Start, int Attempts)> snapshot = new(playDatas.Count);
         foreach(KeyValuePair<string, PlayData> kv in playDatas)
             snapshot.Add((kv.Key, kv.Value.BestProgress, kv.Value.BestStartProgress, kv.Value.TotalAttempts));
-        _ = Task.Run(() => WriteSnapshot(path, snapshot, rev));
+        pendingSave = Task.Run(() => {
+            if(!WriteSnapshot(path, snapshot, rev)) MainThread.Enqueue(() => dirty = true);
+        });
     }
-    private static void WriteSnapshot(string path, List<(string Key, float Best, float Start, int Attempts)> snapshot, int rev) {
+    private static bool WriteSnapshot(string path, List<(string Key, float Best, float Start, int Attempts)> snapshot, int rev) {
         try {
             StringWriter sw = new(CultureInfo.InvariantCulture);
             using(JsonTextWriter writer = new(sw) { Formatting = Formatting.Indented }) {
@@ -408,11 +414,13 @@ public sealed class PlayCount : IRuntimeService, IRuntimeTick {
             }
             string json = sw.ToString();
             lock(saveLock) {
-                if(rev < System.Threading.Volatile.Read(ref saveRevision)) return;
+                if(rev < System.Threading.Volatile.Read(ref saveRevision)) return true;
                 AtomicFile.WriteAllText(path, json);
             }
+            return true;
         } catch(Exception e) {
             MainCore.Log.Err("PlayCount save failed: " + e.Message);
+            return false;
         }
     }
     public static void Save() {
@@ -421,8 +429,7 @@ public sealed class PlayCount : IRuntimeService, IRuntimeTick {
             List<(string Key, float Best, float Start, int Attempts)> snapshot = new(playDatas.Count);
             foreach(KeyValuePair<string, PlayData> kv in playDatas)
                 snapshot.Add((kv.Key, kv.Value.BestProgress, kv.Value.BestStartProgress, kv.Value.TotalAttempts));
-            WriteSnapshot(FilePath, snapshot, rev);
-            dirty = false;
+            if(WriteSnapshot(FilePath, snapshot, rev)) dirty = false;
         } catch(Exception e) {
             MainCore.Log.Err("PlayCount save failed: " + e.Message);
         }

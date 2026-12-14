@@ -27,4 +27,28 @@ static class LevelAngleSignatureTests {
         Assert(LevelAngleSignature.Extract("{}") == null, "a file with neither field must not yield a signature");
         Assert(LevelAngleSignature.Extract("") == null, "empty input must not yield a signature");
     }
+    public static void TestMatchesLegacyFormatting() {
+        string[] samples = ["0", "-0", "-0.0", "90", "180.5", " 45.25 ", "\t15\n", "0.3333333", "-90", "999", "999999", "1000000", "-1000000", "1e2", "1E-4", "123456.789", "3.4e38", "-3.4e38", "1e-45", "7.0005", "360.0001"];
+        Random rng = new(12345);
+        for(int round = 0; round < 400; round++) {
+            int n = 1 + rng.Next(40);
+            string[] parts = new string[n];
+            for(int i = 0; i < n; i++) parts[i] = samples[rng.Next(samples.Length)];
+            string text = "{\"angleData\":[" + string.Join(",", parts) + "]}";
+            string expected = LegacyNormalize(string.Join(",", parts));
+            Assert(LevelAngleSignature.Extract(text) == expected, "signature must match the legacy formatter for: " + text);
+        }
+        string big = string.Join(",", Enumerable.Repeat("3.4e38", 300));
+        Assert(LevelAngleSignature.Extract("{\"angleData\":[" + big + "]}") == LegacyNormalize(big), "huge values must not overflow the buffer");
+    }
+    private static string LegacyNormalize(string raw) {
+        string[] parts = raw.Split(',');
+        System.Text.StringBuilder sb = new();
+        sb.Append("angles:").Append(parts.Length);
+        for(int i = 0; i < parts.Length; i++) {
+            if(!float.TryParse(parts[i].Trim(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v)) return null;
+            sb.Append(':').Append(v.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
+        }
+        return sb.ToString();
+    }
 }

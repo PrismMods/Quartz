@@ -43,7 +43,7 @@ public static class LevelAngleSignature {
                 int comma = raw.Slice(start).IndexOf(',');
                 ReadOnlySpan<char> slice = (comma < 0 ? raw.Slice(start) : raw.Slice(start, comma)).Trim();
                 if(!float.TryParse(slice, NumberStyles.Float, CultureInfo.InvariantCulture, out float v)) return null;
-                if(pos + 36 > buf.Length) {
+                if(pos + 64 > buf.Length) {
                     char[] bigger = ArrayPool<char>.Shared.Rent(buf.Length * 2);
                     buf.AsSpan(0, pos).CopyTo(bigger);
                     ArrayPool<char>.Shared.Return(buf);
