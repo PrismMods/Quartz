@@ -183,10 +183,10 @@ internal static partial class PageSettings {
             ),
             UpdateStatus.Failed => UpdateService.Failure switch {
                 UpdateFailure.Network => GenerateUI.Tr("UPDATE_FAILED_NETWORK", "Couldn't reach GitHub — check your connection."),
-                UpdateFailure.NotFound => GenerateUI.Tr("UPDATE_FAILED_NOT_FOUND", "Update check failed — release feed not found."),
+                UpdateFailure.NotFound => GenerateUI.Tr("UPDATE_FAILED_NOT_FOUND", "Couldn't find Quartz's releases on GitHub. Try again later."),
                 UpdateFailure.RateLimited => GenerateUI.Tr("UPDATE_FAILED_RATE_LIMIT", "GitHub rate limit reached — try again later."),
-                UpdateFailure.InstallError => GenerateUI.Tr("UPDATE_FAILED_INSTALL", "Install failed."),
-                _ => GenerateUI.Tr("UPDATE_FAILED_CHECK", "Update check failed."),
+                UpdateFailure.InstallError => GenerateUI.Tr("UPDATE_FAILED_INSTALL", "Couldn't install the update. Press Check for Updates to try again."),
+                _ => GenerateUI.Tr("UPDATE_FAILED_CHECK", "Couldn't check for updates. Try again in a bit."),
             },
             _ => "",
         };
