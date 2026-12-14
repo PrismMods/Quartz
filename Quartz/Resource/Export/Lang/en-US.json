@@ -502,7 +502,7 @@
     "VISUALS": "Visuals",
     "WINDOW_OPACITY": "Window Opacity",
     "HOME_RESET": "Reset",
-    "HOME_RESET_DESC": "Reset puts every setting back to default. Clean also empties key layouts, panels and key lists. Feature switches, addons and other profiles stay. Restart the game after.",
+    "HOME_RESET_DESC": "Reset puts every setting back to default. Clean also empties key layouts, panels and key lists. Feature switches, addons and other profiles stay. Restart the game after. Hold a button to confirm.",
     "HOME_RESET_ALL": "Reset All Settings",
     "HOME_RESET_CLEAN": "Clean",
     "HOME_RESET_FAILED": "Failed. Check the log.",
