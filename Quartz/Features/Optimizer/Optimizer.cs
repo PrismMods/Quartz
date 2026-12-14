@@ -31,7 +31,6 @@ public static class Optimizer {
     private static bool renderAllHitSoundsActive;
     private static bool parallelDecorationLoadingActive;
     private static bool cacheFloorMeshKeysActive;
-    private static bool cacheTextureModTimesActive;
     private static bool indexDecorationLookupActive;
     private static bool skipIdleDecoShadersActive;
     private static bool skipIdleDecoTransformsActive;
@@ -90,7 +89,6 @@ public static class Optimizer {
     internal static bool RenderAllHitSoundsActive => renderAllHitSoundsActive;
     internal static bool ParallelDecorationLoadingActive => parallelDecorationLoadingActive;
     internal static bool CacheFloorMeshKeysActive => cacheFloorMeshKeysActive;
-    internal static bool CacheTextureModTimesActive => cacheTextureModTimesActive;
     internal static bool IndexDecorationLookupActive => indexDecorationLookupActive;
     internal static bool SkipIdleDecoShadersActive => skipIdleDecoShadersActive;
     internal static bool SkipIdleDecoTransformsActive => skipIdleDecoTransformsActive;
@@ -107,7 +105,6 @@ public static class Optimizer {
         renderAllHitSoundsActive = on && Conf != null && Conf.RenderAllHitSounds;
         parallelDecorationLoadingActive = on && Conf != null && Conf.ParallelDecorationLoading;
         cacheFloorMeshKeysActive = on && Conf != null && Conf.CacheFloorMeshKeys;
-        cacheTextureModTimesActive = on && Conf != null && Conf.CacheTextureModTimes;
         indexDecorationLookupActive = on && Conf != null && Conf.IndexDecorationLookup;
         skipIdleDecoShadersActive = on && Conf != null && Conf.SkipIdleDecoShaders;
         skipIdleDecoTransformsActive = on && Conf != null && Conf.SkipIdleDecoTransforms;

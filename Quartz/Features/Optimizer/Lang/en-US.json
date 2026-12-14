@@ -35,8 +35,6 @@
     "OPT_DECO_LOADING": "Loading decorations… {0} / {1}",
     "OPT_CACHEFLOORMESHKEYS": "Cache Floor Mesh Keys",
     "DESC_OPT_CACHEFLOORMESHKEYS": "Replaces per-tile string formatting in floor mesh lookups with a zero-allocation key cache. Cuts GC pressure and speeds up level loads and editor path rebuilds on large charts.",
-    "OPT_CACHETEXTUREMODTIMES": "Skip Repeat Texture Disk Checks",
-    "DESC_OPT_CACHETEXTUREMODTIMES": "When many decorations or events share the same image, the game queries disk timestamps on every reference during load. This remembers already-checked keys until assets reload, cutting redundant disk I/O.",
     "OPT_INDEXDECOLOOKUP": "Index Decoration Lookups",
     "DESC_OPT_INDEXDECOLOOKUP": "Replaces linear decoration list scans in GetDecoration and GetDecorationIndex with an O(1) self-validating index, and skips empty editor border passes. Speeds up editor selection, reordering, and decoration lists on decoration-heavy charts.",
     "OPT_SKIPIDLEDECOSHADERS": "Skip Idle Decoration Shader Updates",

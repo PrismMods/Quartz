@@ -156,15 +156,6 @@ public static class PageOptimizer {
         );
         GenerateUI.ToggleTip(
             optimizerSec.Body,
-            optDef.CacheTextureModTimes,
-            opt.CacheTextureModTimes,
-            v => { opt.CacheTextureModTimes = v; Optimizer.Apply(); Optimizer.Save(); },
-            "Skip Repeat Texture Disk Checks",
-            "opt_cachetexturemodtimes",
-            "When many decorations or events share the same image, the game queries disk timestamps on every reference during load. This remembers already-checked keys until assets reload, cutting redundant disk I/O."
-        );
-        GenerateUI.ToggleTip(
-            optimizerSec.Body,
             optDef.IndexDecorationLookup,
             opt.IndexDecorationLookup,
             v => { opt.IndexDecorationLookup = v; Optimizer.Apply(); Optimizer.Save(); },

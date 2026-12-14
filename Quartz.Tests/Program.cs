@@ -142,7 +142,6 @@ List<(string Name, Action Run)> tests = [
     ("Decoration preload ignores malformed image entries", DecorationImageScannerTests.TestIgnoresMalformedEntries),
     ("Decoration preload builds escaped file URIs", DecorationImageScannerTests.TestBuildsFileUris),
     ("FloorMeshKey matches identical geometry and allocates nothing", OptimizerBenchmarkTests.TestFloorMeshKeyEqualityAndZeroAlloc),
-    ("VerifiedKeyCache hits with zero allocations and clears on reload", OptimizerBenchmarkTests.TestVerifiedKeyCacheZeroAllocAndReset),
     ("DecorationEventIndex resolves reorders, removals, and hits with zero allocations", OptimizerBenchmarkTests.TestDecorationEventIndexHandlesReordersAndZeroAlloc),
     ("DecoShaderState detects every visual change and checks with zero allocations", OptimizerBenchmarkTests.TestDecoShaderStateTransitionsAndZeroAlloc),
     ("DecoTransformState detects every transform change and checks with zero allocations", OptimizerBenchmarkTests.TestDecoTransformStateDetectionAndZeroAlloc),

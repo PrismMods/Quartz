@@ -35,17 +35,6 @@ static class OptimizerBenchmarkTests {
         Assert(structBytes == 0, $"FloorMeshKey lookup must allocate 0 B/op, measured {structBytes}");
         Assert(stringBytes > 0, $"vanilla string key lookup must allocate >0 B/op, measured {stringBytes}");
     }
-    public static void TestVerifiedKeyCacheZeroAllocAndReset() {
-        VerifiedKeyCache cache = new();
-        Assert(!cache.Contains(null) && !cache.Contains("") && !cache.Contains("bg.png"), "empty cache must miss");
-        cache.Mark("bg.png");
-        Assert(cache.Contains("bg.png") && cache.Count == 1, "marked key must hit");
-        Assert(!cache.Contains("BG.PNG"), "cache must match ordinal like TextureManager.customSprites");
-        long hitBytes = Alloc.BytesPerOp(() => Alloc.Consume(cache.Contains("bg.png")));
-        Assert(hitBytes == 0, $"VerifiedKeyCache.Contains must allocate 0 B/op, measured {hitBytes}");
-        cache.Clear();
-        Assert(!cache.Contains("bg.png") && cache.Count == 0, "Clear must invalidate all verified keys");
-    }
     public static void TestDecorationEventIndexHandlesReordersAndZeroAlloc() {
         List<FakeDeco> list = [];
         FakeEvent[] events = new FakeEvent[32];
@@ -110,7 +99,6 @@ static class OptimizerBenchmarkTests {
     }
     public static void ReportBenchmarks() {
         ReportFloorMeshKeyBench();
-        ReportTextureModTimeBench();
         ReportDecorationLookupBench();
         ReportDecoShaderStateBench();
         ReportDecoTransformStateBench();
@@ -141,29 +129,6 @@ static class OptimizerBenchmarkTests {
         }, n);
         Console.WriteLine($"  FloorMeshKey vanilla string : {strB,4} B/op, {strNs,7:F1} ns/op");
         Console.WriteLine($"  FloorMeshKey struct cache   : {keyB,4} B/op, {keyNs,7:F1} ns/op");
-    }
-    private static void ReportTextureModTimeBench() {
-        string temp = Path.GetTempFileName();
-        try {
-            DateTime saved = new FileInfo(temp).LastWriteTimeUtc;
-            Dictionary<string, DateTime> map = new(StringComparer.Ordinal) { ["deco.png"] = saved };
-            VerifiedKeyCache verified = new();
-            verified.Mark("deco.png");
-            (long statB, double statNs) = Measure(() => {
-                bool exists = map.ContainsKey("deco.png");
-                DateTime mtime = new FileInfo(temp).LastWriteTimeUtc;
-                bool ok = exists && DateTime.Compare(map["deco.png"], mtime) == 0;
-                Alloc.Consume(ok);
-            }, 4096);
-            (long cacheB, double cacheNs) = Measure(() => {
-                bool ok = verified.Contains("deco.png") && map.TryGetValue("deco.png", out DateTime _);
-                Alloc.Consume(ok);
-            }, 20000);
-            Console.WriteLine($"  TextureModTime FileInfo stat: {statB,4} B/op, {statNs,7:F1} ns/op");
-            Console.WriteLine($"  TextureModTime key cache    : {cacheB,4} B/op, {cacheNs,7:F1} ns/op");
-        } finally {
-            if(File.Exists(temp)) File.Delete(temp);
-        }
     }
     private static void ReportDecorationLookupBench() {
         foreach(int count in new[] { 500, 2000 }) {

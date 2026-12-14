@@ -20,7 +20,6 @@ public sealed class OptimizerSettings : ISettingsFile {
     public bool ParallelDecorationLoading = true;
     public bool ShowDecorationLoadProgress = true;
     public bool CacheFloorMeshKeys = true;
-    public bool CacheTextureModTimes = true;
     public bool IndexDecorationLookup = true;
     public bool SkipIdleDecoShaders = true;
     public bool SkipIdleDecoTransforms = true;
@@ -42,7 +41,6 @@ public sealed class OptimizerSettings : ISettingsFile {
         [nameof(ParallelDecorationLoading)] = ParallelDecorationLoading,
         [nameof(ShowDecorationLoadProgress)] = ShowDecorationLoadProgress,
         [nameof(CacheFloorMeshKeys)] = CacheFloorMeshKeys,
-        [nameof(CacheTextureModTimes)] = CacheTextureModTimes,
         [nameof(IndexDecorationLookup)] = IndexDecorationLookup,
         [nameof(SkipIdleDecoShaders)] = SkipIdleDecoShaders,
         [nameof(SkipIdleDecoTransforms)] = SkipIdleDecoTransforms,
@@ -65,7 +63,6 @@ public sealed class OptimizerSettings : ISettingsFile {
         ParallelDecorationLoading = IOUtils.Read(token, nameof(ParallelDecorationLoading), ParallelDecorationLoading);
         ShowDecorationLoadProgress = IOUtils.Read(token, nameof(ShowDecorationLoadProgress), ShowDecorationLoadProgress);
         CacheFloorMeshKeys = IOUtils.Read(token, nameof(CacheFloorMeshKeys), CacheFloorMeshKeys);
-        CacheTextureModTimes = IOUtils.Read(token, nameof(CacheTextureModTimes), CacheTextureModTimes);
         IndexDecorationLookup = IOUtils.Read(token, nameof(IndexDecorationLookup), IndexDecorationLookup);
         SkipIdleDecoShaders = IOUtils.Read(token, nameof(SkipIdleDecoShaders), SkipIdleDecoShaders);
         SkipIdleDecoTransforms = IOUtils.Read(token, nameof(SkipIdleDecoTransforms), SkipIdleDecoTransforms);

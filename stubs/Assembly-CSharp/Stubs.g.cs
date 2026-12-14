@@ -631,19 +631,10 @@ public enum States : int {
 }
 public unsafe partial class TextureManager {
     public global::System.Collections.Generic.Dictionary<string, global::TextureManager.CustomSprite> customSprites;
-    public global::System.Collections.Generic.Dictionary<string, global::TextureManager.CustomTexture> customTextures;
-    public global::TextureManager.CustomTexture AddTexture(string key, out global::ADOFAI.LoadResult status, string filePath = default, int maxSideSize = default, bool isInternal = default) => throw null;
-    public global::TextureManager.CustomSprite GetOrAddSprite(string key, string filePath, out global::ADOFAI.LoadResult status) => throw null;
     public static global::UnityEngine.Texture2D LoadTexture(string filePath, out global::ADOFAI.LoadResult status, int maxSideSize = default) => throw null;
     public static void ShrinkImage(global::UnityEngine.Texture2D tex2D, int maxSideSize) => throw null;
     public void UnloadSprite(string key) => throw null;
     protected TextureManager() { }
-    public unsafe partial class CustomTexture : global::System.IDisposable {
-        public bool inUse;
-        public readonly global::UnityEngine.Texture2D texture;
-        protected CustomTexture() { }
-        void global::System.IDisposable.Dispose() => throw null;
-    }
     public unsafe partial class CustomSprite : global::System.IDisposable {
         public global::System.DateTime fileLastModified;
         public bool inUse;
@@ -856,7 +847,6 @@ public unsafe partial class scnGame : global::ADOBase {
     public bool LoadAndPlayLevel(string levelPath) => throw null;
     public bool LoadLevel(string levelPath, out global::ADOFAI.LoadResult status) => throw null;
     public bool Play(int seqID = default, bool remakeFloors = default) => throw null;
-    public void ReloadAssets(bool force = default, bool reloadDecorations = default) => throw null;
     public void RemakePath(bool applyEventsToFloors = default, bool remakeLevel = default) => throw null;
     public void UpdateDecorationObjects(bool reloadDecorations = default) => throw null;
     protected scnGame() { }
