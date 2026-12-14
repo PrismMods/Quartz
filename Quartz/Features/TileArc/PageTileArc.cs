@@ -22,7 +22,7 @@ public static class PageTileArc {
             },
             "Arc Intensity", "tilearc_intensity"
         );
-        intensity.Format = "0";
+        intensity.Format = "0' %'";
         intensity.Rect.AddToolTip(
             "DESC_TILEARC_INTENSITY",
             "How far the rounded corner reaches, as a percentage of the tile's width. 100% is a full half-circle corner; 0% leaves the turn sharp."

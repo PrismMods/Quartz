@@ -43,10 +43,10 @@ public static class PageAutoDeafen {
             GenerateUI.Row(sec.Body),
             def.DeafenAtPercent, 0f, 100f, conf.DeafenAtPercent,
             v => Mathf.Round(v), null, null,
-            "Deafen At %",
+            "Deafen At",
             "ad_pct"
         );
-        pct.Format = "0";
+        pct.Format = "0' %'";
         pct.OnChanged = v => conf.DeafenAtPercent = v;
         pct.OnComplete = v => {
             conf.DeafenAtPercent = v;

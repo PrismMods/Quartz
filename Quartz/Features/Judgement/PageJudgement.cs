@@ -43,7 +43,7 @@ internal static class PageJudgement {
             def.Spacing, -20f, 80f, conf.Spacing, "0 px", 1f,
             v => conf.Spacing = v, Apply, Save);
         GenerateUI.Localize(GenerateUI.AddTextH1(GenerateUI.Row(sec.Body)), "HEADING_SHADOW", "Shadow");
-        GenerateUI.Toggle(
+        UIToggle shadow = GenerateUI.Toggle(
             GenerateUI.Row(sec.Body),
             def.TextShadowEnabled,
             conf.TextShadowEnabled,
@@ -51,16 +51,16 @@ internal static class PageJudgement {
             "Text Shadow",
             "judgement_shadow_enabled"
         );
-        GenerateUI.SnapSlider(sec.Body, "Shadow X", "judgement_shadow_x",
+        UISlider shadow0 = GenerateUI.SnapSlider(sec.Body, "Shadow X", "judgement_shadow_x",
             def.TextShadowX, -20f, 20f, conf.TextShadowX, "0.0 px", 0.1f,
             v => conf.TextShadowX = v, Apply, Save);
-        GenerateUI.SnapSlider(sec.Body, "Shadow Y", "judgement_shadow_y",
+        UISlider shadow1 = GenerateUI.SnapSlider(sec.Body, "Shadow Y", "judgement_shadow_y",
             def.TextShadowY, -20f, 20f, conf.TextShadowY, "0.0 px", 0.1f,
             v => conf.TextShadowY = v, Apply, Save);
-        GenerateUI.SnapSlider(sec.Body, "Shadow Softness", "judgement_shadow_softness",
+        UISlider shadow2 = GenerateUI.SnapSlider(sec.Body, "Shadow Softness", "judgement_shadow_softness",
             def.TextShadowSoftness, 0f, 20f, conf.TextShadowSoftness, "0.0 px", 0.1f,
             v => conf.TextShadowSoftness = v, Apply, Save);
-        GenerateUI.ColorPicker(
+        UIColorPicker shadow3 = GenerateUI.ColorPicker(
             GenerateUI.Row(sec.Body),
             def.GetTextShadowColor(),
             conf.GetTextShadowColor(),
@@ -69,6 +69,7 @@ internal static class PageJudgement {
             "Shadow Color",
             "judgement_shadow_color"
         );
+        shadow.Dims(shadow0, shadow1, shadow2, shadow3);
         GenerateUI.Button(
             GenerateUI.Row(sec.Body),
             () => JudgementOverlay.ResetPosition(),

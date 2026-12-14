@@ -33,6 +33,36 @@ internal static class PageFeatures {
         public GameObject Object;
         public readonly List<Tile> Tiles = [];
     }
+    private static readonly Dictionary<string, string> Descriptions = new() {
+        ["overlay"] = "Shared base for every overlay: the master overlay switch and the pop-in animation.",
+        ["keyviewer"] = "Shows the keys you press on screen, with counts and note rain.",
+        ["progressbar"] = "A bar that fills up as you move through the level.",
+        ["combo"] = "Shows your current combo on screen.",
+        ["judgement"] = "Counts each judgement (Early, Perfect, Late…) on screen while you play.",
+        ["songtitle"] = "Shows the song's title and artist on screen.",
+        ["panels"] = "Movable panels for stats like accuracy, BPM, deaths and time.",
+        ["calibration"] = "Offers to fix your input offset when you die, and adds decimal offsets.",
+        ["keylimiter"] = "Only the keys you allow count as hits. Every other key is ignored.",
+        ["chatterblocker"] = "Ignores a key repeating itself too fast, so a worn switch can't double-hit.",
+        ["restriction"] = "Ends the run when you get a judgement you don't allow or drop below an accuracy.",
+        ["countdown"] = "Doubles or halves the countdown before a level so it ticks at a tempo you can follow.",
+        ["deathlimit"] = "Ends a No Fail run after a set number of deaths, misses or overloads.",
+        ["autodeafen"] = "Deafens you on Discord once you get far enough into a level.",
+        ["practice"] = "Bind keys that switch difficulty and pitch instantly while practicing.",
+        ["tuf"] = "Browse, download and play levels from TUF without leaving the game.",
+        ["tweaks"] = "Small fixes: no auto-pause and no stray mouse scrolling while you play.",
+        ["specialdays"] = "Holiday events like Halloween and April Fools.",
+        ["optimizer"] = "Performance switches that cut stutter, memory use and GPU work.",
+        ["mainmenu"] = "Mute or replace the menu music and change the menu rabbit's speeds.",
+        ["effectremover"] = "Strips level effects such as filters, flashes and decorations.",
+        ["hidejudgements"] = "Hides the judgement popups you pick, like Perfect.",
+        ["tilearc"] = "Rounds the corners where the tile path turns.",
+        ["visualtweaks"] = "Visual cleanups: planet glow, hit glow, particles, checkpoints and speed labels.",
+        ["planetcolors"] = "Recolor the planets, their tails and rings, or put an image on them.",
+        ["ottoicon"] = "Replace or recolor Otto, the auto-play icon.",
+        ["uihider"] = "Hides parts of the game's own HUD, with separate playing and recording setups.",
+        ["editor"] = "Level editor helpers: selected tile readouts, flip and rotate, decoration previews.",
+    };
     private static string query = "";
     private static Chip chip = Chip.All;
     private static readonly List<Card> cards = [];
@@ -240,6 +270,8 @@ internal static class PageFeatures {
         if(handle.Error != null) {
             toggle.Label.color = UIColors.SoftRed;
             toggle.Rect.AddToolTip(handle.Error.Length > 900 ? handle.Error[..900] + "…" : handle.Error);
+        } else if(Descriptions.TryGetValue(id, out string description)) {
+            toggle.Rect.AddToolTip("FEATURE_DESC_" + id.ToUpperInvariant(), description);
         }
         return cell;
     }

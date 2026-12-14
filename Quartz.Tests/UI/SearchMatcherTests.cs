@@ -14,6 +14,8 @@ static class SearchMatcherTests {
         new("Accent Color", "Theme", "Settings"),
         new("This Tabub Is Mine", "Key Viewer", "Key Viewer", "Past a point in the level, note rain stops and a picture drops over the key viewer, so nobody watching can read your tapping pattern."),
         new("Rain Offset Y", "Rain", "Overlay"),
+        new("Hide Judgements", "General", "UI Hiding"),
+        new("Input Offset", "Calibration", "Calibration"),
     ];
     private static List<string> Find(string query) {
         string[][] tokens = SearchMatcher.Tokens(query, StringUtils.Normalize);
@@ -47,6 +49,14 @@ static class SearchMatcherTests {
         Assert(Find("rain").All(l => l.Contains("Rain") || l == "This Tabub Is Mine"), "an exact hit keeps typo matches out");
         Assert(Find("xyzzy").Count == 0, "nonsense finds nothing");
         Assert(!SearchMatcher.WithinTypos("cat", "car"), "three-letter words get no typo allowance");
+    }
+    public static void TestPlayerWordsAndPlurals() {
+        Assert(Find("hud rain").Contains("Rain Offset Y"), "hud reaches the Overlay page");
+        Assert(Find("keys rain").FirstOrDefault() == "Note Rain", "a plural word still finds the singular label");
+        Assert(Find("hide").Contains("Hide Judgements"), "an exact word still wins");
+        Assert(Find("hiding judgements").FirstOrDefault() == "Hide Judgements", "the page name reaches its rows");
+        Assert(Find("offset").Contains("Input Offset"), "offset finds calibration rows");
+        Assert(!Find("glass").Contains("Scale"), "a double s is never stripped to a stem");
     }
     public static void TestTooltipWordsAreALastResort() {
         List<string> hits = Find("pattern picture");

@@ -197,7 +197,7 @@ internal static partial class PageSettings {
             "UI Scale",
             "ui_scale"
         );
-        uiScale.Format = "0.00x";
+        uiScale.Format = "0.00 x";
         uiScale.OnChanged = value => MainCore.Conf.UIScale = value;
         GTween scaleSeq = null;
         uiScale.OnComplete = value => {
@@ -257,7 +257,7 @@ internal static partial class PageSettings {
             "Scroll Sensitivity",
             "scroll_sensitivity"
         );
-        scrollSensitivity.Format = "0.00x";
+        scrollSensitivity.Format = "0.00 x";
         scrollSensitivity.Rect.AddToolTip(
             "DESC_SCROLL_SENSITIVITY",
             "How far the page follows the mouse when you drag to scroll with Shift held."
@@ -284,7 +284,7 @@ internal static partial class PageSettings {
             "Window Opacity",
             "window_opacity"
         );
-        opacity.Format = "0'%'";
+        opacity.Format = "0' %'";
         opacity.Rect.AddToolTip(
             "DESC_WINDOW_OPACITY",
             "Transparency of the settings window."

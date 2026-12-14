@@ -31,6 +31,14 @@ public abstract partial class UIObject {
         else blockedGroups.Remove(cg);
         cg.interactable = !blocked;
         cg.blocksRaycasts = !blocked;
+        FadeTo(cg, targetAlpha, noAnimate);
+    }
+    public void SetDimmed(bool dimmed, bool noAnimate = false) {
+        if(IsDisposed) return;
+        blockSeq?.Kill();
+        FadeTo(CanvasGroup, dimmed ? 0.45f : 1f, noAnimate);
+    }
+    private void FadeTo(CanvasGroup cg, float targetAlpha, bool noAnimate) {
         if(noAnimate) {
             cg.alpha = targetAlpha;
             return;

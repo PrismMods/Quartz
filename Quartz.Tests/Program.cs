@@ -150,6 +150,7 @@ List<(string Name, Action Run)> tests = [
     ("Search words land across label, section, and page", SearchMatcherTests.TestWordsLandAcrossLabelSectionAndPage),
     ("Search tolerates typos only when nothing exact matches", SearchMatcherTests.TestTyposOnlyWhenNothingExactMatches),
     ("Search reads tooltips as a last resort", SearchMatcherTests.TestTooltipWordsAreALastResort),
+    ("Search answers player words and plurals", SearchMatcherTests.TestPlayerWordsAndPlurals),
     ("Decoration preload scans image names from level text", DecorationImageScannerTests.TestScansDecorationImages),
     ("Decoration preload ignores malformed image entries", DecorationImageScannerTests.TestIgnoresMalformedEntries),
     ("Decoration preload builds escaped file URIs", DecorationImageScannerTests.TestBuildsFileUris),

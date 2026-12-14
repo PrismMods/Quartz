@@ -52,7 +52,7 @@ public static class PageSongTitle {
             "Text Color",
             "songtitle_color"
         );
-        GenerateUI.Toggle(
+        UIToggle shadow = GenerateUI.Toggle(
             GenerateUI.Row(sec.Body),
             def.ShadowEnabled,
             conf.ShadowEnabled,
@@ -60,16 +60,16 @@ public static class PageSongTitle {
             "Shadow",
             "songtitle_shadow"
         );
-        GenerateUI.SnapSlider(sec.Body, "Shadow X", "songtitle_shadow_x",
+        UISlider shadow0 = GenerateUI.SnapSlider(sec.Body, "Shadow X", "songtitle_shadow_x",
             def.ShadowX, -10f, 10f, conf.ShadowX, "0.0 px", 0.1f,
             v => conf.ShadowX = v, ApplyShadow, Save);
-        GenerateUI.SnapSlider(sec.Body, "Shadow Y", "songtitle_shadow_y",
+        UISlider shadow1 = GenerateUI.SnapSlider(sec.Body, "Shadow Y", "songtitle_shadow_y",
             def.ShadowY, -10f, 10f, conf.ShadowY, "0.0 px", 0.1f,
             v => conf.ShadowY = v, ApplyShadow, Save);
-        GenerateUI.SnapSlider(sec.Body, "Shadow Softness", "songtitle_shadow_soft",
+        UISlider shadow2 = GenerateUI.SnapSlider(sec.Body, "Shadow Softness", "songtitle_shadow_soft",
             def.ShadowSoftness, 0f, 20f, conf.ShadowSoftness, "0.0 px", 0.1f,
             v => conf.ShadowSoftness = v, ApplyShadow, Save);
-        GenerateUI.ColorPicker(
+        UIColorPicker shadow3 = GenerateUI.ColorPicker(
             GenerateUI.Row(sec.Body),
             def.GetShadowColor(),
             conf.GetShadowColor(),
@@ -78,6 +78,7 @@ public static class PageSongTitle {
             "Shadow Color",
             "songtitle_shadow_color"
         );
+        shadow.Dims(shadow0, shadow1, shadow2, shadow3);
         GenerateUI.Button(
             GenerateUI.Row(sec.Body),
             () => SongTitleOverlay.ResetPosition(),
