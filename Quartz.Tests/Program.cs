@@ -274,6 +274,12 @@ List<(string Name, Action Run)> tests = [
     ("Steady-state GTween tick is allocation-free", MenuPerfBenchmarks.TestSteadyStateTweenTickIsAllocationFree),
     ("GTween sequence executes joined and appended steps in order", MenuPerfBenchmarks.TestSequenceExecutesJoinedAndAppendedCallbacksInOrder),
     ("Finished GTween does not rerun its setter or snap killed children", MenuPerfBenchmarks.TestFinishedTweenDoesNotRerunSetterOrSnapKilledChildren),
+    ("Tour steps run in order and skip unavailable ones", TourTests.TestStepsRunInOrderAndSkipUnavailable),
+    ("Tour Back stops at the first step", TourTests.TestBackStopsAtTheFirstStep),
+    ("Tour skips a step whose target is missing", TourTests.TestMissingTargetSkipsInTheDirectionOfTravel),
+    ("Tour with no usable step does not start", TourTests.TestEmptyAndThrowingToursDoNotStart),
+    ("Tour progress round-trips and old settings load", TourTests.TestProgressRoundTripsAndOldFilesLoad),
+    ("Tour card stays on screen", TourTests.TestCardStaysOnScreen),
 ];
 if(args.Contains("--bench")) {
     AllocationTests.ReportBaseline();

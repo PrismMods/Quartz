@@ -138,6 +138,9 @@
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvHistory.cs" Link="Source/KvHistory.cs" />
 		<Compile Include="../Quartz/UI/Utility/UndoTimeline.cs" Link="Source/UndoTimeline.cs" />
 		<Compile Include="../Quartz/UI/Search/SearchMatcher.cs" Link="Source/SearchMatcher.cs" />
+		<Compile Include="../Quartz/UI/Tour/TourSequence.cs" Link="Source/TourSequence.cs" />
+		<Compile Include="../Quartz/UI/Tour/TourPlacement.cs" Link="Source/TourPlacement.cs" />
+		<Compile Include="../Quartz/UI/Tour/TourProgress.cs" Link="Source/TourProgress.cs" />
 		<Compile Include="../Quartz/Utility/StringUtils.cs" Link="Source/StringUtils.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Editor/KvTabDragState.cs" Link="Source/KvTabDragState.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufModels.cs" Link="Source/TufModels.cs" />
