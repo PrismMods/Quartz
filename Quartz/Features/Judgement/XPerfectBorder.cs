@@ -38,15 +38,14 @@ internal static class XPerfectBorder {
         TextCompat.NoWrap(border);
         return border;
     }
-    internal static void Sync(TextMeshProUGUI target, TextMeshProUGUI border, char[] textBuffer, int start, int length) {
+    internal static void Sync(TextMeshProUGUI target, TextMeshProUGUI border, string text) {
         if(border.font != target.font || material == null || border.fontSharedMaterial != material) {
             border.font = target.font;
             border.fontSharedMaterial = BuildMaterial(GameApi.FontMaterial(target.font) ?? target.fontSharedMaterial);
         }
         if(border.fontSize != target.fontSize) border.fontSize = target.fontSize;
         if(border.alignment != target.alignment) border.alignment = target.alignment;
-        if(border.overflowMode != target.overflowMode) border.overflowMode = target.overflowMode;
-        if(textBuffer != null && length > 0) border.SetText(textBuffer, start, length);
+        if(!string.Equals(border.text, text, System.StringComparison.Ordinal)) border.text = text;
     }
     private static Material BuildMaterial(Material source) {
         if(material != null) UnityEngine.Object.Destroy(material);
