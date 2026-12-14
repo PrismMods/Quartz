@@ -41,6 +41,7 @@ internal static class CorePages {
             visible: static () => CoreNav && Quartz.Features.FeatureCategories.IsEnabled("others"));
         Category("profiles", "Profiles", "PROFILES", UISprite.Users128, 90, visible: static () => CoreNav);
         Category("import", "Import", "IMPORT", UISprite.Book128, 100, visible: static () => CoreNav);
+        Category(TutorialCategoryKey, "Tutorial", "TUTORIAL", UISprite.QuestionMarkCircle128, 110);
         Category("settings", "Settings", "SETTINGS", UISprite.Gear128, 120, visible: static () => CoreNav);
         Category("credits", "Credits", "CREDITS", UISprite.Star128, 140, visible: static () => CoreNav);
         Category("developer", "Developer", "DEVELOPER", UISprite.Code128, 150, visible: static () => CoreNav && Info.IsDev);
@@ -59,6 +60,7 @@ internal static class CorePages {
             visible: static () => CoreNav);
         Page(AddonsPageKey, AddonsCategoryKey, 90, "Addons", "ADDONS", PageAddons.Create, separatorBefore: true,
             visible: static () => CoreNav);
+        Page(TutorialPageKey, TutorialCategoryKey, 10, "Tutorial", "TUTORIAL", PageTutorial.Create);
         Page(SettingsPageKey, "settings", 10, "Settings", "SETTINGS", PageSettings.Create);
         Page("credits.main", "credits", 10, "Credits", "CREDITS", PageCredits.Create);
         Page("developer.main", "developer", 10, "Developer", "DEVELOPER", PageDeveloper.Create,
