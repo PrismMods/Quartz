@@ -3,6 +3,7 @@
     "0KTL": "DO_NOT_TRANSLATE_THIS_KEY!",
     "COUNTDOWN_MAXBPM": "Maximum Countdown Tempo",
     "COUNTDOWN_MINBPM": "Minimum Countdown Tempo",
-    "SECTION_COUNTDOWN": "Countdown"
+    "SECTION_COUNTDOWN": "Countdown",
+    "COUNTDOWN_HINT": "Doubles or halves the countdown before a level or checkpoint until it ticks between these two tempos. The level itself keeps its timing."
   }
 }

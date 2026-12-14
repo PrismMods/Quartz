@@ -1,3 +1,5 @@
+using Quartz.Compat.Game;
+using TMPro;
 using Quartz.UI.Generator;
 using Quartz.UI.Objects.Impl;
 using UnityEngine;
@@ -15,6 +17,12 @@ internal static class PageCountdown {
             "SECTION_COUNTDOWN",
             "Countdown"
         );
+        TextMeshProUGUI hint = GenerateUI.AddMutedText(GenerateUI.Row(content.transform, 30f), 17f, 0.45f, true);
+        TextCompat.Wrap(hint);
+        hint.rectTransform.offsetMax = new Vector2(-250f, 0f);
+        GenerateUI.WrapGrow(hint);
+        GenerateUI.Localize(hint, "COUNTDOWN_HINT",
+            "Doubles or halves the countdown before a level or checkpoint until it ticks between these two tempos. The level itself keeps its timing.");
         UISlider min = GenerateUI.Slider(
             GenerateUI.Row(content.transform),
             def.MinBpm,
