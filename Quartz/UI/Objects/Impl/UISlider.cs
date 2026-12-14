@@ -9,7 +9,7 @@ using GTweens.Easings;
 using TMPro;
 namespace Quartz.UI.Objects.Impl;
 // Interaction and visuals ported from O5Kit's O5Slider (LGPLv3, see THIRD-PARTY-NOTICES.md).
-public partial class UISlider : UIObject {
+public partial class UISlider : UIObject, IValueControl {
     public float DefaultValue { get; private set; }
     public float Min;
     public float Max;
