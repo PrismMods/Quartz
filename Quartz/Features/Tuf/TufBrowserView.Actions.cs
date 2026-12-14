@@ -33,7 +33,7 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
         EventTrigger trigger = button.gameObject.AddComponent<EventTrigger>();
         GenerateUI.AddOutlineHover(button.gameObject, trigger);
         HoldToConfirm.Attach(button.gameObject, image, () => service.DeleteInstalled(level));
-        button.AddToolTip("DESC_TUF_DELETE", "Delete this level from your library. The level can be downloaded again.");
+        button.AddToolTip("DESC_TUF_DELETE", "Hold to delete this level from your library. You can download it again.");
     }
     private void BuildRollback(RectTransform button, TufLevel level) {
         Image image = button.gameObject.AddComponent<Image>();
