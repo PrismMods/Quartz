@@ -144,6 +144,9 @@ public abstract class Tweener<T> : ITweener, ITweenBehaviour {
     bool ITweenBehaviour.GetLoopable() => true;
     void ITweenBehaviour.Start(bool isCompletingInstantly) => Start();
     void ITweenBehaviour.Reset(bool kill, ResetMode loopResetMode) => Reset(loopResetMode);
+    void ITweenBehaviour.Complete() {
+        if(IsPlaying) Complete();
+    }
     bool ITweenBehaviour.GetFinished() => _finished;
     void CompleteIfInstant() {
         if(!IsPlaying) return;

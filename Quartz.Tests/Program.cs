@@ -246,6 +246,7 @@ List<(string Name, Action Run)> tests = [
     ("Element gradients round-trip and survive style copy/paste", DmGradientSpecTests.TestElementGradientsSurviveRoundTripAndStyleCopy),
     ("Steady-state GTween tick is allocation-free", MenuPerfBenchmarks.TestSteadyStateTweenTickIsAllocationFree),
     ("GTween sequence executes joined and appended steps in order", MenuPerfBenchmarks.TestSequenceExecutesJoinedAndAppendedCallbacksInOrder),
+    ("Finished GTween does not rerun its setter or snap killed children", MenuPerfBenchmarks.TestFinishedTweenDoesNotRerunSetterOrSnapKilledChildren),
 ];
 if(args.Contains("--bench")) {
     AllocationTests.ReportBaseline();

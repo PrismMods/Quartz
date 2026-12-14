@@ -104,4 +104,26 @@ static class MenuPerfBenchmarks {
         Assert(log.Count == 2 && log[1] == "end", "end callback fires last");
         Assert(seq.IsCompleted, "sequence completes");
     }
+    public static void TestFinishedTweenDoesNotRerunSetterOrSnapKilledChildren() {
+        int finalSets = 0;
+        GTween single = GTweenExtensions.Tween(0f, 1f, v => { if(v == 1f) finalSets++; }, 0.1f);
+        single.Start();
+        single.Tick(0.2f);
+        Assert(single.IsCompleted, "single tween completes");
+        Assert(finalSets == 1, "final value is set once, measured " + finalSets);
+        float a = 0f;
+        float b = 0f;
+        GTween killed = GTweenExtensions.Tween(0f, 10f, v => a = v, 1f);
+        GTween group = GTweenSequenceBuilder.New()
+            .Join(killed)
+            .Join(GTweenExtensions.Tween(0f, 20f, v => b = v, 1f))
+            .Build();
+        group.Start();
+        group.Tick(0.1f);
+        float frozen = a;
+        killed.Kill();
+        group.Complete();
+        Assert(Math.Abs(b - 20f) < 0.001f, "live child snaps to its end");
+        Assert(a == frozen, "killed child keeps its value, measured " + a);
+    }
 }

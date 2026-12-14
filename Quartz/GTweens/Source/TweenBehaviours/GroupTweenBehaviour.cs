@@ -29,9 +29,7 @@ public sealed class GroupTweenBehaviour : TweenBehaviour {
     public override void Complete() {
         for(int i = 0; i < _tweens.Count; i++) {
             GTween tween = _tweens[i];
-            if(tween.IsCompleted) continue;
-            if(!tween.IsPlaying) tween.Start(isCompletingInstantly: true);
-            tween.Complete();
+            if(tween.IsPlaying) tween.Complete();
         }
         MarkFinished();
     }
