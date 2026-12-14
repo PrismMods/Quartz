@@ -244,8 +244,13 @@ List<(string Name, Action Run)> tests = [
     ("DmGradientSpec creates, normalizes, serializes, and parses gradients", DmGradientSpecTests.TestGradientCreateSerializeAndParseRoundTrip),
     ("DmGradientSpec immutable updates preserve middle stops", DmGradientSpecTests.TestGradientImmutableUpdatesPreserveMiddleStops),
     ("Element gradients round-trip and survive style copy/paste", DmGradientSpecTests.TestElementGradientsSurviveRoundTripAndStyleCopy),
+    ("Steady-state GTween tick is allocation-free", MenuPerfBenchmarks.TestSteadyStateTweenTickIsAllocationFree),
+    ("GTween sequence executes joined and appended steps in order", MenuPerfBenchmarks.TestSequenceExecutesJoinedAndAppendedCallbacksInOrder),
 ];
-if(args.Contains("--bench")) AllocationTests.ReportBaseline();
+if(args.Contains("--bench")) {
+    AllocationTests.ReportBaseline();
+    MenuPerfBenchmarks.Report();
+}
 int failed = 0;
 foreach((string name, Action run) in tests) {
     try {

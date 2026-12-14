@@ -8,66 +8,133 @@ public static class PresetEasingDelegateFactory {
     const float C5 = 2 * (float)Math.PI / 4.5f;
     const float N1 = 7.5625f;
     const float D1 = 2.75f;
+    static readonly EasingDelegate[] Table = [
+        Linear,
+        InSine,
+        OutSine,
+        InOutSine,
+        InQuad,
+        OutQuad,
+        InOutQuad,
+        InCubic,
+        OutCubic,
+        InOutCubic,
+        InQuart,
+        OutQuart,
+        InOutQuart,
+        InQuint,
+        OutQuint,
+        InOutQuint,
+        InExpo,
+        OutExpo,
+        InOutExpo,
+        InCirc,
+        OutCirc,
+        InOutCirc,
+        InBack,
+        OutBack,
+        InOutBack,
+        InElastic,
+        OutElastic,
+        InOutElastic,
+        InBounce,
+        OutBounce,
+        InOutBounce,
+    ];
     public static EasingDelegate GetEaseDelegate(Easing easing) {
-        return easing switch {
-            Easing.InSine => InSine,
-            Easing.OutSine => OutSine,
-            Easing.InOutSine => InOutSine,
-            Easing.InQuad => InQuad,
-            Easing.OutQuad => OutQuad,
-            Easing.InOutQuad => InOutQuad,
-            Easing.InCubic => InCubic,
-            Easing.OutCubic => OutCubic,
-            Easing.InOutCubic => InOutCubic,
-            Easing.InQuart => InQuart,
-            Easing.OutQuart => OutQuart,
-            Easing.InOutQuart => InOutQuart,
-            Easing.InQuint => InQuint,
-            Easing.OutQuint => OutQuint,
-            Easing.InOutQuint => InOutQuint,
-            Easing.InExpo => InExpo,
-            Easing.OutExpo => OutExpo,
-            Easing.InOutExpo => InOutExpo,
-            Easing.InCirc => InCirc,
-            Easing.OutCirc => OutCirc,
-            Easing.InOutCirc => InOutCirc,
-            Easing.InBack => InBack,
-            Easing.OutBack => OutBack,
-            Easing.InOutBack => InOutBack,
-            Easing.InElastic => InElastic,
-            Easing.OutElastic => OutElastic,
-            Easing.InOutElastic => InOutElastic,
-            Easing.InBounce => InBounce,
-            Easing.OutBounce => OutBounce,
-            Easing.InOutBounce => InOutBounce,
-            _ => Linear,
-        };
+        uint index = (uint)easing;
+        return index < (uint)Table.Length ? Table[index] : Linear;
     }
     static float Linear(float a, float b, float t) => Lerp(a, b, t);
     static float InSine(float a, float b, float t) => Lerp(a, b, 1 - (float)Math.Cos(t * (float)Math.PI / 2f));
     static float OutSine(float a, float b, float t) => Lerp(a, b, (float)Math.Sin(t * (float)Math.PI / 2f));
     static float InOutSine(float a, float b, float t) => Lerp(a, b, -((float)Math.Cos(t * (float)Math.PI) - 1) / 2f);
     static float InQuad(float a, float b, float t) => Lerp(a, b, t * t);
-    static float OutQuad(float a, float b, float t) => Lerp(a, b, 1 - ((1 - t) * (1 - t)));
-    static float InOutQuad(float a, float b, float t) => Lerp(a, b, t < 0.5f ? 2 * t * t : 1 - ((float)Math.Pow((-2 * t) + 2, 2) / 2));
+    static float OutQuad(float a, float b, float t) {
+        float u = 1f - t;
+        return Lerp(a, b, 1f - (u * u));
+    }
+    static float InOutQuad(float a, float b, float t) {
+        if(t < 0.5f) return Lerp(a, b, 2f * t * t);
+        float u = (-2f * t) + 2f;
+        return Lerp(a, b, 1f - ((u * u) * 0.5f));
+    }
     static float InCubic(float a, float b, float t) => Lerp(a, b, t * t * t);
-    static float OutCubic(float a, float b, float t) => Lerp(a, b, 1 - (float)Math.Pow(1 - t, 3));
-    static float InOutCubic(float a, float b, float t) => Lerp(a, b, t < 0.5f ? 4 * t * t * t : 1 - ((float)Math.Pow((-2 * t) + 2, 3) / 2));
-    static float InQuart(float a, float b, float t) => Lerp(a, b, t * t * t * t);
-    static float OutQuart(float a, float b, float t) => Lerp(a, b, 1 - (float)Math.Pow(1 - t, 4));
-    static float InOutQuart(float a, float b, float t) => Lerp(a, b, t < 0.5f ? 8 * t * t * t * t : 1 - ((float)Math.Pow((-2 * t) + 2, 4) / 2));
-    static float InQuint(float a, float b, float t) => Lerp(a, b, t * t * t * t * t);
-    static float OutQuint(float a, float b, float t) => Lerp(a, b, 1 - (float)Math.Pow(1 - t, 5));
-    static float InOutQuint(float a, float b, float t) => Lerp(a, b, t < 0.5f ? 16 * t * t * t * t * t : 1 - ((float)Math.Pow((-2 * t) + 2, 5) / 2));
+    static float OutCubic(float a, float b, float t) {
+        float u = 1f - t;
+        return Lerp(a, b, 1f - (u * u * u));
+    }
+    static float InOutCubic(float a, float b, float t) {
+        if(t < 0.5f) return Lerp(a, b, 4f * t * t * t);
+        float u = (-2f * t) + 2f;
+        return Lerp(a, b, 1f - ((u * u * u) * 0.5f));
+    }
+    static float InQuart(float a, float b, float t) {
+        float t2 = t * t;
+        return Lerp(a, b, t2 * t2);
+    }
+    static float OutQuart(float a, float b, float t) {
+        float u = 1f - t;
+        float u2 = u * u;
+        return Lerp(a, b, 1f - (u2 * u2));
+    }
+    static float InOutQuart(float a, float b, float t) {
+        if(t < 0.5f) {
+            float t2 = t * t;
+            return Lerp(a, b, 8f * t2 * t2);
+        }
+        float u = (-2f * t) + 2f;
+        float u2 = u * u;
+        return Lerp(a, b, 1f - ((u2 * u2) * 0.5f));
+    }
+    static float InQuint(float a, float b, float t) {
+        float t2 = t * t;
+        return Lerp(a, b, t2 * t2 * t);
+    }
+    static float OutQuint(float a, float b, float t) {
+        float u = 1f - t;
+        float u2 = u * u;
+        return Lerp(a, b, 1f - (u2 * u2 * u));
+    }
+    static float InOutQuint(float a, float b, float t) {
+        if(t < 0.5f) {
+            float t2 = t * t;
+            return Lerp(a, b, 16f * t2 * t2 * t);
+        }
+        float u = (-2f * t) + 2f;
+        float u2 = u * u;
+        return Lerp(a, b, 1f - ((u2 * u2 * u) * 0.5f));
+    }
     static float InExpo(float a, float b, float t) => Lerp(a, b, t == 0 ? 0 : (float)Math.Pow(2, (10 * t) - 10));
     static float OutExpo(float a, float b, float t) => Lerp(a, b, t == 1 ? 1 : 1 - (float)Math.Pow(2, -10 * t));
     static float InOutExpo(float a, float b, float t) => Lerp(a, b, t == 0 ? 0 : t == 1 ? 1 : t < 0.5f ? (float)Math.Pow(2, (20 * t) - 10) / 2 : (2 - (float)Math.Pow(2, (-20 * t) + 10)) / 2);
-    static float InCirc(float a, float b, float t) => Lerp(a, b, 1 - (float)Math.Sqrt(1 - (float)Math.Pow(t, 2)));
-    static float OutCirc(float a, float b, float t) => Lerp(a, b, (float)Math.Sqrt(1 - (float)Math.Pow(t - 1, 2)));
-    static float InOutCirc(float a, float b, float t) => Lerp(a, b, t < 0.5f ? (1 - (float)Math.Sqrt(1 - (float)Math.Pow(2 * t, 2))) / 2 : (float)(Math.Sqrt(1 - Math.Pow((-2 * t) + 2, 2)) + 1) / 2);
+    static float InCirc(float a, float b, float t) => Lerp(a, b, 1f - (float)Math.Sqrt(1f - (t * t)));
+    static float OutCirc(float a, float b, float t) {
+        float u = t - 1f;
+        return Lerp(a, b, (float)Math.Sqrt(1f - (u * u)));
+    }
+    static float InOutCirc(float a, float b, float t) {
+        if(t < 0.5f) {
+            float u = 2f * t;
+            return Lerp(a, b, (1f - (float)Math.Sqrt(1f - (u * u))) * 0.5f);
+        }
+        float v = (-2f * t) + 2f;
+        return Lerp(a, b, ((float)Math.Sqrt(1f - (v * v)) + 1f) * 0.5f);
+    }
     static float InBack(float a, float b, float t) => Lerp(a, b, (C3 * t * t * t) - (C1 * t * t));
-    static float OutBack(float a, float b, float t) => Lerp(a, b, 1 + (C3 * (float)Math.Pow(t - 1, 3)) + (C1 * (float)Math.Pow(t - 1, 2)));
-    static float InOutBack(float a, float b, float t) => Lerp(a, b, t < 0.5f ? (float)Math.Pow(2 * t, 2) * (((C2 + 1) * 2 * t) - C2) / 2 : (((float)Math.Pow((2 * t) - 2, 2) * (((C2 + 1) * ((t * 2) - 2)) + C2)) + 2) / 2);
+    static float OutBack(float a, float b, float t) {
+        float u = t - 1f;
+        float u2 = u * u;
+        return Lerp(a, b, 1f + (C3 * u2 * u) + (C1 * u2));
+    }
+    static float InOutBack(float a, float b, float t) {
+        if(t < 0.5f) {
+            float u = 2f * t;
+            return Lerp(a, b, (u * u) * (((C2 + 1f) * u) - C2) * 0.5f);
+        }
+        float v = (2f * t) - 2f;
+        return Lerp(a, b, (((v * v) * (((C2 + 1f) * v) + C2)) + 2f) * 0.5f);
+    }
     static float InElastic(float a, float b, float t) => Lerp(a, b, t == 0 ? 0 : t == 1 ? 1 : -(float)Math.Pow(2, (10 * t) - 10) * (float)Math.Sin(((t * 10) - 10.75f) * C4));
     static float OutElastic(float a, float b, float t) => Lerp(a, b, t == 0 ? 0 : t == 1 ? 1 : ((float)Math.Pow(2, -10 * t) * (float)Math.Sin(((t * 10) - 0.75f) * C4)) + 1);
     static float InOutElastic(float a, float b, float t) => Lerp(a, b, t == 0 ? 0 : t == 1 ? 1 : t < 0.5f ? -((float)Math.Pow(2, (20 * t) - 10) * (float)Math.Sin(((20 * t) - 11.125f) * C5)) / 2 : (float)Math.Pow(2, (-20 * t) + 10) * (float)Math.Sin(((20 * t) - 11.125f) * C5) / +1);

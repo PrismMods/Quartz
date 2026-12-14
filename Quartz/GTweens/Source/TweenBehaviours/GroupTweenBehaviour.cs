@@ -6,30 +6,33 @@ namespace GTweens.TweenBehaviours;
 public sealed class GroupTweenBehaviour : TweenBehaviour {
     public IReadOnlyList<GTween> Tweens => _tweens;
     readonly List<GTween> _tweens = [];
-    readonly List<GTween> _playingTweens = [];
     bool _durationCalculated;
     float _cachedCalculatedDuration;
     public override void Start(bool isCompletingInstantly) => StartTweens(isCompletingInstantly);
     public override void Tick(float deltaTime) {
-        for(int i = _playingTweens.Count - 1; i >= 0; --i) {
-            GTween gTween = _playingTweens[i];
+        int playing = 0;
+        for(int i = _tweens.Count - 1; i >= 0; --i) {
+            GTween gTween = _tweens[i];
+            if(!gTween.IsPlaying) continue;
             gTween.Tick(deltaTime);
-            if(!gTween.IsPlaying) _playingTweens.RemoveAt(i);
+            if(gTween.IsPlaying) playing++;
         }
-        if(_playingTweens.Count == 0) MarkFinished();
+        if(playing == 0) MarkFinished();
     }
     public override void Kill() {
-        foreach(GTween tween in _playingTweens) tween.Kill();
-        _playingTweens.Clear();
+        for(int i = 0; i < _tweens.Count; i++) {
+            GTween tween = _tweens[i];
+            if(tween.IsPlaying) tween.Kill();
+        }
         MarkFinished();
     }
     public override void Complete() {
-        foreach(GTween tween in _playingTweens) {
+        for(int i = 0; i < _tweens.Count; i++) {
+            GTween tween = _tweens[i];
             if(tween.IsCompleted) continue;
             if(!tween.IsPlaying) tween.Start(isCompletingInstantly: true);
             tween.Complete();
         }
-        _playingTweens.Clear();
         MarkFinished();
     }
     public override void Reset(bool kill, ResetMode resetMode) {
@@ -40,18 +43,18 @@ public sealed class GroupTweenBehaviour : TweenBehaviour {
         MarkUnfinished();
     }
     public override void SetEasing(EasingDelegate easingFunction) {
-        foreach(GTween tween in _tweens) tween.SetEasing(easingFunction);
+        for(int i = 0; i < _tweens.Count; i++) _tweens[i].SetEasing(easingFunction);
     }
     public override float GetDuration() {
         if(_durationCalculated) return _cachedCalculatedDuration;
         _durationCalculated = true;
         _cachedCalculatedDuration = 0.0f;
-        foreach(GTween tween in _tweens) _cachedCalculatedDuration += tween.GetDuration();
+        for(int i = 0; i < _tweens.Count; i++) _cachedCalculatedDuration += _tweens[i].GetDuration();
         return _cachedCalculatedDuration;
     }
     public override float GetElapsed() {
         float totalDuration = 0.0f;
-        foreach(GTween tween in _tweens) totalDuration += tween.GetElapsed();
+        for(int i = 0; i < _tweens.Count; i++) totalDuration += _tweens[i].GetElapsed();
         return totalDuration;
     }
     public void Add(GTween gTween) {
@@ -61,13 +64,12 @@ public sealed class GroupTweenBehaviour : TweenBehaviour {
         _durationCalculated = false;
     }
     void StartTweens(bool isCompletingInstantly) {
-        _playingTweens.Clear();
-        _playingTweens.AddRange(_tweens);
-        for(int i = _playingTweens.Count - 1; i >= 0; --i) {
-            GTween gTween = _playingTweens[i];
+        int playing = 0;
+        for(int i = _tweens.Count - 1; i >= 0; --i) {
+            GTween gTween = _tweens[i];
             gTween.Start(isCompletingInstantly);
-            if(!gTween.IsPlaying) _playingTweens.RemoveAt(i);
+            if(gTween.IsPlaying) playing++;
         }
-        if(_playingTweens.Count == 0) MarkFinished();
+        if(playing == 0) MarkFinished();
     }
 }

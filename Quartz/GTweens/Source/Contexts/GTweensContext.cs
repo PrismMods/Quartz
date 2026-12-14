@@ -5,7 +5,6 @@ public sealed class GTweensContext {
     public float TickDurationMs => 0f;
     readonly List<GTween> _aliveTweens = [];
     readonly List<GTween> _tweensToAdd = [];
-    readonly List<GTween> _tweensToRemove = [];
     public void Play(GTween gTween) {
         if(gTween.IsNested) return;
         if(gTween.IsAlive) {
@@ -17,37 +16,48 @@ public sealed class GTweensContext {
         TryStartTween(gTween);
     }
     public void Tick(float deltaTime) {
-        if(_aliveTweens.Count == 0 && _tweensToAdd.Count == 0) return;
+        int addCount = _tweensToAdd.Count;
+        if(_aliveTweens.Count == 0 && addCount == 0) return;
         float scaledDeltaTime = deltaTime * TimeScale;
-        foreach(GTween tween in _tweensToAdd) _aliveTweens.Add(tween);
-        _tweensToAdd.Clear();
-        foreach(GTween tween in _aliveTweens) {
+        if(addCount > 0) {
+            for(int i = 0; i < addCount; i++) _aliveTweens.Add(_tweensToAdd[i]);
+            _tweensToAdd.Clear();
+        }
+        bool anyRemoved = false;
+        int aliveCount = _aliveTweens.Count;
+        for(int i = 0; i < aliveCount; i++) {
+            GTween tween = _aliveTweens[i];
             if(tween.IsPlaying) {
                 try {
                     tween.Tick(scaledDeltaTime);
                 } catch(System.Exception e) {
                     Quartz.Core.MainCore.Log.Err($"[GTween] tween threw, dropping it: {e}");
-                    _tweensToRemove.Add(tween);
+                    tween.IsAlive = false;
+                    anyRemoved = true;
                 }
             } else {
-                _tweensToRemove.Add(tween);
+                tween.IsAlive = false;
+                anyRemoved = true;
             }
         }
-        if(_tweensToRemove.Count > 0) {
-            foreach(GTween tween in _tweensToRemove) {
-                tween.IsAlive = false;
-                _tweensToAdd.Remove(tween);
+        if(anyRemoved) {
+            int write = 0;
+            for(int i = 0; i < _aliveTweens.Count; i++) {
+                GTween tween = _aliveTweens[i];
+                if(tween.IsAlive) {
+                    _aliveTweens[write++] = tween;
+                } else if(_tweensToAdd.Count > 0) {
+                    _tweensToAdd.Remove(tween);
+                }
             }
-            _aliveTweens.RemoveAll(static tween => !tween.IsAlive);
-            _tweensToRemove.Clear();
+            if(write < _aliveTweens.Count) _aliveTweens.RemoveRange(write, _aliveTweens.Count - write);
         }
     }
     public void Clear() {
-        foreach(GTween tween in _aliveTweens) tween.IsAlive = false;
-        foreach(GTween tween in _tweensToAdd) tween.IsAlive = false;
+        for(int i = 0; i < _aliveTweens.Count; i++) _aliveTweens[i].IsAlive = false;
+        for(int i = 0; i < _tweensToAdd.Count; i++) _tweensToAdd[i].IsAlive = false;
         _aliveTweens.Clear();
         _tweensToAdd.Clear();
-        _tweensToRemove.Clear();
     }
     void TryStartTween(GTween gTween) {
         if(!gTween.IsPlaying) gTween.Start();

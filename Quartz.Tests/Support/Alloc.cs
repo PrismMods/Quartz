@@ -1,8 +1,18 @@
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 static class Alloc {
     private static class Sink<T> { internal static T Value; }
     public static long BytesPerOp(Action body, int iterations = 4096) =>
         BytesFor(body, iterations) / iterations;
+    public static double NanosecondsPerOp(Action body, int iterations = 16384) {
+        if(body == null) throw new ArgumentNullException(nameof(body));
+        if(iterations < 1) throw new ArgumentOutOfRangeException(nameof(iterations));
+        Warm(body);
+        long start = Stopwatch.GetTimestamp();
+        for(int i = 0; i < iterations; i++) body();
+        long elapsed = Stopwatch.GetTimestamp() - start;
+        return elapsed * 1_000_000_000.0 / Stopwatch.Frequency / iterations;
+    }
     public static long BytesFor(Action body, int iterations = 4096) {
         if(body == null) throw new ArgumentNullException(nameof(body));
         if(iterations < 1) throw new ArgumentOutOfRangeException(nameof(iterations));
