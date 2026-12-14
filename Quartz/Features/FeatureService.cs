@@ -37,7 +37,7 @@ public static class FeatureService {
             if(features != null) return features;
             List<Handle> list = All.FindAll(h => !Info.KeyViewerOnly || Array.IndexOf(KeyViewerIds, h.Id) >= 0);
             Dictionary<string, Handle> map = new(list.Count, StringComparer.Ordinal);
-            for(int i = 0; i < list.Count; i++) map[list[i].Id] = list[i];
+            for(int i = 0; i < list.Count; i++) map.TryAdd(list[i].Id, list[i]);
             featuresById = map;
             features = list;
             return features;
