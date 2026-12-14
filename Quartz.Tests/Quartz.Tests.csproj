@@ -53,7 +53,29 @@
 		<Compile Include="../Quartz/GTweens/Source/TweenBehaviours/TweenBehaviour.cs" Link="Source/TweenBehaviour.cs" />
 		<Compile Include="../Quartz/GTweens/Source/TweenBehaviours/WaitTimeTween.cs" Link="Source/WaitTimeTween.cs" />
 		<Compile Include="../Quartz/GTweens/Source/Tweeners/ITweener.cs" Link="Source/ITweener.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Tweeners/Tweener.cs" Link="Source/Tweener.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Tweeners/FloatTweener.cs" Link="Source/FloatTweener.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Tweeners/IntTweener.cs" Link="Source/IntTweener.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Tweeners/SystemColorTweener.cs" Link="Source/SystemColorTweener.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Tweeners/SystemQuaternionTweener.cs" Link="Source/SystemQuaternionTweener.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Tweeners/SystemVector2Tweener.cs" Link="Source/SystemVector2Tweener.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Tweeners/SystemVector3Tweener.cs" Link="Source/SystemVector3Tweener.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Tweeners/SystemVector4Tweener.cs" Link="Source/SystemVector4Tweener.cs" />
 		<Compile Include="../Quartz/GTweens/Source/Tweeners/Vector3RotationTweener.cs" Link="Source/Vector3RotationTweener.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Interpolators/SystemColorInterpolator.cs" Link="Source/SystemColorInterpolator.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Interpolators/SystemQuaternionInterpolator.cs" Link="Source/SystemQuaternionInterpolator.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Interpolators/SystemVector2Interpolator.cs" Link="Source/SystemVector2Interpolator.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Interpolators/SystemVector3Interpolator.cs" Link="Source/SystemVector3Interpolator.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Interpolators/SystemVector4Interpolator.cs" Link="Source/SystemVector4Interpolator.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Extensions/AngleExtensions.cs" Link="Source/AngleExtensions.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Extensions/MathExtensions.cs" Link="Source/MathExtensions.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Extensions/SystemColorExtensions.cs" Link="Source/SystemColorExtensions.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Extensions/ValidationExtensions.cs" Link="Source/ValidationExtensions.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Extensions/GTweenExtensions.cs" Link="Source/GTweenExtensions.cs" />
+		<Compile Include="../Quartz/GTweens/Source/TweenBehaviours/GroupTweenBehaviour.cs" Link="Source/GroupTweenBehaviour.cs" />
+		<Compile Include="../Quartz/GTweens/Source/TweenBehaviours/SequenceTweenBehaviour.cs" Link="Source/SequenceTweenBehaviour.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Tweens/GTween.cs" Link="Source/GTween.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Builders/GTweenSequenceBuilder.cs" Link="Source/GTweenSequenceBuilder.cs" />
 		<Compile Include="../Quartz/UI/Utility/IndexIndicatorLayout.cs" Link="Source/IndexIndicatorLayout.cs" />
 		<Compile Include="../Quartz/Interop/ImportKeys.cs" Link="Source/ImportKeys.cs" />
 		<Compile Include="../Quartz/Plugins/PluginIdentityResolver.cs" Link="Source/PluginIdentityResolver.cs" />

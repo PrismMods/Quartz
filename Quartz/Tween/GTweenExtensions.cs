@@ -27,9 +27,9 @@ public static class GTweenExtensions {
         public GTween GTColor(Color to, float duration) {
             var from = target == null ? to : target.color;
             return GTweens.Extensions.GTweenExtensions.Tween(
-                () => 0f,
-                x => { if(target != null) target.color = Color.Lerp(from, to, x); },
+                0f,
                 1f,
+                x => { if(target != null) target.color = Color.Lerp(from, to, x); },
                 duration
             );
         }
@@ -50,9 +50,9 @@ public static class GTweenExtensions {
         public GTween GTAnchorPos(Vector2 to, float duration) {
             var from = target == null ? to : target.anchoredPosition;
             return GTweens.Extensions.GTweenExtensions.Tween(
-                () => 0f,
-                x => { if(target != null) target.anchoredPosition = Vector2.LerpUnclamped(from, to, x); },
+                0f,
                 1f,
+                x => { if(target != null) target.anchoredPosition = Vector2.LerpUnclamped(from, to, x); },
                 duration
             );
         }
@@ -83,9 +83,9 @@ public static class GTweenExtensions {
         public GTween GTScale(Vector3 to, float duration) {
             Vector3 from = target == null ? to : target.localScale;
             return GTweens.Extensions.GTweenExtensions.Tween(
-                () => 0f,
-                x => { if(target != null) target.localScale = Vector3.LerpUnclamped(from, to, x); },
+                0f,
                 1f,
+                x => { if(target != null) target.localScale = Vector3.LerpUnclamped(from, to, x); },
                 duration
             );
         }
@@ -104,27 +104,27 @@ public static class GTweenExtensions {
         public GTween GTSizeDelta(Vector2 to, float duration) {
             var from = target == null ? to : target.sizeDelta;
             return GTweens.Extensions.GTweenExtensions.Tween(
-                () => 0f,
-                x => { if(target != null) target.sizeDelta = Vector2.LerpUnclamped(from, to, x); },
+                0f,
                 1f,
+                x => { if(target != null) target.sizeDelta = Vector2.LerpUnclamped(from, to, x); },
                 duration
             );
         }
         public GTween GTOffsetMin(Vector2 to, float duration) {
             var from = target == null ? to : target.offsetMin;
             return GTweens.Extensions.GTweenExtensions.Tween(
-                () => 0f,
-                x => { if(target != null) target.offsetMin = Vector2.LerpUnclamped(from, to, x); },
+                0f,
                 1f,
+                x => { if(target != null) target.offsetMin = Vector2.LerpUnclamped(from, to, x); },
                 duration
             );
         }
         public GTween GTOffsetMax(Vector2 to, float duration) {
             var from = target == null ? to : target.offsetMax;
             return GTweens.Extensions.GTweenExtensions.Tween(
-                () => 0f,
-                x => { if(target != null) target.offsetMax = Vector2.LerpUnclamped(from, to, x); },
+                0f,
                 1f,
+                x => { if(target != null) target.offsetMax = Vector2.LerpUnclamped(from, to, x); },
                 duration
             );
         }
@@ -136,9 +136,9 @@ public static class GTweenExtensions {
                 Mathf.DeltaAngle(from.z, to.z)
             );
             return GTweens.Extensions.GTweenExtensions.Tween(
-                () => 0f,
-                x => { if(target != null) target.localEulerAngles = from + (delta * x); },
+                0f,
                 1f,
+                x => { if(target != null) target.localEulerAngles = from + (delta * x); },
                 duration
             );
         }

@@ -41,9 +41,10 @@ internal sealed class IndexIndicator : MonoBehaviour {
             Refresh(builtWidth > 0f);
         }
     }
-    // Width is only known after layout, and changes with the window.
-    private void Update() {
-        if(Mathf.Abs(rect.rect.width - builtWidth) > 0.5f) Rebuild();
+    private void OnEnable() => CheckWidth();
+    private void OnRectTransformDimensionsChange() => CheckWidth();
+    private void CheckWidth() {
+        if(rect != null && Mathf.Abs(rect.rect.width - builtWidth) > 0.5f) Rebuild();
     }
     private void OnDestroy() => tween?.Kill();
     private void Rebuild() {
@@ -81,6 +82,23 @@ internal sealed class IndexIndicator : MonoBehaviour {
     }
     private void Refresh(bool animate) {
         tween?.Kill();
+        if(!animate) {
+            if(barDot != null) {
+                barDot.gameObject.SetActive(selected >= 0);
+                barDot.rectTransform.anchoredPosition = new Vector2(IndexIndicatorLayout.BarDotX(selected, count, builtWidth), 0f);
+            } else {
+                float x = 0f;
+                for(int i = 0; i < pills.Count; i++) {
+                    bool on = i == selected;
+                    float w = on ? IndexIndicatorLayout.SelectedWidth : IndexIndicatorLayout.UnselectedWidth;
+                    pills[i].color = on ? UIColors.ObjectActive : UIColors.ObjectInactive;
+                    pills[i].rectTransform.sizeDelta = new Vector2(w, 0f);
+                    pills[i].rectTransform.anchoredPosition = new Vector2(x, 0f);
+                    x += w + IndexIndicatorLayout.Gap;
+                }
+            }
+            return;
+        }
         Action<float> apply;
         if(barDot != null) {
             barDot.gameObject.SetActive(selected >= 0);
@@ -107,18 +125,12 @@ internal sealed class IndexIndicator : MonoBehaviour {
                 }
             };
         }
-        if(!animate) {
-            apply(1f);
-            return;
-        }
-        float progress = 0f;
         tween = GTweenExtensions.Tween(
-            () => progress,
+            0f,
+            1f,
             t => {
-                progress = t;
                 if(this != null) apply(t);
             },
-            1f,
             Duration
         ).SetEasing(Easing.OutQuad);
         MainCore.TC.Play(tween);

@@ -259,12 +259,16 @@ List<(string Name, Action Run)> tests = [
     ("KeyViewer CSS color parsing never allocates", KeyViewerPerfTests.TestCssColorParseIsAllocationFree),
     ("KeyViewer warm stylesheet resolution never allocates", KeyViewerPerfTests.TestStylesheetResolveWarmIsAllocationFree),
     ("KeyViewer JS template cache hit never allocates", KeyViewerPerfTests.TestJsTemplateCacheHitIsAllocationFree),
+    ("Steady-state GTween tick is allocation-free", MenuPerfBenchmarks.TestSteadyStateTweenTickIsAllocationFree),
+    ("GTween sequence executes joined and appended steps in order", MenuPerfBenchmarks.TestSequenceExecutesJoinedAndAppendedCallbacksInOrder),
+    ("Finished GTween does not rerun its setter or snap killed children", MenuPerfBenchmarks.TestFinishedTweenDoesNotRerunSetterOrSnapKilledChildren),
 ];
 if(args.Contains("--bench")) {
     AllocationTests.ReportBaseline();
     HudOverlayPerfTests.ReportBenchmarks();
     KeyViewerPerfTests.ReportBenchmarks();
     OptimizerBenchmarkTests.ReportBenchmarks();
+    MenuPerfBenchmarks.Report();
 }
 int failed = 0;
 foreach((string name, Action run) in tests) {

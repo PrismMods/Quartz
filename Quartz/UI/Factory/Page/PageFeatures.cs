@@ -222,15 +222,9 @@ internal static class PageFeatures {
         toggle.CircleImage.gameObject.SetActive(false);
         // The change dot marks off as "not default", which every off tile would wear.
         toggle.ChangedImage.gameObject.SetActive(false);
-        // A bound hotkey sits under the name instead of over it.
-        if(toggle.Rect.Find("BindLabel") is RectTransform bind) {
-            bind.anchorMin = bind.anchorMax = new Vector2(1f, 0f);
-            bind.pivot = new Vector2(1f, 0f);
-            bind.anchoredPosition = new Vector2(-OpenWidth, 1f);
-            bind.sizeDelta = new Vector2(120f, 14f);
-            TextMeshProUGUI key = bind.GetComponentInChildren<TextMeshProUGUI>();
-            if(key != null) key.fontSize = 11f;
-        }
+        toggle.OnBindLabelCreated = StyleFeatureTileBind;
+        if(toggle.Rect.Find("BindLabel") is RectTransform bind)
+            StyleFeatureTileBind(bind, bind.GetComponentInChildren<TextMeshProUGUI>());
         Image bg = toggle.Rect.GetComponent<Image>();
         // A failed feature stays unlit, so its red name is readable.
         bool lit = handle.Enabled && handle.Error == null;
@@ -243,6 +237,13 @@ internal static class PageFeatures {
             toggle.Rect.AddToolTip(handle.Error.Length > 900 ? handle.Error[..900] + "…" : handle.Error);
         }
         return cell;
+    }
+    private static void StyleFeatureTileBind(RectTransform bind, TextMeshProUGUI key) {
+        bind.anchorMin = bind.anchorMax = new Vector2(1f, 0f);
+        bind.pivot = new Vector2(1f, 0f);
+        bind.anchoredPosition = new Vector2(-OpenWidth, 1f);
+        bind.sizeDelta = new Vector2(120f, 14f);
+        if(key != null) key.fontSize = 11f;
     }
     // Opens the feature's own page; the rest of the tile switches it.
     private static void OpenButton(RectTransform tile, string id) {

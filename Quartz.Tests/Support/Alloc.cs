@@ -13,6 +13,7 @@ static class Alloc {
         long elapsed = Stopwatch.GetTimestamp() - start;
         return elapsed * 1_000_000_000.0 / Stopwatch.Frequency / iterations;
     }
+    public static double NanosecondsPerOp(Action body, int iterations = 16384) => NsPerOp(body, iterations);
     public static long BytesFor(Action body, int iterations = 4096) {
         if(body == null) throw new ArgumentNullException(nameof(body));
         if(iterations < 1) throw new ArgumentOutOfRangeException(nameof(iterations));

@@ -17,13 +17,11 @@ internal static class UITween {
         MainCore.TC.Play(tween);
         return tween;
     }
-    // 0..1 progress; the caller interpolates.
-    internal static GTween Progress(Action<float> apply, float duration, Easing ease = Easing.OutSine, Action onComplete = null) {
-        float progress = 0f;
-        return Float(() => progress, t => {
-            progress = t;
-            apply(t);
-        }, 1f, duration, ease, onComplete);
+    internal static GTween Progress(Tweener<float>.Setter apply, float duration, Easing ease = Easing.OutSine, Action onComplete = null) {
+        GTween tween = GTweenExtensions.Tween(0f, 1f, apply, duration).SetEasing(ease);
+        if(onComplete != null) tween.OnComplete(onComplete);
+        MainCore.TC.Play(tween);
+        return tween;
     }
     internal static GTween Color(Graphic graphic, Color to, float duration, Easing ease = Easing.OutSine, Action onComplete = null) {
         Color from = graphic.color;
