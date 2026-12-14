@@ -93,6 +93,7 @@ public static partial class UICore {
         _onPaneChanged = () => RefreshBand(true);
         Panes.PaneState.Changed += _onPaneChanged;
         if(runStartup) {
+            QueueFirstRunTour();
             if(MainCore.Conf.IsFirstRun) MakeFirstRunHelper();
             if(MainCore.Conf.ShowOnStartup) Open(true);
         }
@@ -203,6 +204,8 @@ public static partial class UICore {
         MainCore.TC.Clear();
         // The helper lives outside canvasObj, so Destroy(canvasObj) below misses it.
         DestroyFirstRunHelper();
+        Quartz.UI.Tour.TourRunner.Detach();
+        tourOpenedAt = -1f;
         // Lives on its own canvas outside canvasObj too.
         if(reorganizeDim != null) UnityEngine.Object.Destroy(reorganizeDim);
         reorganizeDim = null;

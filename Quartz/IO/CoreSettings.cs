@@ -10,6 +10,7 @@ public sealed class CoreSettings : ISettingsFile {
     public string Language = "en-US";
     public bool LanguageAutoDetected = false;
     public bool IsFirstRun = true;
+    public bool TourDone = false;
     public bool ShowOnStartup = false;
     public bool Tooltip = true;
     public bool MiddleClickToDefault = true;
@@ -82,6 +83,7 @@ public sealed class CoreSettings : ISettingsFile {
             [nameof(Language)] = Language,
             [nameof(LanguageAutoDetected)] = LanguageAutoDetected,
             [nameof(IsFirstRun)] = IsFirstRun,
+            [Quartz.UI.Tour.TourProgress.Key] = TourDone,
             [nameof(ShowOnStartup)] = ShowOnStartup,
             [nameof(Tooltip)] = Tooltip,
             [nameof(MiddleClickToDefault)] = MiddleClickToDefault,
@@ -131,6 +133,7 @@ public sealed class CoreSettings : ISettingsFile {
         // Configs from before auto-detect already have a language; don't override it.
         LanguageAutoDetected = IOUtils.Read(token, nameof(LanguageAutoDetected), true);
         IsFirstRun = IOUtils.Read(token, nameof(IsFirstRun), IsFirstRun);
+        TourDone = Quartz.UI.Tour.TourProgress.Read(token);
         ShowOnStartup = IOUtils.Read(token, nameof(ShowOnStartup), ShowOnStartup);
         Tooltip = IOUtils.Read(token, nameof(Tooltip), Tooltip);
         MiddleClickToDefault = IOUtils.Read(token, nameof(MiddleClickToDefault), MiddleClickToDefault);
