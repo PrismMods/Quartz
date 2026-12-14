@@ -39,6 +39,11 @@ public static class MainCore {
             } catch(Exception e) {
                 Log.Err($"[Compat] could not identify the game build: {e}");
             }
+            try {
+                Compat.Game.GameApi.WarmHookThreadBindings();
+            } catch(Exception e) {
+                Log.Err($"[Compat] could not bind the hook key mapper: {e}");
+            }
         } catch {
             try {
                 Runtime.Dispose();

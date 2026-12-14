@@ -71,6 +71,8 @@ public static partial class GameApi {
             } catch(Exception e) { Diag.Ignore(e); return null; }
         }
     }
+    public static void WarmHookThreadBindings() =>
+        System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(HookKeyApi).TypeHandle);
     private static class CalibrationApi {
         internal static readonly Type CalibrationType = Refl.Type("scnCalibration") ?? Refl.Type("scrCalibrationPlanet");
         internal static readonly Refl.Member CalibrationOffsetsMember = new(CalibrationType, "listOffsets");
