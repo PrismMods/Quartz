@@ -25,37 +25,22 @@ public static partial class PanelsOverlay {
         public string Category;
         public Func<PanelConfig, string> Value;
     }
-    internal sealed class TextMemo {
-        private double a = double.NaN, b;
-        private int d;
-        private string text;
-        public string Get(double a, double b, int d, Func<double, double, int, string> make) {
-            if(text != null && a == this.a && b == this.b && d == this.d) return text;
-            this.a = a;
-            this.b = b;
-            this.d = d;
-            return text = make(a, b, d);
-        }
-        public string Int(int value) => Get(value, 0, 0, static (v, _, _) => ((int)v).ToString(CultureInfo.InvariantCulture));
-        public string Num(float value, string suffix = "") => Get(value, 0, suffix.Length, suffix.Length == 0
-            ? static (v, _, _) => v.ToString("0.##", CultureInfo.InvariantCulture)
-            : static (v, _, _) => v.ToString("0.##", CultureInfo.InvariantCulture) + "%");
-        public string Pct(float ratio, PanelConfig p) => Get(Clean(ratio), -1, Decimals(p), static (v, _, d) => PctText(v, d));
-        public string PctRange(float start, float end, PanelConfig p) => Get(Clean(start), Clean(end), Decimals(p),
-            static (s, e, d) => PctText(s, d) + " - " + PctText(e, d));
-    }
-    private static readonly TextMemo progressText = new(), accuracyText = new(), xAccuracyText = new(),
+    private static readonly PanelTextMemo progressText = new(), accuracyText = new(), xAccuracyText = new(),
         maxAccuracyText = new(), checkpointText = new(), tbpmText = new(), cbpmText = new(), kpsText = new(),
         autoKpsText = new(), timingText = new(), pitchText = new(), attemptText = new(), totalAttemptText = new(),
         bestText = new(), fpsText = new();
+    private static string PctMemo(PanelTextMemo memo, float ratio, PanelConfig p) =>
+        memo.Pct(ratio, p?.Decimals ?? 0, p is { TrimZeros: true });
+    private static string PctRangeMemo(PanelTextMemo memo, float start, float end, PanelConfig p) =>
+        memo.PctRange(start, end, p?.Decimals ?? 0, p is { TrimZeros: true });
     public static readonly StatDef[] Catalog = [
         new() { Id = "progress", Category = "Accuracy", Label = "Progress", Value = p =>
             GameStats.RunHasStartProgress
-                ? progressText.PctRange(GameStats.RunStartProgress, GameStats.Progress, p)
-                : progressText.Pct(GameStats.Progress, p) },
-        new() { Id = "accuracy", Category = "Accuracy", Label = "Accuracy", Value = p => accuracyText.Pct(GameStats.Accuracy, p) },
-        new() { Id = "xaccuracy", Category = "Accuracy", Label = "X-Accuracy", Value = p => xAccuracyText.Pct(GameStats.XAccuracy, p) },
-        new() { Id = "maxaccuracy", Category = "Accuracy", Label = "Max X-Acc", Value = p => maxAccuracyText.Pct(GameStats.MaxXAccuracy, p) },
+                ? PctRangeMemo(progressText, GameStats.RunStartProgress, GameStats.Progress, p)
+                : PctMemo(progressText, GameStats.Progress, p) },
+        new() { Id = "accuracy", Category = "Accuracy", Label = "Accuracy", Value = p => PctMemo(accuracyText, GameStats.Accuracy, p) },
+        new() { Id = "xaccuracy", Category = "Accuracy", Label = "X-Accuracy", Value = p => PctMemo(xAccuracyText, GameStats.XAccuracy, p) },
+        new() { Id = "maxaccuracy", Category = "Accuracy", Label = "Max X-Acc", Value = p => PctMemo(maxAccuracyText, GameStats.MaxXAccuracy, p) },
         new() { Id = "xscore", Category = "Accuracy", Label = "X-Score", Value = _ => GameStats.XScoreText },
         new() { Id = "musictime", Category = "Time", Label = "Music Time", Value = _ => GameStats.MusicTimeText },
         new() { Id = "maptime", Category = "Time", Label = "Map Time", Value = _ => GameStats.MapTimeText },
@@ -72,9 +57,9 @@ public static partial class PanelsOverlay {
             return string.IsNullOrEmpty(hold) ? null : hold;
         } },
         new() { Id = "timingscale", Category = "Other", Label = "Timing Scale", Value = _ =>
-            timingText.Num(GameStats.MarginScale * 100f, "%") },
+            timingText.Num(GameStats.MarginScale * 100f, true) },
         new() { Id = "pitch", Category = "Other", Label = "Pitch", Value = _ =>
-            pitchText.Num(GameStats.Pitch * 100f, "%") },
+            pitchText.Num(GameStats.Pitch * 100f, true) },
         new() { Id = "attempt", Category = "Map Stats", Label = "Attempt", Value = _ =>
             attemptText.Int(GameStats.SessionAttempts) },
         new() { Id = "totalattempts", Category = "Map Stats", Label = "Total Attempts", Value = _ =>
@@ -82,8 +67,8 @@ public static partial class PanelsOverlay {
         new() { Id = "best", Category = "Map Stats", Label = "Best", Value = p => {
             float start = GameStats.BestStart;
             return start > 0.0001f
-                ? bestText.PctRange(start, GameStats.Best, p)
-                : bestText.Pct(GameStats.Best, p);
+                ? PctRangeMemo(bestText, start, GameStats.Best, p)
+                : PctMemo(bestText, GameStats.Best, p);
         } },
         new() { Id = "fps", Category = "Other", Label = "FPS", Value = _ =>
             fpsText.Int(GameStats.Fps) },
@@ -179,20 +164,6 @@ public static partial class PanelsOverlay {
     private static float CurrentBpm() {
         GameStats.GetBpm(out _, out float cbpm);
         return cbpm;
-    }
-    private static readonly string[] PctFormats = {
-        "0", "0.0", "0.00", "0.000", "0.0000", "0.00000", "0.000000"
-    };
-    private static float Clean(float ratio) => float.IsNaN(ratio) || float.IsInfinity(ratio) ? 0f : ratio;
-    private const int TrimZerosFlag = 10;
-    private static int Decimals(PanelConfig p)
-        => Mathf.Clamp(p?.Decimals ?? 0, 0, 6) + (p is { TrimZeros: true } ? TrimZerosFlag : 0);
-    private static readonly string[] TrimmedPctFormats = {
-        "0", "0.#", "0.##", "0.###", "0.####", "0.#####", "0.######"
-    };
-    private static string PctText(double ratio, int d) {
-        string[] formats = d >= TrimZerosFlag ? TrimmedPctFormats : PctFormats;
-        return ((float)ratio * 100f).ToString(formats[d % TrimZerosFlag], CultureInfo.InvariantCulture) + "%";
     }
     private const float PadX = 14f;
     private const float PadY = 10f;

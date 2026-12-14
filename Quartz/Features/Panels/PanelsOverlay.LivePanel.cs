@@ -34,10 +34,16 @@ public static partial class PanelsOverlay {
         public int ImageSignature;
         public float ImageRetryAt;
         public readonly Dictionary<StatEntry, string> ImageTags = [];
+        public readonly Dictionary<StatEntry, PanelTemplate> Templates = [];
+        public StatDef[] CachedStats;
+        public string[] CachedStatIds;
+        public int CachedStatVersion = -1;
     }
     private sealed class Updater : MonoBehaviour {
         private const float TextRefreshInterval = 0.05f;
         private readonly StringBuilder sb = new();
+        private readonly StringBuilder textScratch = new(64);
+        private char[] copyBuf = new char[128];
         private float nextTextRefresh;
         private bool lastShow;
         private bool lastReorganizing;
@@ -85,16 +91,24 @@ public static partial class PanelsOverlay {
                 }
                 string separator = p.Separator;
                 if(!string.IsNullOrEmpty(c.Prefix)) sb.AppendLine(c.Prefix);
+                if(p.Templates.Count > c.Stats.Count) p.Templates.Clear();
                 for(int i = 0; i < c.Stats.Count; i++) {
                     StatEntry entry = c.Stats[i];
                     if(!entry.Enabled) continue;
-                    StatDef stat = FindStat(entry.Id);
+                    StatDef stat = ResolveStat(p, i, entry.Id, c.Stats.Count);
                     if(stat == null) continue;
-                    string value;
+                    string value = null;
+                    bool useScratch = false;
                     if(entry.Id == "text") {
                         if(string.IsNullOrEmpty(entry.Text)) continue;
-                        value = Quartz.Addons.AddonTags.Interpolate(entry.Text, p.ResolveToken ??= MakeResolver(c));
-                        if(string.IsNullOrEmpty(value)) continue;
+                        if(!p.Templates.TryGetValue(entry, out PanelTemplate template)) {
+                            template = new PanelTemplate();
+                            p.Templates[entry] = template;
+                        }
+                        textScratch.Clear();
+                        template.Append(textScratch, entry.Text, p.ResolveToken ??= MakeResolver(c));
+                        if(textScratch.Length == 0) continue;
+                        useScratch = true;
                     } else if(entry.Id == "image") {
                         if(!p.ImageTags.TryGetValue(entry, out value)) continue;
                     } else {
@@ -123,9 +137,17 @@ public static partial class PanelsOverlay {
                         );
                         sb.Append("<color=#");
                         AppendHex(sb, tint);
-                        sb.Append('>').Append(value).AppendLine("</color>");
+                        sb.Append('>');
+                        if(useScratch) AppendBuilder(sb, textScratch);
+                        else sb.Append(value);
+                        sb.AppendLine("</color>");
                     } else {
-                        sb.AppendLine(value);
+                        if(useScratch) {
+                            AppendBuilder(sb, textScratch);
+                            sb.AppendLine();
+                        } else {
+                            sb.AppendLine(value);
+                        }
                     }
                 }
             }
@@ -163,7 +185,7 @@ public static partial class PanelsOverlay {
                 } else {
                     p.SizeStale = true;
                 }
-                if(styleChanged || !TMPTextShadow.UseMaterialUnderlay) {
+                if(styleChanged || (!TMPTextShadow.UseMaterialUnderlay && p.Config.TextShadowEnabled)) {
                     TMPTextShadow.Apply(
                         p.Text,
                         p.Config.TextShadowEnabled,
@@ -179,8 +201,39 @@ public static partial class PanelsOverlay {
             if(isReorganizing) SyncPosition(p);
         }
         private static StatDef FindStat(string id) => PanelsOverlay.FindStat(id);
+        private static StatDef ResolveStat(LivePanel p, int index, string id, int count) {
+            int version = Quartz.Overlay.StatRegistry.Version;
+            if(p.CachedStatVersion != version || p.CachedStats == null || p.CachedStats.Length != count) {
+                p.CachedStats = new StatDef[count];
+                p.CachedStatIds = new string[count];
+                p.CachedStatVersion = version;
+            }
+            if(ReferenceEquals(p.CachedStatIds[index], id) && p.CachedStats[index] != null) return p.CachedStats[index];
+            StatDef stat = PanelsOverlay.FindStat(id);
+            p.CachedStatIds[index] = id;
+            p.CachedStats[index] = stat;
+            return stat;
+        }
+        private void AppendBuilder(StringBuilder dst, StringBuilder src) {
+            int len = src.Length;
+            if(len == 0) return;
+            if(copyBuf.Length < len) copyBuf = new char[Math.Max(len, copyBuf.Length * 2)];
+            src.CopyTo(0, copyBuf, 0, len);
+            dst.Append(copyBuf, 0, len);
+        }
         private static Func<string, string> MakeResolver(PanelConfig config) =>
-            name => ResolveStatToken(name, config);
+            name => ResolveTemplateToken(name, config);
+        private static string ResolveTemplateToken(string name, PanelConfig config) {
+            if(Quartz.Addons.AddonTags.TryGet(name, out Func<string> tag)) {
+                try {
+                    return tag() ?? "";
+                } catch(Exception e) {
+                    MainCore.Log.Err($"[Addons] tag '{name}' threw: {e.Message}");
+                    return "";
+                }
+            }
+            return ResolveStatToken(name, config);
+        }
         private static string ResolveStatToken(string name, PanelConfig config) {
             if(name == "text" || PanelsOverlay.FindStat(name) is not { } stat) return null;
             try {

@@ -1,8 +1,10 @@
-using UnityEngine;
+using System;
+using System.Collections.Generic;
 namespace Quartz.Features.Combo;
 internal static class ComboEase {
     private static readonly string[] Kinds = ["Sine", "Quad", "Cubic", "Quart", "Quint", "Expo", "Circ", "Back", "Elastic", "Bounce"];
     internal static readonly string[] Names = BuildNames();
+    private static readonly Dictionary<string, int> NameIndex = BuildIndex();
     private static string[] BuildNames() {
         string[] names = new string[1 + Kinds.Length * 3];
         names[0] = "Linear";
@@ -13,32 +15,40 @@ internal static class ComboEase {
         }
         return names;
     }
-    internal static float Evaluate(string name, float t) {
-        t = Mathf.Clamp01(t);
-        int index = System.Array.IndexOf(Names, name);
-        if(index <= 0) return t;
-        string kind = Kinds[(index - 1) / 3];
+    private static Dictionary<string, int> BuildIndex() {
+        Dictionary<string, int> map = new(Names.Length, StringComparer.Ordinal);
+        for(int i = 0; i < Names.Length; i++) map[Names[i]] = i;
+        return map;
+    }
+    internal static int Resolve(string name) =>
+        name != null && NameIndex.TryGetValue(name, out int index) ? index : 0;
+    internal static float Evaluate(string name, float t) => Evaluate(Resolve(name), t);
+    internal static float Evaluate(int index, float t) {
+        if(t < 0f) t = 0f;
+        else if(t > 1f) t = 1f;
+        if(index <= 0 || index >= Names.Length) return t;
+        int kind = (index - 1) / 3;
         return ((index - 1) % 3) switch {
             0 => In(kind, t),
             1 => 1f - In(kind, 1f - t),
             _ => t < 0.5f ? In(kind, t * 2f) * 0.5f : 1f - In(kind, 2f - t * 2f) * 0.5f,
         };
     }
-    private static float In(string kind, float t) {
+    private static float In(int kind, float t) {
         const float back = 1.70158f;
         switch(kind) {
-            case "Sine": return 1f - Mathf.Cos(t * Mathf.PI * 0.5f);
-            case "Quad": return t * t;
-            case "Cubic": return t * t * t;
-            case "Quart": return t * t * t * t;
-            case "Quint": return t * t * t * t * t;
-            case "Expo": return t <= 0f ? 0f : Mathf.Pow(2f, 10f * t - 10f);
-            case "Circ": return 1f - Mathf.Sqrt(1f - t * t);
-            case "Back": return (back + 1f) * t * t * t - back * t * t;
-            case "Elastic":
+            case 0: return 1f - MathF.Cos(t * MathF.PI * 0.5f);
+            case 1: return t * t;
+            case 2: return t * t * t;
+            case 3: return t * t * t * t;
+            case 4: return t * t * t * t * t;
+            case 5: return t <= 0f ? 0f : MathF.Pow(2f, 10f * t - 10f);
+            case 6: return 1f - MathF.Sqrt(1f - t * t);
+            case 7: return (back + 1f) * t * t * t - back * t * t;
+            case 8:
                 return t <= 0f ? 0f : t >= 1f ? 1f
-                    : -Mathf.Pow(2f, 10f * t - 10f) * Mathf.Sin((10f * t - 10.75f) * (2f * Mathf.PI / 3f));
-            case "Bounce": return 1f - BounceOut(1f - t);
+                    : -MathF.Pow(2f, 10f * t - 10f) * MathF.Sin((10f * t - 10.75f) * (2f * MathF.PI / 3f));
+            case 9: return 1f - BounceOut(1f - t);
             default: return t;
         }
     }

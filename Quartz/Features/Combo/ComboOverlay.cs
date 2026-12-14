@@ -111,18 +111,20 @@ public static class ComboOverlay {
     }
     private static OverlayAnchor Anchor => OverlayAnchors.Parse(Conf.Anchor);
     private static bool relayout = true;
+    private static void ApplyLabelAnchor(TextMeshProUGUI label, Vector2 labelAnchor, OverlayAnchor anchor) {
+        if(label == null) return;
+        RectTransform rt = label.rectTransform;
+        rt.anchorMin = labelAnchor;
+        rt.anchorMax = labelAnchor;
+        rt.pivot = labelAnchor;
+        label.alignment = OverlayAnchors.HorizontalAlign(anchor);
+    }
     private static void ApplyAnchor() {
         OverlayAnchor anchor = Anchor;
         Vector2 a = OverlayAnchors.Vector(anchor);
         Vector2 labelAnchor = new(a.x, 1f);
-        foreach(TextMeshProUGUI label in new[] { valueText, captionText }) {
-            if(label == null) continue;
-            RectTransform rt = label.rectTransform;
-            rt.anchorMin = labelAnchor;
-            rt.anchorMax = labelAnchor;
-            rt.pivot = labelAnchor;
-            label.alignment = OverlayAnchors.HorizontalAlign(anchor);
-        }
+        ApplyLabelAnchor(valueText, labelAnchor, anchor);
+        ApplyLabelAnchor(captionText, labelAnchor, anchor);
         root.anchorMin = a;
         root.anchorMax = a;
         root.pivot = a;
@@ -254,7 +256,10 @@ public static class ComboOverlay {
         private float cachedFontMetricTop;
         private float cachedBaseCapTop;
         private float cachedOverhang;
+        private float cachedValueH;
         private string lastCaptionText;
+        private bool lastCountShadowEnabled = true;
+        private bool lastCaptionShadowEnabled = true;
         private bool lastUseUnderlay = TMPTextShadow.UseMaterialUnderlay;
         private float lastUnderlayScale = TMPTextShadow.UnderlayOffsetScale;
         private void Update() {
@@ -372,6 +377,7 @@ public static class ComboOverlay {
                 cachedFontMetricTop = fontMetricTop;
                 cachedBaseCapTop = baseCapTop;
                 cachedOverhang = overhang;
+                cachedValueH = valueH;
                 if(blockH != lastBlockH || overhang != lastOverhang) {
                     Vector2 a = OverlayAnchors.Vector(Anchor);
                     root.sizeDelta = new Vector2(768f, blockH);
@@ -383,7 +389,7 @@ public static class ComboOverlay {
                 lastCaptionPosY = float.NaN;
                 lastValuePosY = float.NaN;
             }
-            float originDepth = cachedFontMetricTop > 0f ? cachedFontMetricTop : valueText.rectTransform.sizeDelta.y;
+            float originDepth = cachedFontMetricTop > 0f ? cachedFontMetricTop : cachedValueH;
             float origin = Mathf.Clamp(Conf.PulseOrigin, 0, 2) * 0.5f;
             float valuePosY = -cachedOverhang + origin * originDepth * (pulse - 1f);
             if(valuePosY != lastValuePosY) {
@@ -399,17 +405,23 @@ public static class ComboOverlay {
                     capPosChanged = true;
                 }
             }
-            if(fontChanged || shadowModeChanged || valueSizeChanged
-                || (!useUnderlay && (textChanged || valueDigitsChanged || pulseChanged || layoutUpdated))) {
+            bool countShadowOn = Conf.CountShadowEnabled;
+            bool countShadowChanged = countShadowOn != lastCountShadowEnabled;
+            lastCountShadowEnabled = countShadowOn;
+            if(fontChanged || shadowModeChanged || valueSizeChanged || countShadowChanged
+                || (!useUnderlay && countShadowOn && (textChanged || valueDigitsChanged || pulseChanged || layoutUpdated))) {
                 ApplyValueMaterial();
             }
             if(captionText != null) {
+                bool captionShadowOn = Conf.CaptionShadowEnabled;
+                bool captionShadowChanged = captionShadowOn != lastCaptionShadowEnabled;
+                lastCaptionShadowEnabled = captionShadowOn;
                 if(captionShown) {
-                    if(captionFontChanged || shadowModeChanged || capSizeChanged || capBecameShown
-                        || (!useUnderlay && (capTextChanged || pulseChanged || capPosChanged || layoutUpdated))) {
+                    if(captionFontChanged || shadowModeChanged || capSizeChanged || capBecameShown || captionShadowChanged
+                        || (!useUnderlay && captionShadowOn && (capTextChanged || pulseChanged || capPosChanged || layoutUpdated))) {
                         ApplyCaptionMaterial();
                     }
-                } else if(lastCaptionShown || captionFontChanged || shadowModeChanged) {
+                } else if(lastCaptionShown || captionFontChanged || shadowModeChanged || captionShadowChanged) {
                     ApplyCaptionMaterial();
                 }
                 lastCaptionShown = captionShown;
