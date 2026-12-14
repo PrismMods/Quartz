@@ -30,6 +30,7 @@ public static partial class GenerateUI {
         TextMeshProUGUI tmp = AddText(rect, true);
         tmp.text = text;
         tmp.alignment = TextAlignmentOptions.Center;
+        tmp.margin = new Vector4(12f, 0f, 12f, 0f);
         LocalizeById(tmp, id, text);
         FitLine(tmp, 14f);
         Image bg = rect.GetComponent<Image>();
