@@ -91,7 +91,11 @@ internal sealed partial class KvCanvas {
             ZoomBy(false);
             return;
         }
-        if(AnyKeyDown(ZoomResetKeys)) ResetView();
+        if(AnyKeyDown(ZoomResetKeys)) {
+            ResetView();
+            return;
+        }
+        if(Input.GetKeyDown(KeyCode.F) && !CtrlOrCmdHeld()) FitToContent();
     }
     private static bool AnyKeyDown(KeyCode[] keys) {
         foreach(KeyCode key in keys)

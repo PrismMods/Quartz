@@ -195,7 +195,7 @@
     "KVI_ZOOM_RESET": "100%",
     "DESC_KVI_ZOOM_RESET": "Goes back to actual size at the top-left of the layout. You can also press 0.",
     "KVI_ZOOM_FIT": "Fit",
-    "DESC_KVI_ZOOM_FIT": "Shows every element on this tab. Handy if you've panned the layout out of sight.",
+    "DESC_KVI_ZOOM_FIT": "Frames the selected elements, or every element on this tab when nothing is selected. Handy if you've panned the layout out of sight. The F key does the same.",
     "KVI_SNAP": "Snap",
     "DESC_KVI_SNAP": "Snaps dragging and resizing to the grid and nearby edges. Turn it off to move and size one pixel at a time. Arrow keys always move one pixel, or ten with Shift. Hold Alt while dragging to skip snapping.",
     "KVI_TOOLBAR_HINT": "Scroll, or drag with the middle or right mouse button, to pan. + and - zoom, 0 resets. Arrows nudge (Shift: 10 px), Ctrl+A selects all, Ctrl+D duplicates, Delete removes.",

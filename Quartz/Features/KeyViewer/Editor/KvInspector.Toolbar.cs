@@ -103,7 +103,7 @@ internal sealed partial class KvInspector {
         );
         KvToolbar.Icon(
             view, UISprite.Move128, "kvi_zoom_fit", canvas.FitToContent,
-            "DESC_KVI_ZOOM_FIT", "Frame every element on this tab. Use this if you have panned the layout out of sight."
+            "DESC_KVI_ZOOM_FIT", "Frames the selected elements, or every element on this tab when nothing is selected. Handy if you've panned the layout out of sight. The F key does the same."
         );
         RectTransform destructive = KvToolbar.Pill(bar);
         Scoped(KvToolbar.Icon(
