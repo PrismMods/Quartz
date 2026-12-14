@@ -2,25 +2,13 @@ using Newtonsoft.Json.Linq;
 using UnityEngine;
 using Quartz.Core;
 namespace Quartz.IO;
-public static class IOUtils {
-    #region Generic
-    public static T Read<T>(JToken token, string key, T fallback) {
-        var value = token[key];
-        if(value == null) return fallback;
-        try {
-            return value.Value<T>();
-        } catch(Exception e) {
-            Diag.Ignore(e);
-            return fallback;
-        }
-    }
-    #endregion
+public static partial class IOUtils {
     #region Vector2
     public static Vector2 Read(JToken token, string key, Vector2 fallback) {
-        var value = token[key];
+        JToken value = Lookup(token, key);
         if(value == null || value is not JArray arr || arr.Count < 2) return fallback;
         try {
-            return new Vector2((float)arr[0], (float)arr[1]);
+            return new Vector2(ReadFloatElement(arr[0]), ReadFloatElement(arr[1]));
         } catch(Exception e) {
             Diag.Ignore(e);
             return fallback;
@@ -30,10 +18,10 @@ public static class IOUtils {
     #endregion
     #region Vector3
     public static Vector3 Read(JToken token, string key, Vector3 fallback) {
-        var value = token[key];
+        JToken value = Lookup(token, key);
         if(value == null || value is not JArray arr || arr.Count < 3) return fallback;
         try {
-            return new Vector3((float)arr[0], (float)arr[1], (float)arr[2]);
+            return new Vector3(ReadFloatElement(arr[0]), ReadFloatElement(arr[1]), ReadFloatElement(arr[2]));
         } catch(Exception e) {
             Diag.Ignore(e);
             return fallback;
@@ -43,10 +31,10 @@ public static class IOUtils {
     #endregion
     #region Vector4
     public static Vector4 Read(JToken token, string key, Vector4 fallback) {
-        var value = token[key];
+        JToken value = Lookup(token, key);
         if(value == null || value is not JArray arr || arr.Count < 4) return fallback;
         try {
-            return new Vector4((float)arr[0], (float)arr[1], (float)arr[2], (float)arr[3]);
+            return new Vector4(ReadFloatElement(arr[0]), ReadFloatElement(arr[1]), ReadFloatElement(arr[2]), ReadFloatElement(arr[3]));
         } catch(Exception e) {
             Diag.Ignore(e);
             return fallback;
@@ -56,10 +44,10 @@ public static class IOUtils {
     #endregion
     #region Rect
     public static Rect Read(JToken token, string key, Rect fallback) {
-        var value = token[key];
+        JToken value = Lookup(token, key);
         if(value == null || value is not JArray arr || arr.Count < 4) return fallback;
         try {
-            return new Rect((float)arr[0], (float)arr[1], (float)arr[2], (float)arr[3]);
+            return new Rect(ReadFloatElement(arr[0]), ReadFloatElement(arr[1]), ReadFloatElement(arr[2]), ReadFloatElement(arr[3]));
         } catch(Exception e) {
             Diag.Ignore(e);
             return fallback;
@@ -69,10 +57,10 @@ public static class IOUtils {
     #endregion
     #region Quaternion
     public static Quaternion Read(JToken token, string key, Quaternion fallback) {
-        var value = token[key];
+        JToken value = Lookup(token, key);
         if(value == null || value is not JArray arr || arr.Count < 4) return fallback;
         try {
-            return new Quaternion((float)arr[0], (float)arr[1], (float)arr[2], (float)arr[3]);
+            return new Quaternion(ReadFloatElement(arr[0]), ReadFloatElement(arr[1]), ReadFloatElement(arr[2]), ReadFloatElement(arr[3]));
         } catch(Exception e) {
             Diag.Ignore(e);
             return fallback;
@@ -82,10 +70,10 @@ public static class IOUtils {
     #endregion
     #region Color
     public static Color Read(JToken token, string key, Color fallback) {
-        var value = token[key];
+        JToken value = Lookup(token, key);
         if(value == null || value is not JArray arr || arr.Count < 4) return fallback;
         try {
-            return new Color((float)arr[0], (float)arr[1], (float)arr[2], (float)arr[3]);
+            return new Color(ReadFloatElement(arr[0]), ReadFloatElement(arr[1]), ReadFloatElement(arr[2]), ReadFloatElement(arr[3]));
         } catch(Exception e) {
             Diag.Ignore(e);
             return fallback;

@@ -1,6 +1,7 @@
 using Newtonsoft.Json.Linq;
 using Quartz.Compat.Game;
 using Quartz.Core;
+using Quartz.IO;
 using Quartz.Localization;
 using Quartz.Utility;
 using static Asserts;
@@ -77,6 +78,13 @@ static class AllocationTests {
             Alloc.Consume(ReadLegacy(sampleSettings, "Scale", 1f));
             Alloc.Consume(ReadLegacy(sampleSettings, "Opacity", 1f));
             Alloc.Consume(ReadLegacy(sampleSettings, "Name", ""));
+        });
+        Report("IOUtils.Read typed (5 scalars)", () => {
+            Alloc.Consume(IOUtils.Read(sampleSettings, "Active", false));
+            Alloc.Consume(IOUtils.Read(sampleSettings, "Count", 0));
+            Alloc.Consume(IOUtils.Read(sampleSettings, "Scale", 1f));
+            Alloc.Consume(IOUtils.Read(sampleSettings, "Opacity", 1f));
+            Alloc.Consume(IOUtils.Read(sampleSettings, "Name", ""));
         });
         string repo = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "../../../../"));
         string enPath = Path.Combine(repo, "Quartz", "Resource", "Export", "Lang", "en-US.json");

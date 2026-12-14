@@ -9,6 +9,8 @@ List<(string Name, Action Run)> tests = [
     ("SemVer formats and parses channels", SemVerTests.TestSemVerFormatAndChannels),
     ("SemVer ranks updates inside the selected channel", SemVerTests.TestSemVerChannelPreference),
     ("AtomicFile replaces without temp debris", AtomicFileTests.TestAtomicFile),
+    ("IOUtils scalar reads match legacy Value<T> semantics", IOUtilsTests.TestScalarReadsMatchLegacySemantics),
+    ("IOUtils scalar reads do not allocate", IOUtilsTests.TestScalarReadsAreAllocationFree),
     ("Bootstrap store seeds itself from the runtimes on disk", BootstrapRuntimeTests.TestStoreSeedsFromDisk),
     ("Bootstrap holds back an interrupted update trial", BootstrapRuntimeTests.TestInterruptedTrialIsHeldBack),
     ("Bootstrap keeps an in-game staged update until its trial", BootstrapRuntimeTests.TestStagedRuntimeSurvivesUntilPromoted),

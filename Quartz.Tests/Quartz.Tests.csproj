@@ -143,6 +143,7 @@
 		<Compile Include="../Quartz/Features/SongTitle/SongTitleFormatting.cs" Link="Source/SongTitleFormatting.cs" />
 		<Compile Include="../Quartz/Features/FeatureState.Model.cs" Link="Source/FeatureState.Model.cs" />
 		<Compile Include="../Quartz/Features/EffectRemover/EffectRemoverSaveGuardState.cs" Link="Source/EffectRemoverSaveGuardState.cs" />
+		<Compile Include="../Quartz/IO/IOUtils.Scalar.cs" Link="Source/IOUtils.Scalar.cs" />
 		<Compile Include="../Quartz/Localization/LangJsonParser.cs" Link="Source/LangJsonParser.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/DmGradientSpec.cs" Link="Source/DmGradientSpec.cs" />
 	</ItemGroup>
