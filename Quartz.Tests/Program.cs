@@ -6,6 +6,9 @@ List<(string Name, Action Run)> tests = [
     ("Attempt map key changes when the chart angles change", LevelAngleSignatureTests.TestAngleEditsChangeTheSignature),
     ("Attempt map key reads pathData on old-format levels", LevelAngleSignatureTests.TestOldFormatUsesPathData),
     ("Attempt map key declines unparseable level files", LevelAngleSignatureTests.TestUnparseableInputFallsBackToNull),
+    ("Attempt map key formatting matches the legacy formatter", LevelAngleSignatureTests.TestMatchesLegacyFormatting),
+    ("TUF level parsers match the legacy JObject parser", TufParseEquivalenceTests.TestLevelParsersMatchLegacy),
+    ("TUF pack parsers match the legacy JObject parser", TufParseEquivalenceTests.TestPackParsersMatchLegacy),
     ("SemVer formats and parses channels", SemVerTests.TestSemVerFormatAndChannels),
     ("SemVer ranks updates inside the selected channel", SemVerTests.TestSemVerChannelPreference),
     ("AtomicFile replaces without temp debris", AtomicFileTests.TestAtomicFile),
@@ -176,6 +179,7 @@ List<(string Name, Action Run)> tests = [
     ("TUF install index adopts orphans and prunes missing", TufInstallTests.TestAdoptAndPrune),
     ("TUF reads song info straight out of an installed chart", TufChartInfoTests.TestReadsSettingsAfterChartData),
     ("TUF ignores charts it cannot read info from", TufChartInfoTests.TestRejectsUnreadableCharts),
+    ("TUF reads numeric chart settings as text", TufChartInfoTests.TestReadsScalarSettingsAsText),
     ("TUF install entries merge chart and API info", TufChartInfoTests.TestEntryMetadataMerge),
     ("TUF reads file ids and edit stamps off the API shape", TufUpdateTests.TestFileIdAndStampParsing),
     ("TUF decides updates from the installed file, falling back to the edit stamp", TufUpdateTests.TestUpdateDecision),
@@ -269,6 +273,7 @@ if(args.Contains("--bench")) {
     KeyViewerPerfTests.ReportBenchmarks();
     OptimizerBenchmarkTests.ReportBenchmarks();
     MenuPerfBenchmarks.Report();
+    ScopeBenchmarks.Report();
 }
 int failed = 0;
 foreach((string name, Action run) in tests) {

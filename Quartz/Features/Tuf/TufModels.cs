@@ -16,12 +16,15 @@ public sealed class TufDifficultyFilter : IEquatable<TufDifficultyFilter> {
         "GQ4 (G17~G20)", "UQ0 (U1~U4)", "UQ1 (U5~U8)", "UQ2 (U9~U12)",
         "UQ3 (U13~U16)", "UQ4 (U17~U20)"
     });
-    public static TufDifficultyFilter AllRanked => new(0, RankedNames.Count - 1, Array.Empty<string>());
+    private static readonly HashSet<string> SpecialSet = new(SpecialNames, StringComparer.Ordinal);
+    private static readonly HashSet<string> QuantumSet = new(QuantumNames, StringComparer.Ordinal);
+    public static TufDifficultyFilter AllRanked { get; } = new(0, RankedNames.Count - 1, Array.Empty<string>());
     public int MinIndex { get; }
     public int MaxIndex { get; }
     public string MinName => RankedNames[MinIndex];
     public string MaxName => RankedNames[MaxIndex];
     public IReadOnlyList<string> SelectedDifficulties { get; }
+    private readonly HashSet<string> selectedSet;
     public TufDifficultyFilter(int minIndex, int maxIndex, IEnumerable<string>? selected = null) {
         int last = RankedNames.Count - 1;
         minIndex = Math.Clamp(minIndex, 0, last);
@@ -29,34 +32,55 @@ public sealed class TufDifficultyFilter : IEquatable<TufDifficultyFilter> {
         if(minIndex > maxIndex) (minIndex, maxIndex) = (maxIndex, minIndex);
         MinIndex = minIndex;
         MaxIndex = maxIndex;
-        HashSet<string> requested = new(selected ?? Array.Empty<string>(), StringComparer.Ordinal);
-        SelectedDifficulties = Array.AsReadOnly(
-            SpecialNames.Concat(QuantumNames).Where(requested.Contains).ToArray());
+        if(selected == null) {
+            SelectedDifficulties = Array.Empty<string>();
+            selectedSet = new(StringComparer.Ordinal);
+            return;
+        }
+        HashSet<string> requested = new(selected, StringComparer.Ordinal);
+        if(requested.Count == 0) {
+            SelectedDifficulties = Array.Empty<string>();
+            selectedSet = requested;
+            return;
+        }
+        List<string> ordered = new(requested.Count);
+        for(int i = 0; i < SpecialNames.Count; i++)
+            if(requested.Contains(SpecialNames[i])) ordered.Add(SpecialNames[i]);
+        for(int i = 0; i < QuantumNames.Count; i++)
+            if(requested.Contains(QuantumNames[i])) ordered.Add(QuantumNames[i]);
+        SelectedDifficulties = ordered.Count == 0 ? Array.Empty<string>() : ordered.AsReadOnly();
+        selectedSet = ordered.Count == requested.Count ? requested : new(ordered, StringComparer.Ordinal);
     }
     public TufDifficultyFilter WithRange(int minIndex, int maxIndex) =>
         new(minIndex, maxIndex, SelectedDifficulties);
     public TufDifficultyFilter Toggle(string name) {
-        if(!SpecialNames.Contains(name) && !QuantumNames.Contains(name)) return this;
+        if(!SpecialSet.Contains(name) && !QuantumSet.Contains(name)) return this;
         HashSet<string> selected = new(SelectedDifficulties, StringComparer.Ordinal);
         if(!selected.Add(name)) selected.Remove(name);
         return new(MinIndex, MaxIndex, selected);
     }
-    public bool IsSelected(string name) => SelectedDifficulties.Contains(name);
+    public bool IsSelected(string name) => selectedSet.Contains(name);
     public static bool IsSpecialName(string? name) =>
-        name != null && (SpecialNames.Contains(name) || QuantumNames.Contains(name));
-    public static bool IsQuantum(string name) => QuantumNames.Contains(name);
-    public bool HasQuantum => SelectedDifficulties.Any(IsQuantum);
+        name != null && (SpecialSet.Contains(name) || QuantumSet.Contains(name));
+    public static bool IsQuantum(string name) => QuantumSet.Contains(name);
+    public bool HasQuantum {
+        get {
+            for(int i = 0; i < SelectedDifficulties.Count; i++)
+                if(QuantumSet.Contains(SelectedDifficulties[i])) return true;
+            return false;
+        }
+    }
     public int QuantumMinIndex {
         get {
             for(int i = 0; i < QuantumNames.Count; i++)
-                if(SelectedDifficulties.Contains(QuantumNames[i])) return i;
+                if(selectedSet.Contains(QuantumNames[i])) return i;
             return 0;
         }
     }
     public int QuantumMaxIndex {
         get {
             for(int i = QuantumNames.Count - 1; i >= 0; i--)
-                if(SelectedDifficulties.Contains(QuantumNames[i])) return i;
+                if(selectedSet.Contains(QuantumNames[i])) return i;
             return QuantumNames.Count - 1;
         }
     }
@@ -65,12 +89,18 @@ public sealed class TufDifficultyFilter : IEquatable<TufDifficultyFilter> {
         minIndex = Math.Clamp(minIndex, 0, last);
         maxIndex = Math.Clamp(maxIndex, 0, last);
         if(minIndex > maxIndex) (minIndex, maxIndex) = (maxIndex, minIndex);
-        List<string> selected = SelectedDifficulties.Where(SpecialNames.Contains).ToList();
+        List<string> selected = new(SpecialNames.Count + (maxIndex - minIndex + 1));
+        for(int i = 0; i < SelectedDifficulties.Count; i++)
+            if(SpecialSet.Contains(SelectedDifficulties[i])) selected.Add(SelectedDifficulties[i]);
         for(int i = minIndex; i <= maxIndex; i++) selected.Add(QuantumNames[i]);
         return new(MinIndex, MaxIndex, selected);
     }
-    public TufDifficultyFilter WithoutQuantum() =>
-        new(MinIndex, MaxIndex, SelectedDifficulties.Where(SpecialNames.Contains));
+    public TufDifficultyFilter WithoutQuantum() {
+        List<string> selected = new(SpecialNames.Count);
+        for(int i = 0; i < SelectedDifficulties.Count; i++)
+            if(SpecialSet.Contains(SelectedDifficulties[i])) selected.Add(SelectedDifficulties[i]);
+        return new(MinIndex, MaxIndex, selected);
+    }
     public bool Equals(TufDifficultyFilter? other) => other != null && MinIndex == other.MinIndex
         && MaxIndex == other.MaxIndex && SelectedDifficulties.SequenceEqual(other.SelectedDifficulties);
     public override bool Equals(object? obj) => Equals(obj as TufDifficultyFilter);
@@ -147,20 +177,81 @@ public sealed class TufPage {
 }
 public static class TufInput {
     public static string NormalizeQuery(string? value) {
-        string normalized = (value ?? "").Normalize(NormalizationForm.FormKC);
-        string[] parts = normalized.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-        string result = string.Join(" ", parts);
-        return result.Length <= 128 ? result : result[..128];
+        if(string.IsNullOrEmpty(value)) return "";
+        bool ascii = true;
+        for(int i = 0; i < value.Length; i++) {
+            if(value[i] > 0x7F) {
+                ascii = false;
+                break;
+            }
+        }
+        string normalized = ascii ? value : value.Normalize(NormalizationForm.FormKC);
+        return CollapseAndCap(normalized, "", 128);
     }
     public static string CapDisplay(string? value, string fallback, int max = 120) {
-        string clean = string.Join(" ", (value ?? "").Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
-        if(string.IsNullOrWhiteSpace(clean)) return fallback;
-        return clean.Length <= max ? clean : clean[..max];
+        if(string.IsNullOrEmpty(value)) return fallback;
+        return CollapseAndCap(value, fallback, max);
+    }
+    private static string CollapseAndCap(string value, string fallback, int max) {
+        int len = value.Length;
+        int start = 0;
+        while(start < len && char.IsWhiteSpace(value[start])) start++;
+        if(start == len) return fallback;
+        int end = len - 1;
+        while(end > start && char.IsWhiteSpace(value[end])) end--;
+        if(max <= 0) return "";
+        int spanLen = end - start + 1;
+        int checkEnd = start + Math.Min(spanLen, max);
+        bool clean = true;
+        bool prevSpace = false;
+        for(int i = start; i < checkEnd; i++) {
+            char c = value[i];
+            if(c == ' ') {
+                if(prevSpace) {
+                    clean = false;
+                    break;
+                }
+                prevSpace = true;
+            } else if(char.IsWhiteSpace(c)) {
+                clean = false;
+                break;
+            } else {
+                prevSpace = false;
+            }
+        }
+        if(clean) {
+            if(start == 0 && spanLen == len && spanLen <= max) return value;
+            return value.Substring(start, Math.Min(spanLen, max));
+        }
+        Span<char> dst = max <= 512 ? stackalloc char[max] : new char[max];
+        int written = 0;
+        bool inSpace = false;
+        for(int i = start; i <= end && written < max; i++) {
+            char c = value[i];
+            if(char.IsWhiteSpace(c)) {
+                if(!inSpace) {
+                    dst[written++] = ' ';
+                    inSpace = true;
+                }
+            } else {
+                dst[written++] = c;
+                inSpace = false;
+            }
+        }
+        return new string(dst.Slice(0, written));
     }
     public static string NormalizeColor(string? value) {
-        if(value?.Length != 7 || value[0] != '#') return "#FFFFFF";
-        for(int i = 1; i < value.Length; i++)
-            if(!Uri.IsHexDigit(value[i])) return "#FFFFFF";
-        return value.ToUpperInvariant();
+        if(value == null || value.Length != 7 || value[0] != '#') return "#FFFFFF";
+        bool hasLower = false;
+        for(int i = 1; i < 7; i++) {
+            char c = value[i];
+            if(c is >= '0' and <= '9' or >= 'A' and <= 'F') continue;
+            if(c is >= 'a' and <= 'f') {
+                hasLower = true;
+                continue;
+            }
+            return "#FFFFFF";
+        }
+        return hasLower ? value.ToUpperInvariant() : value;
     }
 }
