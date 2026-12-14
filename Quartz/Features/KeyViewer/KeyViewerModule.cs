@@ -47,6 +47,7 @@ public sealed class KeyViewerModule : QuartzFeature {
                     conf.DmNoteSpeed));
             },
         });
+        KvQuickTour.Register();
         Context.RegisterImportHandler(new KeyViewerImport());
         Context.PatchAll();
         Context.OnModEnable("KeyViewerOverlay", () => KeyViewerOverlay.Initialize(Quartz.Core.MainCore.Root));
@@ -61,6 +62,7 @@ public sealed class KeyViewerModule : QuartzFeature {
             Quartz.Game.HookKeys.KeyEvent -= jsHookHandler;
             jsHookHandler = null;
         }
+        KvQuickTour.Unregister();
         Layout.KvStore.UnregisterHandle();
         KvJs.Shutdown();
         KeyViewerOverlay.Dispose();

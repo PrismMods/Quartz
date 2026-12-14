@@ -605,7 +605,7 @@
     "TOUR_RECOVER_TITLE": "오버레이를 잃어버렸나요?",
     "TOUR_RECOVER_BODY": "이 버튼을 누르면 화면 밖으로 나간 오버레이를 전부 화면 안으로 불러와요. 위쪽 ? 버튼을 누르면 이 화면 설명을 다시 볼 수 있어요.",
     "TOUR_KEYVIEWER_TITLE": "키뷰어",
-    "TOUR_KEYVIEWER_BODY": "키뷰어는 누르는 키를 화면에 보여 줘요. 여기서 레이아웃을 만들어요. 키를 추가해서 끌어다 놓고, 오른쪽 패널에서 키를 지정해요. 툴바의 ? 버튼이 하나씩 알려 줘요.",
+    "TOUR_KEYVIEWER_BODY": "키뷰어는 누르는 키를 화면에 보여 줘요. 레이아웃을 고르고, 키를 눌러 지정하고, 모양을 골라요. 레이아웃 직접 편집을 누르면 전체 편집기가 열리고, 여기 있는 ? 버튼이 페이지를 하나씩 알려 줘요.",
     "TOUR_HUD_TITLE": "다른 오버레이",
     "TOUR_HUD_BODY": "켠 오버레이마다 여기에 탭이 생겨요. 스탯용 패널, 콤보, 판정 같은 것들이요. 하나씩 설정한 다음 배치 화면에서 자리를 잡아 주세요.",
     "TOUR_OPTIMIZER_TITLE": "최적화",
@@ -621,7 +621,7 @@
     "TOUR_DONE_TITLE": "다 됐어요",
     "TOUR_DONE_BODY": "여기 있는 둘러보기 버튼으로 언제든 다시 볼 수 있고, \"둘러보기\"를 검색해도 돼요. 배치 화면과 키뷰어 편집기의 ? 버튼은 각 화면을 설명해 줘요.",
     "TOUR_DONE_KV_TITLE": "다 됐어요",
-    "TOUR_DONE_KV_BODY": "편집기 툴바의 ? 버튼을 누르면 언제든 이 설명을 다시 볼 수 있어요.",
+    "TOUR_DONE_KV_BODY": "키뷰어 페이지의 ? 버튼을 누르면 언제든 이 설명을 다시 볼 수 있어요.",
     "TOUR_KV_CANVAS_TITLE": "레이아웃",
     "TOUR_KV_CANVAS_BODY": "요소를 끌면 옮겨지고, 가장자리를 끌면 크기가 바뀌어요. 스크롤하거나 마우스 가운데·오른쪽 버튼으로 끌면 화면이 움직이고, +·- 키로 확대·축소해요.",
     "TOUR_KV_ADD_TITLE": "요소 추가",
@@ -646,6 +646,18 @@
     "TOUR_START": "둘러보기",
     "DESC_TOUR_START": "Quartz를 짧게 하나씩 안내해 줘요. 언제든 Esc로 끝낼 수 있어요.",
     "REORGANIZE_TOUR": "?",
-    "DESC_REORGANIZE_TOUR": "이 화면을 하나씩 안내해 줘요."
+    "DESC_REORGANIZE_TOUR": "이 화면을 하나씩 안내해 줘요.",
+    "TOUR_KVQ_LAYOUT_TITLE": "레이아웃 고르기",
+    "TOUR_KVQ_LAYOUT_BODY": "몇 키로 플레이하는지 눌러 주세요. 아래의 발 키로 페달 키를 추가할 수 있어요. 편집기에서 레이아웃을 바꿨다면 먼저 물어보고, 되돌리기로 다시 불러올 수 있어요.",
+    "TOUR_KVQ_BIND_TITLE": "눌러서 지정하기",
+    "TOUR_KVQ_BIND_BODY": "키 지정을 누르고, 왼쪽에서 오른쪽, 위에서 아래 순서로 키를 눌러요. 지금 지정할 칸은 미리보기에서 깜빡여요. Esc를 누르면 멈춰요.",
+    "TOUR_KVQ_THEME_TITLE": "모양 고르기",
+    "TOUR_KVQ_THEME_BODY": "한 번 누르면 모든 키 색이 바뀌어요. 크기, 간격, 테두리, 레인, 카운터는 바로 아래에 있어요.",
+    "TOUR_KVQ_PREVIEW_TITLE": "미리보기",
+    "TOUR_KVQ_PREVIEW_BODY": "게임에서 보일 모습이에요. 키를 눌러서 불을 켜 보세요.",
+    "TOUR_KVQ_ADVANCED_TITLE": "고급 편집기",
+    "TOUR_KVQ_ADVANCED_BODY": "키를 하나씩 옮기거나, 통계·그래프·이미지를 넣거나, DM Note 프리셋을 가져오고 싶나요? 레이아웃 직접 편집을 누르면 전체 편집기가 열려요. 빠른 설정으로 돌아가기를 누르면 여기로 돌아와요.",
+    "TOUR_KVQ_ARRANGE_TITLE": "화면에서 옮기기",
+    "TOUR_KVQ_ARRANGE_BODY": "배치 화면을 열어요. 키뷰어를 아무 데나 끌어 놓고, 모서리로 크기를 바꿀 수 있어요."
   }
 }

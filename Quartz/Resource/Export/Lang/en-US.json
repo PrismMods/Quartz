@@ -601,7 +601,7 @@
     "TOUR_HOLD_TITLE": "Hold to confirm",
     "TOUR_HOLD_BODY": "Buttons that can't be undone, like these resets, have to be held until they fill up. A quick click does nothing.",
     "TOUR_KEYVIEWER_TITLE": "Key Viewer",
-    "TOUR_KEYVIEWER_BODY": "The Key Viewer shows your key presses on screen. Build its layout here: add keys, drag them into place and bind them in the panel on the right. The ? in its toolbar walks you through it.",
+    "TOUR_KEYVIEWER_BODY": "The Key Viewer shows your key presses on screen. Pick a layout, press your keys to bind them and choose a look. Customize Layout opens the full editor, and the ? here walks you through the page.",
     "TOUR_HUD_TITLE": "More overlays",
     "TOUR_HUD_BODY": "Each overlay you turn on gets a tab here, such as Panels for stats, Combo and Judgement. Set each one up, then place it on the arrange screen.",
     "TOUR_OPTIMIZER_TITLE": "Optimizer",
@@ -617,7 +617,7 @@
     "TOUR_DONE_TITLE": "You're all set",
     "TOUR_DONE_BODY": "Take the Tour here runs this again, or search for \"tour\" any time. The ? buttons on the arrange screen and in the Key Viewer editor explain those two.",
     "TOUR_DONE_KV_TITLE": "You're all set",
-    "TOUR_DONE_KV_BODY": "Click ? in the editor toolbar any time to see these tips again.",
+    "TOUR_DONE_KV_BODY": "Click ? on the Key Viewer page any time to see these tips again.",
     "TOUR_KV_CANVAS_TITLE": "Your layout",
     "TOUR_KV_CANVAS_BODY": "Drag an element to move it and its edges to resize it. Scroll, or drag with the middle or right mouse button, to pan; + and - zoom.",
     "TOUR_KV_ADD_TITLE": "Add elements",
@@ -646,6 +646,18 @@
     "TOUR_START": "Take the Tour",
     "DESC_TOUR_START": "A short guided walk through Quartz. Esc ends it at any point.",
     "REORGANIZE_TOUR": "?",
-    "DESC_REORGANIZE_TOUR": "Shows you around this screen."
+    "DESC_REORGANIZE_TOUR": "Shows you around this screen.",
+    "TOUR_KVQ_LAYOUT_TITLE": "Pick a layout",
+    "TOUR_KVQ_LAYOUT_BODY": "Click how many keys you play with. Foot Keys below adds pedal keys. If you changed your layout in the editor, you're asked first, and Undo brings it back.",
+    "TOUR_KVQ_BIND_TITLE": "Press to bind",
+    "TOUR_KVQ_BIND_BODY": "Click Bind Keys, then press your keys left to right, top to bottom. The box you're on blinks in the preview. Esc stops early.",
+    "TOUR_KVQ_THEME_TITLE": "Choose a look",
+    "TOUR_KVQ_THEME_BODY": "One click colors every key. Size, gap, outline, rain and counters sit right below.",
+    "TOUR_KVQ_PREVIEW_TITLE": "Preview",
+    "TOUR_KVQ_PREVIEW_BODY": "This is what you'll see in game. Press your keys to light it up.",
+    "TOUR_KVQ_ADVANCED_TITLE": "Advanced editor",
+    "TOUR_KVQ_ADVANCED_BODY": "Want to move single keys, add stats, graphs or images, or import a DM Note preset? Customize Layout opens the full editor. Back to Quick Setup brings you here again.",
+    "TOUR_KVQ_ARRANGE_TITLE": "Move it on screen",
+    "TOUR_KVQ_ARRANGE_BODY": "Opens the arrange screen, where you drag the key viewer anywhere and resize it from a corner."
   }
 }

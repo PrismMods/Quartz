@@ -1,0 +1,83 @@
+using Quartz.Core;
+using Quartz.Features.KeyViewer.Editor;
+using Quartz.Features.KeyViewer.Layout;
+using Quartz.UI;
+using Quartz.UI.Generator;
+using Quartz.UI.Objects.Impl;
+using Quartz.UI.Utility;
+using UnityEngine;
+namespace Quartz.Features.KeyViewer;
+internal static partial class PageKeyViewer {
+    private static Action AppendBinder(RectTransform root, KvQuickPreview preview, Action<string> say) {
+        GenerateUI.Header(root, "2. Keys", "kvq_keys_header");
+        RectTransform row = GenerateUI.Row(root);
+        row.name = "KvQuickBind";
+        List<KvElement> queue = null;
+        int index = 0;
+        UIButton bind = GenerateUI.Button(row, null, "Bind Keys", "kvq_bind");
+        bind.Rect.AddToolTip(
+            "DESC_KVQ_BIND",
+            "Click, then press your keys one by one, left to right and top to bottom, the way they sit in the preview. Esc stops early and keeps what you pressed so far."
+        );
+        KeyCaptureRunner capture = row.gameObject.AddComponent<KeyCaptureRunner>();
+        capture.IsListening = () => queue != null;
+        void Step() {
+            if(queue == null) return;
+            if(index >= queue.Count) {
+                Finish(true);
+                return;
+            }
+            preview.Highlight = queue[index];
+            say(string.Format(
+                MainCore.Tr.Get("KVQ_BIND_STEP", "Press the key for the highlighted box ({0} of {1}). Esc stops."),
+                index + 1, queue.Count));
+            capture.BeginCapture();
+        }
+        void Finish(bool done) {
+            bool had = queue != null;
+            queue = null;
+            preview.Highlight = null;
+            bind.Label.text = MainCore.Tr.Get("KVQ_BIND", "Bind Keys");
+            capture.EndCapture();
+            if(had) say(done
+                ? MainCore.Tr.Get("KVQ_BIND_DONE", "All keys bound. Press them to check the preview.")
+                : MainCore.Tr.Get("KVQ_BIND_STOPPED", "Stopped. The keys you pressed so far are kept."));
+        }
+        capture.OnCaptured = key => {
+            if(queue == null || index >= queue.Count) return;
+            KvElement target = queue[index];
+            index++;
+            KvQuickActions.Bind(target, key);
+            Step();
+        };
+        capture.OnCancelled = () => {
+            if(Input.GetKeyDown(KeyCode.Escape)) UICore.ConsumeEscape();
+            Finish(false);
+        };
+        bind.OnClick = () => {
+            if(queue != null) {
+                Finish(false);
+                return;
+            }
+            List<KvElement> order = KvQuickActions.BindOrder();
+            if(order.Count == 0) {
+                say(MainCore.Tr.Get("KVQ_BIND_EMPTY", "This layout has no keys yet. Pick a layout first."));
+                return;
+            }
+            KvQuickActions.BeginBinding();
+            queue = order;
+            index = 0;
+            bind.Label.text = MainCore.Tr.Get("KVQ_BIND_STOP", "Stop Binding");
+            Step();
+        };
+        return () => {
+            if(queue == null) return;
+            List<KvElement> order = KvQuickActions.BindOrder();
+            if(index < queue.Count && order.Contains(queue[index])) {
+                preview.Highlight = queue[index];
+                return;
+            }
+            Finish(false);
+        };
+    }
+}
