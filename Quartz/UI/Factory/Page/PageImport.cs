@@ -77,7 +77,7 @@ internal static class PageImport {
                 emptyText,
                 "IMPORT_NONE",
                 "No supported mods detected. Load one through Unity Mod Manager — KorenResourcePack (v1), " +
-                "JipperResourcePack, JipperKeyViewer, ADOFAI Tweaks, KeyboardChatterBlocker, or Enhanced Effect Remover — then press Rescan."
+                "JipperKeyViewer, ADOFAI Tweaks, KeyboardChatterBlocker, or Enhanced Effect Remover — then press Rescan."
             );
             return;
         }

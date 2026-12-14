@@ -64,7 +64,7 @@ internal static partial class PageKeyViewer {
         );
         dotted.Rect.AddToolTip(
             "DESC_KEYVIEWER_GHOSTRAINDOTTED",
-            "Ghost rain draws as a repeating dash pattern instead of a solid streak (port of JipperResourcePack's ghost rain)."
+            "Ghost rain draws as a repeating dash pattern instead of a solid streak."
         );
         UISlider dotLength = DmSlider(body, compact, "Ghost Rain Dot Length", "keyviewer_ghostraindotlength",
             def.GhostRainDotLength, 1f, 60f, conf.GhostRainDotLength, "0 px", 1f,
