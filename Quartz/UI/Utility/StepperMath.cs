@@ -16,7 +16,7 @@ internal static class StepperMath {
     internal static bool TryParse(string raw, out float value) {
         value = 0f;
         if(raw == null) return false;
-        string s = raw.Trim();
+        string s = raw.Trim().Replace(',', '.');
         int end = 0;
         if(end < s.Length && s[end] is '-' or '+') end++;
         bool dot = false;

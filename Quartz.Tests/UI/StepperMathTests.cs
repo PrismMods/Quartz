@@ -25,6 +25,7 @@ static class StepperMathTests {
         Assert(StepperMath.TryParse("12 px", out float a) && a == 12f, "a unit suffix is ignored");
         Assert(StepperMath.TryParse("1.5x", out float b) && b == 1.5f, "a glued suffix is ignored");
         Assert(StepperMath.TryParse("  -3 ", out float c) && c == -3f, "sign and spaces are fine");
+        Assert(StepperMath.TryParse("1,5", out float comma) && comma == 1.5f, "a comma decimal point is read as a dot");
         Assert(StepperMath.TryParse(".5", out float d) && d == 0.5f, "a bare decimal point is fine");
         Assert(StepperMath.TryParse("50 %", out float e) && e == 50f, "a percent sign is ignored");
         Assert(StepperMath.TryParse("2.5.1", out float f) && f == 2.5f, "a second point ends the number");
