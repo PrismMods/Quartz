@@ -66,7 +66,7 @@
     "DESC_FAQ_OPEN_FOLDER": "FAQ.json과 설정이 있는 Quartz 데이터 폴더를 열어요.",
     "DESC_FAQ_RELOAD": "FAQ.json을 다시 읽고 아래 목록을 새로 만들어요.",
     "DESC_FONT_JUDGEMENT": "히트마다 뜨는 판정 팝업(\"Perfect!\"/\"Early!\")에 고른 폰트를 써요. 위의 개수가 아니라 판정 글자에 적용돼요.",
-    "DESC_IMPORT_DO": "이 모드의 설정을 Quartz로 복사해요. 이 모드에 없는 설정은 그대로 둬요.",
+    "DESC_IMPORT_DO": "이 모드의 설정을 지금 프로필로 복사해서 같은 Quartz 설정을 덮어써요. 먼저 써 보고 싶다면 프로필로 가져오기를 쓰면 돼요.",
     "DESC_IMPORT_PROFILE": "이 모드의 설정을 새 Quartz 프로필로 복사해요. 지금 프로필은 그대로 선택돼 있어요.",
     "DESC_IMPORT_RESCAN": "Unity Mod Manager로 불러온 지원 모드를 다시 찾아요.",
     "DESC_JUDGEMENT_XPERFECT": "XPerfect 모드가 켜져 있으면 퍼펙트 개수를 +퍼펙트 / X / -퍼펙트로 나눠 보여줘요.",
@@ -218,7 +218,7 @@
     "IMPORT_MODE_REPLACE_ALL": "전체 교체",
     "IMPORT_MODE_REPLACE_CERTAIN": "선택 교체",
     "IMPORT_NONE": "지원하는 모드가 없어요. Unity Mod Manager로 KorenResourcePack (v1), JipperResourcePack, JipperKeyViewer, ADOFAI Tweaks, KeyboardChatterBlocker, Enhanced Effect Remover 중 하나를 불러온 뒤 다시 검색하면 돼요.",
-    "IMPORT_NOT_COMPATIBLE": "호환 안 됨",
+    "IMPORT_NOT_COMPATIBLE": "가져올 수 없음",
     "IMPORT_OK": "{1}에서 설정 {0}개를 가져왔어요.",
     "IMPORT_OK_NONE": "{0}에서 가져올 설정이 없어요.",
     "IMPORT_PART_COLORS": "색상",
@@ -227,7 +227,7 @@
     "IMPORT_PART_POSITION": "위치 / 크기",
     "IMPORT_PART_RAIN": "레인",
     "IMPORT_PROFILE": "프로필로 가져오기",
-    "IMPORT_PROFILE_OK": "{1}에서 설정 {0}개를 프로필 {2}(으)로 가져왔어요.",
+    "IMPORT_PROFILE_OK": "{1}에서 설정 {0}개를 프로필 {2}(으)로 가져왔어요. 프로필 페이지에서 선택하면 쓸 수 있어요.",
     "IMPORT_RESCAN": "다시 검색",
     "JUDGEMENT": "판정",
     "JUDGEMENT_SHADOW_COLOR": "그림자 색상",
@@ -555,6 +555,7 @@
     "PROFILE_STATUS_DELETE_FAILED": "'{0}' 프로필을 삭제하지 못했어요. 자세한 내용은 로그에 있어요.",
     "DESC_PROFILE_DELETE": "꾹 누르고 있으면 이 프로필이 완전히 삭제돼요. Shift를 누른 채 클릭하면 바로 삭제돼요.",
     "FEATURES_PAGE_HINT": "기능을 클릭하면 켜지고 꺼져요. 톱니바퀴를 누르면 설정이 열려요. 카테고리 이름을 클릭하면 사이드바에서 보이거나 숨겨져요.",
-    "DESC_FEATURES_CATEGORY": "이 카테고리를 사이드바에서 보이거나 숨겨요. 안의 기능은 그대로예요."
+    "DESC_FEATURES_CATEGORY": "이 카테고리를 사이드바에서 보이거나 숨겨요. 안의 기능은 그대로예요.",
+    "DESC_IMPORT_NOT_COMPATIBLE": "Quartz가 이 모드의 설정을 읽을 수 없어서 가져올 게 없어요."
   }
 }

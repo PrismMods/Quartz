@@ -66,7 +66,7 @@
     "DESC_FAQ_OPEN_FOLDER": "Opens the Quartz data folder that holds FAQ.json and your settings.",
     "DESC_FAQ_RELOAD": "Reads FAQ.json again and rebuilds the list below.",
     "DESC_FONT_JUDGEMENT": "Uses the selected font for the judgement popup on each hit (\"Perfect!\"/\"Early!\"). This is the rating text, not the counts above.",
-    "DESC_IMPORT_DO": "Copy this mod's settings into Quartz. Settings it doesn't cover are left as they are.",
+    "DESC_IMPORT_DO": "Copies this mod's settings into your current profile, replacing the matching Quartz settings. Use Import Profile to try them first.",
     "DESC_IMPORT_PROFILE": "Copies this mod's settings into a new Quartz profile. Your current profile stays selected.",
     "DESC_IMPORT_RESCAN": "Looks again for supported mods loaded through Unity Mod Manager.",
     "DESC_JUDGEMENT_XPERFECT": "Splits the Perfect count into early / X / late when X-Perfect judgements show (the game's Perfect text setting, or the XPerfect mod).",
@@ -218,7 +218,7 @@
     "IMPORT_MODE_REPLACE_ALL": "Replace all",
     "IMPORT_MODE_REPLACE_CERTAIN": "Replace certain",
     "IMPORT_NONE": "No supported mods found. Load one through Unity Mod Manager (KorenResourcePack (v1), JipperResourcePack, JipperKeyViewer, ADOFAI Tweaks, KeyboardChatterBlocker or Enhanced Effect Remover), then press Rescan.",
-    "IMPORT_NOT_COMPATIBLE": "Not Compatible",
+    "IMPORT_NOT_COMPATIBLE": "Can't Import",
     "IMPORT_OK": "Imported {0} settings from {1}.",
     "IMPORT_OK_NONE": "Nothing to import from {0}.",
     "IMPORT_PART_COLORS": "Colors",
@@ -227,7 +227,7 @@
     "IMPORT_PART_POSITION": "Position / size",
     "IMPORT_PART_RAIN": "Rain",
     "IMPORT_PROFILE": "Import Profile",
-    "IMPORT_PROFILE_OK": "Imported {0} settings from {1} into profile {2}.",
+    "IMPORT_PROFILE_OK": "Imported {0} settings from {1} into profile {2}. Select it on the Profiles page to use it.",
     "IMPORT_RESCAN": "Rescan",
     "JUDGEMENT": "Judgement",
     "JUDGEMENT_SHADOW_COLOR": "Shadow Color",
@@ -555,6 +555,7 @@
     "PROFILE_STATUS_DELETE_FAILED": "Couldn't delete '{0}'. Check the log.",
     "DESC_PROFILE_DELETE": "Hold to delete this profile for good. Shift-click deletes it at once.",
     "FEATURES_PAGE_HINT": "Click a feature to turn it on or off. The gear opens its settings. Click a category name to show or hide it in the sidebar.",
-    "DESC_FEATURES_CATEGORY": "Shows or hides this category in the sidebar. Its features stay as they are."
+    "DESC_FEATURES_CATEGORY": "Shows or hides this category in the sidebar. Its features stay as they are.",
+    "DESC_IMPORT_NOT_COMPATIBLE": "Quartz can't read this mod's settings, so there's nothing to import from it."
   }
 }
