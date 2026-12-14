@@ -30,6 +30,7 @@ internal static class PageHome {
         UpdateService.OnChanged -= RefreshUpdateBanner;
         UpdateService.OnChanged += RefreshUpdateBanner;
         Setup(content);
+        TourButton(content);
         Cards(content);
         ResetCard(content);
         TextMeshProUGUI hint = GenerateUI.AddMutedText(GenerateUI.Row(content.transform, 60f), 16f, 0.4f, true);
@@ -53,6 +54,13 @@ internal static class PageHome {
         HomeUI.Stat(strip, Quartz.Addons.AddonService.Addons.Count.ToString(CultureInfo.InvariantCulture),
             MainCore.Tr.Get("HOME_STAT_ADDONS", "Addons"),
             static () => Go(CorePages.AddonsPageKey));
+    }
+    private static void TourButton(RectTransform content) {
+        RectTransform row = GenerateUI.Row(content.transform, 56f);
+        GenerateUI.ButtonRow(row);
+        UIButton tour = GenerateUI.Button(row, Quartz.UI.Tour.TourRunner.StartMain, "Take the Tour", "tour_start", 0f);
+        GenerateUI.FixWidth(tour, 230f);
+        tour.Rect.AddToolTip("DESC_TOUR_START", "A short guided walk through Quartz. Esc ends it at any point.");
     }
     private static void Cards(RectTransform content) {
         IReadOnlyList<HomeCard> cards = HomeRegistry.Visible();

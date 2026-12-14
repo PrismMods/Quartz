@@ -642,6 +642,8 @@
     "TOUR_FINISH": "Finish",
     "TOUR_NEXT": "Next",
     "TOUR_BACK": "Back",
-    "TOUR_SKIP": "Skip"
+    "TOUR_SKIP": "Skip",
+    "TOUR_START": "Take the Tour",
+    "DESC_TOUR_START": "A short guided walk through Quartz. Esc ends it at any point."
   }
 }

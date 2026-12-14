@@ -642,6 +642,8 @@
     "TOUR_FINISH": "끝내기",
     "TOUR_NEXT": "다음",
     "TOUR_BACK": "이전",
-    "TOUR_SKIP": "건너뛰기"
+    "TOUR_SKIP": "건너뛰기",
+    "TOUR_START": "둘러보기",
+    "DESC_TOUR_START": "Quartz를 짧게 하나씩 안내해 줘요. 언제든 Esc로 끝낼 수 있어요."
   }
 }
