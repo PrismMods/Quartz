@@ -18,6 +18,7 @@ public class UIToggle : UIObject {
     public Image CircleImage { get; }
     public Image ChangedImage { get; }
     public RectTransform CircleRect { get; }
+    internal Action<RectTransform, TextMeshProUGUI> OnBindLabelCreated;
     private GTween circleSeq;
     private GTween changeSeq;
     public UIToggle(

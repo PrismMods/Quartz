@@ -69,7 +69,10 @@ public static partial class GenerateUI {
             }
         });
         UnityUtils.AddClickEvent(trigger, e => {
-            if(e.button == InputButton.Right) bind?.Begin();
+            if(e.button == InputButton.Right) {
+                bind ??= EnsureToggleBind(rect, toggle, id);
+                bind?.Begin();
+            }
         });
         return toggle;
     }
