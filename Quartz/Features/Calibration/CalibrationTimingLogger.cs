@@ -26,13 +26,15 @@ internal static class CalibrationTimingLogger {
     private static readonly object saveLock = new();
     private static long saveSeq;
     private static long lastWrittenSeq;
+    private static Task pendingWrite = Task.CompletedTask;
     public static void FlushIfDirty() {
         if(!dirty) return;
         dirty = false;
         if(!TrySerialize(out string path, out string json, out long seq)) return;
-        _ = Task.Run(() => WriteJson(path, json, seq));
+        pendingWrite = Task.Run(() => WriteJson(path, json, seq));
     }
     public static void FlushSync() {
+        if(!pendingWrite.Wait(2000)) MainCore.Log.Wrn("CalibrationTimingLogger: background save still running at unload");
         if(!dirty) return;
         dirty = false;
         if(!TrySerialize(out string path, out string json, out long seq)) return;
