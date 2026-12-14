@@ -41,7 +41,9 @@
       {
         "type": "HarmonyLib.CodeInstructionExtensions",
         "members": [
-          "HarmonyLib.CodeInstruction HarmonyLib.CodeInstructionExtensions::MoveLabelsFrom(HarmonyLib.CodeInstruction,HarmonyLib.CodeInstruction)"
+          "HarmonyLib.CodeInstruction HarmonyLib.CodeInstructionExtensions::MoveBlocksFrom(HarmonyLib.CodeInstruction,HarmonyLib.CodeInstruction)",
+          "HarmonyLib.CodeInstruction HarmonyLib.CodeInstructionExtensions::MoveLabelsFrom(HarmonyLib.CodeInstruction,HarmonyLib.CodeInstruction)",
+          "System.Boolean HarmonyLib.CodeInstructionExtensions::Calls(HarmonyLib.CodeInstruction,System.Reflection.MethodInfo)"
         ]
       },
       {
@@ -1394,6 +1396,15 @@
         ]
       },
       {
+        "type": "TrackColorPulse",
+        "members": [
+          "System.Int32 TrackColorPulse::value__",
+          "TrackColorPulse TrackColorPulse::Backward",
+          "TrackColorPulse TrackColorPulse::Forward",
+          "TrackColorPulse TrackColorPulse::None"
+        ]
+      },
+      {
         "type": "TrackColorType",
         "members": [
           "System.Int32 TrackColorType::value__",
@@ -1734,8 +1745,10 @@
           "System.Int32 scrController::currentSeqID",
           "System.Single scrController::boothModeDebounceCooldownTime",
           "System.Single scrController::get_percentComplete()",
+          "System.Single scrController::get_tileSize()",
           "System.Single scrController::percentComplete()",
           "System.Single scrController::startVolume",
+          "System.Single scrController::tileSize()",
           "System.Void scrController::EnterLevel(System.String,System.Boolean)",
           "System.Void scrController::FailAction(System.Boolean,System.Boolean,System.String,System.Boolean)",
           "System.Void scrController::OnLandOnPortal(scrPlanet,Portal,System.String)",
@@ -1808,21 +1821,30 @@
           "FloorRenderer scrFloor::floorRenderer",
           "System.Boolean scrFloor::auto",
           "System.Boolean scrFloor::disableGlow",
+          "System.Boolean scrFloor::freeroam",
           "System.Boolean scrFloor::isSafe",
           "System.Boolean scrFloor::midSpin",
+          "System.Boolean scrFloor::showHoldTiming",
           "System.Collections.Generic.List\u00601\u003CffxPlusBase\u003E scrFloor::plusEffects",
+          "System.Collections.Generic.List\u00601\u003CscrFloor\u003E scrFloor::freeroamFloors",
           "System.Double scrFloor::angleLength",
           "System.Double scrFloor::entryTime",
           "System.Double scrFloor::entryTimeAfterExtraBeats()",
+          "System.Double scrFloor::exitangle",
           "System.Double scrFloor::get_entryTimeAfterExtraBeats()",
           "System.Double scrFloor::marginScale",
           "System.Int32 scrFloor::SortingOrderOffset",
           "System.Int32 scrFloor::holdLength",
           "System.Int32 scrFloor::numPlanets",
           "System.Int32 scrFloor::seqID",
+          "System.Single scrFloor::extendAnim",
           "System.Single scrFloor::extraBeats",
           "System.Single scrFloor::floatDirection",
+          "System.Single scrFloor::holdCompletion",
+          "System.Single scrFloor::holdCompletionEased",
+          "System.Single scrFloor::holdOpacity",
           "System.Single scrFloor::opacity",
+          "System.Single scrFloor::radiusScale",
           "System.Single scrFloor::speed",
           "System.String scrFloor::checkpointIconFilename",
           "System.String scrFloor::gizmoIconFilename",
@@ -1830,6 +1852,7 @@
           "System.Void scrFloor::SetToRandomColor()",
           "System.Void scrFloor::Start()",
           "System.Void scrFloor::UpdateIconSprite(System.Boolean)",
+          "TrackColorPulse scrFloor::specialColorPulse",
           "TrackColorType scrFloor::specialColorType",
           "UnityEngine.LineRenderer scrFloor::multiplanetLine",
           "UnityEngine.SpriteRenderer scrFloor::bottomGlow",
@@ -1866,7 +1889,16 @@
       {
         "type": "scrHoldRenderer",
         "members": [
-          "UnityEngine.MeshRenderer scrHoldRenderer::m_meshRenderer"
+          "System.Boolean scrHoldRenderer::hit",
+          "System.Boolean scrHoldRenderer::unfilling",
+          "System.Void scrHoldRenderer::Update()",
+          "System.Void scrHoldRenderer::UpdateColor(System.Single)",
+          "System.Void scrHoldRenderer::UpdateColor(UnityEngine.Color,System.Single)",
+          "System.Void scrHoldRenderer::UpdateMesh()",
+          "UnityEngine.Color scrHoldRenderer::touchColor",
+          "UnityEngine.Mesh scrHoldRenderer::m_mesh",
+          "UnityEngine.MeshRenderer scrHoldRenderer::m_meshRenderer",
+          "scrFloor scrHoldRenderer::startFloor"
         ]
       },
       {
@@ -2055,7 +2087,27 @@
   },
   {
     "assembly": "DOTween",
-    "types": []
+    "types": [
+      {
+        "type": "DG.Tweening.Core.ABSSequentiable",
+        "members": []
+      },
+      {
+        "type": "DG.Tweening.DOTween",
+        "members": [
+          "DG.Tweening.Sequence DG.Tweening.DOTween::Sequence()",
+          "DG.Tweening.Sequence DG.Tweening.DOTween::Sequence(System.Object)"
+        ]
+      },
+      {
+        "type": "DG.Tweening.Sequence",
+        "members": []
+      },
+      {
+        "type": "DG.Tweening.Tween",
+        "members": []
+      }
+    ]
   },
   {
     "assembly": "MelonLoader",
