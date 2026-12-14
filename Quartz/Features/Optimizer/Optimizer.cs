@@ -31,6 +31,7 @@ public static class Optimizer {
     private static bool renderAllHitSoundsActive;
     private static bool parallelDecorationLoadingActive;
     private static bool cacheFloorMeshKeysActive;
+    private static bool cacheTextureModTimesActive;
     public static void EnsureConf() => ConfMgr ??= SettingsFile<OptimizerSettings>.Loaded("Optimizer.json");
     public static void Save() => ConfMgr?.RequestSave();
     public static void Initialize() {
@@ -86,6 +87,7 @@ public static class Optimizer {
     internal static bool RenderAllHitSoundsActive => renderAllHitSoundsActive;
     internal static bool ParallelDecorationLoadingActive => parallelDecorationLoadingActive;
     internal static bool CacheFloorMeshKeysActive => cacheFloorMeshKeysActive;
+    internal static bool CacheTextureModTimesActive => cacheTextureModTimesActive;
     private static void CacheRuntimeFlags(bool on) {
         optimizerActive = on;
         smoothGcActive = on && Conf != null && Conf.SmoothGC;
@@ -99,6 +101,7 @@ public static class Optimizer {
         renderAllHitSoundsActive = on && Conf != null && Conf.RenderAllHitSounds;
         parallelDecorationLoadingActive = on && Conf != null && Conf.ParallelDecorationLoading;
         cacheFloorMeshKeysActive = on && Conf != null && Conf.CacheFloorMeshKeys;
+        cacheTextureModTimesActive = on && Conf != null && Conf.CacheTextureModTimes;
     }
     private static void SetPriority(ProcessPriorityClass priority) {
         try {

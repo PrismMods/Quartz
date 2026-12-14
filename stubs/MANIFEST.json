@@ -1348,8 +1348,11 @@
         "type": "TextureManager",
         "members": [
           "System.Collections.Generic.Dictionary\u00602\u003CSystem.String,TextureManager/CustomSprite\u003E TextureManager::customSprites",
+          "System.Collections.Generic.Dictionary\u00602\u003CSystem.String,TextureManager/CustomTexture\u003E TextureManager::customTextures",
           "System.Void TextureManager::ShrinkImage(UnityEngine.Texture2D,System.Int32)",
           "System.Void TextureManager::UnloadSprite(System.String)",
+          "TextureManager/CustomSprite TextureManager::GetOrAddSprite(System.String,System.String,ADOFAI.LoadResult\u0026)",
+          "TextureManager/CustomTexture TextureManager::AddTexture(System.String,ADOFAI.LoadResult\u0026,System.String,System.Int32,System.Boolean)",
           "UnityEngine.Texture2D TextureManager::LoadTexture(System.String,ADOFAI.LoadResult\u0026,System.Int32)"
         ]
       },
@@ -1361,6 +1364,13 @@
           "System.Void TextureManager/CustomSprite::.ctor(UnityEngine.Texture2D,System.DateTime,System.Boolean,System.Boolean,System.Single,UnityEngine.SpriteMeshType)",
           "UnityEngine.Sprite TextureManager/CustomSprite::sprite",
           "UnityEngine.Texture2D TextureManager/CustomSprite::texture"
+        ]
+      },
+      {
+        "type": "TextureManager/CustomTexture",
+        "members": [
+          "System.Boolean TextureManager/CustomTexture::inUse",
+          "UnityEngine.Texture2D TextureManager/CustomTexture::texture"
         ]
       },
       {
@@ -1635,6 +1645,7 @@
           "System.String scnGame::NoTag",
           "System.Void scnGame::ApplyEventsToFloors(System.Collections.Generic.List\u00601\u003CscrFloor\u003E)",
           "System.Void scnGame::ApplyEventsToFloors(System.Collections.Generic.List\u00601\u003CscrFloor\u003E,ADOFAI.LevelData,scrLevelMaker,System.Collections.Generic.List\u00601\u003CADOFAI.LevelEvent\u003E)",
+          "System.Void scnGame::ReloadAssets(System.Boolean,System.Boolean)",
           "System.Void scnGame::RemakePath(System.Boolean,System.Boolean)",
           "System.Void scnGame::UpdateDecorationObjects(System.Boolean)",
           "TextureManager scnGame::imgHolder",

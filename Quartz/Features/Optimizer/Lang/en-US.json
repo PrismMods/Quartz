@@ -34,6 +34,8 @@
     "DESC_OPT_DECOPROGRESS": "Shows a progress bar at the bottom of the screen while Parallel Decoration Loading is decoding a level's images.",
     "OPT_DECO_LOADING": "Loading decorations… {0} / {1}",
     "OPT_CACHEFLOORMESHKEYS": "Cache Floor Mesh Keys",
-    "DESC_OPT_CACHEFLOORMESHKEYS": "Replaces per-tile string formatting in floor mesh lookups with a zero-allocation key cache. Cuts GC pressure and speeds up level loads and editor path rebuilds on large charts."
+    "DESC_OPT_CACHEFLOORMESHKEYS": "Replaces per-tile string formatting in floor mesh lookups with a zero-allocation key cache. Cuts GC pressure and speeds up level loads and editor path rebuilds on large charts.",
+    "OPT_CACHETEXTUREMODTIMES": "Skip Repeat Texture Disk Checks",
+    "DESC_OPT_CACHETEXTUREMODTIMES": "When many decorations or events share the same image, the game queries disk timestamps on every reference during load. This remembers already-checked keys until assets reload, cutting redundant disk I/O."
   }
 }

@@ -34,6 +34,8 @@
     "DESC_OPT_DECOPROGRESS": "장식 병렬 불러오기가 레벨의 이미지를 디코딩하는 동안 화면 아래에 진행 막대를 보여줘요.",
     "OPT_DECO_LOADING": "장식 불러오는 중… {0} / {1}",
     "OPT_CACHEFLOORMESHKEYS": "타일 메시 키 캐시",
-    "DESC_OPT_CACHEFLOORMESHKEYS": "타일 메시를 찾을 때 매번 문자열을 새로 만드는 대신 할당 없는 키 캐시를 써요. 큰 채보에서 GC 부담을 줄이고 레벨 로딩과 에디터 경로 재생성 속도를 높여요."
+    "DESC_OPT_CACHEFLOORMESHKEYS": "타일 메시를 찾을 때 매번 문자열을 새로 만드는 대신 할당 없는 키 캐시를 써요. 큰 채보에서 GC 부담을 줄이고 레벨 로딩과 에디터 경로 재생성 속도를 높여요.",
+    "OPT_CACHETEXTUREMODTIMES": "중복 텍스처 디스크 검사 건너뛰기",
+    "DESC_OPT_CACHETEXTUREMODTIMES": "여러 장식이나 이벤트가 같은 이미지를 쓸 때 게임이 로딩 중 매번 디스크 수정 시각을 확인해요. 에셋을 다시 불러오기 전까지 이미 확인한 키를 기억해 불필요한 디스크 I/O를 줄여요."
   }
 }

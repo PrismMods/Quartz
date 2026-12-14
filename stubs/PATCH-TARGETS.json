@@ -208,6 +208,18 @@
     },
     {
       "type": "TextureManager",
+      "member": "AddTexture",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "TextureManager",
+      "member": "GetOrAddSprite",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "TextureManager",
       "member": "LoadTexture",
       "resolved": true,
       "assembly": "Assembly-CSharp"
@@ -413,6 +425,12 @@
     {
       "type": "scnGame",
       "member": "Play",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scnGame",
+      "member": "ReloadAssets",
       "resolved": true,
       "assembly": "Assembly-CSharp"
     },

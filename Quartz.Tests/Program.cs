@@ -142,6 +142,7 @@ List<(string Name, Action Run)> tests = [
     ("Decoration preload ignores malformed image entries", DecorationImageScannerTests.TestIgnoresMalformedEntries),
     ("Decoration preload builds escaped file URIs", DecorationImageScannerTests.TestBuildsFileUris),
     ("FloorMeshKey matches identical geometry and allocates nothing", OptimizerBenchmarkTests.TestFloorMeshKeyEqualityAndZeroAlloc),
+    ("VerifiedKeyCache hits with zero allocations and clears on reload", OptimizerBenchmarkTests.TestVerifiedKeyCacheZeroAllocAndReset),
     ("Proxy addresses are parsed strictly", ProxyTests.TestAddressParsing),
     ("Proxy settings load and fail closed", ProxyTests.TestConfigFile),
     ("Requests go through the proxy", ProxyTests.TestRequestsGoThroughProxy),
