@@ -116,7 +116,6 @@ public static partial class KeyViewerOverlay {
         public RawImage BorderGrad;
         public float AppliedBorderScale = -1f;
         public Image Fill;
-        public RectTransform FillRect;
         public Mask FillGradMask;
         public Image Glow;
         public RawImage FillGrad;
@@ -170,19 +169,6 @@ public static partial class KeyViewerOverlay {
         public Vector2 BouncePivotOffset;
         public bool BounceHasPivotOffset;
         public bool InActiveList;
-        public bool InCssContinuous;
-        public bool InCssPending;
-        public bool HasStaticTextGrad;
-        public string LastLabelText;
-        public bool HasAppliedLabelGlow;
-        public CssGlow AppliedLabelGlow;
-        public bool HasAppliedCounterStroke;
-        public Color AppliedCounterStroke;
-        public float AppliedCounterStrokeWidth;
-        public bool HasAppliedTransform;
-        public Vector2 AppliedTransOff;
-        public Vector2 AppliedTransScale;
-        public float AppliedTransRot;
         public DmNoteSpec Dm;
         public bool IsStat => IsKps || IsKpsAvg || IsKpsMax || IsTotal;
     }
@@ -306,8 +292,6 @@ public static partial class KeyViewerOverlay {
         public CssGlow(float x, float y, float blur, Color color) {
             On = true; X = x; Y = y; Blur = blur; Color = color;
         }
-        public bool SameAs(CssGlow o) =>
-            On == o.On && X == o.X && Y == o.Y && Blur == o.Blur && Color == o.Color;
     }
     internal sealed class CssAnimGradient {
         public Color[] Stops;

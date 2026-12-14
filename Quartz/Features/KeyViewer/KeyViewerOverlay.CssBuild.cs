@@ -32,17 +32,11 @@ public static partial class KeyViewerOverlay {
         BuildBorderGradient(box, spec);
         box.BeforeLayer = BuildPseudo(box, spec, spec.IdleBefore ?? spec.ActiveBefore, true);
         box.AfterLayer = BuildPseudo(box, spec, spec.IdleAfter ?? spec.ActiveAfter, false);
-        bool continuous = IsAnimated(spec)
+        bool animated = HasTextGradient(spec) || IsAnimated(spec)
+            || spec.TransitionSec > 0.01f
             || LayerAnimated(spec.IdleBefore) || LayerAnimated(spec.ActiveBefore)
             || LayerAnimated(spec.IdleAfter) || LayerAnimated(spec.ActiveAfter);
-        bool hasTextGrad = HasTextGradient(spec);
-        box.HasStaticTextGrad = hasTextGrad && !continuous;
-        if(continuous) {
-            box.InCssContinuous = true;
-            cssFx.Add(box);
-        } else if(hasTextGrad) {
-            MarkCssPending(box);
-        }
+        if(animated) cssFx.Add(box);
     }
     private static void Exempt(Component c) {
         if(c.GetComponent<FontExempt>() == null) c.gameObject.AddComponent<FontExempt>();

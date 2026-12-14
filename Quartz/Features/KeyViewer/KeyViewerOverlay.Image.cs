@@ -254,10 +254,10 @@ public static partial class KeyViewerOverlay {
         bool usingActive = pressed && spec.ActiveTex != null;
         Texture2D tex = usingActive ? spec.ActiveTex : spec.IdleTex;
         if(tex == null) {
-            if(box.KeyImage.enabled) box.KeyImage.enabled = false;
+            box.KeyImage.enabled = false;
             return;
         }
-        if(!box.KeyImage.enabled) box.KeyImage.enabled = true;
+        box.KeyImage.enabled = true;
         string fit = usingActive
             ? Pick(spec.ActiveImageFit, spec.ImageFitDefault)
             : Pick(spec.IdleImageFit, spec.ImageFitDefault);
@@ -266,7 +266,7 @@ public static partial class KeyViewerOverlay {
             box.LastImageTex = tex;
             box.LastImageFit = fit;
         }
-        if(box.KeyImage.color != Color.white) box.KeyImage.color = Color.white;
+        box.KeyImage.color = Color.white;
     }
     private static string Pick(string specific, string fallback) =>
         specific.Length > 0 ? specific : fallback.Length > 0 ? fallback : "cover";
