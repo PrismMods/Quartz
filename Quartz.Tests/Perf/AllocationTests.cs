@@ -52,6 +52,7 @@ static class AllocationTests {
         Report("Refl.Member.Get<string> (field)", () => Alloc.Consume(nameField.Get<string>(owner)));
         Report("Refl.Invoke(m, inst, enumArg)", () => Alloc.Consume(Refl.Invoke(hits, owner, HitKind.Late)));
         Report("Refl.Method cache hit", () => Alloc.Consume(Refl.Method(typeof(Owner), nameof(Owner.Hits), 1)));
+        Report("Refl.ResolveMethod (uncached)", () => Alloc.Consume(Refl.ResolveMethod(typeof(Owner), nameof(Owner.Extra), 1)));
         Report("new Refl.Member(type, name)", () => Alloc.Consume(new Refl.Member(typeof(Owner), nameof(Owner.Ratio))));
         Report("bound getter -> float", () => Alloc.Consume(boundGetter(owner)));
         Report("bound method -> int (enum arg)", () => Alloc.Consume(boundMethod(owner, HitKind.Late)));
