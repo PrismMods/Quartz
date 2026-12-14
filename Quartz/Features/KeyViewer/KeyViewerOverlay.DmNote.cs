@@ -190,6 +190,7 @@ public static partial class KeyViewerOverlay {
                 if(box.Dm?.CssFont != null) continue;
                 if(box.Label != null) { box.Label.font = font; box.GradLabelText = null; }
                 if(box.Value != null) { box.Value.font = font; box.GradValueText = null; box.CounterStrokeMat = null; }
+                if(box.HasStaticTextGrad) MarkCssPending(box);
             }
         }
         for(int i = 0; i < statBoxes.Count; i++) {
@@ -200,6 +201,7 @@ public static partial class KeyViewerOverlay {
                 if(box.Value != null) {
                     SetCount(box.Value, value, thousands: false);
                     box.GradValueText = null;
+                    if(box.HasStaticTextGrad) MarkCssPending(box);
                 }
             }
         }
@@ -242,6 +244,7 @@ public static partial class KeyViewerOverlay {
                 if(box.Value != null) {
                     SetCount(box.Value, shown, thousands: false);
                     box.GradValueText = null;
+                    if(box.HasStaticTextGrad) MarkCssPending(box);
                 }
             }
             if(!box.RawPressed && !box.Pressed && now >= box.LitUntil

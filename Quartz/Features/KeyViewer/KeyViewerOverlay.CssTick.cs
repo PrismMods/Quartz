@@ -10,6 +10,11 @@ using UnityEngine.UI;
 using TMPro;
 namespace Quartz.Features.KeyViewer;
 public static partial class KeyViewerOverlay {
+    private static void MarkCssPending(Box box) {
+        if(box == null || box.InCssContinuous || box.InCssPending) return;
+        box.InCssPending = true;
+        cssPendingFx.Add(box);
+    }
     private static void ApplyCssState(Box box, bool pressed) {
         try {
             ApplyCssStateInner(box, pressed);
@@ -21,7 +26,11 @@ public static partial class KeyViewerOverlay {
         DmNoteSpec spec = box.Dm;
         if(box.Label != null && (spec.LabelGlow.On || spec.ActiveLabelGlow.On)) {
             CssGlow g = pressed ? spec.ActiveLabelGlow : spec.LabelGlow;
-            TMPTextShadow.Apply(box.Label, g.On, g.X, g.Y, g.Blur, g.Color);
+            if(!box.HasAppliedLabelGlow || !box.AppliedLabelGlow.SameAs(g) || spec.PressedDisplayText.Length > 0) {
+                TMPTextShadow.Apply(box.Label, g.On, g.X, g.Y, g.Blur, g.Color);
+                box.AppliedLabelGlow = g;
+                box.HasAppliedLabelGlow = true;
+            }
         }
         if(box.Value != null && (spec.CounterGlow.On || spec.ActiveCounterGlow.On)) {
             CssGlow g = pressed ? spec.ActiveCounterGlow : spec.CounterGlow;
@@ -29,37 +38,44 @@ public static partial class KeyViewerOverlay {
         }
         if(box.Value != null && spec.CounterStrokeWidth > 0.01f) {
             Color stroke = pressed ? spec.ActiveCounterStroke : spec.CounterStroke;
-            if(box.CounterStrokeMat == null) box.CounterStrokeMat = box.Value.fontMaterial;
-            Material mat = box.CounterStrokeMat;
-            if(stroke.a > 0.001f) {
-                mat.SetColor(ShaderUtilities.ID_OutlineColor, stroke);
-                mat.SetFloat(ShaderUtilities.ID_OutlineWidth, Mathf.Clamp(spec.CounterStrokeWidth * 0.1f, 0f, 0.5f));
-            } else {
-                mat.SetFloat(ShaderUtilities.ID_OutlineWidth, 0f);
+            float w = stroke.a > 0.001f ? Mathf.Clamp(spec.CounterStrokeWidth * 0.1f, 0f, 0.5f) : 0f;
+            if(box.CounterStrokeMat == null) {
+                box.CounterStrokeMat = box.Value.fontMaterial;
+                box.HasAppliedCounterStroke = false;
+            }
+            if(!box.HasAppliedCounterStroke || box.AppliedCounterStrokeWidth != w
+                || (w > 0f && box.AppliedCounterStroke != stroke)) {
+                Material mat = box.CounterStrokeMat;
+                if(w > 0f) {
+                    mat.SetColor(ShaderUtilities.ID_OutlineColor, stroke);
+                    mat.SetFloat(ShaderUtilities.ID_OutlineWidth, w);
+                } else {
+                    mat.SetFloat(ShaderUtilities.ID_OutlineWidth, 0f);
+                }
+                box.AppliedCounterStroke = stroke;
+                box.AppliedCounterStrokeWidth = w;
+                box.HasAppliedCounterStroke = true;
             }
         }
         if(box.Glow != null) {
             CssGlow g = pressed ? spec.ActiveBoxGlow : spec.BoxGlow;
-            box.Glow.enabled = g.On;
-            if(g.On) box.Glow.color = g.Color;
+            if(box.Glow.enabled != g.On) box.Glow.enabled = g.On;
+            if(g.On && box.Glow.color != g.Color) box.Glow.color = g.Color;
         }
         if(spec.HasStateTransform) {
             Vector2 off = pressed ? spec.ActiveOffset : spec.IdleOffset;
             Vector2 scl = pressed ? spec.ActiveScale : spec.IdleScale;
             float rot = pressed ? spec.ActiveRot : spec.IdleRot;
-            box.Fill.rectTransform.anchoredPosition = new Vector2(spec.X + off.x, -(spec.Y + off.y));
-            box.Fill.rectTransform.localScale = new Vector3(scl.x, scl.y, 1f);
-            box.Fill.rectTransform.localRotation = rot == 0f ? Quaternion.identity : Quaternion.Euler(0f, 0f, -rot);
-        }
-        Color filter = pressed ? spec.ActiveFilter : spec.IdleFilter;
-        if(filter != Color.white) {
-            ApplyFilterTint(box, filter, pressed);
-        }
-        float backdrop = pressed ? spec.ActiveBackdrop : spec.IdleBackdrop;
-        if(backdrop > 0f && box.Fill != null && spec.FillGradient == null && spec.ActiveFillGradient == null) {
-            Color baseBg = pressed ? spec.ActiveBg : spec.Bg;
-            float frost = Mathf.Clamp01(0.25f + backdrop * 0.03f);
-            box.Fill.color = new Color(baseBg.r, baseBg.g, baseBg.b, Mathf.Max(baseBg.a, frost));
+            if(!box.HasAppliedTransform || box.AppliedTransOff != off || box.AppliedTransScale != scl || box.AppliedTransRot != rot) {
+                RectTransform fillRt = box.FillRect != null ? box.FillRect : (box.FillRect = box.Fill.rectTransform);
+                fillRt.anchoredPosition = new Vector2(spec.X + off.x, -(spec.Y + off.y));
+                fillRt.localScale = new Vector3(scl.x, scl.y, 1f);
+                fillRt.localRotation = rot == 0f ? Quaternion.identity : Quaternion.Euler(0f, 0f, -rot);
+                box.AppliedTransOff = off;
+                box.AppliedTransScale = scl;
+                box.AppliedTransRot = rot;
+                box.HasAppliedTransform = true;
+            }
         }
         ApplyImageState(box, spec, pressed);
         ApplyPseudoState(box.BeforeLayer, pressed ? spec.ActiveBefore : spec.IdleBefore);
@@ -75,11 +91,15 @@ public static partial class KeyViewerOverlay {
             }
         }
         if(box.FillGradMask != null && box.Fill != null) {
-            // Unity's Mask clips stencil pixels where Fill.color.a <= 0.001, so transparent fills hide the graphic instead.
-            bool hideFillGraphic = fillGradOn || box.Fill.color.a <= 0.002f;
+            Color baseBg = pressed ? spec.ActiveBg : spec.Bg;
+            float backdrop = pressed ? spec.ActiveBackdrop : spec.IdleBackdrop;
+            float alpha = backdrop > 0f && spec.FillGradient == null && spec.ActiveFillGradient == null
+                ? Mathf.Max(baseBg.a, Mathf.Clamp01(0.25f + backdrop * 0.03f))
+                : baseBg.a;
+            bool hideFillGraphic = fillGradOn || alpha <= 0.002f;
             if(box.FillGradMask.showMaskGraphic == hideFillGraphic)
                 box.FillGradMask.showMaskGraphic = !hideFillGraphic;
-            if(hideFillGraphic) box.Fill.color = Color.white;
+            if(hideFillGraphic && box.Fill.color != Color.white) box.Fill.color = Color.white;
         }
         if(box.BorderGradMask != null) {
             CssAnimGradient border = pressed ? spec.ActiveBorderGradient : spec.BorderGradient;
@@ -91,26 +111,20 @@ public static partial class KeyViewerOverlay {
                 box.LastBorderGrad = border;
             }
         }
-        if(spec.TransitionSec > 0.01f) box.TransStart = KvClock.Now;
-    }
-    private static void ApplyFilterTint(Box box, Color f, bool pressed) {
-        if(box.Label != null && (pressed ? box.Dm.ActiveLabelGradient : box.Dm.LabelGradient) == null) {
-            box.Label.color = Mul(box.Label.color, f);
+        if(spec.TransitionSec > 0.01f) {
+            box.TransStart = KvClock.Now;
+            MarkCssPending(box);
         }
-        if(box.Value != null && (pressed ? box.Dm.ActiveCounterGradient : box.Dm.CounterGradient) == null) {
-            box.Value.color = Mul(box.Value.color, f);
-        }
-        if(box.Border != null) box.Border.color = Mul(box.Border.color, f);
     }
     private static Color Mul(Color a, Color b) => new(a.r * b.r, a.g * b.g, a.b * b.b, a.a);
     private static void ApplyPseudoState(RawImage layer, CssLayerRt rt) {
         if(layer == null) return;
         if(rt == null) {
-            layer.enabled = false;
+            if(layer.enabled) layer.enabled = false;
             return;
         }
-        layer.enabled = true;
-        if(!rt.HasGradient) layer.color = rt.Bg;
+        if(!layer.enabled) layer.enabled = true;
+        if(!rt.HasGradient && layer.color != rt.Bg) layer.color = rt.Bg;
     }
     private static void CssTick(float time) {
         for(int i = 0; i < cssFx.Count; i++) {
@@ -120,24 +134,39 @@ public static partial class KeyViewerOverlay {
                 TickBox(box, time);
             } catch(Exception e) { Diag.Ignore(e); }
         }
+        for(int i = cssPendingFx.Count - 1; i >= 0; i--) {
+            Box box = cssPendingFx[i];
+            if(box?.Dm == null) {
+                RemoveCssPendingAt(i);
+                continue;
+            }
+            try {
+                TickBox(box, time);
+            } catch(Exception e) { Diag.Ignore(e); }
+            if(box.TransStart < 0f) RemoveCssPendingAt(i);
+        }
+    }
+    private static void RemoveCssPendingAt(int index) {
+        cssPendingFx[index].InCssPending = false;
+        int last = cssPendingFx.Count - 1;
+        if(index != last) cssPendingFx[index] = cssPendingFx[last];
+        cssPendingFx.RemoveAt(last);
     }
     private static void TickBox(Box box, float time) {
         DmNoteSpec spec = box.Dm;
         bool pressed = box.Pressed;
         CssAnimGradient lg = pressed ? spec.ActiveLabelGradient : spec.LabelGradient;
-        if(box.Label != null && lg != null
-            && (lg.Period > 0.01f || lg != box.GradLabelApplied || box.GradLabelText == null)) {
+        if(lg != null && (lg.Period > 0.01f || lg != box.GradLabelApplied || box.GradLabelText == null) && box.Label != null) {
             ApplyGlyphGradient(box.Label, lg, time, ref box.GradLabelText);
             box.GradLabelApplied = lg;
         }
         CssAnimGradient cg = pressed ? spec.ActiveCounterGradient : spec.CounterGradient;
-        if(box.Value != null && cg != null
-            && (cg.Period > 0.01f || cg != box.GradValueApplied || box.GradValueText == null)) {
+        if(cg != null && (cg.Period > 0.01f || cg != box.GradValueApplied || box.GradValueText == null) && box.Value != null) {
             ApplyGlyphGradient(box.Value, cg, time, ref box.GradValueText);
             box.GradValueApplied = cg;
         }
         CssAnimGradient fg = pressed ? spec.ActiveFillGradient : spec.FillGradient;
-        if(box.FillGrad != null && box.FillGrad.enabled && fg != null && fg.Period > 0.01f) {
+        if(fg != null && fg.Period > 0.01f && box.FillGrad != null && box.FillGrad.enabled) {
             box.FillGrad.uvRect = new Rect((time / fg.Period) % 1f, 0f, 1f, 1f);
         }
         ScrollLayer(box.BeforeLayer, pressed ? spec.ActiveBefore : spec.IdleBefore, time);
@@ -147,22 +176,22 @@ public static partial class KeyViewerOverlay {
         }
     }
     private static void ScrollLayer(RawImage layer, CssLayerRt rt, float time) {
-        if(layer != null && layer.enabled && rt is { HasGradient: true, GradPeriod: > 0.01f }) {
+        if(rt is { HasGradient: true, GradPeriod: > 0.01f } && layer != null && layer.enabled) {
             layer.uvRect = new Rect((time / rt.GradPeriod) % 1f, 0f, 1f, 1f);
         }
     }
     private static void TickTransition(Box box, DmNoteSpec spec, bool pressed, float time) {
         float t = Mathf.Clamp01((time - box.TransStart) / spec.TransitionSec);
-        Color fillTo = pressed ? spec.ActiveBg : spec.Bg;
-        Color fillFrom = pressed ? spec.Bg : spec.ActiveBg;
-        if(box.Fill != null && spec.FillGradient == null && spec.ActiveFillGradient == null) {
+        if(spec.FillGradient == null && spec.ActiveFillGradient == null && spec.Bg != spec.ActiveBg && box.Fill != null) {
+            Color fillTo = pressed ? spec.ActiveBg : spec.Bg;
+            Color fillFrom = pressed ? spec.Bg : spec.ActiveBg;
             box.Fill.color = Color.Lerp(fillFrom, fillTo, t);
         }
-        if(box.Border != null) {
+        if(spec.Outline != spec.ActiveOutline && box.Border != null) {
             box.Border.color = Color.Lerp(pressed ? spec.Outline : spec.ActiveOutline,
                 pressed ? spec.ActiveOutline : spec.Outline, t);
         }
-        if(box.Label != null && spec.LabelGradient == null && spec.ActiveLabelGradient == null) {
+        if(spec.LabelGradient == null && spec.ActiveLabelGradient == null && spec.Text != spec.ActiveText && box.Label != null) {
             box.Label.color = Color.Lerp(pressed ? spec.Text : spec.ActiveText,
                 pressed ? spec.ActiveText : spec.Text, t);
         }

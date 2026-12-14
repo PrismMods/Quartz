@@ -42,7 +42,7 @@ public static partial class KeyViewerOverlay {
                     }
                 }
             }
-            if(cssFx.Count > 0 && lastShow && root != null) {
+            if((cssFx.Count > 0 || cssPendingFx.Count > 0) && lastShow && root != null) {
                 if(!hasNow) { now = KvClock.Now; hasNow = true; }
                 CssTick(now);
             }

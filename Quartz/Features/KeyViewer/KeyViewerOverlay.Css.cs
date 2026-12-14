@@ -11,6 +11,7 @@ using TMPro;
 namespace Quartz.Features.KeyViewer;
 public static partial class KeyViewerOverlay {
     private static readonly List<Box> cssFx = [];
+    private static readonly List<Box> cssPendingFx = [];
     private static string cssCacheKey;
     private static KeyViewerStylesheet cssCache;
     private static Sprite glowSprite;
@@ -199,6 +200,7 @@ public static partial class KeyViewerOverlay {
             glowSprite = null;
         }
         cssFx.Clear();
+        cssPendingFx.Clear();
         cssCache = null;
         cssCacheKey = null;
     }
