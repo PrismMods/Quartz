@@ -11,6 +11,8 @@ public sealed class CoreSettings : ISettingsFile {
     public bool LanguageAutoDetected = false;
     public bool IsFirstRun = true;
     public bool TourDone = false;
+    public HashSet<string> TourSeen = new(StringComparer.Ordinal);
+    public bool PageTips = true;
     public bool ShowOnStartup = false;
     public bool Tooltip = true;
     public bool MiddleClickToDefault = true;
@@ -84,6 +86,8 @@ public sealed class CoreSettings : ISettingsFile {
             [nameof(LanguageAutoDetected)] = LanguageAutoDetected,
             [nameof(IsFirstRun)] = IsFirstRun,
             [Quartz.UI.Tour.TourProgress.Key] = TourDone,
+            [Quartz.UI.Tour.TourProgress.SeenKey] = Quartz.UI.Tour.TourProgress.WriteSeen(TourSeen),
+            [Quartz.UI.Tour.TourProgress.TipsKey] = PageTips,
             [nameof(ShowOnStartup)] = ShowOnStartup,
             [nameof(Tooltip)] = Tooltip,
             [nameof(MiddleClickToDefault)] = MiddleClickToDefault,
@@ -134,6 +138,8 @@ public sealed class CoreSettings : ISettingsFile {
         LanguageAutoDetected = IOUtils.Read(token, nameof(LanguageAutoDetected), true);
         IsFirstRun = IOUtils.Read(token, nameof(IsFirstRun), IsFirstRun);
         TourDone = Quartz.UI.Tour.TourProgress.Read(token);
+        TourSeen = Quartz.UI.Tour.TourProgress.ReadSeen(token);
+        PageTips = Quartz.UI.Tour.TourProgress.ReadTips(token);
         ShowOnStartup = IOUtils.Read(token, nameof(ShowOnStartup), ShowOnStartup);
         Tooltip = IOUtils.Read(token, nameof(Tooltip), Tooltip);
         MiddleClickToDefault = IOUtils.Read(token, nameof(MiddleClickToDefault), MiddleClickToDefault);

@@ -10,6 +10,8 @@ internal static class CorePages {
     internal const string AddonsPageKey = "addons.main";
     internal const string FeaturesPageKey = "features.main";
     internal const string SettingsPageKey = "settings.main";
+    internal const string TutorialCategoryKey = "tutorial";
+    internal const string TutorialPageKey = "tutorial.main";
     private static bool registered;
     internal static void EnsureRegistered() {
         if(registered) return;

@@ -7,22 +7,23 @@ public static class TourRunner {
     private static List<TourStep> steps;
     private static TourSequence sequence;
     private static TourView view;
-    private static bool marksDone;
+    private static string doneId;
     private static bool resolved;
     private static float enteredAt;
     private static RectTransform target;
     public static bool Active => sequence != null;
-    public static void StartMain() => Start(TourScripts.Main(), true);
-    public static void StartKeyViewer() => Start(TourScripts.KeyViewer(), false);
-    public static void StartReorganize() => Start(TourScripts.Reorganize(), false);
-    public static void Start(IReadOnlyList<TourStep> script, bool persist) {
+    public static event Action Ended;
+    public static void StartMain() => TourCatalog.Start(TourCatalog.Basics);
+    public static void StartKeyViewer() => TourCatalog.Start(TourCatalog.KeyViewerPage);
+    public static void StartReorganize() => TourCatalog.Start(TourCatalog.Arrange);
+    public static void Start(IReadOnlyList<TourStep> script, string markDone) {
         End(false);
         if(script == null || !UICore.IsOpen || UICore.CanvasObj == null) return;
         steps = [.. script];
         sequence = new TourSequence(steps.Count, i => steps[i].When == null || steps[i].When());
-        marksDone = persist;
+        doneId = markDone;
         if(!sequence.Start()) {
-            End(true);
+            End(false);
             return;
         }
         EnterCurrent();
@@ -116,13 +117,18 @@ public static class TourRunner {
         }
     }
     private static void End(bool finished) {
-        bool persist = finished && marksDone && Active;
+        bool wasActive = Active;
+        string persist = finished && wasActive ? doneId : null;
         Detach();
         steps = null;
         sequence = null;
-        marksDone = false;
-        if(!persist || MainCore.Conf == null) return;
-        MainCore.Conf.TourDone = true;
-        MainCore.ConfMgr.RequestSave();
+        doneId = null;
+        if(persist != null) TourCatalog.MarkDone(persist);
+        if(!wasActive) return;
+        try {
+            Ended?.Invoke();
+        } catch(Exception e) {
+            Diag.Warn(e, "Tour/Ended");
+        }
     }
 }
