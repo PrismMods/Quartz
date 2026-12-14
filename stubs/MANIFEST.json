@@ -1570,6 +1570,7 @@
           "System.Boolean scnEditor::isLoading",
           "System.Boolean scnEditor::playMode()",
           "System.Boolean scnEditor::showFloorNums",
+          "System.Collections.Generic.List\u00601\u003CADOFAI.LevelEvent\u003E scnEditor::selectedDecorations",
           "System.Collections.Generic.List\u00601\u003CscrFloor\u003E scnEditor::floors()",
           "System.Collections.Generic.List\u00601\u003CscrFloor\u003E scnEditor::get_floors()",
           "System.Collections.Generic.List\u00601\u003CscrFloor\u003E scnEditor::selectedFloors",
@@ -1752,6 +1753,7 @@
       {
         "type": "scrDecoration",
         "members": [
+          "ADOFAI.LevelEvent scrDecoration::sourceLevelEvent",
           "DecPlacementType scrDecoration::placementType",
           "System.Boolean scrDecoration::GetVisible()",
           "System.Boolean scrDecoration::forceHide",
@@ -1762,9 +1764,14 @@
       {
         "type": "scrDecorationManager",
         "members": [
+          "ADOFAI.LevelEvent scrDecorationManager::hoveredDecoration",
           "System.Collections.Generic.List\u00601\u003CscrDecoration\u003E scrDecorationManager::allDecorations",
+          "System.Int32 scrDecorationManager::GetDecorationIndex(ADOFAI.LevelEvent)",
+          "System.Void scrDecorationManager::ClearDecorations()",
+          "System.Void scrDecorationManager::CreateDecoration(ADOFAI.LevelEvent,System.Boolean\u0026,System.Int32)",
           "TextureManager scrDecorationManager::imageHolder",
           "scrDecoration scrDecorationManager::GetDecoration(ADOFAI.LevelEvent)",
+          "scrDecoration scrDecorationManager::GetDecoration(System.Int32)",
           "scrDecorationManager scrDecorationManager::get_instance()",
           "scrDecorationManager scrDecorationManager::instance()"
         ]

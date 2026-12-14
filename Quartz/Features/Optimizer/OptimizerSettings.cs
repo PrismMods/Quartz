@@ -21,6 +21,7 @@ public sealed class OptimizerSettings : ISettingsFile {
     public bool ShowDecorationLoadProgress = true;
     public bool CacheFloorMeshKeys = true;
     public bool CacheTextureModTimes = true;
+    public bool IndexDecorationLookup = true;
     public JToken Serialize() => new JObject {
         [nameof(SmoothGC)] = SmoothGC,
         [nameof(LeakGuard)] = LeakGuard,
@@ -40,6 +41,7 @@ public sealed class OptimizerSettings : ISettingsFile {
         [nameof(ShowDecorationLoadProgress)] = ShowDecorationLoadProgress,
         [nameof(CacheFloorMeshKeys)] = CacheFloorMeshKeys,
         [nameof(CacheTextureModTimes)] = CacheTextureModTimes,
+        [nameof(IndexDecorationLookup)] = IndexDecorationLookup,
     };
     public void Deserialize(JToken token) {
         SmoothGC = IOUtils.Read(token, nameof(SmoothGC), SmoothGC);
@@ -60,5 +62,6 @@ public sealed class OptimizerSettings : ISettingsFile {
         ShowDecorationLoadProgress = IOUtils.Read(token, nameof(ShowDecorationLoadProgress), ShowDecorationLoadProgress);
         CacheFloorMeshKeys = IOUtils.Read(token, nameof(CacheFloorMeshKeys), CacheFloorMeshKeys);
         CacheTextureModTimes = IOUtils.Read(token, nameof(CacheTextureModTimes), CacheTextureModTimes);
+        IndexDecorationLookup = IOUtils.Read(token, nameof(IndexDecorationLookup), IndexDecorationLookup);
     }
 }

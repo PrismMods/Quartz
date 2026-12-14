@@ -147,6 +147,15 @@ public static class PageOptimizer {
         );
         GenerateUI.ToggleTip(
             optimizerSec.Body,
+            optDef.IndexDecorationLookup,
+            opt.IndexDecorationLookup,
+            v => { opt.IndexDecorationLookup = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Index Decoration Lookups",
+            "opt_indexdecolookup",
+            "Replaces linear decoration list scans in GetDecoration and GetDecorationIndex with an O(1) self-validating index, and skips empty editor border passes. Speeds up editor selection, reordering, and decoration lists on decoration-heavy charts."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
             optDef.RenderAllHitSounds,
             opt.RenderAllHitSounds,
             v => { opt.RenderAllHitSounds = v; Optimizer.Apply(); Optimizer.Save(); },

@@ -2,6 +2,11 @@ using System.Diagnostics;
 using Quartz.Features.Optimizer;
 using static Asserts;
 static class OptimizerBenchmarkTests {
+    private sealed class FakeEvent { }
+    private sealed class FakeDeco(FakeEvent ev) {
+        public readonly FakeEvent Source = ev;
+    }
+    private static readonly Func<FakeDeco, FakeEvent> FakeEventOf = static d => d.Source;
     public static void TestFloorMeshKeyEqualityAndZeroAlloc() {
         FloorMeshKey a = new(false, 90f, 180f, 1.0f, 1.5f, 40);
         FloorMeshKey b = new(false, 90f, 180f, 1.0f, 1.5f, 40);
@@ -41,9 +46,35 @@ static class OptimizerBenchmarkTests {
         cache.Clear();
         Assert(!cache.Contains("bg.png") && cache.Count == 0, "Clear must invalidate all verified keys");
     }
+    public static void TestDecorationEventIndexHandlesReordersAndZeroAlloc() {
+        List<FakeDeco> list = [];
+        FakeEvent[] events = new FakeEvent[32];
+        for(int i = 0; i < events.Length; i++) {
+            events[i] = new FakeEvent();
+            list.Add(new FakeDeco(events[i]));
+        }
+        DecorationEventIndex<FakeEvent, FakeDeco> index = new();
+        Assert(index.FindIndex(list, events[17], FakeEventOf) == 17, "initial index lookup must match");
+        Assert(ReferenceEquals(index.Find(list, events[31], FakeEventOf), list[31]), "initial item lookup must match");
+        Assert(index.FindIndex(list, new FakeEvent(), FakeEventOf) == -1, "unknown key must return -1");
+        FakeDeco moved = list[31];
+        list.RemoveAt(31);
+        list.Insert(2, moved);
+        Assert(index.FindIndex(list, events[31], FakeEventOf) == 2, "self-validating index must recover after silent reorder");
+        Assert(index.FindIndex(list, events[17], FakeEventOf) == 18, "shifted entries must recover after silent reorder");
+        list.RemoveAt(2);
+        Assert(index.FindIndex(list, events[31], FakeEventOf) == -1, "removed entry must return -1");
+        FakeEvent added = new();
+        list.Add(new FakeDeco(added));
+        index.Invalidate();
+        Assert(index.FindIndex(list, added, FakeEventOf) == list.Count - 1, "appended entry must resolve after Invalidate");
+        long hitBytes = Alloc.BytesPerOp(() => Alloc.Consume(index.Find(list, events[17], FakeEventOf)));
+        Assert(hitBytes == 0, $"warm DecorationEventIndex.Find must allocate 0 B/op, measured {hitBytes}");
+    }
     public static void ReportBenchmarks() {
         ReportFloorMeshKeyBench();
         ReportTextureModTimeBench();
+        ReportDecorationLookupBench();
     }
     private static void ReportFloorMeshKeyBench() {
         const int n = 20000;
@@ -93,6 +124,32 @@ static class OptimizerBenchmarkTests {
             Console.WriteLine($"  TextureModTime key cache    : {cacheB,4} B/op, {cacheNs,7:F1} ns/op");
         } finally {
             if(File.Exists(temp)) File.Delete(temp);
+        }
+    }
+    private static void ReportDecorationLookupBench() {
+        foreach(int count in new[] { 500, 2000 }) {
+            List<FakeDeco> list = new(count);
+            FakeEvent[] events = new FakeEvent[count];
+            for(int i = 0; i < count; i++) {
+                events[i] = new FakeEvent();
+                list.Add(new FakeDeco(events[i]));
+            }
+            DecorationEventIndex<FakeEvent, FakeDeco> index = new();
+            Alloc.Consume(index.Find(list, events[0], FakeEventOf));
+            int cursor = 0;
+            (long findB, double findNs) = Measure(() => {
+                FakeEvent target = events[cursor++ % count];
+                FakeDeco found = list.Find(d => d.Source == target);
+                Alloc.Consume(found);
+            }, 4096);
+            cursor = 0;
+            (long idxB, double idxNs) = Measure(() => {
+                FakeEvent target = events[cursor++ % count];
+                FakeDeco found = index.Find(list, target, FakeEventOf);
+                Alloc.Consume(found);
+            }, 20000);
+            Console.WriteLine($"  DecoLookup N={count,-4} Find(lambda): {findB,4} B/op, {findNs,7:F1} ns/op");
+            Console.WriteLine($"  DecoLookup N={count,-4} O(1) index  : {idxB,4} B/op, {idxNs,7:F1} ns/op");
         }
     }
     private static (long bytesPerOp, double nsPerOp) Measure(Action body, int iterations) {

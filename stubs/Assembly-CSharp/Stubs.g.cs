@@ -784,6 +784,7 @@ public unsafe partial class scnEditor : global::ADOBase {
     public static string levelToOpenOnLoad;
     public global::UnityEngine.GameObject notificationPopupContainer;
     public global::UnityEngine.UI.Button popupUnsavedChangesSave;
+    public global::System.Collections.Generic.List<global::ADOFAI.LevelEvent> selectedDecorations;
     public global::System.Collections.Generic.List<global::scrFloor> selectedFloors;
     public global::ADOFAI.InspectorPanel settingsPanel;
     public bool showFloorNums;
@@ -933,15 +934,21 @@ public abstract unsafe partial class scrDecoration : global::ADOBase {
     public const int HitboxLayer = 72;
     public bool forceHide;
     public global::DecPlacementType placementType;
+    public global::ADOFAI.LevelEvent sourceLevelEvent;
     public virtual bool GetVisible() => throw null;
     public virtual void SetVisible(bool visible) => throw null;
     protected scrDecoration() { }
 }
 public unsafe partial class scrDecorationManager : global::ADOBase {
     public global::System.Collections.Generic.List<global::scrDecoration> allDecorations;
+    public global::ADOFAI.LevelEvent hoveredDecoration;
     public global::TextureManager imageHolder;
     public static global::scrDecorationManager instance { get => throw null; }
+    public void ClearDecorations() => throw null;
+    public void CreateDecoration(global::ADOFAI.LevelEvent levelEvent, out bool spritesLoaded, int index = default) => throw null;
     public static global::scrDecoration GetDecoration(global::ADOFAI.LevelEvent source) => throw null;
+    public static global::scrDecoration GetDecoration(int index) => throw null;
+    public static int GetDecorationIndex(global::ADOFAI.LevelEvent dec) => throw null;
     protected scrDecorationManager() { }
 }
 public unsafe partial class scrFloor : global::ADOBase {

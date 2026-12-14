@@ -32,6 +32,7 @@ public static class Optimizer {
     private static bool parallelDecorationLoadingActive;
     private static bool cacheFloorMeshKeysActive;
     private static bool cacheTextureModTimesActive;
+    private static bool indexDecorationLookupActive;
     public static void EnsureConf() => ConfMgr ??= SettingsFile<OptimizerSettings>.Loaded("Optimizer.json");
     public static void Save() => ConfMgr?.RequestSave();
     public static void Initialize() {
@@ -88,6 +89,7 @@ public static class Optimizer {
     internal static bool ParallelDecorationLoadingActive => parallelDecorationLoadingActive;
     internal static bool CacheFloorMeshKeysActive => cacheFloorMeshKeysActive;
     internal static bool CacheTextureModTimesActive => cacheTextureModTimesActive;
+    internal static bool IndexDecorationLookupActive => indexDecorationLookupActive;
     private static void CacheRuntimeFlags(bool on) {
         optimizerActive = on;
         smoothGcActive = on && Conf != null && Conf.SmoothGC;
@@ -102,6 +104,7 @@ public static class Optimizer {
         parallelDecorationLoadingActive = on && Conf != null && Conf.ParallelDecorationLoading;
         cacheFloorMeshKeysActive = on && Conf != null && Conf.CacheFloorMeshKeys;
         cacheTextureModTimesActive = on && Conf != null && Conf.CacheTextureModTimes;
+        indexDecorationLookupActive = on && Conf != null && Conf.IndexDecorationLookup;
     }
     private static void SetPriority(ProcessPriorityClass priority) {
         try {
