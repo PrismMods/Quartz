@@ -20,9 +20,10 @@ public static class BugFixes {
     }
     [HarmonyPatch(typeof(TextureManager), nameof(TextureManager.LoadTexture))]
     private static class LoadTexturePatch {
+        [HarmonyPriority(Priority.First)]
         private static void Prefix(ref string filePath) {
-            if(MainCore.IsModEnabled && Conf != null && Conf.WindowsPaths)
-                filePath = FixSeparators(filePath, HookInput.IsWindowsRuntime);
+            if(!MainCore.IsModEnabled || Conf == null || !Conf.WindowsPaths) return;
+            filePath = FixSeparators(filePath, HookInput.IsWindowsRuntime);
         }
     }
 }
