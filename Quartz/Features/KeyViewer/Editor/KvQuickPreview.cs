@@ -8,8 +8,8 @@ using UnityEngine;
 using UnityEngine.UI;
 namespace Quartz.Features.KeyViewer.Editor;
 internal sealed class KvQuickPreview : MonoBehaviour {
-    private const float Padding = 16f;
-    private const float MaxScale = 1.6f;
+    private const float Padding = 8f;
+    private const float MaxScale = 3f;
     private sealed class Item {
         internal KvElement El;
         internal Image Fill;
@@ -242,7 +242,7 @@ internal sealed class KvQuickPreview : MonoBehaviour {
     }
     private void Fit(Vector2 size) {
         fittedFor = size;
-        float track = rain != null ? KeyViewerOverlay.PreviewTrackHeight : 0f;
+        float track = rain != null ? Mathf.Min(KeyViewerOverlay.PreviewTrackHeight, maxY - minY) : 0f;
         float top = minY - track;
         float bw = Mathf.Max(1f, maxX - minX);
         float bh = Mathf.Max(1f, maxY - top);
