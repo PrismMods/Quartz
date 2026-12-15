@@ -38,6 +38,7 @@ internal sealed class KvQuickPreview : MonoBehaviour {
     private Vector2 fittedFor = new(-1f, -1f);
     private KvElement highlight;
     private KvPreviewMode mode;
+    private Action<KvElement> onKeyClick;
     private RectTransform rainLayer;
     private RainManager rain;
     private float demoStart;
@@ -71,6 +72,9 @@ internal sealed class KvQuickPreview : MonoBehaviour {
         return preview;
     }
     internal RectTransform Rect => frame;
+    internal Action<KvElement> OnKeyClick {
+        set => onKeyClick = value;
+    }
     internal KvElement Highlight {
         get => highlight;
         set {
@@ -175,7 +179,7 @@ internal sealed class KvQuickPreview : MonoBehaviour {
             item.Edge = item.EdgeOn = new Color(0.6f, 0.6f, 0.65f, 0.4f);
             item.Text = item.TextOn = new Color(0.8f, 0.8f, 0.85f, 0.8f);
         }
-        item.Label = KeyViewerOverlay.NewText(fill.transform, "Label", LabelOf(el), Float(el, "fontSize", 18f));
+        item.Label = KeyViewerOverlay.NewText(fill.transform, "Label", onKeyClick != null ? BindingLabel(el) : LabelOf(el), Float(el, "fontSize", 18f));
         RectTransform labelRect = item.Label.rectTransform;
         labelRect.anchorMin = Vector2.zero;
         labelRect.anchorMax = Vector2.one;
@@ -186,7 +190,7 @@ internal sealed class KvQuickPreview : MonoBehaviour {
         item.Label.fontSizeMax = Mathf.Max(8f, Float(el, "fontSize", 18f));
         if(el.Kind == KvElementKind.Key) {
             item.Count = el.Count;
-            if(builtFor.Item1) {
+            if(builtFor.Item1 && mode == KvPreviewMode.Layout && onKeyClick == null) {
                 labelRect.anchorMin = new Vector2(0f, 0.4f);
                 item.Counter = KeyViewerOverlay.NewText(fill.transform, "Counter", "", Float(el, "fontSize", 18f) * 0.7f);
                 RectTransform counterRect = item.Counter.rectTransform;
@@ -213,6 +217,13 @@ internal sealed class KvQuickPreview : MonoBehaviour {
         item.Cursor.raycastTarget = false;
         item.Cursor.enabled = false;
         Paint(item, false);
+        if(onKeyClick != null && el.Kind == KvElementKind.Key) {
+            fill.raycastTarget = true;
+            KvElement target = el;
+            Quartz.UI.Generator.GenerateUI.AddButton(fill.gameObject, b => {
+                if(b == UnityEngine.EventSystems.PointerEventData.InputButton.Left) onKeyClick(target);
+            });
+        }
         return item;
     }
     private static void Paint(Item item, bool lit) {
@@ -280,6 +291,11 @@ internal sealed class KvQuickPreview : MonoBehaviour {
         content.localScale = new Vector3(scale, scale, 1f);
         content.anchoredPosition = new Vector2(-(minX + maxX) * 0.5f * scale, (top + maxY) * 0.5f * scale);
     }
+    private static string BindingLabel(KvElement el) => el.Kind != KvElementKind.Key
+        ? LabelOf(el)
+        : el.KeyCodeValue == KeyCode.None
+            ? MainCore.Tr.Get("KVQ_UNBOUND", "?")
+            : KeyViewerOverlay.KeyCodeShortLabel(el.KeyCodeValue);
     internal static string LabelOf(KvElement el) {
         string text = el.DisplayText;
         if(!string.IsNullOrEmpty(text)) return text;
