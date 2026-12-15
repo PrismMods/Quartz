@@ -122,6 +122,22 @@ internal static class KvQuickActions {
         Commit();
         return true;
     }
+    internal static string RenameLayout(string tab, string name) {
+        KvDocument doc = Doc;
+        if(!doc.HasTab(tab) || string.IsNullOrWhiteSpace(name) || doc.TabName(tab) == name.Trim()) return null;
+        Snapshot();
+        string result = doc.RenameTab(tab, name);
+        Commit();
+        return result;
+    }
+    internal static bool DeleteLayout(string tab) {
+        KvDocument doc = Doc;
+        if(!doc.HasTab(tab) || doc.IsFootTab(tab) || doc.HandTabCount <= 1) return false;
+        Snapshot();
+        bool removed = doc.RemoveTab(tab);
+        Commit();
+        return removed;
+    }
     internal static bool SetFootCount(int count) {
         KvDocument doc = Doc;
         count = Mathf.Clamp(count, 0, KvPresets.MaxFootCount);

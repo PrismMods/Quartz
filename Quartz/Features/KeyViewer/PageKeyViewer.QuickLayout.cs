@@ -123,19 +123,57 @@ internal static partial class PageKeyViewer {
             lastSig = next;
             Rebuild(doc, hands, counts);
         }
-        UIDropDown<int> foot = GenerateUI.DropDown(
-            GenerateUI.Row(root), 0, KvQuickActions.FootCount, FootChoices, FootLabel,
-            v => {
-                if(!KvQuickActions.SetFootCount(v)) TabLimit();
-            },
-            "kvq_foot", 0f, "Foot Keys"
+        (RectTransform nameSlot, RectTransform deleteSlot) = GenerateUI.SplitRow(root, QuickRowHeight, GutterWidth);
+        nameSlot.parent.name = "KvQuickLayoutManage";
+        UIInput layoutName = GenerateUI.Input(
+            nameSlot, "", KvStore.Current.TabName(KvStore.Current.SelectedTab), static _ => { },
+            "Layout name", MainCore.Spr.Get(UISprite.Text128), "kvq_layout_name", 0f
         );
-        foot.Rect.AddToolTip("DESC_KVQ_FOOT", "Adds a row of foot-pedal keys under your hand keys. Pick None to hide it; its press counts are kept.");
+        layoutName.Rect.AddToolTip("DESC_KVQ_LAYOUT_NAME", "The name of the layout you're using. Type a new one and press Enter to rename it.");
+        layoutName.InputField.onEndEdit.AddListener(raw => {
+            string tab = KvStore.Current.SelectedTab;
+            string result = KvQuickActions.RenameLayout(tab, raw);
+            layoutName.InputField.SetTextWithoutNotify(result ?? KvStore.Current.TabName(tab));
+            if(result != null) say(string.Format(MainCore.Tr.Get("KVQ_LAYOUT_RENAMED", "Renamed to {0}."), result));
+        });
+        UIButton deleteLayout = GenerateUI.Button(deleteSlot, null, "Delete Layout", "kvq_layout_delete", 0f).SetDanger();
+        deleteLayout.Rect.AddToolTip("DESC_KVQ_LAYOUT_DELETE", "Hold to delete the layout you're using. Undo Last Change brings it back.");
+        HoldToConfirm.Attach(deleteLayout, () => {
+            string name = KvStore.Current.TabName(KvStore.Current.SelectedTab);
+            if(KvQuickActions.DeleteLayout(KvStore.Current.SelectedTab))
+                say(string.Format(MainCore.Tr.Get("KVQ_LAYOUT_DELETED", "Deleted {0}."), name));
+            else say(MainCore.Tr.Get("KVQ_LAYOUT_LAST", "This is your only layout, so it can't be deleted."));
+        });
+        void RefreshManage() {
+            KvDocument doc = KvStore.Current;
+            if(!layoutName.InputField.isFocused) layoutName.InputField.SetTextWithoutNotify(doc.TabName(doc.SelectedTab));
+            deleteLayout.SetBlocked(doc.HandTabCount <= 1, true);
+        }
+        TextMeshProUGUI footLabel = GenerateUI.AddLocalizedMutedText(GenerateUI.Row(root, 22f), "KVQ_FOOT_LABEL", "Foot Keys", 16f, 0.7f);
+        footLabel.rectTransform.offsetMax = new Vector2(-GutterWidth, 0f);
+        RectTransform footChips = TileGrid.Create(root, ChipWidth, ChipHeight, 12, GutterWidth);
+        footChips.name = "KvQuickFootCounts";
+        footChips.AddToolTip("DESC_KVQ_FOOT", "Adds a row of foot-pedal keys under your hand keys. Pick None to hide it; its press counts are kept.");
+        int shownFoot = -1;
+        void RefreshFoot() {
+            int current = KvQuickActions.FootCount;
+            if(current == shownFoot) return;
+            shownFoot = current;
+            Clear(footChips);
+            foreach(int count in FootChoices) {
+                int captured = count;
+                UIButton chip = GenerateUI.Button(footChips, () => {
+                    if(!KvQuickActions.SetFootCount(captured)) TabLimit();
+                }, FootLabel(count), null, 0f);
+                chip.Label.fontSize = 18f;
+                chip.RestColor = count == current ? static () => Selected() : static () => UIColors.ObjectBG;
+                chip.UpdateVisual(true);
+            }
+        }
         return () => {
             Refresh();
-            int count = KvQuickActions.FootCount;
-            if(Array.IndexOf(FootChoices, count) < 0) count = 0;
-            foot.Set(count, false);
+            RefreshManage();
+            RefreshFoot();
         };
     }
     private static Color Selected() => Color.Lerp(UIColors.ObjectBG, UIColors.ObjectActive, 0.45f);
