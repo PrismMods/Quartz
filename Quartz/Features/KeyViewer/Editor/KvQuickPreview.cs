@@ -7,9 +7,15 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 namespace Quartz.Features.KeyViewer.Editor;
+internal enum KvPreviewMode { Layout, Demo, Held }
 internal sealed class KvQuickPreview : MonoBehaviour {
     private const float Padding = 16f;
     private const float MaxScale = 1.6f;
+    private const float DemoStep = 0.1f;
+    private const float DemoHold = 0.14f;
+    private const float DemoRest = 1.5f;
+    private const float HeldRainRows = 1.5f;
+    private const string DemoWord = "QUARTZ";
     private sealed class Item {
         internal KvElement El;
         internal Image Fill;
@@ -17,8 +23,13 @@ internal sealed class KvQuickPreview : MonoBehaviour {
         internal Image Cursor;
         internal TextMeshProUGUI Label;
         internal Color Bg, BgOn, Edge, EdgeOn, Text, TextOn;
-        internal KeyCode Key;
         internal bool Lit;
+        internal int Order = -1;
+        internal int Count;
+        internal int ShownCount = -1;
+        internal TextMeshProUGUI Counter;
+        internal KeyViewerOverlay.DmNoteSpec Spec;
+        internal RawRain Drop;
     }
     private RectTransform frame;
     private RectTransform content;
@@ -26,7 +37,13 @@ internal sealed class KvQuickPreview : MonoBehaviour {
     private float minX, minY, maxX, maxY;
     private Vector2 fittedFor = new(-1f, -1f);
     private KvElement highlight;
-    internal static KvQuickPreview Create(RectTransform row, float rightInset) {
+    private KvPreviewMode mode;
+    private RectTransform rainLayer;
+    private RainManager rain;
+    private float demoStart;
+    private int keyCount;
+    private (bool, bool, float, float, float, bool) builtFor;
+    internal static KvQuickPreview Create(RectTransform row, float rightInset, KvPreviewMode mode = KvPreviewMode.Layout) {
         GameObject obj = new("KvQuickPreview");
         obj.transform.SetParent(row, false);
         RectTransform rect = obj.AddComponent<RectTransform>();
@@ -50,6 +67,7 @@ internal sealed class KvQuickPreview : MonoBehaviour {
         KvQuickPreview preview = obj.AddComponent<KvQuickPreview>();
         preview.frame = rect;
         preview.content = content;
+        preview.mode = mode;
         return preview;
     }
     internal RectTransform Rect => frame;
@@ -60,34 +78,77 @@ internal sealed class KvQuickPreview : MonoBehaviour {
             foreach(Item item in items) if(item.Cursor != null) item.Cursor.enabled = ReferenceEquals(item.El, value);
         }
     }
+    private static (bool, bool, float, float, float, bool) SettingsKey() {
+        KeyViewerSettings conf = KeyViewerOverlay.Conf;
+        return conf == null
+            ? default
+            : (conf.DmShowCounter, conf.DmNoteEffect, conf.DmNoteSpeed, conf.DmTrackHeight, conf.DmFadePx, conf.DmNoteReverse);
+    }
     internal void Rebuild() {
         if(content == null) return;
         for(int i = content.childCount - 1; i >= 0; i--) Destroy(content.GetChild(i).gameObject);
         items.Clear();
+        builtFor = SettingsKey();
+        demoStart = KvClock.Now;
+        keyCount = 0;
         KvDocument doc = KvStore.Current;
-        bool any = false;
-        minX = minY = maxX = maxY = 0f;
+        List<KvElement> source = [];
         foreach(string tab in new[] { doc.SelectedTab, doc.SelectedFootTab }) {
             if(tab == null || !doc.HasTab(tab)) continue;
-            foreach(KvElement el in doc.AllElements(tab)) {
-                if(el.Hidden) continue;
-                items.Add(Build(el));
-                if(!any) {
-                    minX = el.X;
-                    minY = el.Y;
-                    maxX = el.X + el.W;
-                    maxY = el.Y + el.H;
-                    any = true;
-                    continue;
-                }
-                minX = Mathf.Min(minX, el.X);
-                minY = Mathf.Min(minY, el.Y);
-                maxX = Mathf.Max(maxX, el.X + el.W);
-                maxY = Mathf.Max(maxY, el.Y + el.H);
+            foreach(KvElement el in doc.AllElements(tab)) if(!el.Hidden) source.Add(el);
+        }
+        if(mode != KvPreviewMode.Layout) source = DemoKeys(source);
+        GameObject rainObj = new("Rain");
+        rainObj.transform.SetParent(content, false);
+        rainLayer = rainObj.AddComponent<RectTransform>();
+        rainLayer.anchorMin = rainLayer.anchorMax = rainLayer.pivot = new Vector2(0f, 1f);
+        rain = mode == KvPreviewMode.Layout ? null : rainObj.AddComponent<RainManager>();
+        rain?.SetLayer(rainLayer);
+        bool any = false;
+        minX = minY = maxX = maxY = 0f;
+        foreach(KvElement el in source) {
+            Item built = Build(el);
+            if(el.Kind == KvElementKind.Key) built.Order = keyCount++;
+            items.Add(built);
+            if(!any) {
+                minX = el.X;
+                minY = el.Y;
+                maxX = el.X + el.W;
+                maxY = el.Y + el.H;
+                any = true;
+                continue;
             }
+            minX = Mathf.Min(minX, el.X);
+            minY = Mathf.Min(minY, el.Y);
+            maxX = Mathf.Max(maxX, el.X + el.W);
+            maxY = Mathf.Max(maxY, el.Y + el.H);
+        }
+        rainLayer.sizeDelta = new Vector2(Mathf.Max(1f, maxX), Mathf.Max(1f, maxY));
+        if(rain != null) {
+            List<KeyViewerOverlay.DmNoteSpec> specs = KeyViewerOverlay.PreviewKeySpecs(source);
+            for(int i = 0; i < items.Count && i < specs.Count; i++) items[i].Spec = specs[i];
+            if(mode == KvPreviewMode.Held && KeyViewerOverlay.PreviewTrackHeight > 0f)
+                foreach(Item item in items) item.Drop = KeyViewerOverlay.SpawnPreviewRain(rain, item.Spec, demoStart - 1000f);
         }
         fittedFor = new Vector2(-1f, -1f);
         Highlight = highlight;
+    }
+    private static List<KvElement> DemoKeys(List<KvElement> layout) {
+        List<KvElement> keys = layout.FindAll(el => el.Kind == KvElementKind.Key);
+        keys.Sort((a, b) => a.Y != b.Y ? a.Y.CompareTo(b.Y) : a.X.CompareTo(b.X));
+        List<KvElement> demo = [];
+        if(keys.Count == 0) return demo;
+        float x = 0f;
+        foreach(char letter in DemoWord) {
+            KvElement key = keys[demo.Count % keys.Count].Clone();
+            float gap = Mathf.Max(2f, key.W * 0.08f);
+            key.MoveTo(x, 0f);
+            key.DisplayText = letter.ToString();
+            key.Count = 0;
+            demo.Add(key);
+            x += key.W + gap;
+        }
+        return demo;
     }
     private Item Build(KvElement el) {
         bool boxed = el.Kind is KvElementKind.Key or KvElementKind.Stat;
@@ -100,7 +161,6 @@ internal sealed class KvQuickPreview : MonoBehaviour {
             El = el,
             Fill = fill,
             Border = border,
-            Key = el.Kind == KvElementKind.Key ? el.KeyCodeValue : KeyCode.None,
         };
         if(boxed) {
             item.Bg = KeyViewerOverlay.HexToColor(Str(el, "backgroundColor", "rgba(46, 46, 47, 0.9)"), 0.9f);
@@ -124,6 +184,21 @@ internal sealed class KvQuickPreview : MonoBehaviour {
         item.Label.enableAutoSizing = true;
         item.Label.fontSizeMin = 0f;
         item.Label.fontSizeMax = Mathf.Max(8f, Float(el, "fontSize", 18f));
+        if(el.Kind == KvElementKind.Key) {
+            item.Count = el.Count;
+            if(builtFor.Item1) {
+                labelRect.anchorMin = new Vector2(0f, 0.4f);
+                item.Counter = KeyViewerOverlay.NewText(fill.transform, "Counter", "", Float(el, "fontSize", 18f) * 0.7f);
+                RectTransform counterRect = item.Counter.rectTransform;
+                counterRect.anchorMin = Vector2.zero;
+                counterRect.anchorMax = new Vector2(1f, 0.45f);
+                counterRect.offsetMin = new Vector2(2f, 2f);
+                counterRect.offsetMax = new Vector2(-2f, 0f);
+                item.Counter.enableAutoSizing = true;
+                item.Counter.fontSizeMin = 0f;
+                item.Counter.fontSizeMax = Mathf.Max(6f, Float(el, "fontSize", 18f) * 0.7f);
+            }
+        }
         GameObject cursorObj = new("Cursor");
         cursorObj.transform.SetParent(fill.transform, false);
         RectTransform cursorRect = cursorObj.AddComponent<RectTransform>();
@@ -145,15 +220,41 @@ internal sealed class KvQuickPreview : MonoBehaviour {
         item.Fill.color = lit ? item.BgOn : item.Bg;
         item.Border.color = lit ? item.EdgeOn : item.Edge;
         item.Label.color = lit ? item.TextOn : item.Text;
+        if(item.Counter != null) item.Counter.color = item.Label.color;
+    }
+    private bool Down(Item item, float now) {
+        if(mode == KvPreviewMode.Held) return true;
+        if(mode != KvPreviewMode.Demo) return false;
+        float period = Mathf.Max(2.5f, keyCount * DemoStep + DemoRest);
+        float phase = (now - demoStart) % period;
+        float at = item.Order * DemoStep;
+        return phase >= at && phase < at + DemoHold;
     }
     private void LateUpdate() {
         if(frame == null || content == null) return;
+        if(!SettingsKey().Equals(builtFor)) Rebuild();
         Vector2 size = frame.rect.size;
         if(size != fittedFor && size.x > 1f && size.y > 1f) Fit(size);
+        KeyViewerSettings conf = KeyViewerOverlay.Conf;
+        float now = KvClock.Now;
+        bool rainOn = rain != null && KeyViewerOverlay.PreviewTrackHeight > 0f;
         foreach(Item item in items) {
-            if(item.Key == KeyCode.None) continue;
-            bool held = Quartz.Game.HookKeys.Held(item.Key) || Input.GetKey(item.Key);
-            if(held != item.Lit) Paint(item, held);
+            if(item.Order < 0) continue;
+            bool down = Down(item, now);
+            if(down != item.Lit) {
+                Paint(item, down);
+                if(down) {
+                    item.Count++;
+                    if(rainOn && item.Spec != null && item.Drop == null) item.Drop = KeyViewerOverlay.SpawnPreviewRain(rain, item.Spec, now);
+                } else if(item.Drop != null) {
+                    item.Drop.EndTime = now;
+                    item.Drop = null;
+                }
+            }
+            if(item.Counter != null && item.ShownCount != item.Count) {
+                item.ShownCount = item.Count;
+                item.Counter.SetText(conf != null && conf.CountFormatting ? item.Count.ToString("N0") : item.Count.ToString());
+            }
         }
         if(highlight != null) {
             float pulse = 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 6f);
@@ -167,14 +268,17 @@ internal sealed class KvQuickPreview : MonoBehaviour {
     }
     private void Fit(Vector2 size) {
         fittedFor = size;
+        float track = rain != null ? KeyViewerOverlay.PreviewTrackHeight : 0f;
+        if(mode == KvPreviewMode.Held) track = Mathf.Min(track, (maxY - minY) * HeldRainRows);
+        float top = minY - track;
         float bw = Mathf.Max(1f, maxX - minX);
-        float bh = Mathf.Max(1f, maxY - minY);
+        float bh = Mathf.Max(1f, maxY - top);
         float scale = Mathf.Min(MaxScale, Mathf.Min(
             Mathf.Max(1f, size.x - Padding * 2f) / bw,
             Mathf.Max(1f, size.y - Padding * 2f) / bh
         ));
         content.localScale = new Vector3(scale, scale, 1f);
-        content.anchoredPosition = new Vector2(-(minX + maxX) * 0.5f * scale, (minY + maxY) * 0.5f * scale);
+        content.anchoredPosition = new Vector2(-(minX + maxX) * 0.5f * scale, (top + maxY) * 0.5f * scale);
     }
     internal static string LabelOf(KvElement el) {
         string text = el.DisplayText;

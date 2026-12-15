@@ -10,7 +10,7 @@ internal static class KvQuickTour {
         Step("kvq_theme", "KvQuickThemes", "Choose a look",
             "One click colors every key. Custom and Base Color make a scheme from your own color. Size, gap, outline, rain and counters sit right below."),
         Step("kvq_preview", "KvQuickPreview", "Preview",
-            "This is what you'll see in game. Press your keys to light it up."),
+            "Your layout, how a press looks with your rain settings, and how a held key looks. Every change shows up here right away."),
         Step("kvq_advanced", "KvQuickAdvancedButton", "Advanced editor",
             "Want to move single keys, add stats, graphs or images, or import a DM Note preset? Customize Layout opens the full editor. Back to Quick Setup brings you here again."),
         Step("kvq_arrange", "KvQuickArrange", "Move it on screen",
@@ -41,7 +41,7 @@ internal static class KvQuickTour {
                 TourTargets.Go(PageKey);
                 PageKeyViewer.ShowQuickView();
             },
-            Target = () => TourTargets.OnPage(PageKey, p => TourTargets.Named(p, target)),
+            Target = () => TourTargets.OnPage(PageKey, p => TourTargets.Named(p, target) ?? TourTargets.Named(Quartz.UI.Panes.LivePreviewPane.Root, target)),
         };
     }
 }

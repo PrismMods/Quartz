@@ -8,7 +8,7 @@ using Quartz.UI.Utility;
 using UnityEngine;
 namespace Quartz.Features.KeyViewer;
 internal static partial class PageKeyViewer {
-    private static Action AppendBinder(RectTransform root, KvQuickPreview preview, Action<string> say) {
+    private static Action AppendBinder(RectTransform root, Action<KvElement> highlight, Action<string> say) {
         QuickHeader(root, "2. Keys", "kvq_keys_header");
         RectTransform row = GenerateUI.Row(root, QuickRowHeight);
         row.name = "KvQuickBind";
@@ -27,7 +27,7 @@ internal static partial class PageKeyViewer {
                 Finish(true);
                 return;
             }
-            preview.Highlight = queue[index];
+            highlight(queue[index]);
             say(string.Format(
                 MainCore.Tr.Get("KVQ_BIND_STEP", "Press the key for the highlighted box ({0} of {1}). Esc stops."),
                 index + 1, queue.Count));
@@ -36,11 +36,11 @@ internal static partial class PageKeyViewer {
         void Finish(bool done) {
             bool had = queue != null;
             queue = null;
-            preview.Highlight = null;
+            highlight(null);
             bind.Label.text = MainCore.Tr.Get("KVQ_BIND", "Bind Keys");
             capture.EndCapture();
             if(had) say(done
-                ? MainCore.Tr.Get("KVQ_BIND_DONE", "All keys bound. Press them to check the preview.")
+                ? MainCore.Tr.Get("KVQ_BIND_DONE", "All keys bound.")
                 : MainCore.Tr.Get("KVQ_BIND_STOPPED", "Stopped. The keys you pressed so far are kept."));
         }
         capture.OnCaptured = key => {
@@ -74,7 +74,7 @@ internal static partial class PageKeyViewer {
             if(queue == null) return;
             List<KvElement> order = KvQuickActions.BindOrder();
             if(index < queue.Count && order.Contains(queue[index])) {
-                preview.Highlight = queue[index];
+                highlight(queue[index]);
                 return;
             }
             Finish(false);

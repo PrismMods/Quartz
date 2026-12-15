@@ -2930,6 +2930,7 @@
           "System.String TMPro.TMP_Text::text()",
           "System.Void TMPro.TMP_Text::ForceMeshUpdate(System.Boolean,System.Boolean)",
           "System.Void TMPro.TMP_Text::SetText(System.Char[],System.Int32,System.Int32)",
+          "System.Void TMPro.TMP_Text::SetText(System.String)",
           "System.Void TMPro.TMP_Text::UpdateMeshPadding()",
           "System.Void TMPro.TMP_Text::UpdateVertexData(TMPro.TMP_VertexDataUpdateFlags)",
           "System.Void TMPro.TMP_Text::set_alignment(TMPro.TextAlignmentOptions)",

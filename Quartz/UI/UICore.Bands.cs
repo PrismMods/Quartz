@@ -111,7 +111,7 @@ public static partial class UICore {
         var livePreviewLayout = livePreview.AddComponent<LayoutElement>();
         livePreviewLayout.minHeight = 0f;
         livePreviewLayout.preferredHeight = 140f;
-        livePreviewLayout.flexibleHeight = 0f;
+        livePreviewLayout.flexibleHeight = 1f;
         GameObject liveCard = new("Card");
         liveCard.transform.SetParent(livePreview.transform, false);
         RectTransform liveCardRect = liveCard.AddComponent<RectTransform>();
