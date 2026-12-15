@@ -4,6 +4,7 @@ using UnityEngine;
 namespace Quartz.Features.KeyViewer;
 public static partial class KeyViewerOverlay {
     private static readonly bool macRuntime = HookInput.IsMacOSRuntime;
+    internal static bool PreviewKeyHeld(KeyCode key) => KeyHeld(key);
     private static bool KeyHeld(KeyCode key) =>
         KeyHeldFast(key, macRuntime ? KeyCode.None : NumpadNavTwin(key), HookKeys.Tracked(key));
     private static bool KeyHeldFast(KeyCode key, KeyCode twin, bool isHookFallback) {

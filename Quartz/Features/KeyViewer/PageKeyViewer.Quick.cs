@@ -36,19 +36,15 @@ internal static partial class PageKeyViewer {
         IconGutterButton(intro, () => KvQuickTour.Start(), UISprite.QuestionMarkCircle128, "KvQuickTourButton", 0f)
             .Rect.AddToolTip("DESC_KVQ_TOUR", "Shows you around this page.");
         KvQuickPreview preview = null;
-        KvQuickPreview demo = null;
-        KvQuickPreview held = null;
         void Dock() {
             LivePreviewPane.SetContent((pane, _) => {
-                preview = KvQuickPreview.Create(PreviewSlot(pane, 0f, 0.4f, "KVQ_PREVIEW_LIVE", "Your Layout"), 0f);
-                demo = KvQuickPreview.Create(PreviewSlot(pane, 0.4f, 0.7f, "KVQ_PREVIEW_DEMO", "Press Animation"), 0f, KvPreviewMode.Demo);
-                held = KvQuickPreview.Create(PreviewSlot(pane, 0.7f, 1f, "KVQ_PREVIEW_HELD", "Held Down"), 0f, KvPreviewMode.Held);
+                preview = KvQuickPreview.Create(PreviewSlot(pane, 0f, 1f, "KVQ_PREVIEW_LIVE", "Your Layout: press your keys to try it"), 0f);
             });
             livePreview = preview;
             RebuildPreviews();
         }
         void RebuildPreviews() {
-            foreach(KvQuickPreview p in new[] { preview, demo, held }) if(p != null) p.Rebuild();
+            if(preview != null) preview.Rebuild();
         }
         void OnState(int state) {
             if(state == NavRegistry.StateFor(KvQuickTour.PageKey)) Dock();
