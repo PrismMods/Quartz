@@ -7,11 +7,16 @@ public static partial class KeyViewerOverlay {
         RainManager manager = box.Rain;
         if(manager == null) return null;
         RawRain raw = manager.Rent();
+        FillDmRain(raw, spec, now, ghost, box.CenterX, box.BoxW);
+        manager.Enqueue(raw);
+        return raw;
+    }
+    private static void FillDmRain(RawRain raw, DmNoteSpec spec, float now, bool ghost, float centerX, float width) {
         raw.Group = 1;
         raw.Order = spec.ZIndex;
         raw.StartTime = now;
-        raw.AnchorX = box.CenterX;
-        raw.Width = box.BoxW;
+        raw.AnchorX = centerX;
+        raw.Width = width;
         raw.BaseY = -spec.TrackBottomY;
         raw.TrackHeight = Mathf.Max(1f, dmTrackHeight);
         raw.Speed = Mathf.Max(1f, dmNoteSpeed);
@@ -39,7 +44,5 @@ public static partial class KeyViewerOverlay {
             raw.DotLength = Conf.GhostRainDotLength;
             raw.GapLength = Conf.GhostRainGapLength;
         }
-        manager.Enqueue(raw);
-        return raw;
     }
 }
