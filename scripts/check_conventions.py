@@ -207,32 +207,26 @@ def check_http_clients(files):
     return bad, "every HTTP client honours the proxy setting"
 
 
-JS_RUNTIME = re.compile(r"\bKvJsRuntime\b")
-JS_GATE = ("Quartz/Features/KeyViewer/Js/KvJs.cs",)
-BUNDLED = re.compile(r"\b(?:Jint|Acornima|SixLabors)\b")
-# Files allowed to name a bundled library's types. Each is reached only after KvJsAssemblies has loaded the
-# bundle: the runtime through KvJs, images through DecodeTex, KvImageSafety from both.
-BUNDLED_USERS = ("Quartz/Features/KeyViewer/Js/KvJsRuntime", "Quartz/Features/KeyViewer/KvImageSafety.cs",
-                 "Quartz/Features/KeyViewer/KeyViewerOverlay.Image.cs")
+BUNDLED = re.compile(r"\bSixLabors\b")
+# Files allowed to name a bundled library's types. Each is reached only after KvBundle has loaded the
+# bundle: images through DecodeTex, KvImageSafety from there.
+BUNDLED_USERS = ("Quartz/Features/KeyViewer/KvImageSafety.cs", "Quartz/Features/KeyViewer/KeyViewerOverlay.Image.cs")
 
 
 def check_bundled_libraries(files):
     """Code using a library Quartz bundles must not run before the bundle is loaded.
 
-    Jint, Acornima and ImageSharp ship inside the DLL and are loaded by KvJsAssemblies. Code that reaches them
-    earlier - or reuses another mod's copy - resolves through other mods' AssemblyResolve handlers, and one failing
-    handler once took the whole Key Viewer down. So the plugin runtime is only called through KvJs, and only the
-    files above may name the bundled types; adding one means routing it through the same loader first.
+    ImageSharp ships inside the DLL and is loaded by KvBundle. Code that reaches it earlier - or reuses another
+    mod's copy - resolves through other mods' AssemblyResolve handlers, and one failing handler once took the whole
+    Key Viewer down. So only the files above may name the bundled types; adding one means routing it through the
+    same loader first.
     """
     bad = []
     for path, _, masked in files:
         relative = path.relative_to(ROOT)
         if relative.parts[0] in ("Quartz.Tests", "sdk"):
             continue
-        posix = relative.as_posix()
-        if JS_RUNTIME.search(masked) and posix not in JS_GATE and not posix.startswith(BUNDLED_USERS[0]):
-            bad.append(f"{relative}: calls KvJsRuntime directly - go through KvJs")
-        if BUNDLED.search(masked) and not posix.startswith(BUNDLED_USERS):
+        if BUNDLED.search(masked) and not relative.as_posix().startswith(BUNDLED_USERS):
             bad.append(f"{relative}: uses a bundled library outside the files that load it first")
     return bad, "bundled libraries are reached only after they are loaded"
 

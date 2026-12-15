@@ -12,7 +12,6 @@ using Object = UnityEngine.Object;
 using TMPro;
 using Quartz.Compat.Game;
 using Quartz.Utility;
-using Quartz.Features.KeyViewer.Js;
 namespace Quartz.Features.KeyViewer;
 public static partial class KeyViewerOverlay {
     public static void Initialize(GameObject rootObject) {
@@ -77,7 +76,6 @@ public static partial class KeyViewerOverlay {
         tabubActive = false;
         layoutRebuildPending = false;
         BuildDmNote();
-        Js.KvJs.Attach(root);
         SyncKeysToKeyLimiter();
     }
     public static void RequestLayoutRebuild() {
@@ -297,7 +295,6 @@ public static partial class KeyViewerOverlay {
     }
     public static void Dispose() {
         if(canvasObj == null) return;
-        Js.KvJs.Detach();
         KvInputQueue.Shutdown();
         ClearKeyTable();
         keyMapOverflow.Clear();

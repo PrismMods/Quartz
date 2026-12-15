@@ -1,6 +1,5 @@
 using System.Diagnostics;
 using Quartz.Features.KeyViewer;
-using Quartz.Features.KeyViewer.Js;
 using static Asserts;
 static class KeyViewerPerfTests {
     private const string SampleCss = """
@@ -38,13 +37,6 @@ static class KeyViewerPerfTests {
         }
         """;
     private static readonly string[] SampleClasses108 = BuildClasses108();
-    private static readonly string[] SampleTemplateChunks = [
-        "<div style=\"display:flex;gap:8px;padding:6px;background:rgba(17,17,20,0.9)\"><span style=\"color:",
-        "\">",
-        "</span><span style=\"font-weight:bold\">",
-        "</span></div>",
-    ];
-    private static readonly object[] SampleTemplateArgs = ["#86EFAC", "KPS", "42"];
     private static string[] BuildClasses108() {
         string[] classes = new string[108];
         for(int i = 0; i < 108; i++) {
@@ -93,14 +85,6 @@ static class KeyViewerPerfTests {
         PrintBench("KeyViewerStylesheet.Parse(SampleCss)", static () => {
             Alloc.Consume(KeyViewerStylesheet.Parse(SampleCss));
         }, allocIters: 256, timeIters: 2_000);
-        KvJsTemplate.Get(SampleTemplateChunks);
-        PrintBench("KvJsTemplate.Get (cache hit)", static () => {
-            Alloc.Consume(KvJsTemplate.Get(SampleTemplateChunks));
-        });
-        KvJsTemplate tpl = KvJsTemplate.Get(SampleTemplateChunks);
-        PrintBench("KvJsTemplate.Instantiate", () => {
-            Alloc.Consume(tpl.Instantiate(SampleTemplateArgs));
-        }, allocIters: 2048, timeIters: 20_000);
     }
     public static void TestCssColorParseIsAllocationFree() {
         Assert(KeyViewerStylesheet.TryParseColor("#86EFAC", out CssColor hex) && hex.Has, "hex color must parse");
@@ -141,17 +125,5 @@ static class KeyViewerPerfTests {
             }
         }, iterations: 256);
         Assert(bytes == 0, "warm stylesheet resolve across 108 keys must not allocate, measured " + bytes + " B/op");
-    }
-    public static void TestJsTemplateCacheHitIsAllocationFree() {
-        KvJsTemplate first = KvJsTemplate.Get(SampleTemplateChunks);
-        KvJsTemplate second = KvJsTemplate.Get(SampleTemplateChunks);
-        Assert(ReferenceEquals(first, second), "cached JS template lookup must return the same instance");
-        KvJsTemplate copy = KvJsTemplate.Get((string[])SampleTemplateChunks.Clone());
-        Assert(ReferenceEquals(first, copy), "equal chunks in a different array must hit the same cached template");
-        KvJsTemplate bold = KvJsTemplate.Get(["<b>", "aXbZc"]);
-        KvJsTemplate italic = KvJsTemplate.Get(["<b>", "aYbWc"]);
-        Assert(!ReferenceEquals(bold, italic), "chunks differing only in the middle must not share a template");
-        long bytes = Alloc.BytesPerOp(static () => Alloc.Consume(KvJsTemplate.Get(SampleTemplateChunks)));
-        Assert(bytes == 0, "warm JS template cache hit must not allocate, measured " + bytes + " B/op");
     }
 }

@@ -123,10 +123,6 @@
 		<Compile Include="../Quartz/Features/KeyViewer/CssAssetDownloader.cs" Link="Source/CssAssetDownloader.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/KvImageSafety.cs" Link="Source/KvImageSafety.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/KeyViewerPersistence.cs" Link="Source/KeyViewerPersistence.cs" />
-		<Compile Include="../Quartz/Features/KeyViewer/Js/KvJsPlugin.cs" Link="Source/KvJsPlugin.cs" />
-		<Compile Include="../Quartz/Features/KeyViewer/Js/KvJsKeyEventQueue.cs" Link="Source/KvJsKeyEventQueue.cs" />
-		<Compile Include="../Quartz/Features/KeyViewer/Js/KvJsTemplate.cs" Link="Source/KvJsTemplate.cs" />
-		<Compile Include="../Quartz/Features/KeyViewer/Js/KvJsVNode.cs" Link="Source/KvJsVNode.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvElement.cs" Link="Source/KvElement.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvElement.Style.cs" Link="Source/KvElement.Style.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvDocument.cs" Link="Source/KvDocument.cs" />

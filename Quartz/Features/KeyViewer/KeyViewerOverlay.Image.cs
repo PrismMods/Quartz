@@ -68,7 +68,7 @@ public static partial class KeyViewerOverlay {
         return File.ReadAllBytes(path);
     }
     // No ImageSharp type in here: compiling LoadTex resolves ImageSharp, so the bundled copy has to be loaded first.
-    private static Texture2D DecodeTex(byte[] bytes) => Js.KvJsAssemblies.EnsureLoaded() ? LoadTex(bytes) : null;
+    private static Texture2D DecodeTex(byte[] bytes) => KvBundle.EnsureLoaded() ? LoadTex(bytes) : null;
     private static Texture2D LoadTex(byte[] bytes) {
         if(!KvImageSafety.TryIdentify(bytes, out _, out SixLabors.ImageSharp.Formats.IImageFormat format))
             return null;

@@ -1,23 +1,20 @@
 using System.Reflection;
 using Quartz.Core;
 using Quartz.Plugins;
-namespace Quartz.Features.KeyViewer.Js;
-internal static class KvJsAssemblies {
+namespace Quartz.Features.KeyViewer;
+internal static class KvBundle {
     private static bool loaded;
     internal static bool Loaded => loaded;
     private static bool failed;
-    // Jint first: the expected Acornima and Unsafe come from the Jint actually in use.
     private static readonly string[] Names = [
-        "Jint",
         "SixLabors.ImageSharp",
-        "Acornima",
         "System.Runtime.CompilerServices.Unsafe",
     ];
     public static bool EnsureLoaded() {
         if(loaded) return true;
         if(failed) return false;
         try {
-            Assembly self = typeof(KvJsAssemblies).Assembly;
+            Assembly self = typeof(KvBundle).Assembly;
             Dictionary<string, AssemblyName> wanted = new(StringComparer.Ordinal);
             Expect(self, wanted);
             SnapshotLoaded(out List<Assembly> loadedAssemblies, out List<AssemblyName> loadedNames);
@@ -27,12 +24,12 @@ internal static class KvJsAssemblies {
                 if(chosen == null) {
                     chosen = LoadEmbedded(self, name);
                     if(chosen == null) {
-                        MainCore.Log.Msg("[KeyViewerJS] Missing embedded assembly: " + name);
+                        MainCore.Log.Msg("[KeyViewer] Missing embedded assembly: " + name);
                         failed = true;
                         return false;
                     }
                     if(other != null)
-                        MainCore.Log.Msg($"[KeyViewerJS] another mod loaded {name} {other.GetName().Version}; using Quartz's own {chosen.GetName().Version}");
+                        MainCore.Log.Msg($"[KeyViewer] another mod loaded {name} {other.GetName().Version}; using Quartz's own {chosen.GetName().Version}");
                 }
                 PluginIdentityResolver.Publish(chosen);
                 Expect(chosen, wanted);
@@ -64,7 +61,7 @@ internal static class KvJsAssemblies {
         return pick >= 0 ? assemblies[pick] : null;
     }
     private static Assembly LoadEmbedded(Assembly self, string name) {
-        using Stream stream = self.GetManifestResourceStream("Quartz.KeyViewer.Js." + name + ".dll");
+        using Stream stream = self.GetManifestResourceStream("Quartz.KeyViewer.Libs." + name + ".dll");
         if(stream == null) return null;
         byte[] bytes = new byte[stream.Length];
         int read = 0;

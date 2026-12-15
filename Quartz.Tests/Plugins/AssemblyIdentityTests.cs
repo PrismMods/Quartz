@@ -78,8 +78,8 @@ static class AssemblyIdentityTests {
     public static void TestEveryBundledLibraryIsLoaded() {
         string root = RepoRoot();
         string csproj = File.ReadAllText(Path.Combine(root, "Quartz", "Quartz.csproj"));
-        string loader = File.ReadAllText(Path.Combine(root, "Quartz", "Features", "KeyViewer", "Js", "KvJsAssemblies.cs"));
-        HashSet<string> embedded = [.. Regex.Matches(csproj, @"LogicalName=""Quartz\.KeyViewer\.Js\.(.+?)\.dll""").Select(m => m.Groups[1].Value)];
+        string loader = File.ReadAllText(Path.Combine(root, "Quartz", "Features", "KeyViewer", "KvBundle.cs"));
+        HashSet<string> embedded = [.. Regex.Matches(csproj, @"LogicalName=""Quartz\.KeyViewer\.Libs\.(.+?)\.dll""").Select(m => m.Groups[1].Value)];
         Match list = Regex.Match(loader, @"Names = \[(.*?)\];", RegexOptions.Singleline);
         HashSet<string> loaded = [.. Regex.Matches(list.Groups[1].Value, @"""([^""]+)""").Select(m => m.Groups[1].Value)];
         Assert(embedded.Count > 0 && embedded.SetEquals(loaded),

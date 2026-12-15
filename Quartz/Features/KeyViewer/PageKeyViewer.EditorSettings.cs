@@ -100,13 +100,11 @@ internal static partial class PageKeyViewer {
         Action refreshTabub = AppendTabub(body, conf, compact);
         SettingsHeader(body, compact, "Custom CSS", "kvs_css_header");
         Action refreshCss = AppendDmCss(body, conf, compact);
-        Action refreshJs = AppendJsPlugins(body, conf, compact);
         return () => {
             refreshTiming();
             syncLimiter?.Set(conf.SyncToKeyLimiter, false);
             refreshTabub();
             refreshCss();
-            refreshJs();
         };
     }
     private static void AppendPlacement(RectTransform body, KeyViewerSettings conf, bool compact) {

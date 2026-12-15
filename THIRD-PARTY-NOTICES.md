@@ -20,15 +20,13 @@ Quartz ports other mods' features besides the ones listed here. This file only
 lists entries whose upstream licence has been checked against the actual
 repository, so it is not yet a complete inventory.
 
-## KeyViewer JavaScript engine
+## KeyViewer image decoding
 
 The key viewer embeds these unmodified runtime dependencies in the Quartz
-DLL, so JavaScript plugins work without loose DLLs:
+DLL, so WebP/GIF/BMP images in DM Note presets load without loose DLLs:
 
-- **Jint 4.16.0**, Copyright (c) 2013 Sebastien Ros, BSD 2-Clause.
-  Source: https://github.com/sebastienros/jint/tree/v4.16.0
-- **Acornima 1.7.0**, Copyright (c) Adam Simon, BSD 3-Clause.
-  Source: https://github.com/adams85/acornima/tree/v1.7.0
+- **SixLabors.ImageSharp 2.1.13**, Copyright (c) Six Labors, Apache 2.0.
+  Source: https://github.com/SixLabors/ImageSharp/tree/v2.1.13
 - **System.Runtime.CompilerServices.Unsafe 6.0.0**, Copyright (c) .NET
   Foundation and Contributors, MIT.
   Source: https://github.com/dotnet/runtime/tree/v6.0.0

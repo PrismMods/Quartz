@@ -293,19 +293,14 @@
 		<EmbeddedResource Include="Features\*\Lang\*.json" />
 		<EmbeddedResource Include="Features\KeyLimiter\Assets\*.png" />
 		<Reference Include="System.IO.Compression.FileSystem"><HintPath>$(ManagedDir)/System.IO.Compression.FileSystem.dll</HintPath></Reference>
-		<!-- Key viewer JS runtime: compiled against the vendored DLLs, byte-loaded at
-		     runtime from these resources by KvJsAssemblies (the payload is byte-loaded
-		     too, so it has no probing path for a loose DLL). -->
-		<Reference Include="Jint"><HintPath>Features/KeyViewer/libs/Jint.dll</HintPath></Reference>
-		<Reference Include="Acornima"><HintPath>Features/KeyViewer/libs/Acornima.dll</HintPath></Reference>
-		<EmbeddedResource Include="Features\KeyViewer\libs\Jint.dll" LogicalName="Quartz.KeyViewer.Js.Jint.dll" />
-		<EmbeddedResource Include="Features\KeyViewer\libs\Acornima.dll" LogicalName="Quartz.KeyViewer.Js.Acornima.dll" />
-		<EmbeddedResource Include="Features\KeyViewer\libs\System.Runtime.CompilerServices.Unsafe.dll" LogicalName="Quartz.KeyViewer.Js.System.Runtime.CompilerServices.Unsafe.dll" />
-		<EmbeddedResource Include="Features\KeyViewer\libs\THIRD-PARTY-NOTICES.md" LogicalName="Quartz.KeyViewer.Js.THIRD-PARTY-NOTICES.md" />
+		<!-- Key viewer image decoding: byte-loaded at runtime from these resources by
+		     KvBundle (the payload is byte-loaded too, so it has no probing path for a loose DLL). -->
+		<EmbeddedResource Include="Features\KeyViewer\libs\System.Runtime.CompilerServices.Unsafe.dll" LogicalName="Quartz.KeyViewer.Libs.System.Runtime.CompilerServices.Unsafe.dll" />
+		<EmbeddedResource Include="Features\KeyViewer\libs\THIRD-PARTY-NOTICES.md" LogicalName="Quartz.KeyViewer.Libs.THIRD-PARTY-NOTICES.md" />
 		<!-- DM Note preset compatibility for embedded WebP/GIF/BMP images. -->
 		<PackageReference Include="SixLabors.ImageSharp" Version="2.1.13" GeneratePathProperty="true" PrivateAssets="all" />
 		<EmbeddedResource Include="$(PkgSixLabors_ImageSharp)/lib/netstandard2.1/SixLabors.ImageSharp.dll"
-			LogicalName="Quartz.KeyViewer.Js.SixLabors.ImageSharp.dll" />
+			LogicalName="Quartz.KeyViewer.Libs.SixLabors.ImageSharp.dll" />
 	</ItemGroup>
 
 	<!-- Build number comes from build.json (repo root), keyed by the Version and

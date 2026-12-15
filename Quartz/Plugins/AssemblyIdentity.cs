@@ -2,7 +2,7 @@
 using System.IO;
 using System.Reflection;
 namespace Quartz.Plugins;
-// Rules for libraries Quartz carries inside itself and loads at runtime (Jint, ImageSharp, ...). Unity-free so the
+// Rules for libraries Quartz carries inside itself and loads at runtime (ImageSharp, ...). Unity-free so the
 // tests pin them: a copy another mod already loaded is reused only when it is exactly the build Quartz was
 // compiled against. Anything looser hands resolution to the AssemblyResolve chain, where another mod's handler can
 // answer first and fail the load, which is how a Key Viewer once refused to start at all.

@@ -1,21 +1,16 @@
-using Quartz.Features.KeyViewer.Js;
 using Quartz.UI.Nav;
 namespace Quartz.Features.KeyViewer;
 [Feature("keyviewer", "overlay", 20, "Key Viewer", "SECTION_KEY_VIEWER", Deps = new[] { "overlay" })]
 public sealed class KeyViewerModule : QuartzFeature {
     private Action<UnityEngine.KeyCode, bool> hookHandler;
-    private Action<UnityEngine.KeyCode, bool> jsHookHandler;
     public override void OnLoad() {
         foreach(string lang in new[] { "en-US", "ko-KR", "zh-CN" })
             Context.RegisterTranslations(typeof(KeyViewerModule), $"Quartz.Features.KeyViewer.Lang.{lang}.json");
         KeyViewerOverlay.EnsureConf();
         FeatureMasters.Claim(KeyViewerOverlay.ConfMgr, KeyViewerOverlay.Conf.Enabled, static c => c.Enabled = true);
-        KvJs.Reload(KeyViewerOverlay.Conf);
         Layout.KvStore.RegisterHandle();
         hookHandler = KvInputQueue.Push;
         Quartz.Game.HookKeys.KeyEvent += hookHandler;
-        jsHookHandler = KvJs.OnKeyEvent;
-        Quartz.Game.HookKeys.KeyEvent += jsHookHandler;
         Context.RegisterRescalable("keyviewer", KeyViewerOverlay.Rescale);
         Context.AddPage(new NavPage {
             Key = "overlay.keyviewer",
@@ -58,12 +53,7 @@ public sealed class KeyViewerModule : QuartzFeature {
             Quartz.Game.HookKeys.KeyEvent -= hookHandler;
             hookHandler = null;
         }
-        if(jsHookHandler != null) {
-            Quartz.Game.HookKeys.KeyEvent -= jsHookHandler;
-            jsHookHandler = null;
-        }
         Layout.KvStore.UnregisterHandle();
-        KvJs.Shutdown();
         KeyViewerOverlay.Dispose();
     }
 }
