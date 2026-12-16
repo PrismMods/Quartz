@@ -7,6 +7,13 @@ public sealed class KeyViewerModule : QuartzFeature {
         foreach(string lang in new[] { "en-US", "ko-KR", "zh-CN" })
             Context.RegisterTranslations(typeof(KeyViewerModule), $"Quartz.Features.KeyViewer.Lang.{lang}.json");
         KeyViewerOverlay.EnsureConf();
+        Quartz.Features.Overlay.SavedPositions.Register(new Quartz.Features.Overlay.PositionSource {
+            Id = "keyviewer",
+            Name = static () => Quartz.Core.MainCore.Tr.Get("SECTION_KEY_VIEWER", "Key Viewer"),
+            Target = static () => KeyViewerOverlay.Conf,
+            Fields = [nameof(KeyViewerSettings.DmAnchor), nameof(KeyViewerSettings.DmAnchorClosest), nameof(KeyViewerSettings.DmOffsetX), nameof(KeyViewerSettings.DmOffsetY), nameof(KeyViewerSettings.DmScale), nameof(KeyViewerSettings.DmFootOffsetX), nameof(KeyViewerSettings.DmFootOffsetY), nameof(KeyViewerSettings.DmFootScale), nameof(KeyViewerSettings.DmFootRotation), nameof(KeyViewerSettings.DmFootPlaced), nameof(KeyViewerSettings.DmFootRelative)],
+            Applied = static () => { KeyViewerOverlay.Save(); KeyViewerOverlay.Rebuild(); },
+        });
         FeatureMasters.Claim(KeyViewerOverlay.ConfMgr, KeyViewerOverlay.Conf.Enabled, static c => c.Enabled = true);
         Layout.KvStore.RegisterHandle();
         hookHandler = KvInputQueue.Push;

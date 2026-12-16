@@ -278,6 +278,17 @@ public static partial class PanelsOverlay {
             p.Background.color = p.Config.GetBackgroundColor();
         }
     }
+    internal static string PositionScope(PanelConfig config) => "panel:" + Conf.Panels.IndexOf(config);
+    internal static Quartz.Features.Overlay.PositionSource PositionSource(PanelConfig config) => new() {
+        Id = PositionScope(config),
+        Name = () => config.Name,
+        Target = () => config,
+        Fields = [nameof(PanelConfig.Anchor), nameof(PanelConfig.AnchorClosest), nameof(PanelConfig.PosX), nameof(PanelConfig.PosY)],
+        Applied = () => {
+            Save();
+            Rebuild(config);
+        },
+    };
     public static void ResetPosition(PanelConfig config) {
         Vector2 def = PanelConfig.DefaultOffset((PanelAnchor)config.Anchor);
         config.PosX = def.x;

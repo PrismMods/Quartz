@@ -6,6 +6,13 @@ public sealed class SongTitleModule : QuartzFeature {
         foreach(string lang in new[] { "en-US", "ko-KR", "zh-CN" })
             Context.RegisterTranslations(typeof(SongTitleModule), $"Quartz.Features.SongTitle.Lang.{lang}.json");
         SongTitleOverlay.EnsureConf();
+        Quartz.Features.Overlay.SavedPositions.Register(new Quartz.Features.Overlay.PositionSource {
+            Id = "songtitle",
+            Name = static () => Quartz.Core.MainCore.Tr.Get("SECTION_SONG_TITLE", "Song Title"),
+            Target = static () => SongTitleOverlay.ConfMgr?.Data,
+            Fields = [nameof(SongTitleSettings.Anchor), nameof(SongTitleSettings.AnchorClosest), nameof(SongTitleSettings.OffsetX), nameof(SongTitleSettings.OffsetY)],
+            Applied = static () => { SongTitleOverlay.Apply(); SongTitleOverlay.Save(); },
+        });
         FeatureMasters.Claim(SongTitleOverlay.ConfMgr, SongTitleOverlay.Conf.Enabled, static c => c.Enabled = true);
         Context.RegisterRescalable("songtitle", SongTitleOverlay.Rescale);
         Context.AddPage(new NavPage {

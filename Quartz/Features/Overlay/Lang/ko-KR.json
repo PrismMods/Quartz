@@ -19,6 +19,21 @@
     "OVERLAY_POP_EASE_LABEL": "이징",
     "OVERLAY_POP_SECONDS": "지속 시간",
     "OVERLAY_POP_EXIT": "죽거나 클리어할 때 나가기",
-    "DESC_OVERLAY_POP_EXIT": "레벨이 끝나면 오버레이가 화면 밖으로 나가요. 끄면 화면에 그대로 남아요."
+    "DESC_OVERLAY_POP_EXIT": "레벨이 끝나면 오버레이가 화면 밖으로 나가요. 끄면 화면에 그대로 남아요.",
+    "SAVEDPOS_HEADING": "저장된 위치",
+    "SAVEDPOS_NAME": "위치 이름",
+    "SAVEDPOS_SAVE": "위치 저장",
+    "SAVEDPOS_LOAD": "불러오기",
+    "SAVEDPOS_DELETE": "삭제",
+    "SAVEDPOS_DEFAULT": "위치 {0}",
+    "DESC_SAVEDPOS_SAVE": "이 오버레이의 지금 위치를 입력한 이름으로 저장해요.",
+    "DESC_SAVEDPOS_SAVE_ALL": "모든 오버레이의 지금 위치를 입력한 이름으로 저장해요.",
+    "DESC_SAVEDPOS_RENAME": "새 이름을 입력하고 Enter를 누르면 이름이 바뀌어요.",
+    "DESC_SAVEDPOS_LOAD": "저장한 위치로 다시 옮겨요.",
+    "DESC_SAVEDPOS_DELETE": "꾹 누르면 이 저장된 위치를 삭제해요.",
+    "SAVEDPOS_OPEN": "저장된 위치",
+    "DESC_SAVEDPOS_OPEN": "오버레이 위치를 저장하고 이름을 붙여 두었다가 나중에 다시 불러와요.",
+    "SAVEDPOS_SCOPE_LABEL": "오버레이",
+    "SAVEDPOS_ALL": "모든 오버레이"
   }
 }

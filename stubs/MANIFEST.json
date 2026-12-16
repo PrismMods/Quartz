@@ -2359,6 +2359,7 @@
           "Newtonsoft.Json.Linq.JContainer Newtonsoft.Json.Linq.JToken::Parent()",
           "Newtonsoft.Json.Linq.JContainer Newtonsoft.Json.Linq.JToken::get_Parent()",
           "Newtonsoft.Json.Linq.JToken Newtonsoft.Json.Linq.JToken::DeepClone()",
+          "Newtonsoft.Json.Linq.JToken Newtonsoft.Json.Linq.JToken::FromObject(System.Object)",
           "Newtonsoft.Json.Linq.JToken Newtonsoft.Json.Linq.JToken::Item(System.Object)",
           "Newtonsoft.Json.Linq.JToken Newtonsoft.Json.Linq.JToken::Parse(System.String)",
           "Newtonsoft.Json.Linq.JToken Newtonsoft.Json.Linq.JToken::ReadFrom(Newtonsoft.Json.JsonReader)",

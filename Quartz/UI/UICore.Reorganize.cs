@@ -29,7 +29,7 @@ public static partial class UICore {
         rect.anchorMin = new Vector2(0.5f, 0.5f);
         rect.anchorMax = new Vector2(0.5f, 0.5f);
         rect.pivot = new Vector2(0.5f, 0.5f);
-        rect.sizeDelta = new Vector2(260f, 440f);
+        rect.sizeDelta = new Vector2(260f, 504f);
         reorganizeHubGroup = reorganizeHub.AddComponent<CanvasGroup>();
         GameObject logo = new("Logo");
         logo.transform.SetParent(rect, false);
@@ -70,9 +70,18 @@ public static partial class UICore {
         rr.anchorMax = new Vector2(0.5f, 0f);
         rr.pivot = new Vector2(0.5f, 0f);
         rr.sizeDelta = new Vector2(240f, 56f);
-        rr.anchoredPosition = new Vector2(0f, 128f);
+        rr.anchoredPosition = new Vector2(0f, 192f);
         rr.AddToolTip("DESC_REORGANIZE_RECOVER", "Moves every overlay that sits partly or fully off the screen back inside it. Ctrl+Z puts them back.");
         GenerateUI.FitLine(recover.Label, 13f);
+        GameObject positions = Quartz.Features.Overlay.SavedPositionsUI.CreateHubPanel(rect);
+        var saved = GenerateUI.Button(rect, () => Quartz.Features.Overlay.SavedPositionsUI.Toggle(positions), "Saved Positions", "savedpos_open").SetSecondary();
+        var sr = saved.Rect;
+        sr.anchorMin = new Vector2(0.5f, 0f);
+        sr.anchorMax = new Vector2(0.5f, 0f);
+        sr.pivot = new Vector2(0.5f, 0f);
+        sr.sizeDelta = new Vector2(240f, 56f);
+        sr.anchoredPosition = new Vector2(0f, 128f);
+        sr.AddToolTip("DESC_SAVEDPOS_OPEN", "Save where your overlays sit, name those spots, and load them again later.");
         var tour = GenerateUI.Button(rect, Quartz.UI.Tour.TourRunner.StartReorganize, "?", "reorganize_tour").SetSecondary();
         var tr = tour.Rect;
         tr.anchorMin = new Vector2(1f, 1f);
@@ -95,7 +104,7 @@ public static partial class UICore {
         hintRect.anchorMax = new Vector2(0.5f, 0f);
         hintRect.pivot = new Vector2(0.5f, 0f);
         hintRect.sizeDelta = new Vector2(480f, 64f);
-        hintRect.anchoredPosition = new Vector2(0f, 196f);
+        hintRect.anchoredPosition = new Vector2(0f, 260f);
         ResetReorganizeHint();
         var close = GenerateUI.Button(rect, () => Close(), "Close", "close").SetSecondary();
         var cr = close.Rect;

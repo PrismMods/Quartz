@@ -19,6 +19,21 @@
     "OVERLAY_POP_EASE_LABEL": "Easing",
     "OVERLAY_POP_SECONDS": "Duration",
     "OVERLAY_POP_EXIT": "Slide Out on Death or Clear",
-    "DESC_OVERLAY_POP_EXIT": "Overlays slide off screen when the run ends. Turn this off to keep them on screen."
+    "DESC_OVERLAY_POP_EXIT": "Overlays slide off screen when the run ends. Turn this off to keep them on screen.",
+    "SAVEDPOS_HEADING": "Saved Positions",
+    "SAVEDPOS_NAME": "Position name",
+    "SAVEDPOS_SAVE": "Save Position",
+    "SAVEDPOS_LOAD": "Load",
+    "SAVEDPOS_DELETE": "Delete",
+    "SAVEDPOS_DEFAULT": "Position {0}",
+    "DESC_SAVEDPOS_SAVE": "Saves where this overlay sits now under the name you typed.",
+    "DESC_SAVEDPOS_SAVE_ALL": "Saves where every overlay sits now under the name you typed.",
+    "DESC_SAVEDPOS_RENAME": "Type a new name and press Enter to rename it.",
+    "DESC_SAVEDPOS_LOAD": "Moves it back to this saved position.",
+    "DESC_SAVEDPOS_DELETE": "Hold to delete this saved position.",
+    "SAVEDPOS_OPEN": "Saved Positions",
+    "DESC_SAVEDPOS_OPEN": "Save where your overlays sit, name those spots, and load them again later.",
+    "SAVEDPOS_SCOPE_LABEL": "Overlay",
+    "SAVEDPOS_ALL": "All Overlays"
   }
 }

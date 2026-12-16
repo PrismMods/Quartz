@@ -179,6 +179,7 @@ namespace Newtonsoft.Json.Linq {
         public global::Newtonsoft.Json.Linq.JContainer Parent { get => throw null; }
         public virtual global::Newtonsoft.Json.Linq.JTokenType Type { get => throw null; }
         public global::Newtonsoft.Json.Linq.JToken DeepClone() => throw null;
+        public static global::Newtonsoft.Json.Linq.JToken FromObject(object o) => throw null;
         public static global::Newtonsoft.Json.Linq.JToken Parse(string json) => throw null;
         public static global::Newtonsoft.Json.Linq.JToken ReadFrom(global::Newtonsoft.Json.JsonReader reader) => throw null;
         public void Remove() => throw null;

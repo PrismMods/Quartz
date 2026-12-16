@@ -6,6 +6,13 @@ public sealed class PracticeModule : QuartzFeature {
         foreach(string lang in new[] { "en-US", "ko-KR", "zh-CN" })
             Context.RegisterTranslations(typeof(PracticeModule), $"Quartz.Features.Practice.Lang.{lang}.json");
         PracticeDifficulty.EnsureConf();
+        Quartz.Features.Overlay.SavedPositions.Register(new Quartz.Features.Overlay.PositionSource {
+            Id = "practice",
+            Name = static () => Quartz.Core.MainCore.Tr.Get("SECTION_PRACTICE_DIFFICULTY", "Practice Difficulty"),
+            Target = static () => PracticeDifficulty.Conf,
+            Fields = [nameof(PracticeSettings.OffsetX), nameof(PracticeSettings.OffsetY)],
+            Applied = static () => { PracticeOverlay.Apply(); PracticeDifficulty.Save(); },
+        });
         FeatureMasters.Claim(PracticeDifficulty.ConfMgr, PracticeDifficulty.Conf.Enabled, static c => c.Enabled = true);
         Context.AddPage(new NavPage {
             Key = "gameplay.practice",
