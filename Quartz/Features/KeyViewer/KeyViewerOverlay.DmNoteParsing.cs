@@ -265,7 +265,7 @@ public static partial class KeyViewerOverlay {
             ? JInt(counter, "fontSize", 16)
             : 16;
         spec.CounterAlign = counter != null ? JStr(counter, "align", "top") : "top";
-        spec.CounterGap = counter != null ? JFloat(counter, "gap", 6f) : 6f;
+        spec.CounterGap = counter != null ? JFloat(counter, Layout.KvCounterMigration.EdgeSpacing, 6f) : 6f;
         spec.CounterOutside = counter != null && string.Equals(JStr(counter, "placement", "inside"), "outside", StringComparison.OrdinalIgnoreCase);
         string counterIdle = counterFill != null ? JStr(counterFill, "idle", fontHex) : fontHex;
         string counterActive = counterFill != null ? JStr(counterFill, "active", activeFontHex) : activeFontHex;

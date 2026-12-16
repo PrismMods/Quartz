@@ -7,7 +7,7 @@ using UnityEngine;
 namespace Quartz.Features.KeyViewer.Editor;
 internal sealed partial class KvInspector {
     private static readonly string[] Placements = ["inside", "outside"];
-    private static readonly string[] CounterAligns = ["top", "bottom", "left", "right"];
+    private static readonly string[] CounterAligns = ["top", "bottom", "left", "right", "center"];
     private void BuildCounterTab(RectTransform root, List<UIObject> tracked, KvElement[] batch) {
         if(batch.Length == 0) return;
         Header(root, "KVI_SEC_COUNTER", "Counter");
@@ -37,8 +37,8 @@ internal sealed partial class KvInspector {
         CounterSegments(root, batch, Placements, PlaceName, PlaceKey, "placement", "inside");
         CounterSegments(root, batch, CounterAligns, CounterAlignName, CounterAlignKey, "align", "top");
         Num(root, tracked, "Edge Spacing", "kvi_counter_gap", 6f, 0f, 128f, "0 px", 1f,
-            batch, el => KvProps.Float(Read(el), "gap", 6f),
-            (el, v) => KvProps.SetInt(Counter(el), "gap", v));
+            batch, el => KvProps.Float(Read(el), KvCounterMigration.EdgeSpacing, 6f),
+            (el, v) => KvProps.SetInt(Counter(el), KvCounterMigration.EdgeSpacing, v));
         Num(root, tracked, "Counter Font Size", "kvi_counter_font", 16f, 1f, 200f, "0 px", 1f,
             batch, el => KvProps.Int(Read(el), "fontSize", 16),
             (el, v) => KvProps.SetInt(Counter(el), "fontSize", v));
@@ -105,12 +105,14 @@ internal sealed partial class KvInspector {
         "bottom" => MainCore.Tr.Get("KVI_CALIGN_BOTTOM", "Bottom"),
         "left" => MainCore.Tr.Get("KVI_CALIGN_LEFT", "Left"),
         "right" => MainCore.Tr.Get("KVI_CALIGN_RIGHT", "Right"),
+        "center" => MainCore.Tr.Get("KVI_CALIGN_CENTER", "Center"),
         _ => MainCore.Tr.Get("KVI_CALIGN_TOP", "Top"),
     };
     private static string CounterAlignKey(string s) => s switch {
         "bottom" => "KVI_CALIGN_BOTTOM",
         "left" => "KVI_CALIGN_LEFT",
         "right" => "KVI_CALIGN_RIGHT",
+        "center" => "KVI_CALIGN_CENTER",
         _ => "KVI_CALIGN_TOP",
     };
 }

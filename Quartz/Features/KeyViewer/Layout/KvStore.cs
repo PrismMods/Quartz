@@ -71,7 +71,12 @@ internal static partial class KvStore {
             return KvDocument.Empty();
         }
         try {
-            return KvDocument.Parse(json);
+            KvDocument doc = KvDocument.Parse(json);
+            if(doc.Migrated) {
+                Msg("Moved counter spacing to Edge Spacing in the saved layout.");
+                RequestSave();
+            }
+            return doc;
         } catch(Exception e) {
             Err($"Layout file is corrupt: {e}");
             Quarantine(path);

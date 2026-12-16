@@ -264,7 +264,7 @@ internal sealed partial class KvCanvas {
             CounterFontSize = c?["fontSize"] is JValue { Type: JTokenType.Integer or JTokenType.Float } size
                 ? size.ToObject<int>() : 16,
             CounterAlign = c?["align"]?.ToString() is { Length: > 0 } align ? align : "top",
-            CounterGap = c?["gap"] is JValue { Type: JTokenType.Integer or JTokenType.Float } gap
+            CounterGap = c?[KvCounterMigration.EdgeSpacing] is JValue { Type: JTokenType.Integer or JTokenType.Float } gap
                 ? gap.ToObject<float>() : 6f,
             CounterOutside = string.Equals(c?["placement"]?.ToString(), "outside", StringComparison.OrdinalIgnoreCase),
         };

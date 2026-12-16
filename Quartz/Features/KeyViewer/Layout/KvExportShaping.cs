@@ -10,6 +10,7 @@ internal static class KvExportShaping {
     internal static void Shape(JObject root, KvExportFormat format) {
         if(root == null || format != KvExportFormat.DmNote) return;
         DowngradeStatsForDmNote(root);
+        KvCounterMigration.ToDmNote(root);
         StripQuartzKeys(root);
     }
     private static readonly string[] TabScopedTables = [

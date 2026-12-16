@@ -74,7 +74,7 @@ public static partial class KeyViewerOverlay {
         rt.anchoredPosition = Vector2.zero;
         float innerW = Mathf.Max(1f, spec.W - 4f);
         float innerH = Mathf.Max(1f, spec.H - 4f);
-        if(DmTextAlone(spec)) {
+        if(DmTextAlone(spec) || string.Equals(spec.CounterAlign, "center", StringComparison.OrdinalIgnoreCase)) {
             rt.sizeDelta = new Vector2(innerW, innerH);
             return;
         }
@@ -109,8 +109,7 @@ public static partial class KeyViewerOverlay {
         rt.anchoredPosition = new Vector2(spec.X + spec.W * 0.5f - w * 0.5f, -(spec.Y - gap - h));
         rt.sizeDelta = new Vector2(w, h);
     }
-    private static bool DmTextAlone(DmNoteSpec spec) =>
-        !spec.CounterEnabled || spec.CounterOutside || string.IsNullOrWhiteSpace(spec.DisplayText);
+    private static bool DmTextAlone(DmNoteSpec spec) => !spec.CounterEnabled || spec.CounterOutside;
     internal static TextAlignmentOptions DmCounterAlignment(DmNoteSpec spec, bool counter) {
         if(DmTextAlone(spec)) return TextAlignmentOptions.Center;
         string align = spec.CounterAlign;

@@ -128,6 +128,7 @@
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvDocument.cs" Link="Source/KvDocument.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvDocument.Images.cs" Link="Source/KvDocument.Images.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvExportShaping.cs" Link="Source/KvExportShaping.cs" />
+		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvCounterMigration.cs" Link="Source/KvCounterMigration.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvExportEmbedding.cs" Link="Source/KvExportEmbedding.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvSnap.cs" Link="Source/KvSnap.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvArrange.cs" Link="Source/KvArrange.cs" />

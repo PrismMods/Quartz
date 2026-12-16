@@ -260,8 +260,10 @@ internal sealed partial class KvDocument {
         warnings = rejectedImages.AsReadOnly();
         return firstAdded;
     }
+    internal bool Migrated { get; private set; }
     internal static KvDocument Empty() {
         KvDocument doc = new([]);
+        KvCounterMigration.Stamp(doc.Root);
         doc.EnsureTab(DefaultTabId, DefaultTabName);
         doc.SelectedTab = DefaultTabId;
         return doc;
@@ -275,7 +277,8 @@ internal sealed partial class KvDocument {
         }
         if(root["keys"] is not JObject && root["keyPositions"] is not JObject)
             throw new FormatException("Not a DM Note preset: no keys or keyPositions object.");
-        KvDocument doc = new(root);
+        bool migrated = KvCounterMigration.Run(root);
+        KvDocument doc = new(root) { Migrated = migrated };
         doc.Load();
         if(doc.tabs.Count == 0) doc.EnsureTab(DefaultTabId, DefaultTabName);
         doc.SplitFootTabs();
