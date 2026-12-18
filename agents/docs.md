@@ -34,6 +34,20 @@ A new page is live only when it's in **both** the `nav:` in `mkdocs.yml` **and**
 
 Write for a player, not a committer — same voice rule as the changelog in `release.md`.
 
+The voice and examples rules are shared with every PrismMods docs site; the full guide is
+`../../PrismWebsite/agents/docs.md` (sibling checkout `PrismMods/PrismWebsite`). In short:
+
+- **Formal voice.** Complete sentences, no contractions, slang, jokes or exclamation marks; "you" for the
+  reader; present tense, active voice, imperative for instructions. Formal is not wordy: one idea per
+  paragraph, no filler.
+- **A snapshot.** Describe current behaviour; no "now", "used to" or "as of vX.Y".
+- **Beginners.** One action per step, how to open each folder or file (Steam > right-click the game >
+  Manage > Browse local files), what the player should see after the step, one OS at a time.
+- **Examples.** Every feature page shows the feature in use: numbered steps with the expected result, a
+  screenshot where words are not enough, and for anything typed or pasted, a fenced block introduced by a
+  sentence saying what it does.
+- **Defined terms.** Define a term on first use and keep using that same term for that thing.
+
 - **Headings.** One H1 (the page/feature name), H2 sections in sentence case, H3 sparingly, nothing deeper.
 - **Feature page shape.** 1–2 sentence intro of what it does → `## Where to find it` (which menu tab) → highlights/settings → tips as admonitions. `features/key-viewer.md` is the template.
 - **UI names are sacred.** Settings, tabs, and buttons appear exactly as in the UI, in **bold**. English source of truth: `Quartz/Resource/Export/Lang/en-US.json` (keys nested under `en-US`). Never guess a setting name — check the lang file or the feature code.
