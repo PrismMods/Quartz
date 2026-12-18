@@ -13,7 +13,7 @@ public sealed class LoaderUmm : IQuartzHost, IQuartzLogger {
     private readonly object lease = FlavorGuard.CreateLease();
     private LoaderState state;
     private bool conflictLogged;
-    private bool? pendingToggle;
+    private bool pendingOff;
     private LoaderUmm(UnityModManager.ModEntry modEntry) {
         logger = modEntry.Logger;
         modPath = modEntry.Path;
@@ -50,11 +50,11 @@ public sealed class LoaderUmm : IQuartzHost, IQuartzLogger {
             MainCore.Initialize(this);
             state = LoaderState.Active;
             UpdateLaunchPrefs.Bind(Path.Combine(modPath, "Runtime"));
-            if(pendingToggle is bool enabled) {
-                pendingToggle = null;
-                try { MainCore.SetModEnabled(enabled); }
+            if(pendingOff) {
+                pendingOff = false;
+                try { SwitchOff(); }
                 catch(System.Exception e) {
-                    entry.Logger.Error($"Quartz could not apply the queued enabled state: {e}");
+                    entry.Logger.Error($"Quartz could not apply the queued off state: {e}");
                 }
             }
         } catch(System.Exception e) {
@@ -66,14 +66,22 @@ public sealed class LoaderUmm : IQuartzHost, IQuartzLogger {
     }
     private bool OnToggle(UnityModManager.ModEntry _, bool value) {
         if(state == LoaderState.Active) {
-            MainCore.SetModEnabled(value);
+            if(value) MainCore.SetModEnabled(true);
+            else SwitchOff();
             return true;
         }
         if(state is LoaderState.Waiting or LoaderState.Initializing) {
-            pendingToggle = value;
+            // The loader turns every mod on as it loads: that must not undo Quartz's own power button.
+            pendingOff = !value;
             return true;
         }
         return false;
+    }
+    // Off in the loader only: the power button's saved setting stays for when the loader turns Quartz back on.
+    private static void SwitchOff() {
+        bool power = MainCore.Conf.Active;
+        MainCore.SetModEnabled(false);
+        MainCore.Conf.Active = power;
     }
     private bool OnUnload(UnityModManager.ModEntry entry) {
         bool ownsInstance = ReferenceEquals(instance, this);
