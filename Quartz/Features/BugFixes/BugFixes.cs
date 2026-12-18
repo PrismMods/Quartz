@@ -20,7 +20,8 @@ public static class BugFixes {
     }
     [HarmonyPatch(typeof(TextureManager), nameof(TextureManager.LoadTexture))]
     private static class LoadTexturePatch {
-        [HarmonyPriority(Priority.First)]
+        // Priority.First (800): literal avoids referencing a compile-time const missing from IL-derived stubs.
+        [HarmonyPriority(800)]
         private static void Prefix(ref string filePath) {
             if(!MainCore.IsModEnabled || Conf == null || !Conf.WindowsPaths) return;
             filePath = FixSeparators(filePath, HookInput.IsWindowsRuntime);
