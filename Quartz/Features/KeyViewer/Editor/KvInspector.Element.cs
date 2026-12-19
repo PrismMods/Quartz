@@ -83,7 +83,7 @@ internal sealed partial class KvInspector {
         Header(root, "KVI_SEC_GEOMETRY", "Position and Size");
         if(single) {
             NumField(root, tracked, "X", "kvi_x", first.X, v => first.X = v);
-            NumField(root, tracked, "Y", "kvi_y", first.Y, v => first.Y = v);
+            NumField(root, tracked, "Y", "kvi_y", 0f - first.Y, v => first.Y = 0f - v);
             NumField(root, tracked, "Width", "kvi_w", first.W, v => first.W = v);
             NumField(root, tracked, "Height", "kvi_h", first.H, v => first.H = v);
         }
