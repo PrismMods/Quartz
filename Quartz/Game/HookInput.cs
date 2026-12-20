@@ -111,7 +111,7 @@ public static class HookInput {
         "/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices")]
     private static extern ulong CGEventSourceFlagsState(int sourceStateID);
     private const int KCGEventSourceStateHidSystemState = 1;
-    // CGEventSourceKeyState is per modifier, not per side; the NX_DEVICE*KEYMASK flag bits are per side.
+    // CGEventSourceKeyState is per modifier, not per side; the NX_DEVICE*KEYMASK flag bits are per side. A key on a second keyboard resets the flags to that keyboard's modifiers, so a modifier the hook still holds stays held.
     private static ulong MacModifierMask(KeyCode key) => key switch {
         KeyCode.LeftControl => 0x0001UL, KeyCode.LeftShift => 0x0002UL, KeyCode.RightShift => 0x0004UL,
         KeyCode.LeftCommand => 0x0008UL, KeyCode.RightCommand => 0x0010UL, KeyCode.LeftAlt => 0x0020UL,
@@ -140,7 +140,7 @@ public static class HookInput {
         if(mask == 0UL && vk == ushort.MaxValue) return false;
         try {
             held = mask != 0UL
-                ? (CGEventSourceFlagsState(KCGEventSourceStateHidSystemState) & mask) != 0UL
+                ? (CGEventSourceFlagsState(KCGEventSourceStateHidSystemState) & mask) != 0UL || HookKeyHeld(key)
                 : CGEventSourceKeyState(KCGEventSourceStateHidSystemState, vk);
             return true;
         } catch(Exception e) {
