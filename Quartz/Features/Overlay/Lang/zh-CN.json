@@ -19,6 +19,21 @@
     "OVERLAY_POP_EASE_LABEL": "缓动",
     "OVERLAY_POP_SECONDS": "时长",
     "OVERLAY_POP_EXIT": "失败或通关时滑出",
-    "DESC_OVERLAY_POP_EXIT": "游玩结束时覆盖层滑出屏幕。关掉后会留在屏幕上。"
+    "DESC_OVERLAY_POP_EXIT": "游玩结束时覆盖层滑出屏幕。关掉后会留在屏幕上。",
+    "SAVEDPOS_HEADING": "已保存位置",
+    "SAVEDPOS_NAME": "位置名称",
+    "SAVEDPOS_SAVE": "保存位置",
+    "SAVEDPOS_LOAD": "加载",
+    "SAVEDPOS_DELETE": "删除",
+    "SAVEDPOS_DEFAULT": "位置 {0}",
+    "DESC_SAVEDPOS_SAVE": "将当前此覆盖层保存到你输入的名称下。",
+    "DESC_SAVEDPOS_SAVE_ALL": "保存时，每个覆盖层现在都会以你输入的名称显示。",
+    "DESC_SAVEDPOS_RENAME": "输入新名称并按 Enter 键即可重命名。",
+    "DESC_SAVEDPOS_LOAD": "将其移回此已保存的位置。",
+    "DESC_SAVEDPOS_DELETE": "按住以删除此已保存的位置。",
+    "SAVEDPOS_OPEN": "已保存位置",
+    "DESC_SAVEDPOS_OPEN": "保存覆盖层的位置，为这些位置命名，之后即可再次加载。",
+    "SAVEDPOS_SCOPE_LABEL": "叠加层",
+    "SAVEDPOS_ALL": "所有覆盖层"
   }
 }

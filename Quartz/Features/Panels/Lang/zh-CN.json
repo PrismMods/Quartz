@@ -32,6 +32,8 @@
     "PANEL_IMAGE_PLACEHOLDER": "图片文件名或完整路径…",
     "PANEL_IMAGE_SIZE": "图片大小",
     "PANEL_LINESPACING": "行间距",
+    "PANEL_TRIMZEROS": "删除末尾零",
+    "DESC_PANEL_TRIMZEROS": "去除百分比后的尾随零：95.50% 显示为 95.5%，100.00% 显示为 100%。",
     "PANEL_LOCALIZESTATS": "统计标签本地化",
     "PANEL_NAME": "面板名称",
     "PANEL_NO_PANELS": "还没有面板，在上方新建。",
@@ -75,6 +77,11 @@
     "PANEL_TEXTSHADOW": "文字阴影",
     "PANEL_TEXT_PLACEHOLDER": "自定义文字…",
     "SECTION_PANELS": "统计面板",
-    "PANEL_TOO_MANY": "已有{0}个面板，太多可能会卡。"
+    "PANEL_TOO_MANY": "已有{0}个面板，太多可能会卡。",
+    "PANEL_STAT_MUSICMAPTIME": "音乐/地图时间",
+    "PANEL_MUSIC_LABEL": "音乐标签",
+    "PANEL_MAP_LABEL": "谱面标签",
+    "PANEL_CUSTOM_LABEL": "标签",
+    "DESC_PANEL_CUSTOM_LABEL": "显示在该统计值之前的文本。留空则使用默认名称。"
   }
 }

@@ -124,6 +124,10 @@
     "TUF_PLAY": "游玩",
     "TUF_MAIN_LAUNCH_FAILED": "打不开基础游戏谱面。",
     "TUF_BUY_DLC": "购买DLC",
-    "TUF_HOME_INSTALLED": "已安装{0}首谱面"
+    "TUF_HOME_INSTALLED": "已安装{0}首谱面",
+    "TUF_RATE_LIMITED": "TUF 收到的请求过多。请稍等，然后重试。",
+    "TUF_SERVER_DOWN": "TUF 的服务器出现异常。请稍后再试。",
+    "TUF_NOT_FOUND": "TUF 找不到这个。它可能已被移除。",
+    "TUF_BAD_LEVEL_FILE": "该关卡的下载已损坏，或没有可游玩的谱面。请重试，或在 TUF 上报告该关卡。（{0}）"
   }
 }
