@@ -29,11 +29,11 @@ internal static class ShellPage {
     }
 
     internal static void Feature(VisualElement p, string featureId, string titleKey, string descKey, string overlayId, Action<VisualElement> cards,
-        Func<string> emptyKey = null, Action<Vector3> previewClick = null) {
+        Func<string> emptyKey = null, Action<Vector3> previewClick = null, string useKey = null) {
         // The classic page switch's hotkey, which ToggleBinds flips directly: a right-click binds it.
         string hotkey = "feature_active_" + featureId;
         QuartzShell.FeatureFrame(p, titleKey, QuartzShell.ActiveSwitch(featureId), descKey, cards,
-            overlayId == null ? null : r => FacetOverlayPreview.Pane(r, overlayId, emptyKey, previewClick));
+            overlayId == null ? null : r => FacetOverlayPreview.Pane(r, overlayId, emptyKey, previewClick), useKey);
         ShellRows.HeaderHotkey(p, titleKey, hotkey);
     }
 }

@@ -22,7 +22,7 @@ internal static class General {
             OverlaySwitch.Enabled = v;   // saves when it changes
         });
         ShellRows.Flips("overlay_enabled", all);
-        QuartzShell.FeatureFrame(p, "MODULE_OVERLAY_CORE", all, "OVERLAY_GENERAL_DESC", Cards);
+        QuartzShell.FeatureFrame(p, "MODULE_OVERLAY_CORE", all, "OVERLAY_GENERAL_DESC", Cards, useKey: "OVERLAY_USE_ALL");
         ShellRows.HeaderHotkey(p, "MODULE_OVERLAY_CORE", "overlay_enabled");
     }
 

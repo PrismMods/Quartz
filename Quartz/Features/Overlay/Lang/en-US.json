@@ -35,6 +35,7 @@
     "DESC_SAVEDPOS_OPEN": "Save where your overlays sit, name those spots, and load them again later.",
     "SAVEDPOS_SCOPE_LABEL": "Overlay",
     "SAVEDPOS_ALL": "All Overlays",
-    "OVERLAY_GENERAL_DESC": "Turns every overlay on or off, and sets how they slide in"
+    "OVERLAY_GENERAL_DESC": "Turns every overlay on or off, and sets how they slide in",
+    "OVERLAY_USE_ALL": "Use Overlays"
   }
 }

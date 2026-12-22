@@ -16,7 +16,7 @@ internal static class TufPacksPage {
     private const float Indent = 26f;
 
     internal static void Build(VisualElement p) =>
-        ShellPage.Feature(p, "tuf", "TUF_PACKS", "TUF_PACKS_TAGLINE", null, Cards);
+        ShellPage.Feature(p, "tuf", "TUF_PACKS", "TUF_PACKS_TAGLINE", null, Cards, useKey: "TUF_USE");
 
     internal static string SortKey(TufPackSort sort) => sort switch {
         TufPackSort.Name => "TUF_PACK_SORT_NAME",

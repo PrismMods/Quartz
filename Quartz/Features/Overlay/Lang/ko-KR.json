@@ -35,6 +35,7 @@
     "DESC_SAVEDPOS_OPEN": "오버레이 위치를 저장하고 이름을 붙여 두었다가 나중에 다시 불러옵니다.",
     "SAVEDPOS_SCOPE_LABEL": "오버레이",
     "SAVEDPOS_ALL": "모든 오버레이",
-    "OVERLAY_GENERAL_DESC": "모든 오버레이를 켜고 끄기, 나타나는 방식 설정"
+    "OVERLAY_GENERAL_DESC": "모든 오버레이를 켜고 끄기, 나타나는 방식 설정",
+    "OVERLAY_USE_ALL": "오버레이 전체 사용"
   }
 }

@@ -80,8 +80,16 @@ internal static partial class QuartzShell {
         shell == null ? null : HeaderImpl(page, title, on, description);
 
     internal static void FeatureFrame(VisualElement page, string title, Bind<bool> on, string description, Action<VisualElement> cards,
-        Action<VisualElement> preview = null) {
-        if(shell != null) FeatureFrameImpl(page, title, on, description, cards, preview);
+        Action<VisualElement> preview = null, string useKey = null) {
+        if(shell != null) FeatureFrameImpl(page, title, on, description, cards, preview, useKey);
+    }
+
+    /// <summary>A page's switch as its first row, the classic "Use this feature": named as a header's switch was, so
+    /// title-input is the switch and title-row its row. useKey names a switch that several pages share, or that does more
+    /// than its page (TUF's, the overlays').</summary>
+    internal static void UseRow(VisualElement page, string title, Bind<bool> on, string useKey = null) {
+        Control<bool> use = Controls.Toggle(Controls.Card(page, null), useKey ?? "FEATURE_PAGE_ENABLE", on, o => o.Id = title);
+        use.Root.name = title + "-row";
     }
 
     /// <summary>The Edit layout row, shown only where the shared layout editor can open.</summary>
@@ -331,7 +339,7 @@ internal static partial class QuartzShell {
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void FeatureFrameImpl(VisualElement page, string title, Bind<bool> on, string description, Action<VisualElement> cards,
-        Action<VisualElement> preview) {
+        Action<VisualElement> preview, string useKey) {
 #if !QUARTZ_KEYVIEWER
         // The classic page's frame: its name and what it does, its switch as the first row ("Use this feature"), its rows, and
         // its preview in a band under the page, which stays while the rows scroll.
@@ -343,12 +351,15 @@ internal static partial class QuartzShell {
         head.Root.style.paddingLeft = sz.Line + sz.Pad;
         int n = 0;
         ClassicSkin.Each(head.Root, e => { if(e is Label && n++ > 0) e.style.whiteSpace = WhiteSpace.Normal; });   // the first is the title
-        if(on != null) {
-            // Named as the header's switch was: title-input is the switch, title-row its row.
-            Control<bool> use = Controls.Toggle(Controls.Card(page, null), "FEATURE_PAGE_ENABLE", on, o => o.Id = title);
-            use.Root.name = title + "-row";
-        }
+        if(on != null) UseRow(page, title, on, useKey);
         cards?.Invoke(page);
+        // A first group headed as the page is says its name twice.
+        string name = null;
+        ClassicSkin.Each(head.Root, e => { if(name == null && e is Label l) name = l.text; });
+        ClassicSkin.Each(page, e => {
+            if(e == head.Root || e.childCount != 3 || e[1].style.height.value.value != sz.Line || e[0].childCount == 0) return;
+            if(e[0][0] is Label l && string.Equals(l.text, name, StringComparison.OrdinalIgnoreCase)) e[0].style.display = DisplayStyle.None;
+        });
         if(preview != null) PreviewBand.Dock(page, preview);
 #endif
     }

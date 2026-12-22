@@ -129,6 +129,7 @@
     "TUF_SERVER_DOWN": "TUF's server is having trouble. Try again in a few minutes.",
     "TUF_NOT_FOUND": "TUF couldn't find this. It may have been removed.",
     "TUF_BAD_LEVEL_FILE": "This level's download is broken or has no playable chart. Retry, or report the level on TUF. ({0})",
-    "TUF_SETTINGS_DESC": "Where downloaded TUF levels go, and how the browser looks"
+    "TUF_SETTINGS_DESC": "Where downloaded TUF levels go, and how the browser looks",
+    "TUF_USE": "Use TUF"
   }
 }

@@ -16,7 +16,7 @@ internal static class TufLevelsPage {
 #endif
 
     internal static void Build(VisualElement p) =>
-        ShellPage.Feature(p, "tuf", "TUF_LEVELS", "TUF_TAGLINE", null, Cards);
+        ShellPage.Feature(p, "tuf", "TUF_LEVELS", "TUF_TAGLINE", null, Cards, useKey: "TUF_USE");
 
     private static void Cards(VisualElement p) {
         TufService s = TufService.Instance;

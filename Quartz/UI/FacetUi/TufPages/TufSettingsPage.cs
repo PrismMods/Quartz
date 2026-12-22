@@ -13,7 +13,7 @@ internal static class TufSettingsPage {
     private static string notice = "";
 
     internal static void Build(VisualElement p) =>
-        ShellPage.Feature(p, "tuf", "TUF_SETTINGS", "TUF_SETTINGS_DESC", null, Cards);
+        ShellPage.Feature(p, "tuf", "TUF_SETTINGS", "TUF_SETTINGS_DESC", null, Cards, useKey: "TUF_USE");
 
     private static void Cards(VisualElement p) {
         TufService service = TufService.Instance;
