@@ -41,7 +41,8 @@ internal static partial class KvInspectorPages {
         if(single) {
             (VisualElement x, VisualElement y) = Pair(geometry);
             Field(x, "KVI_X", e => e.X, (e, v) => e.X = v);
-            Field(y, "KVI_Y", e => e.Y, (e, v) => e.Y = v);
+            // Shown bottom-up (a lower number is lower on screen); layouts keep DM Note's top-down axis.
+            Field(y, "KVI_Y", e => 0f - e.Y, (e, v) => e.Y = 0f - v);
             (VisualElement w, VisualElement h) = Pair(geometry);
             Field(w, "KVI_W", e => e.W, (e, v) => e.W = v);
             Field(h, "KVI_H", e => e.H, (e, v) => e.H = v);

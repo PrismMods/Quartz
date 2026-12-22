@@ -56,8 +56,8 @@ internal static partial class KvInspectorPages {
             e => KvProps.Str(e.Raw, "noteAlignment", "center"), (e, v) => e.Raw["noteAlignment"] = v);
         Num(track, "KVI_NOTE_OFFSET_X", 0f, -500f, 500f, "0 px", 1f, Keys, e => KvProps.Float(e.Raw, "noteOffsetX", 0f),
             (e, v) => KvProps.SetInt(e.Raw, "noteOffsetX", v));
-        Num(track, "KVI_NOTE_OFFSET_Y", 0f, -500f, 500f, "0 px", 1f, Keys, e => KvProps.Float(e.Raw, "noteOffsetY", 0f),
-            (e, v) => KvProps.SetInt(e.Raw, "noteOffsetY", v));
+        Num(track, "KVI_NOTE_OFFSET_Y", 0f, -500f, 500f, "0 px", 1f, Keys, e => 0f - KvProps.Float(e.Raw, "noteOffsetY", 0f),
+            (e, v) => KvProps.SetInt(e.Raw, "noteOffsetY", 0f - v));
         Flag(track, "KVI_NOTE_AUTOY", true, Keys, e => KvProps.Bool(e.Raw, "noteAutoYCorrection", true),
             (e, v) => e.Raw["noteAutoYCorrection"] = v, "DESC_KVI_NOTE_AUTOY");
     }
