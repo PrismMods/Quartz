@@ -1,8 +1,3 @@
-using Quartz.Addons;
-using Quartz.Core;
-using Quartz.Features.Tuf;
-using Quartz.Net;
-using Quartz.Update;
 using UnityEngine;
 using UnityEngine.UI;
 namespace Quartz.UI.Utility;
@@ -47,7 +42,7 @@ internal sealed class LoadingBorder : MaskableGraphic {
     }
     private void Advance() {
         float now = Time.unscaledTime;
-        bool loading = Loading();
+        bool loading = LoadingState.Busy;
         if(loading && !Active) holdUntil = now + MinSeconds;
         Active = loading || now < holdUntil;
         if(!Active && faded >= TailLaps) return;
@@ -62,16 +57,6 @@ internal sealed class LoadingBorder : MaskableGraphic {
         bool visible = faded < TailLaps;
         if(gameObject.activeSelf != visible) gameObject.SetActive(visible);
         if(visible) SetVerticesDirty();
-    }
-    private static bool Loading() {
-        if(UpdateService.Status is UpdateStatus.Checking or UpdateStatus.Installing) return true;
-        if(MainCore.Tr.IsLoading || AddonUpdateCheck.Busy || NetworkCheck.Busy) return true;
-        TufService tuf = TufService.Instance;
-        if(tuf != null && (tuf.State == TufListState.Loading || tuf.LoadingMore || tuf.IsBusy
-            || tuf.CheckingUpdates || tuf.MoveState == TufMoveState.Moving)) return true;
-        TufPackService packs = TufPackService.Instance;
-        return packs != null && (packs.ListState == TufPackListState.Loading
-            || packs.DetailState == TufPackListState.Loading || packs.LoadingMore || packs.IsBusy);
     }
     protected override void OnPopulateMesh(VertexHelper vh) {
         vh.Clear();

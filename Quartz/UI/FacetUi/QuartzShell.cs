@@ -256,7 +256,9 @@ internal static partial class QuartzShell {
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void TickImpl() {
 #if !QUARTZ_KEYVIEWER
-        ((SuiteShell)shell).Tick();
+        var s = (SuiteShell)shell;
+        s.Tick();
+        if(s.Surface is { Visible: true }) WindowEdge.Tick(s.Window?.Root);
 #endif
     }
 

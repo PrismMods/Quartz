@@ -19,6 +19,7 @@ namespace Facet {
         public const int Normal = 3;
         public const int Slow = 4;
         public static bool SmoothScroll { get => throw null; set { } }
+        public static float Speed { get => throw null; set { } }
         public static void FadeIn(global::UnityEngine.UIElements.VisualElement e, int ms = default) => throw null;
         public static void SlideIn(global::UnityEngine.UIElements.VisualElement e, float fromOffset = default, int ms = default) => throw null;
     }
@@ -588,6 +589,7 @@ namespace Facet {
         public const float MinHeight = 12f;
         public const float MinWidth = 13f;
         public const float RailAlign = 14f;
+        public global::UnityEngine.UIElements.VisualElement Body { get => throw null; }
         public global::UnityEngine.UIElements.VisualElement Root { get => throw null; }
         public float Scale { get => throw null; set { } }
         private Window() { }

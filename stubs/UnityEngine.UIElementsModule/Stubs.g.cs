@@ -129,6 +129,7 @@ namespace UnityEngine.UIElements {
     public unsafe partial interface IPanel : global::System.IDisposable {
         float scaledPixelsPerPoint { get; }
         global::UnityEngine.UIElements.VisualElement visualTree { get; }
+        global::UnityEngine.UIElements.VisualElement Pick(global::UnityEngine.Vector2 point);
     }
     public unsafe partial interface IPanelChangedEvent {
     }
@@ -243,9 +244,23 @@ namespace UnityEngine.UIElements {
             None = 3,
         }
     }
+    public enum LineCap : int {
+        Butt = 0,
+        Round = 1,
+    }
     public abstract unsafe partial class Manipulator : global::UnityEngine.UIElements.IManipulator {
         protected Manipulator() { }
         global::UnityEngine.UIElements.VisualElement global::UnityEngine.UIElements.IManipulator.target { get => throw null; set { } }
+    }
+    public unsafe partial class MeshGenerationContext {
+        public global::UnityEngine.UIElements.Painter2D painter2D { get => throw null; }
+        public global::UnityEngine.UIElements.MeshWriteData Allocate(int vertexCount, int indexCount, global::UnityEngine.Texture texture = default) => throw null;
+        protected MeshGenerationContext() { }
+    }
+    public unsafe partial class MeshWriteData {
+        public void SetNextIndex(ushort index) => throw null;
+        public void SetNextVertex(global::UnityEngine.UIElements.Vertex vertex) => throw null;
+        protected MeshWriteData() { }
     }
     public abstract unsafe partial class MouseManipulator : global::UnityEngine.UIElements.Manipulator {
         protected MouseManipulator() { }
@@ -253,6 +268,17 @@ namespace UnityEngine.UIElements {
     public enum Overflow : int {
         Visible = 0,
         Hidden = 1,
+    }
+    public unsafe partial class Painter2D : global::System.IDisposable {
+        public global::UnityEngine.UIElements.LineCap lineCap { get => throw null; set { } }
+        public float lineWidth { get => throw null; set { } }
+        public global::UnityEngine.Color strokeColor { get => throw null; set { } }
+        public void BeginPath() => throw null;
+        public void LineTo(global::UnityEngine.Vector2 pos) => throw null;
+        public void MoveTo(global::UnityEngine.Vector2 pos) => throw null;
+        public void Stroke() => throw null;
+        public Painter2D() { }
+        void global::System.IDisposable.Dispose() => throw null;
     }
     public abstract unsafe partial class PanelChangedEventBase<T> : global::UnityEngine.UIElements.EventBase<T> where T : global::UnityEngine.UIElements.PanelChangedEventBase<T>, new() {
         protected PanelChangedEventBase() { }
@@ -276,6 +302,9 @@ namespace UnityEngine.UIElements {
     public enum Position : int {
         Relative = 0,
         Absolute = 1,
+    }
+    public static unsafe partial class RuntimePanelUtils {
+        public static global::UnityEngine.Vector2 ScreenToPanel(global::UnityEngine.UIElements.IPanel panel, global::UnityEngine.Vector2 screenPosition) => throw null;
     }
     public unsafe partial struct Scale : global::System.IEquatable<global::UnityEngine.UIElements.Scale> {
         private bool m_IsNone;
@@ -444,6 +473,20 @@ namespace UnityEngine.UIElements {
     public sealed unsafe partial class VectorImage : global::UnityEngine.ScriptableObject {
         public VectorImage() { }
     }
+    public unsafe partial struct Vertex {
+        private global::UnityEngine.Vector4 circle;
+        private global::UnityEngine.Color32 flags;
+        private global::UnityEngine.Color32 ids;
+        private global::UnityEngine.Vector2 layoutUV;
+        public static readonly float nearZ;
+        private global::UnityEngine.Color32 opacityColorPages;
+        public global::UnityEngine.Vector3 position;
+        private global::UnityEngine.Color32 settingIndex;
+        private float textureId;
+        public global::UnityEngine.Color32 tint;
+        public global::UnityEngine.Vector2 uv;
+        private global::UnityEngine.Color32 xformClipPages;
+    }
     public enum Visibility : int {
         Visible = 0,
         Hidden = 1,
@@ -453,6 +496,7 @@ namespace UnityEngine.UIElements {
         public int childCount { get => throw null; }
         public virtual global::UnityEngine.UIElements.VisualElement contentContainer { get => throw null; }
         public bool enabledSelf { get => throw null; set { } }
+        public global::System.Action<global::UnityEngine.UIElements.MeshGenerationContext> generateVisualContent { get => throw null; set { } }
         public global::UnityEngine.Rect layout { get => throw null; }
         public string name { get => throw null; set { } }
         public global::UnityEngine.UIElements.IPanel panel { get => throw null; }
@@ -470,6 +514,7 @@ namespace UnityEngine.UIElements {
         public T GetFirstAncestorOfType<T>() where T : class => throw null;
         public int IndexOf(global::UnityEngine.UIElements.VisualElement element) => throw null;
         public void Insert(int index, global::UnityEngine.UIElements.VisualElement element) => throw null;
+        public void MarkDirtyRepaint() => throw null;
         public void PlaceBehind(global::UnityEngine.UIElements.VisualElement sibling) => throw null;
         public void RemoveFromHierarchy() => throw null;
         public void SetEnabled(bool value) => throw null;

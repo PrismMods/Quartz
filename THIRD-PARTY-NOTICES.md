@@ -73,7 +73,8 @@ of the generic per-type icon.
 - **Lives in Quartz as:** the controls in `Quartz/UI/Objects/` and
   `Quartz/UI/Generator/`, plus `UIScrollController`, `IndexIndicator`, `Oklch`,
   and `PressHandler` in `Quartz/UI/Utility/` (from O5Kit), and
-  `ScrollIndicator` and `HoldToConfirm` there (from Overlayer)
+  `ScrollIndicator` and `HoldToConfirm` there (from Overlayer); the new menu's
+  `Quartz/UI/FacetUi/WindowEdge.cs` redraws `ScrollIndicator` in UI Toolkit
 
 The settings window's control behaviour: slider value editing, button press
 feedback, hold-to-confirm buttons, dropdown item pills, the OKLCH color picker

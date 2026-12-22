@@ -2069,6 +2069,8 @@
           "System.Int32 Facet.Anim::Instant",
           "System.Int32 Facet.Anim::Normal",
           "System.Int32 Facet.Anim::Slow",
+          "System.Single Facet.Anim::Speed()",
+          "System.Single Facet.Anim::get_Speed()",
           "System.Void Facet.Anim::FadeIn(UnityEngine.UIElements.VisualElement,System.Int32)",
           "System.Void Facet.Anim::SlideIn(UnityEngine.UIElements.VisualElement,System.Single,System.Int32)",
           "System.Void Facet.Anim::set_SmoothScroll(System.Boolean)"
@@ -2920,7 +2922,9 @@
           "System.Single Facet.Window::RailAlign",
           "System.Single Facet.Window::Scale()",
           "System.Single Facet.Window::get_Scale()",
+          "UnityEngine.UIElements.VisualElement Facet.Window::Body()",
           "UnityEngine.UIElements.VisualElement Facet.Window::Root()",
+          "UnityEngine.UIElements.VisualElement Facet.Window::get_Body()",
           "UnityEngine.UIElements.VisualElement Facet.Window::get_Root()"
         ]
       },
@@ -7840,6 +7844,7 @@
         "members": [
           "System.Single UnityEngine.UIElements.IPanel::get_scaledPixelsPerPoint()",
           "System.Single UnityEngine.UIElements.IPanel::scaledPixelsPerPoint()",
+          "UnityEngine.UIElements.VisualElement UnityEngine.UIElements.IPanel::Pick(UnityEngine.Vector2)",
           "UnityEngine.UIElements.VisualElement UnityEngine.UIElements.IPanel::get_visualTree()",
           "UnityEngine.UIElements.VisualElement UnityEngine.UIElements.IPanel::visualTree()"
         ]
@@ -7943,6 +7948,7 @@
           "UnityEngine.UIElements.StyleEnum\u00601\u003CUnityEngine.UIElements.DisplayStyle\u003E UnityEngine.UIElements.IStyle::display()",
           "UnityEngine.UIElements.StyleEnum\u00601\u003CUnityEngine.UIElements.DisplayStyle\u003E UnityEngine.UIElements.IStyle::get_display()",
           "UnityEngine.UIElements.StyleEnum\u00601\u003CUnityEngine.UIElements.FlexDirection\u003E UnityEngine.UIElements.IStyle::flexDirection()",
+          "UnityEngine.UIElements.StyleEnum\u00601\u003CUnityEngine.UIElements.FlexDirection\u003E UnityEngine.UIElements.IStyle::get_flexDirection()",
           "UnityEngine.UIElements.StyleEnum\u00601\u003CUnityEngine.UIElements.Justify\u003E UnityEngine.UIElements.IStyle::justifyContent()",
           "UnityEngine.UIElements.StyleEnum\u00601\u003CUnityEngine.UIElements.Overflow\u003E UnityEngine.UIElements.IStyle::overflow()",
           "UnityEngine.UIElements.StyleEnum\u00601\u003CUnityEngine.UIElements.Position\u003E UnityEngine.UIElements.IStyle::get_position()",
@@ -7970,9 +7976,11 @@
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::flexBasis()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::fontSize()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_height()",
+          "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_marginBottom()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_minHeight()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_paddingLeft()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_paddingRight()",
+          "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_width()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::height()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::left()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::marginBottom()",
@@ -8071,8 +8079,31 @@
         ]
       },
       {
+        "type": "UnityEngine.UIElements.LineCap",
+        "members": [
+          "System.Int32 UnityEngine.UIElements.LineCap::value__",
+          "UnityEngine.UIElements.LineCap UnityEngine.UIElements.LineCap::Butt",
+          "UnityEngine.UIElements.LineCap UnityEngine.UIElements.LineCap::Round"
+        ]
+      },
+      {
         "type": "UnityEngine.UIElements.Manipulator",
         "members": []
+      },
+      {
+        "type": "UnityEngine.UIElements.MeshGenerationContext",
+        "members": [
+          "UnityEngine.UIElements.MeshWriteData UnityEngine.UIElements.MeshGenerationContext::Allocate(System.Int32,System.Int32,UnityEngine.Texture)",
+          "UnityEngine.UIElements.Painter2D UnityEngine.UIElements.MeshGenerationContext::get_painter2D()",
+          "UnityEngine.UIElements.Painter2D UnityEngine.UIElements.MeshGenerationContext::painter2D()"
+        ]
+      },
+      {
+        "type": "UnityEngine.UIElements.MeshWriteData",
+        "members": [
+          "System.Void UnityEngine.UIElements.MeshWriteData::SetNextIndex(System.UInt16)",
+          "System.Void UnityEngine.UIElements.MeshWriteData::SetNextVertex(UnityEngine.UIElements.Vertex)"
+        ]
       },
       {
         "type": "UnityEngine.UIElements.MouseManipulator",
@@ -8084,6 +8115,21 @@
           "System.Int32 UnityEngine.UIElements.Overflow::value__",
           "UnityEngine.UIElements.Overflow UnityEngine.UIElements.Overflow::Hidden",
           "UnityEngine.UIElements.Overflow UnityEngine.UIElements.Overflow::Visible"
+        ]
+      },
+      {
+        "type": "UnityEngine.UIElements.Painter2D",
+        "members": [
+          "System.Single UnityEngine.UIElements.Painter2D::lineWidth()",
+          "System.Void UnityEngine.UIElements.Painter2D::BeginPath()",
+          "System.Void UnityEngine.UIElements.Painter2D::LineTo(UnityEngine.Vector2)",
+          "System.Void UnityEngine.UIElements.Painter2D::MoveTo(UnityEngine.Vector2)",
+          "System.Void UnityEngine.UIElements.Painter2D::Stroke()",
+          "System.Void UnityEngine.UIElements.Painter2D::set_lineCap(UnityEngine.UIElements.LineCap)",
+          "System.Void UnityEngine.UIElements.Painter2D::set_lineWidth(System.Single)",
+          "System.Void UnityEngine.UIElements.Painter2D::set_strokeColor(UnityEngine.Color)",
+          "UnityEngine.Color UnityEngine.UIElements.Painter2D::strokeColor()",
+          "UnityEngine.UIElements.LineCap UnityEngine.UIElements.Painter2D::lineCap()"
         ]
       },
       {
@@ -8120,6 +8166,12 @@
           "System.Int32 UnityEngine.UIElements.Position::value__",
           "UnityEngine.UIElements.Position UnityEngine.UIElements.Position::Absolute",
           "UnityEngine.UIElements.Position UnityEngine.UIElements.Position::Relative"
+        ]
+      },
+      {
+        "type": "UnityEngine.UIElements.RuntimePanelUtils",
+        "members": [
+          "UnityEngine.Vector2 UnityEngine.UIElements.RuntimePanelUtils::ScreenToPanel(UnityEngine.UIElements.IPanel,UnityEngine.Vector2)"
         ]
       },
       {
@@ -8373,6 +8425,23 @@
         "members": []
       },
       {
+        "type": "UnityEngine.UIElements.Vertex",
+        "members": [
+          "System.Single UnityEngine.UIElements.Vertex::nearZ",
+          "System.Single UnityEngine.UIElements.Vertex::textureId",
+          "UnityEngine.Color32 UnityEngine.UIElements.Vertex::flags",
+          "UnityEngine.Color32 UnityEngine.UIElements.Vertex::ids",
+          "UnityEngine.Color32 UnityEngine.UIElements.Vertex::opacityColorPages",
+          "UnityEngine.Color32 UnityEngine.UIElements.Vertex::settingIndex",
+          "UnityEngine.Color32 UnityEngine.UIElements.Vertex::tint",
+          "UnityEngine.Color32 UnityEngine.UIElements.Vertex::xformClipPages",
+          "UnityEngine.Vector2 UnityEngine.UIElements.Vertex::layoutUV",
+          "UnityEngine.Vector2 UnityEngine.UIElements.Vertex::uv",
+          "UnityEngine.Vector3 UnityEngine.UIElements.Vertex::position",
+          "UnityEngine.Vector4 UnityEngine.UIElements.Vertex::circle"
+        ]
+      },
+      {
         "type": "UnityEngine.UIElements.Visibility",
         "members": [
           "System.Int32 UnityEngine.UIElements.Visibility::value__",
@@ -8383,6 +8452,8 @@
       {
         "type": "UnityEngine.UIElements.VisualElement",
         "members": [
+          "System.Action\u00601\u003CUnityEngine.UIElements.MeshGenerationContext\u003E UnityEngine.UIElements.VisualElement::generateVisualContent()",
+          "System.Action\u00601\u003CUnityEngine.UIElements.MeshGenerationContext\u003E UnityEngine.UIElements.VisualElement::get_generateVisualContent()",
           "System.Boolean UnityEngine.UIElements.VisualElement::enabledSelf()",
           "System.Boolean UnityEngine.UIElements.VisualElement::get_enabledSelf()",
           "System.Collections.Generic.IEnumerable\u00601\u003CUnityEngine.UIElements.VisualElement\u003E UnityEngine.UIElements.VisualElement::Children()",
@@ -8398,9 +8469,11 @@
           "System.Void UnityEngine.UIElements.VisualElement::BringToFront()",
           "System.Void UnityEngine.UIElements.VisualElement::Clear()",
           "System.Void UnityEngine.UIElements.VisualElement::Insert(System.Int32,UnityEngine.UIElements.VisualElement)",
+          "System.Void UnityEngine.UIElements.VisualElement::MarkDirtyRepaint()",
           "System.Void UnityEngine.UIElements.VisualElement::PlaceBehind(UnityEngine.UIElements.VisualElement)",
           "System.Void UnityEngine.UIElements.VisualElement::RemoveFromHierarchy()",
           "System.Void UnityEngine.UIElements.VisualElement::SetEnabled(System.Boolean)",
+          "System.Void UnityEngine.UIElements.VisualElement::set_generateVisualContent(System.Action\u00601\u003CUnityEngine.UIElements.MeshGenerationContext\u003E)",
           "System.Void UnityEngine.UIElements.VisualElement::set_name(System.String)",
           "System.Void UnityEngine.UIElements.VisualElement::set_pickingMode(UnityEngine.UIElements.PickingMode)",
           "System.Void UnityEngine.UIElements.VisualElement::set_tooltip(System.String)",

@@ -58,6 +58,7 @@ internal static partial class FacetSelfTestChecks {
             yield return Page("04-tuf-settings", "tuf.settings");
             yield return Page("05-tuf-packs", "tuf.packs");
             yield return Page("06-effect-remover", "visuals.effectremover", "FXRM_PLANET_ALL");
+            yield return Edge(check, Shot);
             // 12: a page tab after a pointer click (no focus ring).
             QuartzShell.Open("overlay.general");
             yield return Frames(3);
@@ -83,6 +84,28 @@ internal static partial class FacetSelfTestChecks {
         }
         // 11: the hotkey's shortcut menu (the hub look), as built and on Facet's look in Korean.
         yield return ShortcutShots(info);
+    }
+
+    // 13-14: the border's scroll thumb (halfway down a long page), and the light that takes its place while something loads.
+    private static IEnumerator Edge(Action<string, bool, string> check, Func<string, IEnumerator> shot) {
+        QuartzShell.Open("tweaks.optimizer");
+        yield return Frames(3);
+        try {
+            ScrollView sv = ContentScroll;
+            sv.scrollOffset = new Vector2(0f, (sv.contentContainer.layout.height - sv.contentViewport.layout.height) / 2f);
+            WindowEdge.Shown = (sv, false);
+            yield return shot("13-scroll-thumb");
+            check("edge: the border shows the page's place, and the page's own bar is hidden",
+                WindowEdge.ThumbAlpha > 0.9f && !WindowEdge.Lit && sv.verticalScroller.resolvedStyle.opacity == 0f,
+                $"thumb={WindowEdge.ThumbAlpha} lit={WindowEdge.Lit} bar={sv.verticalScroller.resolvedStyle.opacity}");
+            WindowEdge.Shown = (sv, true);
+            yield return shot("14-loading-light");
+            check("edge: loading lights the border and takes the thumb away", WindowEdge.Lit && WindowEdge.ThumbAlpha < 0.1f,
+                $"thumb={WindowEdge.ThumbAlpha} lit={WindowEdge.Lit}");
+            WindowEdge.Shown = default;
+            for(float t0 = Time.realtimeSinceStartup; WindowEdge.Lit && Time.realtimeSinceStartup - t0 < 4f;) yield return null;
+            check("edge: the light runs out once nothing loads", !WindowEdge.Lit || Utility.LoadingState.Busy, $"lit={WindowEdge.Lit}");
+        } finally { WindowEdge.Shown = default; }
     }
 
     // 00: the menu's main screens, for a look at the new layout. A page whose feature is off is turned on for the run only;

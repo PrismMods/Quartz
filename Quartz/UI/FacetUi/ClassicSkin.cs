@@ -13,14 +13,15 @@ internal static class ClassicSkin {
         t[Role.Panel] = UIColors.PanelBG; t[Role.TitleBar] = UIColors.TopBar; t[Role.Rail] = UIColors.MenuBG;
         t[Role.Row] = UIColors.ObjectBG; t[Role.RowHover] = UIColors.MenuHighlight; t[Role.RowAlt] = UIColors.MenuHighlight;
         t[Role.Line] = UIColors.Border; t[Role.PanelBorder] = UIColors.Border; t[Role.Off] = UIColors.ObjectInactive;
-        t[Role.Text] = Color.white; t[Role.TextMuted] = UIColors.TextSecondary; t[Role.Danger] = UIColors.SoftRed;
+        t[Role.Text] = Color.white; t[Role.TextMuted] = UIColors.TextSecondary; t[Role.Danger] = Color.Lerp(UIColors.SoftRed, Color.white, 0.4f);   // 4.5:1 on a button
+       
         // Facet has no role for the classic menu's button red. Only a canvas's snap guides wear Guide, and they read in it too.
         t[Role.Guide] = UIColors.ObjectButton;
         Shape(t);
         return t;
     }
     // A plain walk: the CI stubs cannot declare UQueryBuilder (stubs/README.md).
-    private static void Each(VisualElement e, Action<VisualElement> visit) {
+    internal static void Each(VisualElement e, Action<VisualElement> visit) {
         visit(e);
         for(int i = 0; i < e.childCount; i++) Each(e[i], visit);
     }
@@ -33,6 +34,10 @@ internal static class ClassicSkin {
             // The shell starts its own headers where the rows' text does; these pages make theirs.
             if(h.name is "menu-header" or "FXRM_HEADER" or "SECTION_KEY_VIEWER") h.style.paddingLeft = sz.Line + sz.Pad;
         });
+        Air(page, page, sz);
+        // The sidebar's selected row is filled already, as the classic one is: no bar beside it. The rail is refilled before each page.
+        if(page.panel != null && QuartzShell.Window?.Body is { } body)
+            Each(body, e => { if(e.name == "indicator" && e.style.width.value.value == sz.Indicator) e.style.display = DisplayStyle.None; });
         // A card's title strip (title, rule, body) sits darker than its rows, as the classic section labels do over theirs.
         Each(page, e => {
             if(e.childCount == 3 && e[1].style.height.value.value == sz.Line && e[0].style.minHeight.value.value == sz.RowHeight) Dark(e[0], sz, true);
@@ -53,6 +58,9 @@ internal static class ClassicSkin {
             list[0].style.borderTopLeftRadius = list[0].style.borderTopRightRadius = r;
             list[^1].style.borderBottomLeftRadius = list[^1].style.borderBottomRightRadius = r;
         }
+#if !QUARTZ_KEYVIEWER
+        Each(page, e => { if(e is ScrollView sv) WindowEdge.Bare(sv); });
+#endif
         VisualElement strip = page.Q("kle-strip");
         if(strip == null) return;
         Paint.Bg(strip, Role.Row);
@@ -61,6 +69,22 @@ internal static class ClassicSkin {
         // Layouts' text over the first tab's, which the strip's padding moved right: its box reaches back only its border.
         if(page.Q("kle-layouts") is { } layouts) layouts.style.marginLeft = -sz.Line;
     }
+    // The shell puts air over a headed card (SuiteChrome.Headings), but not over one without a heading, nor over a page's second
+    // element: left alone, cards sit in uneven gaps. A card that starts a wrapper gives its air to the wrapper. Cards hold tiles,
+    // which are drawn alike, so the walk stops at a card.
+    private static void Air(VisualElement e, VisualElement page, Sizes sz) {
+        if(!IsCard(e, sz)) {
+            for(int i = 0; i < e.childCount; i++) Air(e[i], page, sz);
+            return;
+        }
+        VisualElement top = e;
+        while(top != page && top.parent != page && top.parent.IndexOf(top) == 0) top = top.parent;
+        if(top == page || top.parent.style.flexDirection.value == FlexDirection.Row) return;
+        int at = top.parent.IndexOf(top);
+        if(at > 1 || (at == 1 && IsCard(top.parent[0], sz))) top.style.marginTop = 12f;
+    }
+    private static bool IsCard(VisualElement e, Sizes sz) =>
+        e is not Button && e.childCount > 0 && e.style.marginBottom.value.value == sz.Gap && e.style.borderTopWidth.value == sz.Line;
     /// <summary>The body of a card that holds tiles, a search box or level cards, darker than they are so they still show.</summary>
     internal static void TileCard(VisualElement body, bool titled = true) {
         Sizes sz = Theme.For(body).Sizes;
