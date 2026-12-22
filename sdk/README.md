@@ -112,7 +112,8 @@ Everything an addon overrides or calls lives in `Quartz.Addons`:
   override `OnCall(object[])` / `GetApi()` to let other addons talk to yours.
 - `AddonContext` (as `Context`) — `Msg`/`Wrn`/`Err`, `GetSettings<T>` /
   `SaveSettings`, `RegisterSettingsTab` (see below), `RegisterStat`,
-  `RegisterTag`, `RegisterTab`, `RegisterTopLevelTab` /
+  `RegisterTag`, `CreateOverlay` (an overlay players can move with
+  Quartz's own), `RegisterTab`, `RegisterTopLevelTab` /
   `RegisterTopLevelSettingsTab` (see below), `RegisterAction` (buttons under your addon on
   the Addons page), `RegisterTranslations` (raw JSON or an embedded resource,
   same format as the mod's Lang files), `Harmony` / `PatchAll` (patches applied

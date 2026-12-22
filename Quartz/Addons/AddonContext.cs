@@ -27,6 +27,7 @@ public sealed class AddonContext {
     private HarmonyLib.Harmony harmony;
     private readonly List<string> statIds = [];
     private readonly List<string> tagNames = [];
+    private readonly List<GameObject> overlays = [];
     private readonly List<(string Label, Action Run)> actions = [];
     internal IReadOnlyList<(string Label, Action Run)> Actions => actions;
     private object settings;
@@ -123,6 +124,16 @@ public sealed class AddonContext {
             }
         });
         tagNames.Add(name);
+    }
+    // True while the player arranges Quartz's overlays: an addon's overlay shows then, whatever its own rules say.
+    public static bool Arranging => Quartz.UI.UICore.IsReorganizing;
+    // An empty overlay the player can move, resize and turn like Quartz's own. The addon fills the returned rect, sets its
+    // size and switches its GameObject on and off; Quartz keeps place up to date and removes the overlay with the addon.
+    public RectTransform CreateOverlay(string name, string label, OverlayPlacement place) {
+        if(place == null) throw new ArgumentNullException(nameof(place));
+        RectTransform root = AddonOverlay.Create(Id + "." + name, label, place, SaveSettings, out GameObject canvas);
+        overlays.Add(canvas);
+        return root;
     }
     public void RegisterAction(string label, Action action) {
         if(action == null) throw new ArgumentNullException(nameof(action));
@@ -226,6 +237,8 @@ public sealed class AddonContext {
         statIds.Clear();
         foreach(string tagName in tagNames) AddonTags.Unregister(tagName);
         tagNames.Clear();
+        foreach(GameObject canvas in overlays) UnityEngine.Object.Destroy(canvas);
+        overlays.Clear();
         actions.Clear();
         if(mergedTranslations) {
             MainCore.Tr.Forget("addon " + Id);
