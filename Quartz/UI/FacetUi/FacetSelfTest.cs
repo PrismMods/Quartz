@@ -42,6 +42,7 @@ public sealed class FacetSelfTest(string name = "facet-selftest", Func<Action<st
                 return;
             }
             log = new StringBuilder();
+            File.WriteAllText(Path.Combine(MainCore.Paths.RootPath, name + ".live.log"), "");
             steps.Push(Doored(Unmade(Powered(body == null ? FeaturesOn(Run()) : featuresOn ? FeaturesOn(body(Check, Info)) : body(Check, Info)))));
         }
         if(!Step(steps, Check)) return;
@@ -172,10 +173,16 @@ public sealed class FacetSelfTest(string name = "facet-selftest", Func<Action<st
         }
     }
     // Logged, never counted: facts for a reader, not assertions.
-    private void Info(string line) => log.AppendLine("INFO " + line);
+    private void Info(string line) => Line("INFO " + line);
     private void Check(string check, bool ok, string detail = null) {
         if(ok) pass++; else fail++;
-        log.AppendLine($"{(ok ? "PASS" : "FAIL")} {check}{(detail == null ? "" : " - " + detail)}");
+        Line($"{(ok ? "PASS" : "FAIL")} {check}{(detail == null ? "" : " - " + detail)}");
+    }
+    // The .log is written once, whole, at the end; .live.log is written as the run goes, so a run that hangs or is quit still
+    // says how far it came and when.
+    private void Line(string line) {
+        log.AppendLine(line);
+        File.AppendAllText(Path.Combine(MainCore.Paths.RootPath, name + ".live.log"), $"{Time.realtimeSinceStartup:0.0} {line}\n");
     }
     private IEnumerator Run() {
         bool menu = FacetBridge.MenuAvailable();
