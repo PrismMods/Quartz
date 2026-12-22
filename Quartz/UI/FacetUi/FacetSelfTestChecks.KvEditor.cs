@@ -139,7 +139,7 @@ internal static partial class FacetSelfTestChecks {
 
     private static object kvSink;
 
-    // The two columns: the editor right, 36% left; pinned while the page scrolls; the inspector under the canvas; stacked when narrow.
+    // The two columns: the editor right, 40% left; pinned while the page scrolls; the inspector under the canvas; stacked when narrow.
     private static IEnumerator KvColumns(Action<string, bool, string> check) {
         VisualElement root = Body.Q(name: "kle-root"), right = root?.parent, left = right?.parent?[0], bar = Body.Q(name: "kle-menubar");
         if(root == null || right == null || left == null || left == right) {
@@ -147,8 +147,8 @@ internal static partial class FacetSelfTestChecks {
             yield break;
         }
         float lw = left.layout.width, rw = right.layout.width, share = lw / (lw + rw);
-        check($"{KeyViewerPage}: the editor's menu bar is in the right column, and the left column takes 36% (±2) of the two",
-            bar != null && right.Contains(bar) && Mathf.Abs(share - 0.36f) <= 0.02f, $"bar={bar != null} left={lw:0} right={rw:0} share={share:0.000}");
+        check($"{KeyViewerPage}: the editor's menu bar is in the right column, and the left column takes 40% (±2) of the two",
+            bar != null && right.Contains(bar) && Mathf.Abs(share - 0.40f) <= 0.02f, $"bar={bar != null} left={lw:0} right={rw:0} share={share:0.000}");
 
         KvEditorPage.Editor.Canvas.Clear();
         yield return Frames(3);

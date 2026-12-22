@@ -21,8 +21,8 @@ internal static partial class KeyViewer {
     internal static void Page(VisualElement p) {
         KeyViewerOverlay.EnsureConf();
         var cols = Controls.Columns(p, o => {
-            o.Left = 36f;
-            o.Right = 64f;
+            o.Left = 40f;   // room for a row's label beside its field; more would wrap the editor's menu bar
+            o.Right = 60f;
             o.StackBelow = 760f;
             o.RightFill = true;
         });
@@ -70,7 +70,7 @@ internal static partial class KeyViewer {
         Toggle(timing, "KEYVIEWER_DM_INDEPENDENT_INPUT", () => C.IndependentInput, v => C.IndependentInput = v, Def.IndependentInput, apply);
         Slider(timing, "KEYVIEWER_DM_MIN_LIT", () => C.DmMinLitMs, v => C.DmMinLitMs = v, Def.DmMinLitMs, 0f, 500f, 1f, "0 ms", apply);
 
-        VisualElement ghost = Controls.Card(p, "KEYVIEWER_GHOSTRAINDOTTED");
+        VisualElement ghost = Controls.Card(p, null);
         Toggle(ghost, "KEYVIEWER_GHOSTRAINDOTTED", () => C.GhostRainDotted, v => C.GhostRainDotted = v, Def.GhostRainDotted, null,
             "DESC_KEYVIEWER_GHOSTRAINDOTTED");
         Func<bool> dotted = () => C.GhostRainDotted;
@@ -79,7 +79,7 @@ internal static partial class KeyViewer {
         Slider(ghost, "KEYVIEWER_GHOSTRAINGAPLENGTH", () => C.GhostRainGapLength, v => C.GhostRainGapLength = v, Def.GhostRainGapLength, 1f, 60f, 1f,
             "0 px", null, dotted);
 
-        VisualElement tabub = Controls.Card(p, "KEYVIEWER_TABUB");
+        VisualElement tabub = Controls.Card(p, null);
         Toggle(tabub, "KEYVIEWER_TABUB", () => C.TabubEnabled, v => C.TabubEnabled = v, Def.TabubEnabled, apply, "DESC_KEYVIEWER_TABUB");
         Func<bool> mine = () => C.TabubEnabled;
         Slider(tabub, "KEYVIEWER_TABUB_PERCENT", () => C.TabubPercent, v => C.TabubPercent = v, Def.TabubPercent, 0f, 100f, 1f, "0' %'", apply, mine,
@@ -90,17 +90,17 @@ internal static partial class KeyViewer {
             !string.IsNullOrWhiteSpace(s.TabubImagePath) ? Path.GetFileName(s.TabubImagePath)
             : QuartzHost.Text(s.HasTabubImage ? "KEYVIEWER_TABUB_IMAGE_DEFAULT" : "KEYVIEWER_TABUB_IMAGE_MISSING",
                 s.HasTabubImage ? "Using the built-in picture" : "No picture set"), mine);
-        Button(tabub, "KEYVIEWER_TABUB_IMAGE", () => KeyViewerOverlay.ImportTabubImage(out _), "DESC_KEYVIEWER_TABUB_IMAGE", mine);   // it logs its errors
+        Button(tabub, "KEYVIEWER_TABUB_IMAGE", () => KeyViewerOverlay.ImportTabubImage(out _), "DESC_KEYVIEWER_TABUB_IMAGE", mine, true);   // it logs its errors
         Button(tabub, "KEYVIEWER_TABUB_IMAGE_CLEAR", KeyViewerOverlay.ClearTabubImage, null, mine);
         Button(tabub, "KEYVIEWER_TABUB_RESETPOS", KeyViewerOverlay.ResetTabubPosition, null, mine);
 
-        VisualElement css = Controls.Card(p, "KEYVIEWER_DM_CSS_ENABLED");
+        VisualElement css = Controls.Card(p, null);
         // The classic page shows an import's error here too; that text is English, so it goes to the log only.
         ShellRows.Info(css, "KEYVIEWER_DM_CSS_STATUS", () => C.DmCssText, t => string.IsNullOrWhiteSpace(t)
             ? QuartzHost.Text("KEYVIEWER_DM_CSS_NONE", "No custom CSS")
             : string.Format(QuartzHost.Text("KEYVIEWER_DM_CSS_LOADED", "Custom CSS: {0} chars"), t.Length));
         Toggle(css, "KEYVIEWER_DM_CSS_ENABLED", () => C.DmCssEnabled, v => C.DmCssEnabled = v, Def.DmCssEnabled, rebuild);
-        Button(css, "KEYVIEWER_DM_CSS_IMPORT", () => KeyViewerOverlay.ImportDmNoteCss(out _), "DESC_KEYVIEWER_DM_CSS_IMPORT");
+        Button(css, "KEYVIEWER_DM_CSS_IMPORT", () => KeyViewerOverlay.ImportDmNoteCss(out _), "DESC_KEYVIEWER_DM_CSS_IMPORT", primary: true);
         Button(css, "KEYVIEWER_DM_CSS_CLEAR", () => {
             (C.DmCssText, C.DmCssPath) = ("", "");
             rebuild();
@@ -170,11 +170,13 @@ internal static partial class KeyViewer {
             o.Tooltip = tip;
         });
 
-    private static void Button(VisualElement card, string key, Action onClick, string tip = null, Func<bool> visible = null) =>
-        ShellRows.Primary(Controls.Action(card, "", key, onClick, o => {
+    private static void Button(VisualElement card, string key, Action onClick, string tip = null, Func<bool> visible = null, bool primary = false) {
+        Button b = Controls.Action(card, "", key, onClick, o => {
             o.Id = key;
             o.Tooltip = tip;
             o.VisibleWhen = visible;
-        }));
+        });
+        if(primary) ShellRows.Primary(b);
+    }
 }
 #endif

@@ -101,6 +101,7 @@ internal static partial class KeyViewer {
             if(done != null) Say(string.Format(T("KVQ_LAYOUT_RENAMED"), done));
         }), 0, null, null, o => {
             o.Tooltip = "DESC_KVQ_LAYOUT_NAME";
+            o.Width = 160f;   // the default leaves no room for the label in this column
             o.Undoable = false;   // the step is the change's own
         });
         ShellRows.Buttons(card, new ShellRows.Btn("KVQ_LAYOUT_DELETE", () => {
@@ -182,7 +183,8 @@ internal static partial class KeyViewer {
             return sig.Append(Shape(Shown())).ToString();
         }, box => {
             List<KvElement> order = KvQuickActions.BindOrder();
-            Boxes(box, Shown(), 130f, (e, key) => {
+            // Inset, so the outer keys stop where the card's text does.
+            Boxes(ShellRows.Inset(Ui.Box(box)), Shown(), 130f, (e, key) => {
                 int at = order.IndexOf(e);
                 if(at < 0) return;
                 key.name = "kvq-key-" + at;

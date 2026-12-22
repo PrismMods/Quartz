@@ -193,6 +193,7 @@ internal static partial class KvInspectorPages {
         Controls.Text(p, id, Many(items, get, (e, v) => set(e, v ?? "")), o => {
             Opt(o, id, tip, visible);
             o.MaxLength = limit;
+            o.Width = 70f;   // short values: the narrow column's room goes to the row's label
         });
 
     // Segments over known values; a value outside them reads as the fallback, as classic matched it.
