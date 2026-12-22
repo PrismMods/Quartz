@@ -113,7 +113,8 @@ internal static partial class FacetSelfTestChecks {
         int rules = RailScroll.contentContainer.Children().Count(e => e.name == "rule");
         check("the rail lists the visible categories in their three groups", expected.Count > 0 && shown.SequenceEqual(expected),
             $"shown={string.Join("|", shown)} want={string.Join("|", expected)}");
-        check("the rail has two rules and no Credits", rules == 2 && !shown.Contains(QuartzHost.Host.Translate("CREDITS")), $"rules={rules}");
+        check("the rail has two rules, and Tutorial and Credits are on it", rules == 2 && shown.Contains(QuartzHost.Host.Translate("TUTORIAL"))
+            && shown.Contains(QuartzHost.Host.Translate("CREDITS")), $"rules={rules}");
     }
 
     private static IEnumerator ShellPages(Action<string, bool, string> check, Action<string> info) {
@@ -126,7 +127,7 @@ internal static partial class FacetSelfTestChecks {
         int moved = 0, undrawn = 0;
         var failed = new List<string>();
         foreach(NavPage page in NavRegistry.AllVisible()) {
-            if(ShellModel.RailGroup(page.CategoryKey) < 0) continue;   // Credits stays off the rail
+            if(ShellModel.RailGroup(page.CategoryKey) < 0) continue;
             QuartzShell.Go(page.Key);
             if(QuartzShell.CurrentPage != page.Key || AnyFailed()) failed.Add($"{page.Key}->{QuartzShell.CurrentPage}");
             if(QuartzShell.Moved.ContainsKey(page.Key)) moved++;

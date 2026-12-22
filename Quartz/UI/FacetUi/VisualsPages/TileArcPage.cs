@@ -16,7 +16,7 @@ internal static class TileArcPage {
     private static void Cards(VisualElement p) {
         VisualElement card = Controls.Card(p, null);
         ShellRows.ReleaseSlider(card, "TILEARC_INTENSITY", Bind.To(() => TileArc.Conf.Intensity * 100f, v => TileArc.Conf.Intensity = Mathf.Clamp01(v / 100f)),
-            0f, 100f, 1f, "0", null, () => {
+            0f, 100f, 1f, "0' %'", null, () => {
                 TileArc.Refresh();
                 TileArc.Save();
             }, o => {

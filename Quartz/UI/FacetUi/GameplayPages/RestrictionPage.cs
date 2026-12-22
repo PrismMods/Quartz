@@ -66,7 +66,7 @@ internal static class RestrictionPage {
             o.Id = "JR_MODE_LABEL";
             o.Default = Def.JRestrictMode;
         });
-        ShellRows.ReleaseSlider(mode, "JR_ACC", Bind.To(() => C.JRestrictAccuracy, v => C.JRestrictAccuracy = v), 0f, 100f, 0f, "0.0", null, save, o => {
+        ShellRows.ReleaseSlider(mode, "JR_ACC", Bind.To(() => C.JRestrictAccuracy, v => C.JRestrictAccuracy = v), 0f, 100f, 0.1f, "0.0' %'", null, save, o => {
             o.Default = Def.JRestrictAccuracy;
             o.VisibleWhen = () => C.JRestrictMode == 0;
         });

@@ -140,6 +140,7 @@ internal static partial class QuartzShell {
     internal static void Tick() {
         if(shell == null) return;
         TickImpl();
+        Tours.Tick();
         if(!SearchWarm.Done) SearchWarm.Step();
     }
 

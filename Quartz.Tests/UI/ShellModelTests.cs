@@ -5,8 +5,9 @@ static class ShellModelTests {
     public static void TestRailGroups() {
         Assert(ShellModel.RailGroup("home") == 0 && ShellModel.RailGroup("features") == 0, "home and features lead");
         Assert(ShellModel.RailGroup("overlay") == 1 && ShellModel.RailGroup("tuf") == 1 && ShellModel.RailGroup("myaddon") == 1, "feature and addon categories in the middle");
-        Assert(ShellModel.RailGroup("settings") == 2 && ShellModel.RailGroup("developer") == 2, "app pages last");
-        Assert(ShellModel.RailGroup("credits") == -1 && ShellModel.RailGroup(null) == -1, "credits leaves the rail");
+        Assert(ShellModel.RailGroup("settings") == 2 && ShellModel.RailGroup("developer") == 2 && ShellModel.RailGroup("tutorial") == 2
+            && ShellModel.RailGroup("credits") == 2, "app pages last");
+        Assert(ShellModel.RailGroup(null) == -1, "no category, no place on the rail");
     }
     public static void TestSwitches() {
         var known = new HashSet<string> { "keyviewer", "combo", "keylimiter", "effectremover", "progressbar", "ottoicon" };

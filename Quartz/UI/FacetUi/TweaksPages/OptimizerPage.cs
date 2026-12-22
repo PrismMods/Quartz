@@ -30,7 +30,16 @@ internal static class OptimizerPage {
         Row(card, "OPT_SKIPNOOPFILTERS", () => C.SkipNoOpScreenFilters, v => C.SkipNoOpScreenFilters = v, Def.SkipNoOpScreenFilters);
         Row(card, "OPT_CACHESCREENSCALE", () => C.CacheScreenScale, v => C.CacheScreenScale = v, Def.CacheScreenScale);
         Row(card, "OPT_SKIPIDLEPARTICLES", () => C.SkipIdleParticles, v => C.SkipIdleParticles = v, Def.SkipIdleParticles);
+        Row(card, "OPT_SKIPIDLEDECOSHADERS", () => C.SkipIdleDecoShaders, v => C.SkipIdleDecoShaders = v, Def.SkipIdleDecoShaders);
+        Row(card, "OPT_SKIPIDLEDECOTRANSFORMS", () => C.SkipIdleDecoTransforms, v => C.SkipIdleDecoTransforms = v, Def.SkipIdleDecoTransforms);
+        Row(card, "OPT_SKIPIDLEHOLDS", () => C.SkipIdleHoldRenderers, v => C.SkipIdleHoldRenderers = v, Def.SkipIdleHoldRenderers);
+        Row(card, "OPT_SKIPEMPTYTRACKTWEENS", () => C.SkipEmptyTrackSequences, v => C.SkipEmptyTrackSequences = v, Def.SkipEmptyTrackSequences);
+        Row(card, "OPT_IDLEPAUSECAMERA", () => C.IdlePauseCamera, v => C.IdlePauseCamera = v, Def.IdlePauseCamera);
+        Row(card, "OPT_CULLTRANSPARENTTILES", () => C.CullTransparentTiles, v => C.CullTransparentTiles = v, Def.CullTransparentTiles);
+        Row(card, "OPT_LOWLATENCYQUEUE", () => C.LowLatencyFrameQueue, v => C.LowLatencyFrameQueue = v, Def.LowLatencyFrameQueue);
         Row(card, "OPT_PAUSEOFFSCREENPARTICLES", () => C.PauseOffscreenParticles, v => C.PauseOffscreenParticles = v, Def.PauseOffscreenParticles);
+        Row(card, "OPT_CACHEFLOORMESHKEYS", () => C.CacheFloorMeshKeys, v => C.CacheFloorMeshKeys = v, Def.CacheFloorMeshKeys);
+        Row(card, "OPT_INDEXDECOLOOKUP", () => C.IndexDecorationLookup, v => C.IndexDecorationLookup = v, Def.IndexDecorationLookup);
         Row(card, "OPT_RENDERHITSOUNDS", () => C.RenderAllHitSounds, v => C.RenderAllHitSounds = v, Def.RenderAllHitSounds);
     }
 

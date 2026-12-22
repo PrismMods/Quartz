@@ -17,7 +17,7 @@ internal static class ShellFeatures {
         internal string Haystack;
     }
 
-    private static readonly string[] Chips = ["MENU_CHIP_ALL", "MENU_CHIP_ON", "MENU_CHIP_OFF"];
+    private static readonly string[] Chips = ["FEATURES_CHIP_ALL", "FEATURES_CHIP_ON", "FEATURES_CHIP_OFF"];
     private static string query = "", normQuery = "", lang, trLang, typed;
     // The toolbar's field, read by Sync on every refresh: the CI stubs cannot declare a UI Toolkit event (stubs/README.md),
     // so its text is polled rather than heard.
@@ -41,44 +41,83 @@ internal static class ShellFeatures {
             o.Id = "menu-header";
             o.DescriptionText = Line;
         });
+        ShellRows.Paragraph(p, "FEATURES_PAGE_HINT");
         Toolbar(p);
         foreach(NavCategory c in FeatureCategories.Togglable()) {
-            string key = c.Key;
-            // Read again on the click: the card is rebuilt by Changed, which is what turns the label over.
-            var actions = new List<KeyValuePair<string, Action>> {
-                new(FeatureCategories.IsEnabled(key) ? "MENU_TAB_HIDE" : "MENU_TAB_SHOW", () => {
-                    FeatureCategories.SetEnabled(key, !FeatureCategories.IsEnabled(key));
-                    QuartzShell.Changed();
-                }),
-            };
-            string title = QuartzShell.Label(c.LocaleKey, c.Title);
-            List<FeatureService.Handle> features = FeatureCategories.In(key);
-            if(features.Count == 0) {   // an addon's category: still hideable, as on the classic page
-                Controls.Card(p, title, o => {
-                    o.Id = "menu-features-card-" + key;
-                    o.Actions = actions;
-                    o.VisibleWhen = Unfiltered;
-                });
-                continue;
-            }
+            List<FeatureService.Handle> features = FeatureCategories.In(c.Key);
             List<Entry> entries = [.. features.Select(h => new Entry { Handle = h, Category = c })];
-            VisualElement card = Controls.Card(p, title, o => {
-                o.Id = "menu-features-card-" + key;
-                o.Actions = actions;
-                o.NoteText = () => features.Count(h => h.Enabled) + " / " + features.Count;
-                o.VisibleWhen = () => entries.Any(Matches);
+            VisualElement card = Controls.Card(p, QuartzShell.Label(c.LocaleKey, c.Title), o => {
+                o.Id = "menu-features-card-" + c.Key;
+                // An addon's category can have no features of its own: it is there only to be hidden.
+                if(features.Count > 0) o.NoteText = () => features.Count(h => h.Enabled) + " / " + features.Count;
+                o.VisibleWhen = features.Count > 0 ? () => entries.Any(Matches) : Unfiltered;
             });
+            TitleButton(card.parent, c);
+            if(features.Count == 0) continue;
             VisualElement grid = Controls.Tiles(card, o => o.Columns = 5);
-            foreach(Entry e in entries) {
-                string id = e.Handle.Id;
-                Controls.Tile(grid, QuartzShell.Label(e.Handle.Info.NameKey, e.Handle.Name), QuartzShell.FeatureSwitch(id), o => {
-                    o.Id = "menu-feature-" + id;
-                    o.Open = () => QuartzShell.Go(NavRegistry.KeyFor(FeaturePages.StateFor(id)));
-                    o.TooltipText = () => e.Handle.Error;
-                    o.VisibleWhen = () => Matches(e);
-                });
-            }
+            foreach(Entry e in entries) Tile(grid, e);
         }
+    }
+
+    // The card's title as a button: lit while the category is on the sidebar, and a click hides or shows it there.
+    private static void TitleButton(VisualElement card, NavCategory c) {
+        VisualElement head = card[0];
+        string key = c.Key;
+        Button b = Ui.Btn(head, "", () => {
+            FeatureCategories.SetEnabled(key, !FeatureCategories.IsEnabled(key));
+            QuartzShell.Changed();   // the page is built again, which turns the button over
+        });
+        b.name = "menu-features-title-" + key;
+        head.Insert(0, b);
+        Sizes sz = Theme.For(b).Sizes;
+        b.style.flexDirection = FlexDirection.Row;
+        b.style.alignItems = Align.Center;
+        b.style.height = sz.RowHeight - 2f * sz.Gap;   // it has children, so no text measure of its own
+        b.style.paddingLeft = b.style.paddingRight = 2f * sz.Gap;
+        if((key == "others" ? MainCore.Spr.Get(Resource.UISprite.Sparkles128) : QuartzShell.CategoryIcon(c)) is { } sprite) {
+            VisualElement icon = Ui.Box(b);
+            icon.pickingMode = PickingMode.Ignore;
+            icon.style.width = icon.style.height = sz.Icon;
+            icon.style.marginRight = sz.Gap;
+            icon.style.backgroundImage = Background.FromSprite(sprite);
+            Paint.Tint(icon, Role.Text);
+        }
+        Label title = (Label)head[1];
+        b.Add(title);
+        title.style.flexGrow = 0f;
+        title.pickingMode = PickingMode.Ignore;
+        VisualElement gap = Ui.Box();   // the count stays at the right edge
+        gap.style.flexGrow = 1f;
+        head.Insert(1, gap);
+        bool shown = FeatureCategories.IsEnabled(key);
+        Paint.Fg(title, shown ? Role.Text : Role.TextMuted);
+        if(!shown) b.style.opacity = 0.6f;
+        Words.Tip(b, "DESC_FEATURES_CATEGORY");
+    }
+
+    // A click switches the feature; its gear, there while the feature is loaded, opens its settings.
+    private static void Tile(VisualElement grid, Entry e) {
+        FeatureService.Handle h = e.Handle;
+        string id = h.Id, desc = "FEATURE_DESC_" + id.ToUpperInvariant();
+        bool described = MainCore.Tr.HasKeyForLanguage(desc, "en-US");
+        VisualElement tile = Controls.Tile(grid, QuartzShell.Label(h.Info.NameKey, h.Name), QuartzShell.FeatureSwitch(id), o => {
+            o.Id = "menu-feature-" + id;
+            o.Switch = false;
+            o.TooltipText = () => h.Error ?? (described ? QuartzHost.Translate(desc) : null);
+            o.VisibleWhen = () => Matches(e);
+        }).Root;
+        Button gear = Ui.IconButton(tile, Background.FromSprite(MainCore.Spr.Get(Resource.UISprite.Gear128)), null,
+            () => QuartzShell.Go(NavRegistry.KeyFor(FeaturePages.StateFor(id))));
+        gear.name = "menu-feature-" + id + "-open";
+        gear.style.flexShrink = 0f;
+        gear.style.marginRight = Theme.For(gear).Sizes.Gap / 2f;
+        Controls.When(gear, () => h.Loaded && NavRegistry.KeyFor(FeaturePages.StateFor(id)) != null);
+        // A failed feature is marked in red; its tooltip says why.
+        Label error = Ui.Text(tile, "!", null, Role.Danger, true);
+        error.style.marginRight = Theme.For(error).Sizes.Gap;
+        error.pickingMode = PickingMode.Ignore;
+        error.PlaceBehind(gear);
+        Controls.When(error, () => h.Error != null);
     }
 
     // The filter and its chips on one row, on the cards' edges: its label, then the field taking whatever width the chips
@@ -117,7 +156,7 @@ internal static class ShellFeatures {
     }
 
     private static string Line() => string.Format(CultureInfo.InvariantCulture,
-        QuartzHost.Text("MENU_FEATURES_LINE", "{0} of {1} on"),
+        QuartzHost.Text("FEATURES_LINE", "{0} of {1} on"),
         FeatureService.Features.Count(h => h.Enabled), FeatureService.Features.Count);
 
     // The query follows the field, its initials form the settings' language and the haystacks the translator's, which can land

@@ -8,8 +8,8 @@ using UnityEngine;
 using UnityEngine.UIElements;
 namespace Quartz.UI.FacetUi;
 /// <summary>
-/// The new menu's Features grid: the header counts, a card of tiles for each togglable category, a tile's switch and
-/// label, the filter and its chips (Korean initials too), and the Hide/Show link in a card's header.
+/// The new menu's Features grid: the header counts, a card of tiles for each togglable category, a tile's click and
+/// gear, the filter and its chips (Korean initials too), and a card's title, which hides or shows its category.
 /// </summary>
 internal static partial class FacetSelfTestChecks {
     private const string FeatureTile = "menu-feature-";
@@ -80,23 +80,22 @@ internal static partial class FacetSelfTestChecks {
         check("each togglable category with features has a card with one tile for each feature", WithFeatures().Count > 0 && bad.Count == 0, string.Join("; ", bad));
         var empty = FeatureCategories.Togglable().Where(c => FeatureCategories.In(c.Key).Count == 0).ToList();
         if(empty.Count == 0) { info("no togglable category is without features: the title-only card check is skipped"); return; }
-        string hide = QuartzHost.Host.Translate("MENU_TAB_HIDE"), show = QuartzHost.Host.Translate("MENU_TAB_SHOW");
         var missing = empty.Where(c => {
             VisualElement card = FeatureCard(c.Key);
-            return card == null || !Displayed(card) || !card.Query<Button>().ToList().Any(b => b.text == hide || b.text == show);
+            return card == null || !Displayed(card) || !card.Query<Button>().ToList().Any(b => b.name == "menu-features-title-" + c.Key);
         }).Select(c => c.Key).ToList();
-        check("a togglable category with no features has a title-only card with the Hide/Show link", missing.Count == 0, string.Join(",", missing));
+        check("a togglable category with no features has a card of its title button only", missing.Count == 0, string.Join(",", missing));
     }
 
-    // A togglable category with no features gets a card of its title and Hide/Show link only. The rig has no such category,
+    // A togglable category with no features gets a card of its title only. The rig has no such category,
     // so the same card is built on a scratch window: its link must be drawn and answer a click.
     private static IEnumerator FeaturesEmptyCard(Action<string, bool, string> check) {
         Surface s = Window("QuartzSelfTestEmptyCard", out Window w);
         try {
             bool clicked = false;
-            Controls.Card(w.Body, "FEATURES", o => o.Actions = [new("MENU_TAB_HIDE", () => clicked = true)]);
+            Controls.Card(w.Body, "FEATURES", o => o.Actions = [new("MENU_EDIT_LAYOUT", () => clicked = true)]);
             yield return Frames(2);
-            string hide = QuartzHost.Host.Translate("MENU_TAB_HIDE");
+            string hide = QuartzHost.Host.Translate("MENU_EDIT_LAYOUT");
             Button link = w.Body.Query<Button>().Where(b => b.text == hide).First();
             bool drawn = link != null && Displayed(link) && link.layout.width > 0f && link.layout.height > 0f;
             if(link != null) Submit(link);
@@ -126,7 +125,7 @@ internal static partial class FacetSelfTestChecks {
         string cat = h.Info.Group;
         bool was = h.Enabled;
         string want = null;
-        VisualElement track = Body.Q(name: FeatureTile + id + "-input");
+        VisualElement track = FeatureTileOf(id);
         if(track != null) Click(track);
         float t0 = Time.realtimeSinceStartup;
         while(Time.realtimeSinceStartup - t0 < 0.15f) {
@@ -136,15 +135,20 @@ internal static partial class FacetSelfTestChecks {
             yield return null;
         }
         float ms = (Time.realtimeSinceStartup - t0) * 1000f;
-        check("a tile's switch flips the feature and its card's note shows the new count within 150 ms",
-            track != null && h.Enabled != was && Note(cat) == want, $"track={track != null} was={was} now={h.Enabled} note={Note(cat)} want={want} ms={ms:0}");
-        FeatureService.SetEnabled(id, was);
+        check("a click on a tile switches the feature and its card's note shows the new count within 150 ms",
+            track != null && h.Enabled != was && Note(cat) == want, $"tile={track != null} was={was} now={h.Enabled} note={Note(cat)} want={want} ms={ms:0}");
+        FeatureService.SetEnabled(id, false);
         yield return Frames(3);
-        VisualElement tile = FeatureTileOf(id);
-        if(tile != null) Click(tile);
+        bool hidden = FeatureTileOf(id)?.Q<Button>(FeatureTile + id + "-open") is { } off && !Displayed(off);
+        FeatureService.SetEnabled(id, true);
+        yield return Frames(3);
+        Button gear = FeatureTileOf(id)?.Q<Button>(FeatureTile + id + "-open");
+        bool there = gear != null && Displayed(gear);
+        if(there) Submit(gear);
         yield return Frames(2);
-        check("a tile's label opens the feature's page in the shell", tile != null && FeaturePages.FeatureOf(NavRegistry.ByKey(QuartzShell.CurrentPage)) == id,
-            $"page={QuartzShell.CurrentPage}");
+        check("a tile's gear is there while the feature is on, and opens its page", hidden && there && FeaturePages.FeatureOf(NavRegistry.ByKey(QuartzShell.CurrentPage)) == id,
+            $"hidden={hidden} there={there} page={QuartzShell.CurrentPage}");
+        FeatureService.SetEnabled(id, was);
         QuartzShell.Go(CorePages.FeaturesPageKey);
         yield return Frames(2);
     }
@@ -211,21 +215,19 @@ internal static partial class FacetSelfTestChecks {
         const string key = "tweaks";
         NavCategory c = NavRegistry.AllCategories.First(x => x.Key == key);
         string railText = QuartzHost.Host.Translate(QuartzShell.Label(c.LocaleKey, c.Title));
-        Button Link(string k) => FeatureCard(key)?.Query<Button>().ToList().FirstOrDefault(b => b.text == QuartzHost.Host.Translate(k));
+        Button Title() => FeatureCard(key)?.parent?.Q<Button>("menu-features-title-" + key) ?? Body.Q<Button>("menu-features-title-" + key);
         bool Rail() => RailLabels().Any(l => l?.text == railText);
-        bool before = Rail();
-        Button hide = Link("MENU_TAB_HIDE");
-        if(hide != null) Submit(hide);
+        bool before = Rail(), titled = Title() != null;
+        if(titled) Submit(Title());
         int frames = 0;
         for(; frames < 3 && Rail(); frames++) yield return null;
         bool gone = !Rail();
         yield return Frames(2);
-        Button show = Link("MENU_TAB_SHOW");   // the card was rebuilt, so the link reads the new state
-        check("\"Hide from sidebar\" on Tweaks takes it off the rail within 3 frames, and the link turns to \"Show in sidebar\"",
-            before && hide != null && gone && show != null && Link("MENU_TAB_HIDE") == null, $"before={before} hide={hide != null} gone={gone} frames={frames} show={show != null}");
-        if(show != null) Submit(show);
+        check("a click on Tweaks' card title takes it off the rail within 3 frames", before && titled && gone && Title() != null,
+            $"before={before} title={titled} gone={gone} frames={frames}");
+        if(Title() is { } back) Submit(back);   // the card was built again
         yield return Frames(3);
-        check("\"Show in sidebar\" brings Tweaks back, and the link turns back", Rail() && Link("MENU_TAB_HIDE") != null, $"rail={Rail()} hide={Link("MENU_TAB_HIDE") != null}");
+        check("a second click brings Tweaks back", Rail(), $"rail={Rail()}");
     }
 }
 #endif

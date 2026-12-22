@@ -285,18 +285,18 @@ internal static partial class ShellRows {
     /// host row's own hover. Only the button under the pointer shows hover.</summary>
     internal static void Unrow(VisualElement row) => Paint.Look(row, new Look());
 
-    /// <summary>A shadow's switch, then its offset, softness and colour folded under Advanced, shown while it is on. Every
+    /// <summary>A shadow's switch, then its offset, softness and colour folded under Advanced, dimmed while it is off. Every
     /// shadow switch's classic id is its key in lower case. def holds the classic rows' defaults, which a middle-click restores.</summary>
     internal static void Shadow(VisualElement card, string toggleKey, string xKey, string yKey, string softKey, string colourKey,
         Bind<bool> on, Bind<float> x, Bind<float> y, Bind<float> soft, Func<Color> get, Action<Color> set,
         (bool On, float X, float Y, float Soft, Color Colour) def, float xyRange, Action apply, Action save) {
         Toggle(card, toggleKey, toggleKey.ToLowerInvariant(), on, apply, save, o => o.Default = def.On);
         VisualElement more = Controls.Advanced(card);
-        Func<bool> shown = on.Get;
-        Slider(more, xKey, x, -xyRange, xyRange, 0.1f, "0.0 px", apply, save, o => { o.Default = def.X; o.VisibleWhen = shown; });
-        Slider(more, yKey, y, -xyRange, xyRange, 0.1f, "0.0 px", apply, save, o => { o.Default = def.Y; o.VisibleWhen = shown; });
-        Slider(more, softKey, soft, 0f, 20f, 0.1f, "0.0 px", apply, save, o => { o.Default = def.Soft; o.VisibleWhen = shown; });
-        Colour(more, colourKey, get, set, apply, save, configure: o => { o.Default = def.Colour; o.VisibleWhen = shown; });
+        Func<bool> live = on.Get;
+        Slider(more, xKey, x, -xyRange, xyRange, 0.1f, "0.0 px", apply, save, o => { o.Default = def.X; o.EnabledWhen = live; });
+        Slider(more, yKey, y, -xyRange, xyRange, 0.1f, "0.0 px", apply, save, o => { o.Default = def.Y; o.EnabledWhen = live; });
+        Slider(more, softKey, soft, 0f, 20f, 0.1f, "0.0 px", apply, save, o => { o.Default = def.Soft; o.EnabledWhen = live; });
+        Colour(more, colourKey, get, set, apply, save, configure: o => { o.Default = def.Colour; o.EnabledWhen = live; });
     }
 
     // Facet workaround: a card pads only its rows, so a bare header or note sits at the card's edge; this gives it the rows' inset.

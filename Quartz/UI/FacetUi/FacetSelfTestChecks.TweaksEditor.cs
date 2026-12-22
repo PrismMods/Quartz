@@ -1,6 +1,7 @@
 #if DEBUG && !IL2CPP
 using System.Collections;
 using Facet;
+using Quartz.Features.BugFixes;
 using Quartz.Features.Editor;
 using Quartz.Features.MainMenu;
 using Quartz.Features.Optimizer;
@@ -18,6 +19,7 @@ internal static partial class FacetSelfTestChecks {
         yield return TweaksSpecialDays(check);
         yield return TweaksOptimizer(check);
         yield return TweaksMainMenu(check);
+        yield return TweaksBugFixes(check);
         yield return EditorTileReadout(check);
         yield return EditorBga(check);
         yield return EditorFlipRotate(check);
@@ -59,7 +61,9 @@ internal static partial class FacetSelfTestChecks {
         Optimizer.EnsureConf();
         OptimizerSettings C() => Optimizer.Conf;
         string[] keys = ["OPT_SMOOTHGC", "OPT_LEAKGUARD", "OPT_COLLECTONLOAD", "OPT_PRIORITY", "OPT_RUNINBG", "OPT_LOSSYTEXTURE", "OPT_FASTBLOOM",
-            "OPT_SKIPNOOPFILTERS", "OPT_CACHESCREENSCALE", "OPT_SKIPIDLEPARTICLES", "OPT_PAUSEOFFSCREENPARTICLES", "OPT_RENDERHITSOUNDS"];
+            "OPT_SKIPNOOPFILTERS", "OPT_CACHESCREENSCALE", "OPT_SKIPIDLEPARTICLES", "OPT_PAUSEOFFSCREENPARTICLES", "OPT_SKIPIDLEDECOSHADERS",
+            "OPT_SKIPIDLEDECOTRANSFORMS", "OPT_SKIPIDLEHOLDS", "OPT_SKIPEMPTYTRACKTWEENS", "OPT_IDLEPAUSECAMERA", "OPT_CULLTRANSPARENTTILES",
+            "OPT_LOWLATENCYQUEUE", "OPT_CACHEFLOORMESHKEYS", "OPT_INDEXDECOLOOKUP", "OPT_RENDERHITSOUNDS"];
         yield return FeatureFormPage(check, "optimizer", page, Optimizer.ConfMgr, null, Optimizer.Apply, keys, keys, () => More());
         IEnumerator More() {
             bool was = C().FastBloom;
@@ -75,13 +79,24 @@ internal static partial class FacetSelfTestChecks {
     private static IEnumerator TweaksMainMenu(Action<string, bool, string> check) {
         const string page = "tweaks.mainmenu";
         MenuTweaks.EnsureConf();
-        string[] keys = ["TW_MENUMUSIC", "TW_MENUBPM", "TW_MENUSLOWBPM", "TW_MENUHIGHBPM"];
-        yield return FeatureFormPage(check, "mainmenu", page, MenuTweaks.ConfMgr, null, null, keys, keys, () => More());
+        string[] keys = ["TW_MENUMUSIC", "TW_MENUMUSIC_DEFAULT", "TW_MENUMUSIC_FILE", "TW_MENUMUSIC_CLEAR", "TW_MENUBPM", "TW_MENUSLOWBPM", "TW_MENUHIGHBPM"];
+        yield return FeatureFormPage(check, "mainmenu", page, MenuTweaks.ConfMgr, null, null, keys, [.. keys.Where(k => k != "TW_MENUMUSIC_DEFAULT")], () => More());
         IEnumerator More() {
             float want = MenuTweaks.Conf.MenuSlowBpm >= 300f ? 120f : 480f;
             yield return Saved(check, page, "TW_MENUSLOWBPM", () => SlideTo("TW_MENUSLOWBPM", 30f, 600f, want),
                 () => Mathf.Abs(MenuTweaks.Conf.MenuSlowBpm - want) < 0.5f, MenuTweaks.ConfMgr.Path);
             yield return HeaderHotkeyCheck(check, page, "SECTION_MAIN_MENU", "mainmenu");
+        }
+    }
+
+    private static IEnumerator TweaksBugFixes(Action<string, bool, string> check) {
+        const string page = "tweaks.bugfixes";
+        BugFixes.EnsureConf();
+        string[] keys = ["BUGFIX_EDITOR_PITCH", "BUGFIX_WINDOWS_PATHS"];
+        yield return FeatureFormPage(check, "bugfixes", page, BugFixes.ConfMgr, null, null, keys, keys, () => More());
+        IEnumerator More() {
+            bool was = BugFixes.Conf.EditorPitch;
+            yield return Saved(check, page, "BUGFIX_EDITOR_PITCH", () => ClickRow("BUGFIX_EDITOR_PITCH"), () => BugFixes.Conf.EditorPitch != was, BugFixes.ConfMgr.Path);
         }
     }
 

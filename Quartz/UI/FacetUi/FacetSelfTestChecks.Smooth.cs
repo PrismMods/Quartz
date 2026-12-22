@@ -25,15 +25,15 @@ internal static partial class FacetSelfTestChecks {
         yield return Frames(2);
     }
 
-    // The Animation card holds the Smooth scrolling switch, then the animation duration row. The switch writes scroll.smooth
+    // The Appearance card holds the Smooth scrolling switch, then the animation duration row. The switch writes scroll.smooth
     // and Facet follows at once; Prism · Settings' own row writes the same setting; search finds the switch on this page. Runs on the new menu's Settings page.
     private static IEnumerator SettingsSmooth(Action<string, bool, string> check) {
-        VisualElement card = SettingsCard("HEADING_ANIMATION");
+        VisualElement card = SettingsCard("MENU_GROUP_APPEARANCE");
         VisualElement row = card?.Q(name: "SMOOTH_SCROLL"), anim = card?.Q(name: "MENU_ANIM");
         List<VisualElement> all = card?.Query<VisualElement>().ToList() ?? [];
         bool prism = PrismBridge.Available;
-        check("the Animation card holds the smooth scrolling switch, then the animation duration row, and shows with PrismLib",
-            row != null && anim != null && all.IndexOf(row) < all.IndexOf(anim) && card != null && Displayed(card) == prism,
+        check("the Appearance card holds the smooth scrolling switch, then the animation duration row, with PrismLib only",
+            card != null && (prism ? row != null && anim != null && all.IndexOf(row) < all.IndexOf(anim) : row == null),
             $"card={card != null} switch={all.IndexOf(row)} anim={all.IndexOf(anim)} prism={prism}");
         if(!prism) yield break;
         bool before = PrismBridge.SmoothScroll;

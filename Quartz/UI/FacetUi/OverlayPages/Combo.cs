@@ -49,6 +49,12 @@ internal static class Combo {
             o.Tooltip = "DESC_COMBO_CUSTOM_BREAK";
         });
         Func<bool> classic = () => !C.CustomBreak;
+        Pick(combo, "COMBO_BREAK_LABEL", Bind.To(() => C.BreakCondition, v => C.BreakCondition = v), ComboRule.AllBreakConditions, v => v switch {
+            ComboBreakCondition.EarlyLate => "COMBO_BREAK_EARLYLATE",
+            ComboBreakCondition.TooEarlyLate => "COMBO_BREAK_TOOEARLYLATE",
+            ComboBreakCondition.MissOrDeath => "COMBO_BREAK_MISSORDEATH",
+            _ => "COMBO_BREAK_NONPERFECT",
+        }, Def.BreakCondition, classic, "DESC_COMBO_BREAK");
         ShellRows.Toggle(combo, "COMBO_AUTO", "combo_auto", Bind.To(() => C.CountAuto, v => C.CountAuto = v), null, save, o => {
             o.Default = Def.CountAuto;
             o.Tooltip = "DESC_COMBO_AUTO";
@@ -106,11 +112,31 @@ internal static class Combo {
         Func<bool> pops = () => !C.NoPopAnim;
         ShellRows.Slider(pulse, "COMBO_PULSE_DURATION", Bind.To(() => C.PulseDuration, v => C.PulseDuration = v), 0f, 1f, 0.01f, "0.00 s", null, save,
             o => { o.Default = Def.PulseDuration; o.VisibleWhen = pops; });
+        Pick(pulse, "COMBO_PULSE_ORIGIN_LABEL", Bind.To(() => C.PulseOrigin, v => C.PulseOrigin = v), [0, 1, 2],
+            v => v switch { 1 => "COMBO_ORIGIN_CENTER", 2 => "COMBO_ORIGIN_BOTTOM", _ => "COMBO_ORIGIN_TOP" }, Def.PulseOrigin, pops);
+        ShellRows.Slider(pulse, "COMBO_POP_SHARE", Bind.To(() => C.PopShare, v => C.PopShare = v), 0f, 1f, 0.01f, "0.00", null, save,
+            o => { o.Default = Def.PopShare; o.VisibleWhen = pops; o.Tooltip = "DESC_COMBO_POP_SHARE"; });
+        Pick(pulse, "COMBO_POP_EASE_LABEL", Bind.To(() => C.PopEase, v => C.PopEase = v), ComboEase.Names, v => v, Def.PopEase, pops);
+        Pick(pulse, "COMBO_SETTLE_EASE_LABEL", Bind.To(() => C.SettleEase, v => C.SettleEase = v), ComboEase.Names, v => v, Def.SettleEase, pops);
         ShellRows.Slider(pulse, "COMBO_PULSE_COUNT_SCALE", Bind.To(() => C.CountPulseScale, v => C.CountPulseScale = v), 0f, 1f, 0.01f, "0.00 x", null, save,
             o => { o.Default = Def.CountPulseScale; o.VisibleWhen = pops; });
+        ShellRows.Slider(pulse, "COMBO_PULSE_LABEL_SCALE", Bind.To(() => C.LabelPulseScale, v => C.LabelPulseScale = v), 0f, 1f, 0.01f, "0.00 x", null, save,
+            o => { o.Default = Def.LabelPulseScale; o.VisibleWhen = pops; });
         ShellRows.Slider(pulse, "COMBO_PULSE_LABEL_OFFSET", Bind.To(() => C.LabelPulseOffsetY, v => C.LabelPulseOffsetY = v), 0f, 60f, 1f, "0 px", null, save,
             o => { o.Default = Def.LabelPulseOffsetY; o.VisibleWhen = pops; });
     }
+
+    // A dropdown that only saves: the overlay reads these as it counts and pulses.
+    private static void Pick<T>(VisualElement card, string key, Bind<T> bind, IReadOnlyList<T> items, Func<T, string> text, T def, Func<bool> visible,
+        string tip = null) => Controls.Dropdown(card, key, QuartzShell.Writes(bind.Get, v => {
+            bind.Set(v);
+            ComboOverlay.Save();
+        }), [.. items], text, o => {
+            o.Id = key;
+            o.Default = def;
+            o.VisibleWhen = visible;
+            o.Tooltip = tip;
+        });
 
     private static void Colour(VisualElement colour) {
         Action save = ComboOverlay.Save;

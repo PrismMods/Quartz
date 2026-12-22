@@ -1,6 +1,7 @@
 {
   "en-US": {
     "0KTL": "DO_NOT_TRANSLATE_THIS_KEY!",
+    "BUGFIXES_DESC": "Fixes for bugs in the game itself",
     "SECTION_BUG_FIXES": "Bug Fixes",
     "BUGFIX_WINDOWS_PATHS": "Fix Windows Image Paths",
     "DESC_BUGFIX_WINDOWS_PATHS": "Levels made on Windows sometimes point to images with \\ in the path, which macOS and Linux can't find, so decorations and backgrounds go missing. This reads \\ as / so they load.",

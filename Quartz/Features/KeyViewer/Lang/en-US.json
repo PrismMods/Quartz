@@ -355,6 +355,14 @@
     "KVQ_COLOR_TEXT_PRESSED": "Text Pressed",
     "KVQ_COLOR_RAIN": "Rain",
     "KVQ_COLOR_RAIN_OTHER": "Rain (Other Rows)",
+    "TOUR_KVQ_LAYOUT_TITLE": "Pick a layout",
+    "TOUR_KVQ_LAYOUT_BODY": "Pick how many keys you play with, then one of your layouts or the stock one. A layout you changed in the editor is never overwritten: picking stock adds it as a new layout. Foot Keys below adds pedal keys.",
+    "TOUR_KVQ_BIND_TITLE": "Press to bind",
+    "TOUR_KVQ_BIND_BODY": "Click Bind Keys, then press your keys left to right, top to bottom. The key you're on is highlighted. Esc stops early.",
+    "TOUR_KVQ_THEME_TITLE": "Choose a look",
+    "TOUR_KVQ_THEME_BODY": "One click colors every key. Custom and Base Color make a scheme from your own color. Size, gap, outline, rain and counters sit right below.",
+    "TOUR_KVQ_ARRANGE_TITLE": "Move it on screen",
+    "TOUR_KVQ_ARRANGE_BODY": "Opens the arrange screen, where you drag the key viewer anywhere and resize it from a corner.",
     "KVI_KNOB": "Knob",
     "KEYVIEWER_DESC": "Shows the keys you press, with note rain and counts"
   }

@@ -1,6 +1,5 @@
 #if !IL2CPP
 using Facet;
-using Quartz.Async;
 using Quartz.Core;
 using Quartz.IO;
 using Quartz.Prism;
@@ -15,23 +14,15 @@ namespace Quartz.UI.FacetUi;
 /// </summary>
 internal static partial class ShellSettings {
     private static CoreSettings C => MainCore.Conf;
-    private static readonly string[] Credits = ["CREDITS_TEAM", "CREDITS_TESTERS", "CREDITS_PORTS", "CREDITS_DONORS"];
 
     internal static void Build(VisualElement p) {
         Controls.PageHeader(p, "SETTINGS", null, o => o.Id = "menu-header");
-        Language(Card(p, "LANGUAGE"));   // first: a player who cannot read the rest finds it at once
-        Menu(Card(p, "PRISM_GROUP_MENU"));
+        Language(Card(p, "LANGUAGE"));
+        Menu(Card(p, "OVERLAYER"));
         Appearance(Card(p, "MENU_GROUP_APPEARANCE"));
-        FontCards(p);
-        Animation(Card(p, "HEADING_ANIMATION", o => o.VisibleWhen = () => PrismBridge.Available));   // its switch is a PrismLib setting
-        Behaviour(Card(p, "MENU_GROUP_BEHAVIOUR"));
-        Maintenance(Card(p, "MENU_GROUP_MAINTENANCE"));
         UpdatesCard(p);
-        VisualElement credits = Card(p, "CREDITS", o => o.Note = "CREDITS_LICENSE");
-        foreach(string key in Credits) {
-            string body = key + "_BODY";
-            Controls.Info(credits, key, () => QuartzHost.Translate(body), o => o.Id = key);
-        }
+        NetworkCard(p);
+        FontCards(p);
     }
 
     private static VisualElement Card(VisualElement p, string title, Action<CardOptions> more = null) => QuartzShell.SettingsCard(p, title, more);
@@ -45,6 +36,15 @@ internal static partial class ShellSettings {
         });
 
     private static void Menu(VisualElement card) {
+        Switch(card, "SHOW_OVERLAYER_PANEL_AT_STARTUP", () => C.ShowOnStartup, v => {
+            C.ShowOnStartup = v;
+            Save();
+        });
+        Switch(card, "BLOCK_INPUTS_WHILE_MENU_OPEN", () => C.BlockInputsWhileMenuOpen, v => {
+            C.BlockInputsWhileMenuOpen = v;
+            Save();
+            if(QuartzShell.Surface != null) QuartzShell.Surface.BlocksGameInput = v;   // this window too, now
+        });
         Controls.Key(card, "PRISM_MENU_HOTKEY", QuartzShell.Writes(() => ((KeyCode)C.ToggleKey).ToString(), SetKey), o => {
             o.Id = "PRISM_MENU_HOTKEY";
             o.Capture = done => KeyCaptureService.Start(k => done(k == KeyCode.None ? null : k.ToString()), null);
@@ -55,15 +55,7 @@ internal static partial class ShellSettings {
             o.Items = ["PRISM_MODIFIER_NONE", .. new[] { Keybind.KeyModifier.Ctrl, Keybind.KeyModifier.Alt, Keybind.KeyModifier.Shift, Keybind.KeyModifier.Cmd }
                 .Select(Keybind.ModifierName)];
         });
-        Switch(card, "SHOW_OVERLAYER_PANEL_AT_STARTUP", () => C.ShowOnStartup, v => {
-            C.ShowOnStartup = v;
-            Save();
-        });
-        Switch(card, "BLOCK_INPUTS_WHILE_MENU_OPEN", () => C.BlockInputsWhileMenuOpen, v => {
-            C.BlockInputsWhileMenuOpen = v;
-            Save();
-            if(QuartzShell.Surface != null) QuartzShell.Surface.BlocksGameInput = v;   // this window too, now
-        });
+        ShellRows.PadText(ShellRows.Paragraph(card, "TOGGLE_BIND_HINT"));
         Switch(card, "EDIT_WHILE_POWERED_OFF", () => C.EditWhilePoweredOff, v => {
             C.EditWhilePoweredOff = v;
             Save();
@@ -77,14 +69,6 @@ internal static partial class ShellSettings {
     }
 
     private static void Appearance(VisualElement card) {
-        Controls.Colour(card, "ACCENT_COLOR", QuartzShell.Writes(() => C.GetAccentColor(), c => {
-            C.SetAccentColor(c);
-            UIColors.ApplyAccent(C.GetAccentColor());   // every Facet and Prism window recolours
-            Save();
-        }), o => {
-            o.Id = "ACCENT_COLOR";
-            o.Tooltip = "DESC_ACCENT_COLOR";
-        });
         Control<float> scale = ShellRows.Fit(Controls.Slider(card, "UI_SCALE", QuartzShell.Writes(() => C.UIScale, v => {
             C.UIScale = v;
             // An undo or redo applies here: it raises the slider's commit only while the row is on a panel, not with its page switched away.
@@ -94,10 +78,18 @@ internal static partial class ShellSettings {
             o.Min = 0.8f;
             o.Max = 1.6f;
             o.Step = 0.01f;
-            o.Format = "0.00x";
+            o.Format = "0.00 x";
         }));
         // At the end of a change, as the classic slider does: rescaling every step of a drag would move the track under the pointer.
         scale.Committed += v => { if(!History.Applying) ApplyScale(v); };   // an undo applied it as it wrote
+        QuartzShell.ScrollSpeedRow(card, QuartzShell.Writes(() => C.ScrollSpeed, v => {
+            C.ScrollSpeed = v;
+            Save();
+        }));
+        // PrismLib's, shared by every Prism window: only where PrismLib is. Then the animation duration Prism · Settings holds,
+        // which needs PrismLib.dll as well.
+        if(PrismBridge.Available) QuartzShell.SmoothRow(card, QuartzShell.Writes(() => PrismBridge.SmoothScroll, v => PrismBridge.SmoothScroll = v));
+        QuartzShell.PrismLinkRow(card, PrismBridge.OpenPrismSettings, () => PrismBridge.Available && PrismBridge.UiAvailable);
         ShellRows.Fit(Controls.Slider(card, "WINDOW_OPACITY", QuartzShell.Writes(() => C.PanelOpacity * 100f, v => {
             C.PanelOpacity = Mathf.Clamp01(v / 100f);
             Save();
@@ -111,13 +103,14 @@ internal static partial class ShellSettings {
             o.Tooltip = "DESC_WINDOW_OPACITY";
         }));
         QuartzShell.SidebarRow(card);
-    }
-
-    // PrismLib's Smooth scrolling, shared by every Prism window, then the animation duration Prism · Settings holds.
-    private static void Animation(VisualElement card) {
-        QuartzShell.SmoothRow(card, QuartzShell.Writes(() => PrismBridge.SmoothScroll, v => PrismBridge.SmoothScroll = v));
-        // Prism · Settings needs PrismLib.dll as well
-        QuartzShell.PrismLinkRow(card, PrismBridge.OpenPrismSettings, () => PrismBridge.Available && PrismBridge.UiAvailable);
+        Controls.Colour(card, "ACCENT_COLOR", QuartzShell.Writes(() => C.GetAccentColor(), c => {
+            C.SetAccentColor(c);
+            UIColors.ApplyAccent(C.GetAccentColor());   // every Facet and Prism window recolours
+            Save();
+        }), o => {
+            o.Id = "ACCENT_COLOR";
+            o.Tooltip = "DESC_ACCENT_COLOR";
+        });
     }
 
     // Saved, and the window rescaled.
@@ -127,38 +120,16 @@ internal static partial class ShellSettings {
         QuartzShell.ApplyLook();
     }
 
-    private static void Behaviour(VisualElement card) {
-        QuartzShell.ScrollSpeedRow(card, QuartzShell.Writes(() => C.ScrollSpeed, v => {
-            C.ScrollSpeed = v;
-            Save();
-        }));
-    }
-
     private static void Language(VisualElement card) {
         string[] langs = LanguageActions.Languages();
-        Controls.Dropdown(card, "LANGUAGE", QuartzShell.Writes(() => Array.IndexOf(langs, MainCore.Tr.Language), i => {
+        Control<int> pick = Controls.Dropdown(card, "LANGUAGE", QuartzShell.Writes(() => Array.IndexOf(langs, MainCore.Tr.Language), i => {
             if(i >= 0 && i < langs.Length) LanguageActions.Apply(langs[i]);
         }), o => {
             o.Id = "LANGUAGE";
             o.Items = [.. langs.Select(LanguageActions.LanguageName)];
         });
+        Button reload = Controls.Action(card, "", "RELOAD", () => LanguageActions.Reload(null), o => o.Id = "RELOAD");
+        if(pick?.Input?.parent is { } value && reload != null) ShellRows.Join(value, reload);   // on the picker's row
     }
-
-    private static void Maintenance(VisualElement card) {
-        Button reset = Controls.Danger(card, "HOME_RESET_ALL", "HOME_RESET", () => Reset(false), o => o.Id = "HOME_RESET_ALL");
-        ShellRows.Describe(reset.parent.parent, "HOME_RESET_DESC");
-        Controls.Danger(card, "HOME_RESET_CLEAN", "HOME_RESET_CLEAN", () => Reset(true), o => o.Id = "HOME_RESET_CLEAN");
-        Controls.Action(card, "MENU_RELOAD_LANG", "RELOAD", () => LanguageActions.Reload(null), o => o.Id = "MENU_RELOAD_LANG");
-    }
-
-    // A pump later; this window takes the reset scale, opacity and input block.
-    private static void Reset(bool clean) => MainThread.Enqueue(() => {
-        if(!ProfileManager.ResetLive(clean)) {
-            MainCore.Log.Wrn($"[Menu] {(clean ? "clean" : "reset")} of the settings failed; see the lines above");
-            return;
-        }
-        QuartzShell.ApplyLook();
-        if(QuartzShell.Surface != null) QuartzShell.Surface.BlocksGameInput = C.BlockInputsWhileMenuOpen;
-    });
 }
 #endif

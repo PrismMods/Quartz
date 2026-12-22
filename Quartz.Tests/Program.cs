@@ -176,7 +176,7 @@ List<(string Name, Action Run)> tests = [
     ("Reordering panels moves each panel's hotkeys with it", PanelBindsTests.TestReorderingPanelsMovesEachPanelsBindsWithIt),
     ("Reordering then deleting a panel keeps the hotkeys on their panels", PanelBindsTests.TestReorderThenDeleteKeepsTheBindsOnTheirPanels),
     ("Hotkeys that are no panel's stay as they are", PanelBindsTests.TestBindsThatAreNoPanelsStayAsTheyAre),
-    ("New menu rail groups home, features, then app pages; credits leaves the rail", ShellModelTests.TestRailGroups),
+    ("New menu rail groups home, features, then app pages", ShellModelTests.TestRailGroups),
     ("New menu switch list defaults, parses, and drops unknown or repeated ids", ShellModelTests.TestSwitches),
     ("New menu opens centred at 80% and offers layout on on-screen features", ShellModelTests.TestInitialRectAndLayout),
     ("Judgement restriction offers X-Perfect only with XPerfect, and shows mode 2 as 1 without it", PageRulesTests.TestRestrictModes),

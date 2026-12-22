@@ -9,11 +9,11 @@ using UnityEngine;
 using UnityEngine.UIElements;
 namespace Quartz.UI.FacetUi.OverlayPages;
 /// <summary>
-/// Overlay ▸ Key Viewer in the new menu: the settings rows of the classic page's inspector on the left, and the layout
+/// Overlay ▸ Key Viewer in the new menu: the classic page's Quick Setup and settings rows on the left, and the layout
 /// editor (menu bar, tab strips, canvas, inspector, status) pinned on the right. Without a usable PrismLib.UI the right
 /// column is a card that opens the classic editor instead. Its switches have no hotkey, as in the classic page.
 /// </summary>
-internal static class KeyViewer {
+internal static partial class KeyViewer {
     // Read on every call: a profile switch may replace what KeyViewerOverlay.Conf returns.
     private static KeyViewerSettings C => KeyViewerOverlay.Conf;
     private static readonly KeyViewerSettings Def = new();
@@ -33,7 +33,9 @@ internal static class KeyViewer {
         // While elements are selected the inspector takes the settings' place, so the preview keeps the column's full height.
         // Back (or an empty selection) brings the settings back where they were scrolled to.
         var (settings, inspector) = ShellRows.Swap(cols.Left, "kv-inspector-column", "KEYVIEWER_BACK", () => KvEditorDoor.Inspecting, KvEditorDoor.Deselect);
-        Cards(settings);
+        Quick(settings);
+        // The rest is the classic page's Advanced Settings; open from the start for who had left Quick Setup there.
+        Cards(ShellRows.Section(settings, "SECTION_ADVANCED_SETTINGS", KvPageView.Normalize(C.PageView) == KvPageView.Advanced));
         if(!KvEditorDoor.Build(cols.Right, inspector))
             Controls.Info(Controls.Card(cols.Right, null), "", () => QuartzHost.Text("MENU_KV_EDITOR_MISSING",
                 "The layout editor needs a newer PrismLib.UI than the one another mod loaded."), o => o.Id = "MENU_KV_EDITOR");
@@ -42,14 +44,12 @@ internal static class KeyViewer {
     private static void Cards(VisualElement p) {
         Action apply = KeyViewerOverlay.Apply, rebuild = KeyViewerOverlay.Rebuild, save = KeyViewerOverlay.Save;
         VisualElement kv = Controls.Card(p, "SECTION_KEY_VIEWER");
-        Toggle(kv, "KEYVIEWER_SHOWOUTSIDE", () => C.ShowOutsideGame, v => C.ShowOutsideGame = v, Def.ShowOutsideGame, null, "DESC_KEYVIEWER_SHOWOUTSIDE");
         // Sets the field, saves and keeps the Key Limiter's keys matched; shown while the Key Limiter is loaded, asked live.
         ShellRows.Toggle(kv, "KEYVIEWER_SYNCLIMITER", null, Bind.To(() => C.SyncToKeyLimiter, KeyViewerOverlay.SetSyncToKeyLimiter), null, null, o => {
             o.Default = Def.SyncToKeyLimiter;
             o.Tooltip = "DESC_KEYVIEWER_SYNCLIMITER";
             o.VisibleWhen = () => KvKeyLimiterBridge.Available;
         });
-        ShellRows.Font(kv, KeyViewerOverlay.FontKey);
 #if !QUARTZ_KEYVIEWER
         Toggle(kv, "KEYVIEWER_INVERT_PAN", () => C.InvertPreviewPan, v => C.InvertPreviewPan = v, Def.InvertPreviewPan, null, "DESC_KEYVIEWER_INVERT_PAN");
 #endif
@@ -58,18 +58,8 @@ internal static class KeyViewer {
 #endif
 
         VisualElement rain = Controls.Card(p, "KEYVIEWER_DM_NOTE");
-        Toggle(rain, "KEYVIEWER_DM_NOTE", () => C.DmNoteEffect, v => C.DmNoteEffect = v, Def.DmNoteEffect, rebuild);
         Toggle(rain, "KEYVIEWER_DM_REVERSE", () => C.DmNoteReverse, v => C.DmNoteReverse = v, Def.DmNoteReverse, apply);
-        Toggle(rain, "KEYVIEWER_DM_COUNTER", () => C.DmShowCounter, v => C.DmShowCounter = v, Def.DmShowCounter, rebuild);
-        Slider(rain, "KEYVIEWER_DM_SCALE", () => C.DmScale, v => C.DmScale = v, Def.DmScale, 0.2f, 4f, 0.01f, "0.00 x", apply);
         Slider(rain, "KEYVIEWER_DM_FOOT_SCALE", () => C.DmFootScale, v => C.DmFootScale = v, Def.DmFootScale, 0.2f, 4f, 0.01f, "0.00 x", apply);
-        Slider(rain, "KEYVIEWER_DM_SPEED", () => C.DmNoteSpeed, v => C.DmNoteSpeed = v, Def.DmNoteSpeed, 10f, 1000f, 1f, "0 px/s", apply);
-        // The track is laid out by a rebuild: once a drag is let go, not per tick. An undo or redo rebuilds as it writes, since it raises the
-        // row's commit only while the row is on a panel; the commit then skips its second rebuild.
-        Slider(rain, "KEYVIEWER_DM_TRACK", () => C.DmTrackHeight, v => {
-            C.DmTrackHeight = v;
-            if(History.Applying) rebuild();
-        }, Def.DmTrackHeight, 0f, 1000f, 1f, "0 px", null).Committed += _ => { if(!History.Applying) rebuild(); };
         Slider(rain, "KEYVIEWER_DM_FADE", () => C.DmFadePx, v => C.DmFadePx = v, Def.DmFadePx, 0f, 500f, 1f, "0 px", apply);
         Toggle(rain, "KEYVIEWER_DM_DELAY_ENABLED", () => C.DmDelayedNoteEnabled, v => C.DmDelayedNoteEnabled = v, Def.DmDelayedNoteEnabled, apply);
         VisualElement timing = Controls.Advanced(rain);
@@ -94,7 +84,7 @@ internal static class KeyViewer {
         Func<bool> mine = () => C.TabubEnabled;
         Slider(tabub, "KEYVIEWER_TABUB_PERCENT", () => C.TabubPercent, v => C.TabubPercent = v, Def.TabubPercent, 0f, 100f, 1f, "0' %'", apply, mine,
             "DESC_KEYVIEWER_TABUB_PERCENT");
-        Slider(tabub, "KEYVIEWER_TABUB_SCALE", () => C.TabubScale, v => C.TabubScale = v, Def.TabubScale, 0.1f, 4f, 0.05f, "0.00'x'",
+        Slider(tabub, "KEYVIEWER_TABUB_SCALE", () => C.TabubScale, v => C.TabubScale = v, Def.TabubScale, 0.1f, 4f, 0.05f, "0.00 x",
             KeyViewerOverlay.ApplyTabub, mine, "DESC_KEYVIEWER_TABUB_SCALE");
         ShellRows.Info(tabub, "KEYVIEWER_TABUB_IMAGE_STATUS", () => (C.TabubImagePath, KeyViewerOverlay.HasTabubImage), s =>
             !string.IsNullOrWhiteSpace(s.TabubImagePath) ? Path.GetFileName(s.TabubImagePath)
@@ -123,7 +113,7 @@ internal static class KeyViewer {
             save();
         });
         ShellRows.ResetPosition(layout, "KEYVIEWER_RESETPOS", KeyViewerOverlay.ResetPosition);
-        Button(layout, "KEYVIEWER_RESETCOUNTS", KeyViewerOverlay.ResetCounts, "DESC_KEYVIEWER_RESETCOUNTS");
+        ShellRows.Buttons(layout, new ShellRows.Btn("KEYVIEWER_RESETCOUNTS", KeyViewerOverlay.ResetCounts, "DESC_KEYVIEWER_RESETCOUNTS", danger: true));
     }
 
 #if !QUARTZ_KEYVIEWER

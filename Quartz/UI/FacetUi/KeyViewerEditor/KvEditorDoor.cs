@@ -108,6 +108,19 @@ internal static class KvEditorDoor {
 #endif
     }
 
+    /// <summary>Runs a change of the shown layouts as one undo step named by a Lang key, and shows it in the editor. False,
+    /// with nothing run, when PrismLib.UI is unusable.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    internal static bool Step(string key, Action change) {
+#if !QUARTZ_KEYVIEWER
+        if(!Usable) return false;
+        try { StepImpl(key, change); } catch(Exception e) { Failed(e); }
+        return true;
+#else
+        return false;
+#endif
+    }
+
     /// <summary>Opens the layout switcher.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void OpenSwitcher() {
@@ -196,6 +209,9 @@ internal static class KvEditorDoor {
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void DeselectImpl() => KvEditorPage.Editor?.Canvas.Clear();
+
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void StepImpl(string key, Action change) => KvEditorPage.Step(key, change);
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void OpenSwitcherImpl() => KvEditorPage.OpenSwitcher();

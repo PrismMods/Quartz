@@ -140,7 +140,7 @@ internal static partial class FacetSelfTestChecks {
     // The Key Limiter card's lines in one status row; a card whose lines throw says so.
     private static IEnumerator HomeStatus(Action<string, bool, string> check) {
         HomeCard card = HomeRegistry.Visible().FirstOrDefault(c => c.Key == "keylimiter.home");
-        string want = card?.Lines == null ? null : string.Join(" · ", card.Lines());
+        string want = card?.Lines == null ? null : string.Join("\n", card.Lines());
         string shown = StatusValue("keylimiter.home")?.text;
         check("the Key Limiter status row reads its card's lines", want != null && shown == want, $"shown={shown} want={want}");
         HomeRegistry.Add(new HomeCard { Key = "selftest.home", OwnerId = "selftest", Title = "Self-test", Order = 99, Lines = () => throw new InvalidOperationException("self-test") });

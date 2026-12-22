@@ -61,7 +61,7 @@ internal static class PanelsList {
     // has no panel, so these stand in for them: each finds this page.
     internal static readonly string[] RowKeys = ["PANEL_NAME", "PANEL_ADDSTAT", "PANEL_CLEARSTATS", "PANEL_SHOWSTAT", "PANEL_SHOWLABEL",
         "PANEL_ANCHOR_LABEL", "PANEL_PREFIX", "PANEL_SEPARATOR", "PANEL_SEPARATORSPACING_LABEL", "PANEL_FONTSIZE", "PANEL_LINESPACING",
-        "PANEL_DECIMALS", "PANEL_TEXTCOLOR", "PANEL_BACKGROUND", "PANEL_BGCOLOR", "PANEL_LOCALIZESTATS", "PANEL_TEXTSHADOW", "PANEL_SHADOW_X",
+        "PANEL_DECIMALS", "PANEL_TRIMZEROS", "PANEL_TEXTCOLOR", "PANEL_BACKGROUND", "PANEL_BGCOLOR", "PANEL_LOCALIZESTATS", "PANEL_TEXTSHADOW", "PANEL_SHADOW_X",
         "PANEL_SHADOW_Y", "PANEL_SHADOW_SOFTNESS", "PANEL_SHADOW_COLOR", "PANEL_RESETPOS", "PANEL_DELETE"];
 
     /// <summary>The panels' rows as search entries on Overlay ▸ Panels; asked whenever the index builds.</summary>
@@ -202,6 +202,11 @@ internal static class PanelsList {
                 Row(o, "PANEL_DECIMALS");
                 o.Default = Def.Decimals;
             });
+        ShellRows.Toggle(look, "PANEL_TRIMZEROS", classic + "_trimzeros", Bind.To(() => panel.TrimZeros, v => panel.TrimZeros = v), apply, save, o => {
+            Row(o, "PANEL_TRIMZEROS");
+            o.Default = Def.TrimZeros;
+            o.Tooltip = "DESC_PANEL_TRIMZEROS";
+        });
         ShellRows.Colour(look, "PANEL_TEXTCOLOR", panel.GetTextColor, panel.SetTextColor, apply, save, configure: o => {
             Row(o, "PANEL_TEXTCOLOR");
             o.Default = Def.GetTextColor();

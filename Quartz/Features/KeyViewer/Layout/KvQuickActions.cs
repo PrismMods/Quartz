@@ -8,6 +8,8 @@ internal static class KvQuickActions {
     private static string streaming;
     internal static event Action Changed;
     internal static bool CanUndo => history.CanUndo;
+    /// <summary>The new menu is recording this change as one of its own undo steps, so none is kept here.</summary>
+    internal static bool Recorded { get; set; }
     private static KvDocument Doc => KvStore.Current;
     internal static string HandTab => Doc.SelectedTab;
     internal static string FootTab => Doc.SelectedFootTab;
@@ -15,6 +17,7 @@ internal static class KvQuickActions {
         streaming = null;
         try {
             KeyViewerOverlay.CaptureLiveCounts();
+            if(Recorded) return;
             history.Push(Doc.ToJson());
         } catch(Exception e) {
             Diag.Warn(e, "KeyViewer/QuickSnapshot");

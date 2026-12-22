@@ -45,6 +45,7 @@ internal static partial class FacetSelfTestChecks {
             yield return HomePage(check, info);
             yield return PageLayout(check);
             yield return FeaturesPage(check, info);
+            yield return MenuPages(check);
             yield return SettingsPage(check);
             yield return Polish(check, info);
             yield return Previews(check, info);

@@ -52,6 +52,16 @@ internal static class KvEditorPage {
         else FacetBridge.OpenNewMenu(PageKey);
     }
 
+    /// <summary>A Quick Setup change: one undo step, and the editor follows the layout it leaves in use.</summary>
+    internal static void Step(string key, Action change) {
+        KeyLayoutEditor.Step(Model, key, () => {
+            change();
+            Model.Show(LayoutGroup.Hands, KvStore.Current.SelectedTab);
+        });
+        Model.Committed();
+        Editor?.Refresh();
+    }
+
     internal static VisualElement Build(VisualElement right, VisualElement inspector) {
         Editor = KeyLayoutEditor.Build(right, Model, KvEditorDoor.ToggleSwitcher);   // a second click on Layouts closes it
         Quartz.Prism.PrismBridge.InvertPan(Editor, () => Quartz.Features.KeyViewer.KeyViewerOverlay.Conf?.InvertPreviewPan == true);

@@ -35,7 +35,7 @@ internal static class AutoDeafenPage {
         // The Discord mode's note is the mode row's info icon, shown in that mode only.
         ShellRows.Describe(mode.Root, "AD_DISCORD_HINT", () => AutoDeafen.EffectiveMode == AutoDeafenSettings.ModeDiscord);
         Hint(Controls.When(card, () => !AutoDeafen.ShortcutSupported), "AD_SHORTCUT_WINDOWS_ONLY");
-        ShellRows.ReleaseSlider(card, "AD_PCT", Bind.To(() => C.DeafenAtPercent, v => C.DeafenAtPercent = v), 0f, 100f, 1f, "0", null, save,
+        ShellRows.ReleaseSlider(card, "AD_PCT", Bind.To(() => C.DeafenAtPercent, v => C.DeafenAtPercent = v), 0f, 100f, 1f, "0' %'", null, save,
             o => o.Default = Def.DeafenAtPercent);
         ShellRows.Toggle(card, "AD_START", "ad_start", Bind.To(() => C.OnlyFromStart, v => C.OnlyFromStart = v), null, save,
             o => o.Default = Def.OnlyFromStart);

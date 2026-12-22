@@ -16,8 +16,7 @@ namespace Quartz.UI.FacetUi;
 /// </summary>
 internal static partial class FacetSelfTestChecks {
     private static readonly string[] SettingsCardKeys =
-        ["LANGUAGE", "PRISM_GROUP_MENU", "MENU_GROUP_APPEARANCE", "FONT", "SETTINGS_FONT", "HEADING_ANIMATION", "MENU_GROUP_BEHAVIOUR", "MENU_GROUP_MAINTENANCE",
-            "UPDATES", "CREDITS"];
+        ["LANGUAGE", "OVERLAYER", "MENU_GROUP_APPEARANCE", "UPDATES", "NETWORK", "FONT", "SETTINGS_FONT"];
     // Each switch row and its field.
     private static readonly (string row, Func<bool> get)[] SettingsSwitches = [
         ("SHOW_OVERLAYER_PANEL_AT_STARTUP", () => MainCore.Conf.ShowOnStartup),
@@ -230,22 +229,14 @@ internal static partial class FacetSelfTestChecks {
     }
 
     private static void SettingsRest(Action<string, bool, string> check) {
-        bool resets = Body.Q(name: "HOME_RESET_ALL") != null && Body.Q(name: "HOME_RESET_CLEAN") != null;
-        check("the two reset rows are there (not clicked)", resets, null);
         VisualElement anim = Body.Q(name: "MENU_ANIM");
         bool prism = PrismBridge.Available && PrismBridge.UiAvailable;
         check("the animation row shows exactly when Prism · Settings can open", anim != null && Displayed(anim) == prism, $"row={anim != null} prism={prism}");
-        string[] credits = ["CREDITS_TEAM", "CREDITS_TESTERS", "CREDITS_PORTS", "CREDITS_DONORS"];
-        VisualElement card = SettingsCard("CREDITS");
-        var bad = credits.Where(k => card?.Q<TextElement>(k + "-input")?.text != QuartzHost.Translate(k + "_BODY")).ToList();
-        check("the Credits card holds its four rows, each showing its text", card != null && bad.Count == 0, string.Join(",", bad));
-        // Its licence note, in the header, ends on the rows' right edge as their text does.
-        string license = QuartzHost.Translate("CREDITS_LICENSE");
-        Label note = card?.Query<Label>().Where(l => l.text == license).First();
-        VisualElement value = card?.Q<TextElement>("CREDITS_TEAM-input");
-        check("the Credits card's licence note ends on the rows' right edge (±1)",
-            note != null && value != null && Mathf.Abs(note.worldBound.xMax - value.worldBound.xMax) <= 1f,
-            $"note={note?.worldBound.xMax:0.0} row={value?.worldBound.xMax:0.0}");
+        string[] network = ["NETWORK_PROXY", "NETWORK_PROXY_ADDRESS", "NETWORK_PROXY_USERNAME", "NETWORK_PROXY_PASSWORD", "NETWORK_TEST"];
+        VisualElement card = SettingsCard("NETWORK");
+        string[] none = [.. network.Where(k => card?.Q(name: k) == null && card?.Q(name: k + "-input") == null)];
+        check("the Network card holds the proxy rows and the test (not clicked), and masks the password",
+            none.Length == 0 && card.Q<TextField>("NETWORK_PROXY_PASSWORD-input")?.isPasswordField == true, string.Join(",", none));
     }
 
     // The open rail's width, which a drag of its handle may have changed.

@@ -18,6 +18,9 @@ namespace Quartz.Prism;
 /// becomes a typed field of a compiler-made class.
 /// </summary>
 internal static partial class PrismSelfTestChecks {
+    // Before any check opens the menu: a first visit's tour would cover the page.
+    static PrismSelfTestChecks() => Quartz.UI.FacetUi.Tours.Quiet = true;
+
     internal static IEnumerator Loading(Action<string, bool, string> check, Action<string> info) {
         Assembly[] ui = AppDomain.CurrentDomain.GetAssemblies().Where(a => a.GetName().Name == "PrismLib.UI").ToArray();
         Version loaded = ui.Length > 0 ? ui[0].GetName().Version : null;

@@ -17,6 +17,8 @@ internal static class Judgement {
     private static JudgementSettings C => JudgementOverlay.Conf;
     private static readonly JudgementSettings Def = new();
     private static readonly CoreSettings CoreDef = new();
+    // Sizes show in pixels, as the classic slider.
+    private const float Px = JudgementOverlay.BaseFontSize;
 
     internal static void Page(VisualElement p) {
         JudgementOverlay.EnsureConf();
@@ -32,8 +34,8 @@ internal static class Judgement {
                 o.Tooltip = "DESC_JUDGEMENT_XPERFECT";
             });
         ShellRows.Font(counts, JudgementOverlay.FontKey);
-        ShellRows.Slider(counts, "JUDGEMENT_SIZE", Bind.To(() => C.Size, v => C.Size = v), 0.3f, 3f, 0.01f, "0.00 x", apply, save,
-            o => o.Default = Def.Size);
+        ShellRows.Slider(counts, "JUDGEMENT_SIZE", Bind.To(() => C.Size * Px, v => C.Size = v / Px), 0.3f * Px, 3f * Px, 1f, "0 px", apply, save,
+            o => o.Default = Def.Size * Px);
         ShellRows.Slider(counts, "JUDGEMENT_SPACING", Bind.To(() => C.Spacing, v => C.Spacing = v), -20f, 80f, 1f, "0 px", apply, save,
             o => o.Default = Def.Spacing);
         ShellRows.Shadow(counts, "JUDGEMENT_SHADOW_ENABLED", "JUDGEMENT_SHADOW_X", "JUDGEMENT_SHADOW_Y", "JUDGEMENT_SHADOW_SOFTNESS",

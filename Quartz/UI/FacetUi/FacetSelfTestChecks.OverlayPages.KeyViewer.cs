@@ -3,7 +3,9 @@ using System.Collections;
 using System.Reflection;
 using Facet;
 using Quartz.Features.KeyViewer;
+using Quartz.Features.KeyViewer.Layout;
 using Quartz.Overlay;
+using Quartz.UI.FacetUi.KeyViewerEditor;
 using Quartz.UI.Nav;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -29,6 +31,8 @@ internal static partial class FacetSelfTestChecks {
         "KEYVIEWER_TABUB_IMAGE_CLEAR", "KEYVIEWER_TABUB_RESETPOS",
         "KEYVIEWER_DM_CSS_STATUS", "KEYVIEWER_DM_CSS_ENABLED", "KEYVIEWER_DM_CSS_IMPORT", "KEYVIEWER_DM_CSS_CLEAR",
         "KEYVIEWER_ANCHOR_LABEL", "KEYVIEWER_RESETPOS", "KEYVIEWER_RESETCOUNTS",
+        "KVQ_YOUR_LAYOUT", "KVQ_LAYOUT_NAME", "KVQ_LAYOUT_DELETE", "KVQ_BIND", "KVQ_BASE_COLOR", "KVQ_GAP", "KVQ_OUTLINE", "KVQ_KPS", "KVQ_TOTAL",
+        "KVQ_UNDO",
     }.Where(k => k != "KEYVIEWER_SYNCLIMITER" || KvKeyLimiterBridge.Available)];
 
     private static IEnumerator OverlayKeyViewer(Action<string, bool, string> check, Action<string> info) {
@@ -51,6 +55,7 @@ internal static partial class FacetSelfTestChecks {
 #endif
         yield return Parity(check, KeyViewerPage, KeyViewerRows());
         yield return KeyViewerOffRows(check);
+        yield return KeyViewerQuick(check);
         yield return Flips(check, KeyViewerPage, "KEYVIEWER_DM_NOTE", Bind.To(() => KvConf.DmNoteEffect, v => {
             KvConf.DmNoteEffect = v;
             KeyViewerOverlay.Rebuild();
@@ -77,6 +82,52 @@ internal static partial class FacetSelfTestChecks {
             Flip();
         }
         yield return Frames(1);
+    }
+
+    // Quick Setup's clicks: a theme, a stock layout and one bound key, each one undo step that leaves the document as it was.
+    private static IEnumerator KeyViewerQuick(Action<string, bool, string> check) {
+        string was = KvStore.Current.ToJson(), theme = KvQuickActions.ThemeId;
+        string pick = theme == "ocean" ? "mint" : "ocean";
+        int tabs = KvStore.Current.CustomTabCount, undone = 0;
+        try {
+            if(PageContent().Q<Button>("kvq-theme-" + pick) is { } swatch) Submit(swatch);
+            yield return Frames(3);
+            bool themed = KvQuickActions.ThemeId == pick;
+            if(global::Facet.History.Undo()) undone++;
+            yield return Frames(3);
+            check($"{KeyViewerPage}: a Quick Setup theme recolours the keys, and one undo takes it back",
+                themed && undone == 1 && KvQuickActions.ThemeId == theme, $"themed={themed} undone={undone} now={KvQuickActions.ThemeId} was={theme}");
+
+            string tab = KvStore.Current.SelectedTab;
+            Button add = PageContent().Q<Button>("kvq-new");
+            if(add != null) Submit(add);
+            yield return Frames(3);
+            bool added = KvStore.Current.CustomTabCount == tabs + 1 && KvStore.Current.SelectedTab != tab;
+            bool followed = !KvEditorDoor.Usable || KvStore.Current.Tabs.Contains(KvStore.Current.SelectedTab);
+            global::Facet.History.Undo();
+            yield return Frames(3);
+            check($"{KeyViewerPage}: + New Layout adds a layout and uses it, and one undo removes it",
+                added && followed && KvStore.Current.CustomTabCount == tabs && KvStore.Current.SelectedTab == tab,
+                $"button={add != null} added={added} tabs={KvStore.Current.CustomTabCount}/{tabs}");
+
+            int keys = KvQuickActions.BindOrder().Count, boxes = 0;
+            for(int i = 0; i < keys; i++) if(PageContent().Q<Button>("kvq-key-" + i) is { } b && b.layout.width > 1f && b.layout.height > 1f) boxes++;
+            check($"{KeyViewerPage}: every key that can be bound has a box to click", keys > 0 && boxes == keys, $"keys={keys} boxes={boxes}");
+            if(PageContent().Q<Button>("KVQ_BIND") is { } bind) Submit(bind);
+            yield return Frames(2);
+            bool capturing = Quartz.UI.Utility.KeyCaptureService.IsCapturing;
+            Quartz.UI.Utility.KeyCaptureService.Cancel();
+            yield return Frames(2);
+            check($"{KeyViewerPage}: Bind Keys waits for a key, and a cancel binds nothing",
+                capturing && !Quartz.UI.Utility.KeyCaptureService.IsCapturing && PageContent().Q<Label>("kvq-status")?.text == QuartzHost.Translate("KVQ_BIND_STOPPED"),
+                $"capturing={capturing} status={PageContent().Q<Label>("kvq-status")?.text}");
+        } finally {
+            Quartz.UI.Utility.KeyCaptureService.Cancel();
+            KvStore.Replace(KvDocument.Parse(was));
+            KeyViewerOverlay.Rebuild();
+            KvStore.RequestSave();
+        }
+        yield return Frames(3);
     }
 
     private static double kvPageBuildMs = -1;

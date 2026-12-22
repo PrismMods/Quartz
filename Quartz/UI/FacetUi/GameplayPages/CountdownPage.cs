@@ -17,6 +17,7 @@ internal static class CountdownPage {
 
     private static void Cards(VisualElement p) {
         VisualElement card = Controls.Card(p, null);
+        Controls.Info(card, "COUNTDOWN_HINT", () => "", (InfoOptions o) => o.Id = "COUNTDOWN_HINT");
         Controls.Range(card, "COUNTDOWN_MINBPM", "COUNTDOWN_MAXBPM", QuartzShell.Writes(() => new Vector2(C.MinBpm, C.MaxBpm), v => {
             C.MinBpm = v.x;
             C.MaxBpm = v.y;

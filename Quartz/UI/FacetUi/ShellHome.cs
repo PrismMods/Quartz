@@ -1,15 +1,18 @@
 #if !IL2CPP
 using System.Globalization;
 using Facet;
+using Quartz.Async;
 using Quartz.Core;
 using Quartz.Features;
 using Quartz.IO;
 using Quartz.Prism;
 using Quartz.UI.Home;
 using Quartz.UI.Nav;
+using Quartz.Update;
 using UnityEngine.UIElements;
 namespace Quartz.UI.FacetUi;
-/// <summary>The new menu's Home: the version line, quick switches for chosen features, the home cards' status lines, and Edit layout.</summary>
+/// <summary>The new menu's Home: the classic page's update banner, counts, home cards and reset, plus quick switches for chosen
+/// features and Edit layout.</summary>
 internal static class ShellHome {
     internal const string SwitchesStore = "home.switches";
     // A card whose Lines throws is logged once: its row asks again on every refresh.
@@ -20,6 +23,81 @@ internal static class ShellHome {
             o.Id = "menu-header";
             o.DescriptionText = HomeLine;
         });
+        Banner(p);
+        Stats(p);
+        Cards(p);
+        QuickSwitches(p);
+        QuartzShell.LayoutRow(Controls.Card(p, "MENU_LAYOUT", o => o.VisibleWhen = () => PrismBridge.UiAvailable), "menu-edit-layout");
+        Reset(p);
+        ShellRows.Paragraph(p, "HOME_HINT");
+    }
+
+    // An update waiting to be installed, or installed and waiting for a restart. UpdateService is followed only while shown:
+    // the search index builds this page detached.
+    private static void Banner(VisualElement p) {
+        VisualElement card = Controls.Card(p, null, o => {
+            o.Id = "menu-home-update";
+            o.VisibleWhen = () => UpdateService.Status is UpdateStatus.Available or UpdateStatus.Installed;
+        });
+        VisualElement row = Ui.Row(card);
+        Sizes sz = Theme.For(row).Sizes;
+        row.style.minHeight = sz.RowHeight;
+        row.style.paddingLeft = row.style.paddingRight = sz.Pad;
+        foreach((string key, UpdateStatus status) in new[] { ("HOME_UPDATE_AVAILABLE", UpdateStatus.Available), ("HOME_UPDATE_INSTALLED", UpdateStatus.Installed) })
+            Controls.When(Ui.Text(row, key), () => UpdateService.Status == status).style.flexGrow = 1f;
+        Button open = Ui.Btn(row, "HOME_UPDATE_OPEN", () => QuartzShell.Go(CorePages.SettingsPageKey));
+        open.name = "HOME_UPDATE_OPEN";
+        Controls.When(open, () => UpdateService.Status == UpdateStatus.Available);
+        Action changed = () => QuartzShell.Surface?.Refresh();
+        Ui.WhileAttached(card, () => UpdateService.OnChanged += changed, () => UpdateService.OnChanged -= changed);
+    }
+
+    private static void Stats(VisualElement p) {
+        VisualElement row = ShellRows.Pair(p);
+        Stat(row, "HOME_STAT_FEATURES", CorePages.FeaturesPageKey, () => FeatureService.Features.Count(h => h.Enabled) + "/" + FeatureService.Features.Count);
+        Stat(row, "HOME_STAT_ADDONS", CorePages.AddonsPageKey, () => Quartz.Addons.AddonService.Addons.Count.ToString(CultureInfo.InvariantCulture));
+    }
+
+    // A count and what it counts; a click opens the page it is about.
+    private static void Stat(VisualElement row, string key, string page, Func<string> count) {
+        Button b = Ui.Btn(row, "", () => QuartzShell.Go(page));
+        b.name = key;
+        Sizes sz = Theme.For(b).Sizes;
+        ShellRows.Half(b);
+        b.style.height = 2f * sz.RowHeight;   // it has children, so no text measure of its own
+        b.style.alignItems = Align.FlexStart;
+        b.style.justifyContent = Justify.Center;
+        b.style.paddingLeft = sz.Pad;
+        Paint.Look(b, Theme.For(b).Looks.Row);
+        Controls.Live(b, () => (object)count(), e => {
+            e.pickingMode = PickingMode.Ignore;
+            Ui.Text(e, count(), sz.Title, Role.Text, true).pickingMode = PickingMode.Ignore;
+        });
+        Ui.Muted(b, key).pickingMode = PickingMode.Ignore;
+    }
+
+    // Two to a row, as the classic page. A card with only a uGUI builder has nothing to draw here.
+    private static void Cards(VisualElement p) {
+        List<HomeCard> cards = [.. HomeRegistry.Visible().Where(c => c.Lines != null)];
+        VisualElement row = null;
+        for(int i = 0; i < cards.Count; i++) {
+            HomeCard c = cards[i];
+            if(i % 2 == 0) row = ShellRows.Pair(p);
+            VisualElement half = Ui.Box(row);
+            ShellRows.Half(half);
+            VisualElement card = Controls.Card(half, QuartzShell.Label(c.LocaleKey, c.Title));
+            card.parent.style.flexGrow = 1f;   // as tall as its neighbour
+            Controls.Live(card, () => StatusLines(c), e => {
+                Label lines = Ui.Text(e, StatusLines(c), null, Role.Text, true);
+                lines.name = "menu-status-" + c.Key + "-input";
+                ShellRows.Wrapped(lines);
+                ShellRows.PadText(lines);
+            });
+        }
+        if(cards.Count % 2 == 1) ShellRows.Half(Ui.Box(row));
+    }
+
+    private static void QuickSwitches(VisualElement p) {
         VisualElement quick = null;
         quick = Controls.Card(p, "MENU_QUICK_SWITCHES", o => o.Actions = new List<KeyValuePair<string, Action>> { new("MENU_EDIT", () => EditSwitches(quick)) });
         VisualElement grid = Controls.Tiles(quick, o => {
@@ -33,22 +111,40 @@ internal static class ShellHome {
                 o.Open = () => QuartzShell.Go(NavRegistry.KeyFor(FeaturePages.StateFor(id)));
             });
         }
-        List<HomeCard> cards = [.. HomeRegistry.Visible().Where(c => c.Lines != null)];
-        if(cards.Count > 0) {
-            VisualElement status = Controls.Card(p, "MENU_STATUS");
-            foreach(HomeCard c in cards)
-                Controls.Info(status, QuartzShell.Label(c.LocaleKey, c.Title), () => StatusLine(c), o => o.Id = "menu-status-" + c.Key);
-        }
-        QuartzShell.LayoutRow(Controls.Card(p, "MENU_LAYOUT", o => o.VisibleWhen = () => PrismBridge.UiAvailable), "menu-edit-layout");
     }
+
+    // The last reset failed; the next build of the page forgets it.
+    private static bool resetFailed;
+
+    private static void Reset(VisualElement p) {
+        resetFailed = false;
+        VisualElement card = Controls.Card(p, "HOME_RESET", o => o.Id = "menu-home-reset");
+        ShellRows.PadText(ShellRows.Paragraph(card, "HOME_RESET_DESC"));
+        ShellRows.Buttons(card, new ShellRows.Btn("HOME_RESET_ALL", () => Reset(false), danger: true),
+            new ShellRows.Btn("HOME_RESET_CLEAN", () => Reset(true), danger: true));
+        ShellRows.Info(card, "HOME_RESET_FAILED", () => resetFailed, _ => QuartzHost.Translate("HOME_RESET_FAILED"), () => resetFailed, () => Role.Danger);
+    }
+
+    // A pump later; the window takes the reset scale, opacity and input block, and its pages the reset values.
+    private static void Reset(bool clean) => QuartzShell.Do("home.reset:" + clean, () => MainThread.Enqueue(() => {
+        resetFailed = !ProfileManager.ResetLive(clean);
+        if(resetFailed) {
+            MainCore.Log.Wrn($"[Menu] {(clean ? "clean" : "reset")} of the settings failed; see the lines above");
+            QuartzShell.Surface?.Refresh();
+            return;
+        }
+        QuartzShell.ApplyLook();
+        if(QuartzShell.Surface != null) QuartzShell.Surface.BlocksGameInput = MainCore.Conf.BlockInputsWhileMenuOpen;
+        QuartzShell.Changed();
+    }));
 
     private static string HomeLine() => string.Format(CultureInfo.InvariantCulture,
         QuartzHost.Text("MENU_HOME_LINE", "{0} · {1} of {2} features on · profile {3}"),
         Info.DisplayName + " " + Info.DisplayVersion, FeatureService.Features.Count(h => h.Enabled), FeatureService.Features.Count, ProfileManager.Active);
 
-    private static string StatusLine(HomeCard c) {
+    private static string StatusLines(HomeCard c) {
         try {
-            return string.Join(" · ", c.Lines());
+            return string.Join("\n", c.Lines());
         } catch(Exception e) {
             if(failedCards.Add(c.Key)) MainCore.Log.Err($"[Home] card '{c.Key}' lines threw: {e}");
             else Diag.Ignore(e);

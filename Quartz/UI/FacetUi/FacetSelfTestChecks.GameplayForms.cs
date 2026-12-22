@@ -26,8 +26,8 @@ internal static partial class FacetSelfTestChecks {
     private static IEnumerator GameplayChatter(Action<string, bool, string> check) {
         const string page = "gameplay.chatter";
         ChatterBlocker.EnsureConf();
-        string[] keys = ["CHATTERBLOCKER_ENABLE", "KCB_MS"];
-        yield return FeatureFormPage(check, "keylimiter", page, ChatterBlocker.ConfMgr, null, null, keys, keys, () => More());
+        string[] keys = ["KCB_MS"];
+        yield return FeatureFormPage(check, "chatterblocker", page, ChatterBlocker.ConfMgr, null, null, keys, keys, () => More());
         IEnumerator More() {
             float want = Away(ChatterBlocker.Conf.ThresholdMs);
             yield return Saved(check, page, "KCB_MS", () => SlideTo("KCB_MS", 0f, 100f, want),

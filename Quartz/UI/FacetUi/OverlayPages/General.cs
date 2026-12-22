@@ -58,6 +58,7 @@ internal static class General {
             o.Default = Def.PopExit;
             o.Tooltip = "DESC_OVERLAY_POP_EXIT";
         });
+        Positions.Card(p);
     }
 }
 #endif

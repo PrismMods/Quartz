@@ -254,7 +254,10 @@ internal static class PanelsStats {
                 o.Placeholder = "PANEL_TEXT_PLACEHOLDER";
             });
         else if(s.Id == "image")
-            ShellRows.Text(e, "", Bind.To(() => s.Image, v => s.Image = v), 260, null, save, o => {
+            ShellRows.Text(e, "", Bind.To(() => s.Image, v => {
+                s.Image = v;
+                PanelsOverlay.MarkImagesDirty();
+            }), 260, null, save, o => {
                 row(o, "PANEL_IMAGE");
                 o.Placeholder = "PANEL_IMAGE_PLACEHOLDER";
             });
@@ -277,11 +280,16 @@ internal static class PanelsStats {
     // The classic Setting rows: an image's pick, folder and size; the FPS interval; then the value's colours.
     private static void Settings(VisualElement body, StatEntry s, int n, int g, Action<ControlOptions, string> row) {
         Action save = PanelsOverlay.Save;
+        if(s.Id == "musicmaptime") {
+            LabelRow(body, "PANEL_MUSIC_LABEL", "musictime", Bind.To(() => s.Label, v => s.Label = v), row);
+            LabelRow(body, "PANEL_MAP_LABEL", "maptime", Bind.To(() => s.MapLabel, v => s.MapLabel = v), row);
+        } else if(s.Id is not ("text" or "image")) LabelRow(body, "PANEL_CUSTOM_LABEL", s.Id, Bind.To(() => s.Label, v => s.Label = v), row);
         if(s.Id == "image") {
             Controls.Action(body, "", "PANEL_IMAGE_CHOOSE", () => QuartzShell.Do("panels.imagepick:" + n, () => {
                 string picked = PickImage();
                 if(string.IsNullOrEmpty(picked)) return;
                 s.Image = picked;
+                PanelsOverlay.MarkImagesDirty();
                 save();
             }), o => {
                 o.Id = "PANEL_IMAGE_CHOOSE#" + g;
@@ -289,8 +297,11 @@ internal static class PanelsStats {
             });
             Controls.Action(body, "", "PANEL_IMAGE_FOLDER", () => QuartzShell.Do("panels.imagefolder", () => FileDialog.Reveal(PanelsOverlay.EnsureImagesDir())),
                 o => o.Id = "PANEL_IMAGE_FOLDER#" + g);
-            ShellRows.ReleaseSlider(body, "PANEL_IMAGE_SIZE", Bind.To(() => s.ImageScale, v => s.ImageScale = v), PanelsOverlay.MinImageScale, PanelsOverlay.MaxImageScale,
-                0.05f, "0.00'x'", null, save, o => {
+            ShellRows.ReleaseSlider(body, "PANEL_IMAGE_SIZE", Bind.To(() => s.ImageScale, v => {
+                s.ImageScale = v;
+                PanelsOverlay.MarkImagesDirty();
+            }), PanelsOverlay.MinImageScale, PanelsOverlay.MaxImageScale,
+                0.05f, "0.00 x", null, save, o => {
                     row(o, "PANEL_IMAGE_SIZE");
                     o.Default = 1f;
                     o.Tooltip = "DESC_PANEL_IMAGE_SIZE";
@@ -305,6 +316,15 @@ internal static class PanelsStats {
                 });
         Colours(body, s, g, row);
     }
+
+    // The text before a stat's value; empty shows the stat's own name, which the field shows greyed.
+    private static void LabelRow(VisualElement body, string key, string defaultId, Bind<string> text, Action<ControlOptions, string> row) =>
+        ShellRows.Text(body, key, Bind.To(text.Get, v => text.Set(v ?? "")), 32, null, PanelsOverlay.Save, o => {
+            row(o, key);
+            o.Default = "";
+            o.Placeholder = StatKey(defaultId);
+            o.Tooltip = "DESC_PANEL_CUSTOM_LABEL";
+        });
 
     // A stat's colour is made only when a row writes it, as the classic page makes it only when its Setting opens: until
     // then the rows show the stat's default, and the first write keeps that very object.
@@ -324,7 +344,7 @@ internal static class PanelsStats {
         });
         if(StatColor.IsBpm(s.Id))
             ShellRows.ReleaseSlider(body, "PANEL_STATCOLOR_MAXBPM", Bind.To(() => Read().MaxBpm, v => Write().MaxBpm = Mathf.Clamp(Mathf.Round(v), 1f, 9999f)),
-                1f, 9999f, 1f, "0", null, save, o => {
+                1f, 9999f, 1f, "0 BPM", null, save, o => {
                     row(o, "PANEL_STATCOLOR_MAXBPM");
                     o.Default = 8000f;
                     o.Tooltip = "DESC_PANEL_STATCOLOR_MAXBPM";

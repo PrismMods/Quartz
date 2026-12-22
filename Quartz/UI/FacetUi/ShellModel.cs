@@ -10,8 +10,8 @@ internal static class ShellModel {
     /// <summary>Rail group for a category key: 0 leads, 2 closes, 1 sits between, -1 stays off the rail.</summary>
     internal static int RailGroup(string categoryKey) => categoryKey switch {
         "home" or "features" => 0,
-        "profiles" or "import" or "settings" or "developer" => 2,
-        "credits" or null => -1,
+        "tutorial" or "profiles" or "import" or "settings" or "developer" or "credits" => 2,
+        null => -1,
         _ => 1,
     };
 

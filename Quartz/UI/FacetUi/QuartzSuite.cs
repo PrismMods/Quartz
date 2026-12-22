@@ -18,6 +18,7 @@ internal sealed class QuartzSuite : SuiteAdapter {
     public override Facet.Host Host => QuartzHost.Host;
     public override string WindowId => QuartzShell.WindowId;
     public override string Title => "QUARTZ";
+    public override string Version => Info.DisplayVersion;   // the title bar shows it, and its Report form sends it
     public override string HomePage => CorePages.HomePageKey;
     public override Background? Logo => Background.FromSprite(MainCore.Spr.Get(UISprite.QuartzLogo));
     public override float RailWidth => 160f;

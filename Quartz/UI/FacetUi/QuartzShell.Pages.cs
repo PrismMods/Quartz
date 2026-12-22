@@ -43,6 +43,7 @@ internal static partial class QuartzShell {
         ["tweaks.general"] = TweaksPages.TweaksPage.Build,
         ["tweaks.specialdays"] = TweaksPages.SpecialDaysPage.Build,
         ["tweaks.optimizer"] = TweaksPages.OptimizerPage.Build,
+        ["tweaks.bugfixes"] = TweaksPages.BugFixesPage.Build,
         ["tweaks.mainmenu"] = TweaksPages.MainMenuPage.Build,
         ["editor.tilereadout"] = EditorPages.EditorPage.TileReadout,
         ["editor.bga"] = EditorPages.EditorPage.Bga,
@@ -55,6 +56,8 @@ internal static partial class QuartzShell {
         ["profiles.main"] = CoreMenuPages.ProfilesPage.Build,
         ["import.main"] = CoreMenuPages.ImportPage.Build,
         [CorePages.AddonsPageKey] = CoreMenuPages.AddonsPage.Build,
+        [CorePages.TutorialPageKey] = CoreMenuPages.TutorialPage.Build,
+        ["credits.main"] = CoreMenuPages.CreditsPage.Build,
     };
 #if DEBUG
     /// <summary>Builds the key's moved page into the window's content, whether or not the rail shows it (a self-test on a build

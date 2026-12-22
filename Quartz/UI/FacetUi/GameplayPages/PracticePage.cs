@@ -83,7 +83,7 @@ internal static class PracticePage {
             o.UndoDocument = document;
         });
         ShellRows.ReleaseSlider(body, "PRACTICE_SPEED", Bind.To(() => (float)b.Pitch, v => b.Pitch = PracticeSettings.ClampPitch(Mathf.RoundToInt(v))),
-            PracticeSettings.MinPitch, PracticeSettings.MaxPitch, 1f, "0 %", null, save, o => {
+            PracticeSettings.MinPitch, PracticeSettings.MaxPitch, 1f, "0' %'", null, save, o => {
                 o.Id = "PRACTICE_SPEED#" + n;
                 o.Default = DefBinding.Pitch;
                 o.UndoDocument = document;

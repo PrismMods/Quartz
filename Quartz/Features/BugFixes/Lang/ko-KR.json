@@ -1,6 +1,7 @@
 {
   "ko-KR": {
     "0KTL": "DO_NOT_TRANSLATE_THIS_KEY!",
+    "BUGFIXES_DESC": "게임 자체의 버그를 고쳐요",
     "SECTION_BUG_FIXES": "버그 수정",
     "BUGFIX_WINDOWS_PATHS": "윈도우 이미지 경로 고치기",
     "DESC_BUGFIX_WINDOWS_PATHS": "윈도우에서 만든 레벨은 이미지 경로에 \\ 를 쓰는 경우가 있어서, macOS와 리눅스에서는 파일을 못 찾고 장식과 배경이 안 보여요. \\ 를 / 로 읽어서 제대로 불러와요.",
