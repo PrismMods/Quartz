@@ -81,7 +81,7 @@ internal static class KeyLimiterPage {
             KeyBindSync.Changed -= sync;
         });
 
-        VisualElement chart = Controls.Card(p, "KL_CHART_SECTION", o => o.Id = "KL_CHART_SECTION");
+        VisualElement chart = Controls.Card(p, null, o => o.Id = "KL_CHART_SECTION");
         Control<bool> chartRow = ShellRows.Toggle(chart, "CHARTKEYLIMITER_ENABLE", "chartkeylimiter_enable",
             Bind.To(() => ChartKeyLimiter.Conf.Enabled, v => ChartKeyLimiter.Conf.Enabled = v),
             ChartKeyLimiter.Apply, ChartKeyLimiter.Save, o => o.Default = new ChartKeyLimiterSettings().Enabled);

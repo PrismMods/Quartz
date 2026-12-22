@@ -27,7 +27,7 @@ internal static class ShellHome {
         Stats(p);
         Cards(p);
         QuickSwitches(p);
-        QuartzShell.LayoutRow(Controls.Card(p, "MENU_LAYOUT", o => o.VisibleWhen = () => PrismBridge.UiAvailable), "menu-edit-layout");
+        QuartzShell.LayoutRow(Controls.Card(p, null, o => o.VisibleWhen = () => PrismBridge.UiAvailable), "menu-edit-layout");
         Reset(p);
         ShellRows.Paragraph(p, "HOME_HINT");
     }

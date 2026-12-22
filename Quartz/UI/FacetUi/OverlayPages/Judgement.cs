@@ -45,7 +45,7 @@ internal static class Judgement {
             (Def.TextShadowEnabled, Def.TextShadowX, Def.TextShadowY, Def.TextShadowSoftness, Def.GetTextShadowColor()), 20f, apply, save);
 
         // The classic section's header switch: the group's own, with no hotkey there either.
-        VisualElement popup = Controls.ToggleGroup(Controls.Card(p, "SECTION_JUDGEMENT_POPUP_FONT"), "SECTION_JUDGEMENT_POPUP_FONT",
+        VisualElement popup = Controls.ToggleGroup(Controls.Card(p, null), "SECTION_JUDGEMENT_POPUP_FONT",
             QuartzShell.Writes(() => MainCore.Conf.FontJudgement, v => {
                 MainCore.Conf.FontJudgement = v;
                 MainCore.ConfMgr.RequestSave();

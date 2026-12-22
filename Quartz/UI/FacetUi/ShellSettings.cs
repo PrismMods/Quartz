@@ -17,7 +17,7 @@ internal static partial class ShellSettings {
 
     internal static void Build(VisualElement p) {
         Controls.PageHeader(p, "SETTINGS", null, o => o.Id = "menu-header");
-        Language(Card(p, "LANGUAGE"));
+        Language(Card(p, null, o => o.Id = "menu-settings-LANGUAGE"));   // one row, which names itself
         Menu(Card(p, "OVERLAYER"));
         Appearance(Card(p, "MENU_GROUP_APPEARANCE"));
         UpdatesCard(p);
@@ -128,7 +128,7 @@ internal static partial class ShellSettings {
             o.Id = "LANGUAGE";
             o.Items = [.. langs.Select(LanguageActions.LanguageName)];
         });
-        Button reload = ShellRows.Primary(Controls.Action(card, "", "RELOAD", () => LanguageActions.Reload(null), o => o.Id = "RELOAD"));
+        Button reload = Controls.Action(card, "", "RELOAD", () => LanguageActions.Reload(null), o => o.Id = "RELOAD");
         if(pick?.Root is { } row && reload != null) ShellRows.Join(row, reload);   // on the picker's row, after it
     }
 }
