@@ -100,9 +100,9 @@ internal static partial class FacetSelfTestChecks {
         C.Mode = EffectRemoverSettings.ModeEnhanced;
         float t0 = Time.realtimeSinceStartup;
         while(!HasCaps("HEADING_MISC") && Time.realtimeSinceStartup - t0 < 1f) yield return null;
-        bool cards = HasCaps("HEADING_NON_DLC_EVENTS") && HasCaps("HEADING_DLC_EVENTS") && HasCaps("HEADING_MISC");
-        check("Enhanced has a card headed by each of the three groups", cards,
-            $"nonDlc={HasCaps("HEADING_NON_DLC_EVENTS")} dlc={HasCaps("HEADING_DLC_EVENTS")} misc={HasCaps("HEADING_MISC")}");
+        bool cards = HasCaps("HEADING_FXRM_SCREEN") && HasCaps("HEADING_FXRM_TRACKS") && HasCaps("HEADING_DLC_EVENTS") && HasCaps("HEADING_MISC");
+        check("Enhanced has a card headed by each of its groups", cards,
+            $"screen={HasCaps("HEADING_FXRM_SCREEN")} tracks={HasCaps("HEADING_FXRM_TRACKS")} dlc={HasCaps("HEADING_DLC_EVENTS")} misc={HasCaps("HEADING_MISC")}");
         yield return ToggleAllLast(check);
         C.Mode = was;
         t0 = Time.realtimeSinceStartup;

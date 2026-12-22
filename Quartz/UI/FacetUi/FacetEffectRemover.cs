@@ -116,33 +116,29 @@ internal static class FacetEffectRemover {
     private static VisualElement Enhanced(VisualElement body) {
         Flag(Controls.Card(body, null), "FXRM_ENABLE_SAVE", c => c.EnableSave, (c, v) => { c.EnableSave = v; EffectRemover.RefreshEditorSaveButtons(); },
             Def.EnableSave, "DESC_FXRM_ENABLE_SAVE");
-        VisualElement events = Controls.Card(body, "HEADING_NON_DLC_EVENTS");
-        Flag(events, "FXRM_FILTERS", c => c.Filters, (c, v) => c.Filters = v, Def.Filters);
-        Flag(events, "FXRM_ADVFILTERS", c => c.AdvancedFilters, (c, v) => c.AdvancedFilters = v, Def.AdvancedFilters);
-        Flag(events, "FXRM_DECORATIONS", c => c.Decorations, (c, v) => c.Decorations = v, Def.Decorations);
-        Flag(events, "FXRM_BACKGROUNDS", c => c.Backgrounds, (c, v) => c.Backgrounds = v, Def.Backgrounds);
-        Flag(events, "FXRM_CAMERAS", c => c.Cameras, (c, v) => c.Cameras = v, Def.Cameras);
-        Flag(events, "FXRM_REPEAT", c => c.RepeatEvents, (c, v) => c.RepeatEvents = v, Def.RepeatEvents);
-        Flag(events, "FXRM_FRAMERATE", c => c.FrameRate, (c, v) => c.FrameRate = v, Def.FrameRate);
-        Flag(events, "FXRM_HITSOUNDS", c => c.HitSounds, (c, v) => c.HitSounds = v, Def.HitSounds);
-        VisualElement planet = ShellRows.Section(events, "SECTION_PLANET_EVENTS", false);
-        var planetRows = new Control<bool>[3];
-        planetRows[0] = Flag(planet, "FXRM_PLANET_ORBIT", c => c.PlanetOrbit, (c, v) => c.PlanetOrbit = v, Def.PlanetOrbit);
-        planetRows[1] = Flag(planet, "FXRM_PLANET_SCALE", c => c.PlanetScale, (c, v) => c.PlanetScale = v, Def.PlanetScale);
-        planetRows[2] = Flag(planet, "FXRM_PLANET_RADIUS", c => c.PlanetRadius, (c, v) => c.PlanetRadius = v, Def.PlanetRadius);
-        ToggleAll(planet, "FXRM_PLANET_ALL", planetRows);
-        VisualElement track = ShellRows.Section(events, "SECTION_TRACK_EVENTS", false);
-        var trackRows = new Control<bool>[4];
-        trackRows[0] = Flag(track, "FXRM_TRACK_ANIMS", c => c.TrackAnimations, (c, v) => c.TrackAnimations = v, Def.TrackAnimations);
-        trackRows[1] = Flag(track, "FXRM_TRACK_MOVES", c => c.TrackMoves, (c, v) => c.TrackMoves = v, Def.TrackMoves);
-        trackRows[2] = Flag(track, "FXRM_TRACK_POSITIONS", c => c.TrackPositions, (c, v) => c.TrackPositions = v, Def.TrackPositions);
-        trackRows[3] = Flag(track, "FXRM_TRACK_COLORS", c => c.TrackColors, (c, v) => c.TrackColors = v, Def.TrackColors);
-        ToggleAll(track, "FXRM_TRACK_ALL", trackRows);
-        VisualElement dlc = Controls.Card(body, "HEADING_DLC_EVENTS");
-        Flag(dlc, "FXRM_HOLDSOUNDS", c => c.HoldSounds, (c, v) => c.HoldSounds = v, Def.HoldSounds);
-        Flag(dlc, "FXRM_HIDEICONS", c => c.HideIcons, (c, v) => c.HideIcons = v, Def.HideIcons);
-        VisualElement misc = Controls.Card(body, "HEADING_MISC");
-        VisualElement decoTypes = Ui.Box(misc);
+        VisualElement screen = Controls.Card(body, "HEADING_FXRM_SCREEN");
+        Flag(screen, "FXRM_FILTERS", c => c.Filters, (c, v) => c.Filters = v, Def.Filters);
+        Flag(screen, "FXRM_ADVFILTERS", c => c.AdvancedFilters, (c, v) => c.AdvancedFilters = v, Def.AdvancedFilters);
+        Flag(screen, "FXRM_BACKGROUNDS", c => c.Backgrounds, (c, v) => c.Backgrounds = v, Def.Backgrounds);
+        Flag(screen, "FXRM_TUTORIAL_PATTERNS", c => c.RemoveTutorialPatterns, (c, v) => c.RemoveTutorialPatterns = v, Def.RemoveTutorialPatterns,
+            "DESC_FXRM_TUTORIAL_PATTERNS", () => C.Backgrounds);
+        Flag(screen, "FXRM_CAMERAS", c => c.Cameras, (c, v) => c.Cameras = v, Def.Cameras);
+        Flag(screen, "FXRM_SET_ZOOM", c => c.SetCameraZoom, (c, v) => c.SetCameraZoom = v, Def.SetCameraZoom, null, () => C.Cameras);
+        ShellRows.Fit(Controls.Slider(screen, "FXRM_ZOOM_SCALE", QuartzShell.Writes(() => C.CameraZoomScale, v => { C.CameraZoomScale = v; Save(); }), o => {
+            o.Id = "FXRM_ZOOM_SCALE";
+            o.Min = 100f;
+            o.Max = 1000f;
+            o.Step = 1f;
+            o.Format = "0' %'";
+            o.Default = Def.CameraZoomScale;
+            o.VisibleWhen = () => C.Cameras && C.SetCameraZoom;
+        }));
+        Flag(screen, "FXRM_FRAMERATE", c => c.FrameRate, (c, v) => c.FrameRate = v, Def.FrameRate);
+        VisualElement deco = Controls.Card(body, null);
+        Flag(deco, "FXRM_DECORATIONS", c => c.Decorations, (c, v) => c.Decorations = v, Def.Decorations);
+        Flag(deco, "FXRM_REMOVE_ALL_DECO", c => c.RemoveAllDecorations, (c, v) => c.RemoveAllDecorations = v, Def.RemoveAllDecorations,
+            "DESC_FXRM_REMOVE_ALL_DECO", () => C.Decorations);
+        VisualElement decoTypes = Ui.Box(deco);
         VisualElement types = ShellRows.Section(decoTypes, "SECTION_DECORATION_TYPES", false);
         var typeRows = new Control<bool>[6];
         typeRows[0] = Flag(types, "FXRM_DECO_PLANET", c => c.DecoPlanet, (c, v) => c.DecoPlanet = v, Def.DecoPlanet);
@@ -153,25 +149,31 @@ internal static class FacetEffectRemover {
         typeRows[5] = Flag(types, "FXRM_DECO_FAILHITBOX", c => c.DecoFailHitbox, (c, v) => c.DecoFailHitbox = v, Def.DecoFailHitbox,
             "DESC_FXRM_DECO_FAILHITBOX");
         ToggleAll(types, "FXRM_DECO_TYPES_ALL", typeRows);
-        Flag(misc, "FXRM_REMOVE_ALL_DECO", c => c.RemoveAllDecorations, (c, v) => c.RemoveAllDecorations = v, Def.RemoveAllDecorations,
-            "DESC_FXRM_REMOVE_ALL_DECO", () => C.Decorations);
-        Flag(misc, "FXRM_LIMIT_OPACITY", c => c.LimitTrackOpacity, (c, v) => c.LimitTrackOpacity = v, Def.LimitTrackOpacity);
-        Flag(misc, "FXRM_SET_ZOOM", c => c.SetCameraZoom, (c, v) => c.SetCameraZoom = v, Def.SetCameraZoom, null, () => C.Cameras);
-        ShellRows.Fit(Controls.Slider(misc, "FXRM_ZOOM_SCALE", QuartzShell.Writes(() => C.CameraZoomScale, v => { C.CameraZoomScale = v; Save(); }), o => {
-            o.Id = "FXRM_ZOOM_SCALE";
-            o.Min = 100f;
-            o.Max = 1000f;
-            o.Step = 1f;
-            o.Format = "0' %'";
-            o.Default = Def.CameraZoomScale;
-            o.VisibleWhen = () => C.Cameras && C.SetCameraZoom;
-        }));
-        Flag(misc, "FXRM_RESET_ANIM", c => c.ResetTrackAnimation, (c, v) => c.ResetTrackAnimation = v, Def.ResetTrackAnimation,
+        VisualElement tracks = Controls.Card(body, "HEADING_FXRM_TRACKS");
+        VisualElement track = ShellRows.Section(tracks, "SECTION_TRACK_EVENTS", false);
+        var trackRows = new Control<bool>[4];
+        trackRows[0] = Flag(track, "FXRM_TRACK_ANIMS", c => c.TrackAnimations, (c, v) => c.TrackAnimations = v, Def.TrackAnimations);
+        trackRows[1] = Flag(track, "FXRM_TRACK_MOVES", c => c.TrackMoves, (c, v) => c.TrackMoves = v, Def.TrackMoves);
+        trackRows[2] = Flag(track, "FXRM_TRACK_POSITIONS", c => c.TrackPositions, (c, v) => c.TrackPositions = v, Def.TrackPositions);
+        trackRows[3] = Flag(track, "FXRM_TRACK_COLORS", c => c.TrackColors, (c, v) => c.TrackColors = v, Def.TrackColors);
+        ToggleAll(track, "FXRM_TRACK_ALL", trackRows);
+        Flag(tracks, "FXRM_LIMIT_OPACITY", c => c.LimitTrackOpacity, (c, v) => c.LimitTrackOpacity = v, Def.LimitTrackOpacity);
+        Flag(tracks, "FXRM_RESET_ANIM", c => c.ResetTrackAnimation, (c, v) => c.ResetTrackAnimation = v, Def.ResetTrackAnimation,
             null, () => C.TrackAnimations);
-        Flag(misc, "FXRM_RESET_COLOR", c => c.ResetTrackColor, (c, v) => c.ResetTrackColor = v, Def.ResetTrackColor,
+        Flag(tracks, "FXRM_RESET_COLOR", c => c.ResetTrackColor, (c, v) => c.ResetTrackColor = v, Def.ResetTrackColor,
             null, () => C.TrackColors);
-        Flag(misc, "FXRM_TUTORIAL_PATTERNS", c => c.RemoveTutorialPatterns, (c, v) => c.RemoveTutorialPatterns = v, Def.RemoveTutorialPatterns,
-            "DESC_FXRM_TUTORIAL_PATTERNS", () => C.Backgrounds);
+        VisualElement planet = ShellRows.Section(tracks, "SECTION_PLANET_EVENTS", false);
+        var planetRows = new Control<bool>[3];
+        planetRows[0] = Flag(planet, "FXRM_PLANET_ORBIT", c => c.PlanetOrbit, (c, v) => c.PlanetOrbit = v, Def.PlanetOrbit);
+        planetRows[1] = Flag(planet, "FXRM_PLANET_SCALE", c => c.PlanetScale, (c, v) => c.PlanetScale = v, Def.PlanetScale);
+        planetRows[2] = Flag(planet, "FXRM_PLANET_RADIUS", c => c.PlanetRadius, (c, v) => c.PlanetRadius = v, Def.PlanetRadius);
+        ToggleAll(planet, "FXRM_PLANET_ALL", planetRows);
+        VisualElement dlc = Controls.Card(body, "HEADING_DLC_EVENTS");
+        Flag(dlc, "FXRM_HOLDSOUNDS", c => c.HoldSounds, (c, v) => c.HoldSounds = v, Def.HoldSounds);
+        Flag(dlc, "FXRM_HIDEICONS", c => c.HideIcons, (c, v) => c.HideIcons = v, Def.HideIcons);
+        VisualElement misc = Controls.Card(body, "HEADING_MISC");
+        Flag(misc, "FXRM_REPEAT", c => c.RepeatEvents, (c, v) => c.RepeatEvents = v, Def.RepeatEvents);
+        Flag(misc, "FXRM_HITSOUNDS", c => c.HitSounds, (c, v) => c.HitSounds = v, Def.HitSounds);
         return decoTypes;
     }
 }
