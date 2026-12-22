@@ -44,16 +44,24 @@ public static class AutoDeafen {
     public static string Status {
         get {
             if(EffectiveMode == AutoDeafenSettings.ModeShortcut) {
-                string shortcut = "shortcut " + ChordText();
-                return desiredDeaf ? shortcut + " / deaf" : shortcut;
+                string shortcut = Word("shortcut") + " " + ChordText();
+                return desiredDeaf ? shortcut + " / " + Word("deaf") : shortcut;
             }
-            if(EffectiveMode == AutoDeafenSettings.ModeDiscord) return "discord: " + VoiceDeafen.Status;
+            if(EffectiveMode == AutoDeafenSettings.ModeDiscord) return Word("discord") + ": " + Word(VoiceDeafen.Status);
             string rpcStatus = rpc != null ? rpc.Status : status;
             string oauthStatus = DiscordOAuthServer.Status;
             if(TrimmedToken().Length > 0 && !DiscordOAuthServer.Running) oauthStatus = "authorized";
-            string combined = oauthStatus + " / " + rpcStatus;
-            return desiredDeaf ? combined + " / deaf" : combined;
+            string combined = Word(oauthStatus) + " / " + Word(rpcStatus);
+            return desiredDeaf ? combined + " / " + Word("deaf") : combined;
         }
+    }
+    // A status in the menu's language, its key made from its English (AD_STATUS_OAUTH_OFF). What follows ": " (an error's own
+    // text) or "listening" (the port) stays as it is, and so does a status with no key.
+    private static string Word(string status) {
+        const string listening = "oauth listening";
+        int cut = status.StartsWith(listening, StringComparison.Ordinal) ? listening.Length : status.IndexOf(": ", StringComparison.Ordinal);
+        string head = cut < 0 ? status : status[..cut];
+        return MainCore.Tr.Get("AD_STATUS_" + head.Replace(' ', '_').ToUpperInvariant(), head) + status[head.Length..];
     }
     public static string ChordText() {
         if(Conf == null) return "";

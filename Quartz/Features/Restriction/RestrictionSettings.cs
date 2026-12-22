@@ -1,6 +1,7 @@
 using Newtonsoft.Json.Linq;
 using Quartz.IO;
 using Quartz.IO.Interface;
+using Quartz.Localization;
 using UnityEngine;
 namespace Quartz.Features.Restriction;
 public sealed class JudgementSection {
@@ -26,7 +27,13 @@ public sealed class RestrictionSettings : ISettingsFile {
     public int JRestrictMode = 1;
     public float JRestrictAccuracy = 96.6741943f;
     public int JRestrictAllowedMask = 0;
-    public string JRestrictMessage = "Broke the judgement restriction!!";
+    private const string EnglishMessage = "Broke the judgement restriction!!";
+    public string JRestrictMessage = EnglishMessage;
+    /// <summary>JRestrictMessage as the player reads and writes it: the default in the menu's language.</summary>
+    internal string ShownMessage {
+        get => DefaultText.Shown(JRestrictMessage, EnglishMessage, "JR_MESSAGE_DEFAULT");
+        set => JRestrictMessage = DefaultText.Saved(value, EnglishMessage, "JR_MESSAGE_DEFAULT");
+    }
     public bool JRestrictSectionsEnabled = false;
     public readonly List<JudgementSection> JRestrictSections = [];
     public JToken Serialize() {

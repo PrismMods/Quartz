@@ -23,8 +23,8 @@ internal static class DeathLimitPage {
             Bind.To(() => (float)C.MaxMisses, v => C.MaxMisses = Mathf.RoundToInt(v)), Def.MaxMisses, 50f);
         Pair(card, "dl_overloads", Bind.To(() => C.MaxOverloadsOn, v => C.MaxOverloadsOn = v), Def.MaxOverloadsOn,
             Bind.To(() => (float)C.MaxOverloads, v => C.MaxOverloads = Mathf.RoundToInt(v)), Def.MaxOverloads, 50f);
-        ShellRows.Text(card, "DL_MESSAGE", Bind.To(() => C.DeathLimitMessage, v => C.DeathLimitMessage = v), 0, null, DeathLimit.Save, o => {
-            o.Default = Def.DeathLimitMessage;
+        ShellRows.Text(card, "DL_MESSAGE", Bind.To(() => C.ShownMessage, v => C.ShownMessage = v), 0, null, DeathLimit.Save, o => {
+            o.Default = Def.ShownMessage;
             o.Tooltip = "DESC_DL_MESSAGE";
         });
     }

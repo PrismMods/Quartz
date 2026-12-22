@@ -41,7 +41,7 @@ public static class DeathLimit {
         if((conf.MaxDeathsOn && deaths > conf.MaxDeaths)
         || (conf.MaxMissesOn && missCount > conf.MaxMisses)
         || (conf.MaxOverloadsOn && overloadCount > conf.MaxOverloads)) {
-            TriggerFail(conf.DeathLimitMessage);
+            TriggerFail(conf.ShownMessage);
         }
     }
     [HarmonyPatch]

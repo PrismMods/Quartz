@@ -106,7 +106,7 @@ public static class Restriction {
         if(!MainCore.IsModEnabled || HitKinds.Of(hit) == HitKind.Auto) return;
         if(!Conf.JRestrictEnabled) return;
         if(InRestrictedSection() && ShouldFailFor(hit))
-            TriggerFail(FormatJrMessage(Conf.JRestrictMessage, hit));
+            TriggerFail(FormatJrMessage(Conf.ShownMessage, hit));
     }
     [HarmonyPatch]
     private static class AddHitPatch {

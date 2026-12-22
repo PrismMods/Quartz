@@ -10,6 +10,7 @@
     "DL_MISSES_ON": "Limit Misses",
     "DL_OVERLOADS_MAX": "Max Overloads",
     "DL_OVERLOADS_ON": "Limit Overloads",
-    "SECTION_DEATH_LIMIT": "Death Limit"
+    "SECTION_DEATH_LIMIT": "Death Limit",
+    "DL_MESSAGE_DEFAULT": "Exceeded death limit!!"
   }
 }

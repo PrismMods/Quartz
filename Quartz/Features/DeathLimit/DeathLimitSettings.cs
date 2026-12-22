@@ -1,6 +1,7 @@
 using Newtonsoft.Json.Linq;
 using Quartz.IO;
 using Quartz.IO.Interface;
+using Quartz.Localization;
 namespace Quartz.Features.DeathLimit;
 public sealed class DeathLimitSettings : ISettingsFile {
     public bool DeathLimitEnabled = true;
@@ -10,7 +11,13 @@ public sealed class DeathLimitSettings : ISettingsFile {
     public int MaxMisses = 3;
     public bool MaxOverloadsOn = false;
     public int MaxOverloads = 3;
-    public string DeathLimitMessage = "Exceeded death limit!!";
+    private const string EnglishMessage = "Exceeded death limit!!";
+    public string DeathLimitMessage = EnglishMessage;
+    /// <summary>DeathLimitMessage as the player reads and writes it: the default in the menu's language.</summary>
+    internal string ShownMessage {
+        get => DefaultText.Shown(DeathLimitMessage, EnglishMessage, "DL_MESSAGE_DEFAULT");
+        set => DeathLimitMessage = DefaultText.Saved(value, EnglishMessage, "DL_MESSAGE_DEFAULT");
+    }
     public JToken Serialize() => new JObject {
         [nameof(DeathLimitEnabled)] = DeathLimitEnabled,
         [nameof(MaxDeathsOn)] = MaxDeathsOn,

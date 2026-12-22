@@ -56,10 +56,10 @@ public static class PageDeathLimit {
             def.MaxOverloads, conf.MaxOverloads, v => conf.MaxOverloads = v, 50f);
         var message = GenerateUI.Input(
             GenerateUI.Row(sec.Body),
-            def.DeathLimitMessage,
-            conf.DeathLimitMessage,
+            def.ShownMessage,
+            conf.ShownMessage,
             v => {
-                conf.DeathLimitMessage = v;
+                conf.ShownMessage = v;
                 DeathLimit.Save();
             },
             "Limit reached message",

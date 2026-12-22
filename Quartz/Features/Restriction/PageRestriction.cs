@@ -147,10 +147,10 @@ public static class PageRestriction {
         RefreshSectionRows();
         var message = GenerateUI.Input(
             GenerateUI.Row(sec.Body),
-            def.JRestrictMessage,
-            conf.JRestrictMessage,
+            def.ShownMessage,
+            conf.ShownMessage,
             v => {
-                conf.JRestrictMessage = v;
+                conf.ShownMessage = v;
                 Restriction.Save();
             },
             "Restriction broken message",

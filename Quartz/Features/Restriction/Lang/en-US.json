@@ -36,6 +36,7 @@
     "JR_ALLOW_PLUSPERFECT": "+ Perfect",
     "JR_ALLOW_MINUSPERFECT": "- Perfect",
     "RESTRICTION_DESC": "Ends the run when you break a judgement rule",
-    "JR_MODE_LABEL": "Mode"
+    "JR_MODE_LABEL": "Mode",
+    "JR_MESSAGE_DEFAULT": "Broke the judgement restriction!!"
   }
 }

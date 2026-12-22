@@ -36,6 +36,7 @@
     "JR_ALLOW_PLUSPERFECT": "+ 퍼펙트",
     "JR_ALLOW_MINUSPERFECT": "- 퍼펙트",
     "RESTRICTION_DESC": "판정 규칙을 어기면 플레이 종료",
-    "JR_MODE_LABEL": "모드"
+    "JR_MODE_LABEL": "모드",
+    "JR_MESSAGE_DEFAULT": "판정 제한 위반!!"
   }
 }

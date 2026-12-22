@@ -10,6 +10,7 @@
     "DL_MISSES_ON": "미스 제한",
     "DL_OVERLOADS_MAX": "최대 과부하",
     "DL_OVERLOADS_ON": "과부하 제한",
-    "SECTION_DEATH_LIMIT": "죽음 제한"
+    "SECTION_DEATH_LIMIT": "죽음 제한",
+    "DL_MESSAGE_DEFAULT": "죽음 제한 초과!!"
   }
 }

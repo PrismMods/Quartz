@@ -107,8 +107,8 @@ internal static class RestrictionPage {
             o.EnabledWhen = () => C.JRestrictSections.Count < RestrictionSettings.MaxSections;
         }));
         Controls.AfterChange(region, save);
-        Control<string> message = ShellRows.Text(card, "JR_MESSAGE", Bind.To(() => C.JRestrictMessage, v => C.JRestrictMessage = v), 0, null, save, o => {
-            o.Default = Def.JRestrictMessage;
+        Control<string> message = ShellRows.Text(card, "JR_MESSAGE", Bind.To(() => C.ShownMessage, v => C.ShownMessage = v), 0, null, save, o => {
+            o.Default = Def.ShownMessage;
             o.Tooltip = "DESC_JR_MESSAGE";
         });
         ShellRows.Describe(message.Root, "JR_MESSAGE_HINT");
