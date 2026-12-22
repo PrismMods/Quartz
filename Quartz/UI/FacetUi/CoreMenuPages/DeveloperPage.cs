@@ -32,7 +32,7 @@ internal static class DeveloperPage {
                     MainCore.ConfMgr.RequestSave();
                 });
                 Refresh();
-            }, primary: true), new ShellRows.Btn("DEV_REFRESH", Refresh, primary: true));
+            }), new ShellRows.Btn("DEV_REFRESH", Refresh));
 
         VisualElement seasonal = ShellRows.Section(card, "SECTION_SEASONAL", o => {
             o.Id = "SECTION_SEASONAL";

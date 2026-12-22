@@ -76,7 +76,7 @@ internal static class ProfilesPage {
             Say(name.Length == 0 ? "PROFILE_STATUS_IMPORT_FAILED"
                 : string.Format(QuartzHost.Text("PROFILE_STATUS_IMPORTED", "Imported as '{0}'."), name));
             if(name.Length > 0) Reread();
-        }), "DESC_PROFILE_IMPORT", primary: true), new ShellRows.Btn("PROFILE_OPEN_FOLDER", () => QuartzShell.Do("profiles.folder", () => {
+        }), "DESC_PROFILE_IMPORT"), new ShellRows.Btn("PROFILE_OPEN_FOLDER", () => QuartzShell.Do("profiles.folder", () => {
             try {
                 Directory.CreateDirectory(ProfileManager.ProfilesPath);
                 FileDialog.Reveal(ProfileManager.ProfilesPath);
@@ -106,7 +106,7 @@ internal static class ProfilesPage {
             int n = Array.IndexOf(presets, preset) + 1;
             string key = "PRESET_" + preset.Name.ToUpperInvariant();
             Button apply = null;
-            apply = ShellRows.Primary(Controls.Action(box, QuartzShell.Label(key, preset.Name), "PRESET_APPLY", () => QuartzShell.Do("profiles.preset:" + preset.Name, () => {
+            apply = Controls.Action(box, QuartzShell.Label(key, preset.Name), "PRESET_APPLY", () => QuartzShell.Do("profiles.preset:" + preset.Name, () => {
                 apply!.SetEnabled(false);
                 MainThread.Enqueue(() => {
                     if(ProfileManager.ApplyPreset(preset.Path) != null) Rebuilt();
@@ -115,7 +115,7 @@ internal static class ProfilesPage {
                         Reread();
                     }
                 });
-            }), o => o.Id = "PRESET_APPLY#" + n));
+            }), o => o.Id = "PRESET_APPLY#" + n);
             if(apply.parent?.parent?.Q<Label>() is Label label) label.name = key;
         });
 
@@ -130,7 +130,7 @@ internal static class ProfilesPage {
             if(item.Active) first = Controls.Action(box, name, "PROFILE_EXPORT", () => Export(name, Say), o => o.Id = "PROFILE_EXPORT#" + item.N);
             else {
                 Button select = null;
-                select = ShellRows.Primary(Controls.Action(box, name, "PROFILE_SELECT", () => QuartzShell.Do("profiles.select:" + name, () => {
+                select = Controls.Action(box, name, "PROFILE_SELECT", () => QuartzShell.Do("profiles.select:" + name, () => {
                     select!.SetEnabled(false);
                     MainThread.Enqueue(() => {
                         if(ProfileManager.Apply(name)) Rebuilt();
@@ -139,7 +139,7 @@ internal static class ProfilesPage {
                             Reread();
                         }
                     });
-                }), o => o.Id = "PROFILE_SELECT#" + item.N));
+                }), o => o.Id = "PROFILE_SELECT#" + item.N);
                 first = select;
                 Extra(select, "PROFILE_EXPORT", item.N, () => Export(name, Say));
                 ShellRows.Hold(Extra(select, "PROFILE_DELETE", item.N, null), () => QuartzShell.Do("profiles.delete:" + name, () => {

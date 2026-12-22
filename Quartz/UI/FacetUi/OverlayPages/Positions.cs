@@ -66,7 +66,7 @@ internal static class Positions {
             o.Tooltip = "DESC_SAVEDPOS_RENAME";
         });
         if(name?.Input?.parent is not { } bar) return;
-        Button load = ShellRows.Primary(Ui.Btn(bar, "SAVEDPOS_LOAD", () => SavedPositions.Load(slot)));
+        Button load = Ui.Btn(bar, "SAVEDPOS_LOAD", () => SavedPositions.Load(slot));
         load.name = "menu-savedpos-load";
         load.style.marginLeft = Theme.For(load).Sizes.Gap;
         Words.Tip(load, "DESC_SAVEDPOS_LOAD");

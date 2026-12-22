@@ -90,10 +90,10 @@ internal static class ImportPage {
     }
 
     private static void Option(VisualElement box, SettingsImportOption option, int n, ref int kv, StatusLine status) {
-        Button run = ShellRows.Primary(Controls.Action(box, "", "IMPORT_DO", () => Run(option, false, status), o => {
+        Button run = Controls.Action(box, "", "IMPORT_DO", () => Run(option, false, status), o => {
             o.Id = "IMPORT_DO#" + n;
             o.Tooltip = "DESC_IMPORT_DO";
-        }));
+        });
         Named(run.parent?.parent?.Q<Label>(), option.Label);
         Button profile = Ui.Btn(run.parent, "IMPORT_PROFILE", () => {
             Run(option, true, status);

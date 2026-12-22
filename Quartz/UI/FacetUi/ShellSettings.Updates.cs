@@ -27,10 +27,11 @@ internal static partial class ShellSettings {
             o.Id = "UPDATE_CHANNEL_LABEL";
             o.Tooltip = "DESC_UPDATE_CHANNEL";
         });
-        Button check = ShellRows.Primary(Controls.Action(card, "", "CHECK_FOR_UPDATES", UpdateService.Check, o => {
+        // Not red: Install or Restart is, once there is an update.
+        Button check = Controls.Action(card, "", "CHECK_FOR_UPDATES", UpdateService.Check, o => {
             o.Id = "CHECK_FOR_UPDATES";
             o.EnabledWhen = () => UpdateService.Status is not (UpdateStatus.Checking or UpdateStatus.Installing);
-        }));
+        });
         Control<string> status = ShellRows.Info(card, "UPDATE_STATUS",
             () => (UpdateService.Status, UpdateService.Failure, UpdateService.Message, UpdateService.SkippedTag, RestartError()),
             _ => StatusText(), null, () => UpdateService.Status switch {

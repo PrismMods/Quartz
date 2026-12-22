@@ -99,7 +99,7 @@ internal static class PanelsStats {
     internal static void Build(VisualElement box, PanelConfig panel, int n) {
         Button add = null;
         add = ShellRows.Buttons(box, new ShellRows.Btn("PANEL_ADDSTAT", () => Picker(add, panel, n, null), "DESC_PANEL_ADDSTAT",
-            more: o => o.Id = "PANEL_ADDSTAT#" + n, primary: true), new ShellRows.Btn("PANEL_CLEARSTATS", () => {
+            more: o => o.Id = "PANEL_ADDSTAT#" + n), new ShellRows.Btn("PANEL_CLEARSTATS", () => {
             Dictionary<object, int> before = PanelsList.Places(Panels);
             panel.Stats.Clear();
             Changed(before);
@@ -285,7 +285,7 @@ internal static class PanelsStats {
             LabelRow(body, "PANEL_MAP_LABEL", "maptime", Bind.To(() => s.MapLabel, v => s.MapLabel = v), row);
         } else if(s.Id is not ("text" or "image")) LabelRow(body, "PANEL_CUSTOM_LABEL", s.Id, Bind.To(() => s.Label, v => s.Label = v), row);
         if(s.Id == "image") {
-            ShellRows.Primary(Controls.Action(body, "", "PANEL_IMAGE_CHOOSE", () => QuartzShell.Do("panels.imagepick:" + n, () => {
+            Controls.Action(body, "", "PANEL_IMAGE_CHOOSE", () => QuartzShell.Do("panels.imagepick:" + n, () => {
                 string picked = PickImage();
                 if(string.IsNullOrEmpty(picked)) return;
                 s.Image = picked;
@@ -294,7 +294,7 @@ internal static class PanelsStats {
             }), o => {
                 o.Id = "PANEL_IMAGE_CHOOSE#" + g;
                 o.Tooltip = "DESC_PANEL_IMAGE_CHOOSE";
-            }));
+            });
             Controls.Action(body, "", "PANEL_IMAGE_FOLDER", () => QuartzShell.Do("panels.imagefolder", () => FileDialog.Reveal(PanelsOverlay.EnsureImagesDir())),
                 o => o.Id = "PANEL_IMAGE_FOLDER#" + g);
             ShellRows.ReleaseSlider(body, "PANEL_IMAGE_SIZE", Bind.To(() => s.ImageScale, v => {
