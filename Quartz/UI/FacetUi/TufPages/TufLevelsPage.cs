@@ -21,10 +21,9 @@ internal static class TufLevelsPage {
     private static void Cards(VisualElement p) {
         TufService s = TufService.Instance;
         if(s == null) return;
-        TufFilters.Build(Controls.Card(p, null), s);
-
         VisualElement results = Controls.Card(p, null);
         ClassicSkin.TileCard(results, titled: false);
+        results.AddToClassList(ClassicRows.FlatPanel);   // the classic page has no box around its list
         Texts texts = new(s);
         SearchList list = Controls.SearchList(results, o => {
             o.Query = Bind.To(() => s.Query, s.SetQuery);
@@ -38,6 +37,11 @@ internal static class TufLevelsPage {
             o.EndText = texts.End;
             o.LoadMore = s.LoadMore;
         });
+        // The classic page's order: the search box, then the sort and view chips, the difficulty scale, and the levels.
+        VisualElement filters = Ui.Box(null);
+        list.Root.Insert(Math.Min(1, list.Root.childCount), filters);
+        TufFilters.Build(filters, s);
+        ClassicRows.Dress(filters);   // inside the list's own box, which no walk goes into
         // The list grows with its cards: a shrunk card would leave the cards past its end, where the scroll never reaches.
         results.style.flexShrink = list.Root.style.flexShrink = list.Body.style.flexShrink = 0f;
         HoldWidthWhileResizing(results, list.Body);

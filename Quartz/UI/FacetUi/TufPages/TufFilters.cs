@@ -45,6 +45,26 @@ internal static class TufFilters {
                 o.Undoable = false;   // view switches, not settings a player undoes
             });
         VisualElement grid = views.Tiles[0].Root.parent;
+        // The classic page's chips: each view switch a chip in the sort bar, lit while on, before Refresh at its end.
+        Sizes sz = Theme.For(card).Sizes;
+        foreach(Control<bool> tile in views.Tiles) {
+            VisualElement chip = tile.Root;
+            sort.Root.Insert(sort.Root.IndexOf(refreshRow), chip);
+            chip.style.flexGrow = 0f;
+            chip.style.flexBasis = StyleKeyword.Auto;
+            chip.style.width = StyleKeyword.Auto;
+            chip.style.minWidth = 0f;
+            chip.style.minHeight = 0f;
+            chip.style.height = 32f;
+            chip.style.paddingLeft = chip.style.paddingRight = sz.Gap * 1.5f;
+            chip.style.marginLeft = sz.Gap;
+            chip.style.marginRight = chip.style.marginBottom = 0f;
+            for(int i = 0; i < chip.childCount; i++) {
+                if(chip[i] is Label word) word.style.fontSize = sz.Small;
+                else chip[i].style.display = DisplayStyle.None;   // its switch: the chip's fill says on
+            }
+        }
+        grid.style.display = DisplayStyle.None;
 
         Button updates = Controls.Action(card, "", "TUF_CHECK_UPDATES", () => {
             if(s.UpdatesAvailable > 0) QuartzShell.Do("tuf.updateall", s.UpdateAll);
@@ -67,7 +87,8 @@ internal static class TufFilters {
             return true;
         });
 
-        TileLine(grid, updates);
+        VisualElement updatesRow = ShellRows.Join(sort.Root, updates);
+        sort.Root.Insert(sort.Root.IndexOf(refreshRow), updatesRow);
 
         VisualElement special = ShellRows.Section(card, "TUF_SPECIAL", o => {
             o.Id = "TUF_SPECIAL";
