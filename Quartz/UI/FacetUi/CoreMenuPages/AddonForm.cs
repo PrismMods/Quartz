@@ -35,7 +35,7 @@ internal static class AddonForm {
                 }
                 Type type = TypeOf(m);
                 bool slider = m.GetCustomAttribute<SliderAttribute>() != null;
-                bool choices = m.GetCustomAttribute<ChoicesAttribute>() is { Values.Length: > 0 };
+                bool choices = m.GetCustomAttribute<ChoicesAttribute>()?.For(tab.Data) is { Length: > 0 };
                 AddonFieldKind kind = AddonFieldRules.Kind(type, slider, choices);
                 if(kind == AddonFieldKind.Unsupported) {
                     // Only on a shown build: the search index builds this page detached on every rebuild.
@@ -103,7 +103,7 @@ internal static class AddonForm {
             case AddonFieldKind.Choices:
                 IList<object> values = kind == AddonFieldKind.Enum
                     ? [.. Enum.GetValues(type).Cast<object>()]
-                    : [.. m.GetCustomAttribute<ChoicesAttribute>().Values];
+                    : [.. m.GetCustomAttribute<ChoicesAttribute>().For(data)];
                 f.Kind = FieldKind.Dropdown;
                 f.Options = [.. values.Select(v => kind == AddonFieldKind.Enum ? AddonFieldRules.Label(v.ToString(), null) : (string)v)];
                 f.Get = () => values.IndexOf(Get(m, data));
