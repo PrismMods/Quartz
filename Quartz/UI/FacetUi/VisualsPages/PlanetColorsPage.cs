@@ -82,9 +82,12 @@ internal static class PlanetColorsPage {
             }, () => {
                 string picked = PickOverlayImage();
                 if(!string.IsNullOrEmpty(picked)) SetOverlay(s, picked);
-            }, () => SetOverlay(s, ""));
+            }, () => SetOverlay(s, ""), primary: false, enabled: () => C.EnableOverlay);
             ShellRows.ReleaseSlider(overlay, "PCOL_OVERLAY_SCALE" + n, Bind.To(() => C.OverlayScale[s], v => C.OverlayScale[s] = v),
-                PlanetColorsSettings.MinOverlayScale, PlanetColorsSettings.MaxOverlayScale, 0.001f, "0.000 x", apply, save, o => o.Default = Def.OverlayScale[s]);
+                PlanetColorsSettings.MinOverlayScale, PlanetColorsSettings.MaxOverlayScale, 0.001f, "0.000 x", apply, save, o => {
+                    o.Default = Def.OverlayScale[s];
+                    o.EnabledWhen = () => C.EnableOverlay;
+                });
         }
     }
 

@@ -4,7 +4,7 @@
     "SONGTITLE_ANCHOR_LABEL": "Anchor",
     "SECTION_SONG_TITLE": "Song Title",
     "SONGTITLE_DESC": "Shows the level's artist and title",
-    "SONGTITLE_FORMAT": "Format: use {artist} and {title}",
+    "SONGTITLE_FORMAT": "Format",
     "SONGTITLE_STRIP": "Strip Rich Text",
     "DESC_SONGTITLE_STRIP": "Remove rich text tags (size, color, ...) and line breaks from the title.",
     "SONGTITLE_FONTSIZE": "Font Size",
@@ -17,6 +17,7 @@
     "SONGTITLE_SHADOW_COLOR": "Shadow Color",
     "SONGTITLE_PLACEHOLDER_ARTIST": "Artist",
     "SONGTITLE_PLACEHOLDER_TITLE": "Title",
-    "SONGTITLE_RESETPOS": "Reset Position"
+    "SONGTITLE_RESETPOS": "Reset Position",
+    "DESC_SONGTITLE_FORMAT": "{artist} and {title} are replaced with the song's artist and title."
   }
 }

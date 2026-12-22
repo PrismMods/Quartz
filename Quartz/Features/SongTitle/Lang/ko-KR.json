@@ -4,7 +4,7 @@
     "SONGTITLE_ANCHOR_LABEL": "기준점",
     "SECTION_SONG_TITLE": "노래 제목",
     "SONGTITLE_DESC": "레벨의 아티스트와 제목 표시",
-    "SONGTITLE_FORMAT": "형식 ({artist}, {title} 사용)",
+    "SONGTITLE_FORMAT": "형식",
     "SONGTITLE_STRIP": "서식 태그 제거",
     "DESC_SONGTITLE_STRIP": "제목에서 리치 텍스트 태그(size, color 등)와 줄바꿈을 지웁니다.",
     "SONGTITLE_FONTSIZE": "글자 크기",
@@ -17,6 +17,7 @@
     "SONGTITLE_SHADOW_COLOR": "그림자 색상",
     "SONGTITLE_PLACEHOLDER_ARTIST": "아티스트",
     "SONGTITLE_PLACEHOLDER_TITLE": "제목",
-    "SONGTITLE_RESETPOS": "위치 초기화"
+    "SONGTITLE_RESETPOS": "위치 초기화",
+    "DESC_SONGTITLE_FORMAT": "{artist}와 {title} 자리에 곡의 아티스트와 제목이 들어갑니다."
   }
 }

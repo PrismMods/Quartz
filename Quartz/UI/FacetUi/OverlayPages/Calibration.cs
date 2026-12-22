@@ -81,7 +81,7 @@ internal static class Calibration {
         History(history, "CALIBRATION_TIMING_CURRENT_MAP", map, ref n);
         History(history, "CALIBRATION_TIMING_ALL_MAPS", all, ref n);
 
-        ShellRows.ResetPosition(Controls.Card(p, null), "CALIBRATION_RESETPOS", CalibrationPopupUI.ResetPosition);
+        ShellRows.ResetPosition(Controls.Card(p, "MENU_LAYOUT"), "CALIBRATION_RESETPOS", CalibrationPopupUI.ResetPosition);
     }
 
     // A caption, then each timing newest first, whose Apply sets the game's input offset to it; or a note that there are none.

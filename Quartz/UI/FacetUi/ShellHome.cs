@@ -146,8 +146,7 @@ internal static class ShellHome {
     }));
 
     private static string HomeLine() => string.Format(CultureInfo.InvariantCulture,
-        QuartzHost.Text("MENU_HOME_LINE", "{0} · {1} of {2} features on · profile {3}"),
-        Info.DisplayName + " " + Info.DisplayVersion, FeatureService.Features.Count(h => h.Enabled), FeatureService.Features.Count, ProfileManager.Active);
+        QuartzHost.Text("MENU_HOME_LINE", "Profile: {0}"), ProfileManager.Active);   // the title bar has the version, the cards the count
 
     private static string StatusLines(HomeCard c) {
         try {

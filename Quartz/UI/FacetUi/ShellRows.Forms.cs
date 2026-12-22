@@ -219,11 +219,11 @@ internal static partial class ShellRows {
     }
 
     /// <summary>A file's status line, Id pickKey + "_STATUS", then the Pick and Clear buttons on one row; descKey is
-    /// the Pick row's tooltip.</summary>
+    /// the Pick row's tooltip. A card with several passes primary false: one red button says what to press, three do not.</summary>
     internal static void FilePick(VisualElement card, string pickKey, string clearKey, Func<string> status, Action pick, Action clear,
-        string descKey = null) {
+        string descKey = null, bool primary = true, Func<bool> enabled = null) {
         Info(card, pickKey + "_STATUS", status, s => s);
-        Buttons(card, new Btn(pickKey, pick, descKey, primary: true), new Btn(clearKey, clear));
+        Buttons(card, new Btn(pickKey, pick, descKey, enabled: enabled, primary: primary), new Btn(clearKey, clear, enabled: enabled));
     }
 
     private static readonly ConditionalWeakTable<object, string> Serials = new();

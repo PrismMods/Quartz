@@ -23,6 +23,7 @@ internal static class SongTitle {
         VisualElement title = Controls.Card(p, "SECTION_SONG_TITLE");
         ShellRows.Text(title, "SONGTITLE_FORMAT", Bind.To(() => C.Format, v => C.Format = v), 80, null, save, o => {
             o.Default = Def.Format;
+            o.Tooltip = "DESC_SONGTITLE_FORMAT";
             o.Width = 260f;
         });
         ShellRows.Toggle(title, "SONGTITLE_STRIP", "songtitle_strip", Bind.To(() => C.StripFormatting, v => C.StripFormatting = v), null, save, o => {

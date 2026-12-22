@@ -98,27 +98,6 @@ internal static class ProfilesPage {
             ShellRows.Join(field.Root, tools[0]).style.marginLeft = StyleKeyword.Auto;
         }
 
-        VisualElement presetCard = Controls.Card(p, "PRESETS", o => {
-            o.Id = "PRESETS";
-            o.VisibleWhen = () => presets.Length > 0;
-        });
-        Controls.Repeat<ProfileManager.PresetInfo>(presetCard, () => presets, preset => preset.Path, (box, preset) => {
-            int n = Array.IndexOf(presets, preset) + 1;
-            string key = "PRESET_" + preset.Name.ToUpperInvariant();
-            Button apply = null;
-            apply = Controls.Action(box, QuartzShell.Label(key, preset.Name), "PRESET_APPLY", () => QuartzShell.Do("profiles.preset:" + preset.Name, () => {
-                apply!.SetEnabled(false);
-                MainThread.Enqueue(() => {
-                    if(ProfileManager.ApplyPreset(preset.Path) != null) Rebuilt();
-                    else {
-                        Say("PROFILE_STATUS_PRESET_FAILED");
-                        Reread();
-                    }
-                });
-            }), o => o.Id = "PRESET_APPLY#" + n);
-            if(apply.parent?.parent?.Q<Label>() is Label label) label.name = key;
-        });
-
         status = Controls.Status(p);
         status.Root.name = "profiles-status";
 
@@ -152,13 +131,51 @@ internal static class ProfilesPage {
                 // The player's own text, not a Lang key: shown as typed, and a relabel leaves it alone.
                 Words.Label(label, "");
                 label.text = name;
-                if(item.Active) Paint.Fg(label, Role.Accent);
+                if(item.Active) {
+                    Paint.Fg(label, Role.Accent);
+                    Tag(label);
+                }
             }
         });
         rows.name = "profiles-list";
 
+        VisualElement presetCard = Controls.Card(p, "PRESETS", o => {
+            o.Id = "PRESETS";
+            o.VisibleWhen = () => presets.Length > 0;
+        });
+        Controls.Repeat<ProfileManager.PresetInfo>(presetCard, () => presets, preset => preset.Path, (box, preset) => {
+            int n = Array.IndexOf(presets, preset) + 1;
+            string key = "PRESET_" + preset.Name.ToUpperInvariant();
+            Button apply = null;
+            apply = Controls.Action(box, QuartzShell.Label(key, preset.Name), "PRESET_APPLY", () => QuartzShell.Do("profiles.preset:" + preset.Name, () => {
+                apply!.SetEnabled(false);
+                MainThread.Enqueue(() => {
+                    if(ProfileManager.ApplyPreset(preset.Path) != null) Rebuilt();
+                    else {
+                        Say("PROFILE_STATUS_PRESET_FAILED");
+                        Reread();
+                    }
+                });
+            }), o => o.Id = "PRESET_APPLY#" + n);
+            if(apply.parent?.parent?.Q<Label>() is Label label) label.name = key;
+        });
+
         // Only while shown: the search index builds this page detached.
         Ui.WhileAttached(card, Reread, () => { });
+    }
+
+    // Says the profile is the one in use, right after its name: the colour alone does not.
+    private static void Tag(Label name) {
+        Sizes sz = Theme.For(name).Sizes;
+        Label tag = Ui.Text(name.parent, "PROFILE_CURRENT", sz.Small);
+        name.parent.Insert(name.parent.IndexOf(name) + 1, tag);
+        name.style.flexGrow = 0f;
+        tag.name = "PROFILE_CURRENT";
+        tag.style.marginLeft = sz.Pad / 2f;
+        tag.style.marginRight = StyleKeyword.Auto;
+        tag.style.paddingLeft = tag.style.paddingRight = sz.Gap;
+        Paint.Bg(tag, Role.RowHover);
+        Ui.SetRadius(tag, sz.Radius);
     }
 
     // A second button in a row's control cell, Id key#n, beside the row's own.

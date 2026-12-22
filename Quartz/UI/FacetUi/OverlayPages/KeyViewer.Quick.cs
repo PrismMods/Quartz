@@ -415,6 +415,7 @@ internal static partial class KeyViewer {
                 Button b = Ui.Btn(fit, "", null, true);
                 Ui.SetPadding(b, 0f);
                 b.style.marginRight = 0f;
+                b.style.unityTextAlign = TextAnchor.MiddleCenter;
                 b.style.fontSize = Theme.For(b).Sizes.Small * 0.85f;
                 b.style.overflow = Overflow.Hidden;
                 b.SetEnabled(e.Kind == KvElementKind.Key);

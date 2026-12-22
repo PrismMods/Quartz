@@ -61,7 +61,6 @@ public sealed class TufModule : QuartzFeature {
                         System.Globalization.CultureInfo.InvariantCulture,
                         Quartz.Core.MainCore.Tr.Get("TUF_HOME_INSTALLED", "{0} levels installed"),
                         service.InstalledCount),
-                    service.ActiveRootPath,
                 ];
             },
         });
