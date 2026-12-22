@@ -2520,13 +2520,15 @@
           "Facet.MenuItem Facet.MenuItem::get_Separator()",
           "System.Action Facet.MenuItem::Run()",
           "System.Collections.Generic.IList\u00601\u003CFacet.MenuItem\u003E Facet.MenuItem::Items()",
+          "System.Func\u00601\u003CSystem.String\u003E Facet.MenuItem::TextOf()",
           "System.String Facet.MenuItem::Id()",
           "System.String Facet.MenuItem::Text()",
           "System.Void Facet.MenuItem::.ctor()",
           "System.Void Facet.MenuItem::set_Id(System.String)",
           "System.Void Facet.MenuItem::set_Items(System.Collections.Generic.IList\u00601\u003CFacet.MenuItem\u003E)",
           "System.Void Facet.MenuItem::set_Run(System.Action)",
-          "System.Void Facet.MenuItem::set_Text(System.String)"
+          "System.Void Facet.MenuItem::set_Text(System.String)",
+          "System.Void Facet.MenuItem::set_TextOf(System.Func\u00601\u003CSystem.String\u003E)"
         ]
       },
       {
@@ -8101,6 +8103,7 @@
       {
         "type": "UnityEngine.UIElements.MeshWriteData",
         "members": [
+          "System.Void UnityEngine.UIElements.MeshWriteData::SetAllIndices(System.UInt16[])",
           "System.Void UnityEngine.UIElements.MeshWriteData::SetNextIndex(System.UInt16)",
           "System.Void UnityEngine.UIElements.MeshWriteData::SetNextVertex(UnityEngine.UIElements.Vertex)"
         ]
@@ -8479,6 +8482,8 @@
           "System.Void UnityEngine.UIElements.VisualElement::set_tooltip(System.String)",
           "System.Void UnityEngine.UIElements.VisualElement::set_userData(System.Object)",
           "T UnityEngine.UIElements.VisualElement::GetFirstAncestorOfType()",
+          "UnityEngine.Rect UnityEngine.UIElements.VisualElement::contentRect()",
+          "UnityEngine.Rect UnityEngine.UIElements.VisualElement::get_contentRect()",
           "UnityEngine.Rect UnityEngine.UIElements.VisualElement::get_layout()",
           "UnityEngine.Rect UnityEngine.UIElements.VisualElement::get_worldBound()",
           "UnityEngine.Rect UnityEngine.UIElements.VisualElement::layout()",
