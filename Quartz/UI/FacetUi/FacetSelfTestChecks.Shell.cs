@@ -270,8 +270,11 @@ internal static partial class FacetSelfTestChecks {
             check("a lit tile has no bar at its left", Body.Query<VisualElement>().ToList().Where(e => e.name?.StartsWith("menu-feature-") == true)
                 .All(t => t.Children().All(c => c.style.position.value != Position.Absolute || c.resolvedStyle.display == DisplayStyle.None)), null);
             Button[] bar = [.. new[] { "suggest", "report", "close" }.Select(n => QuartzShell.Window.Root.Q<Button>(n))];
-            check("the title bar's worded buttons place their text alike", bar.All(b => b != null && b.resolvedStyle.paddingTop == 0f && b.resolvedStyle.paddingBottom == 0f
-                && b.resolvedStyle.height == bar[0].resolvedStyle.height), string.Join(" ", bar.Select(b => b == null ? "null" : $"{b.resolvedStyle.paddingTop:0}/{b.resolvedStyle.height:0}")));
+            check("Suggest and Report stand side by side in the sidebar's foot, alike, and Close stays in the title bar",
+                bar.All(b => b != null) && bar[0].parent?.name == "menu-feedback" && bar[1].parent == bar[0].parent
+                && bar[0].resolvedStyle.height == bar[1].resolvedStyle.height && Mathf.Abs(bar[0].resolvedStyle.width - bar[1].resolvedStyle.width) <= 1f
+                && bar[2].resolvedStyle.paddingTop == 0f && !bar[0].parent.Contains(bar[2]),
+                string.Join(" ", bar.Select(b => b == null ? "null" : $"{b.parent?.name}:{b.resolvedStyle.width:0}x{b.resolvedStyle.height:0}")));
             check("the title bar's Close is in the player's language", QuartzHost.Translate("Close") == MainCore.Tr.Get("CLOSE", "Close"), QuartzHost.Translate("Close"));
             QuartzShell.Go(key);
             yield return Frames(1);

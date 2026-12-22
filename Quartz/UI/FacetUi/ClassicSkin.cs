@@ -19,24 +19,35 @@ internal static class ClassicSkin {
         Shape(t);
         return t;
     }
-    /// <summary>The window's own parts, once per window: the title bar's contents in its middle, and the sidebar button and
-    /// the version out of the title bar into the sidebar's foot, where the classic menu shows its version.</summary>
+    private static VisualElement foot, feedback;
+
+    /// <summary>The window's own parts, once per window: the title bar's contents in its middle, and out of it into the
+    /// sidebar's foot the sidebar button and the version (where the classic menu shows its version) and, over them, Suggest
+    /// and Report. The title bar keeps the search box and Close.</summary>
     internal static void Chrome(VisualElement root) {
         // The suite's title bar keeps room over its contents only.
         if(root.childCount > 0) root[0].style.paddingTop = 0f;
         VisualElement toggle = root.Q("sidebar-toggle"), version = root.Q("menu-version"), power = root.Q("menu-master");
+        VisualElement suggest = root.Q("suggest"), report = root.Q("report");
+        (foot, feedback) = (null, null);
         if(power?.parent == null || toggle == null) return;
         Sizes sz = Theme.For(root).Sizes;
-        VisualElement foot = Ui.Row(null);
-        foot.name = "menu-foot";
-        foot.style.position = Position.Absolute;
-        foot.style.left = foot.style.right = 0f;
-        foot.style.bottom = power.style.height;
-        foot.style.height = sz.NavRowHeight;
-        foot.style.paddingLeft = sz.Gap;
-        foot.style.paddingRight = sz.Gap / 2f;
-        foot.style.overflow = Overflow.Hidden;
-        power.parent.hierarchy.Insert(power.parent.hierarchy.IndexOf(power), foot);
+        VisualElement rail = power.parent;
+        int rows = 0;
+        VisualElement Row(string name) {
+            VisualElement row = Ui.Row(null);
+            row.name = name;
+            row.style.position = Position.Absolute;
+            row.style.left = row.style.right = 0f;
+            row.style.bottom = power.style.height.value.value + (rows++ * sz.NavRowHeight);
+            row.style.height = sz.NavRowHeight;
+            row.style.paddingLeft = sz.Gap;
+            row.style.paddingRight = sz.Gap / 2f;
+            row.style.overflow = Overflow.Hidden;
+            rail.hierarchy.Insert(rail.hierarchy.IndexOf(power), row);
+            return row;
+        }
+        foot = Row("menu-foot");
         if(version != null) {
             foot.Add(version);
             // Gives way first: a folded sidebar is as wide as the button alone.
@@ -49,6 +60,31 @@ internal static class ClassicSkin {
         foot.Add(toggle);
         toggle.style.marginLeft = toggle.style.marginRight = 0f;
         toggle.style.flexShrink = 0f;
+        if(suggest != null && report != null) {
+            feedback = Row("menu-feedback");
+            feedback.style.paddingRight = sz.Gap;
+            foreach(VisualElement b in new[] { suggest, report }) {
+                feedback.Add(b);
+                Paint.Look(b, Theme.For(root).Looks.Button);
+                Ui.SetBorderWidth(b, 0f);
+                b.style.flexGrow = 1f;
+                b.style.flexBasis = 0f;
+                b.style.height = sz.NavRowHeight - sz.Gap;
+                b.style.paddingLeft = b.style.paddingRight = 0f;
+                b.style.marginLeft = 0f;
+                b.style.marginRight = b == suggest ? sz.Gap / 2f : 0f;
+                b.style.fontSize = sz.Small;
+            }
+        }
+        // The list scrolls clear of what is pinned under it.
+        if(rail is ScrollView list) list.contentContainer.style.paddingBottom = power.style.height.value.value + (rows * sz.NavRowHeight);
+    }
+
+    /// <summary>Per frame while the window shows: a folded sidebar is too narrow for Suggest and Report.</summary>
+    internal static void ChromeTick() {
+        if(foot == null || feedback == null) return;
+        DisplayStyle want = foot.layout.width < 110f ? DisplayStyle.None : DisplayStyle.Flex;
+        if(feedback.style.display.value != want) feedback.style.display = want;
     }
     // A plain walk: the CI stubs cannot declare UQueryBuilder (stubs/README.md).
     internal static void Each(VisualElement e, Action<VisualElement> visit) {

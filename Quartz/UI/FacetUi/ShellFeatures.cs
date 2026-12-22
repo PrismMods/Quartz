@@ -122,25 +122,25 @@ internal static class ShellFeatures {
         Controls.Hook(error, o => o.VisibleWhen = () => h.Error != null);
     }
 
-    // The filter and its chips on one row, on the cards' edges: its label, then the field taking whatever width the chips
-    // leave. It filters as it is typed, as the classic page's does, on the refresh after. No placeholder: the CI stubs cannot
-    // declare ITextEdition's members (stubs/README.md).
+    // The filter and its chips on one row, on the cards' edges: the field takes whatever width the chips leave. It filters
+    // as it is typed, as the classic page's does, on the refresh after.
     private static void Toolbar(VisualElement p) {
         VisualElement bar = Ui.Row(p);
         bar.name = "menu-features-toolbar";
         Sizes sz = Theme.For(bar).Sizes;
         bar.style.minHeight = sz.RowHeight;
         bar.style.marginBottom = sz.Gap;
-        Ui.Text(bar, "FEATURES_FILTER").style.marginRight = sz.Gap;
-        var f = new TextField { name = "menu-features-query" };
+        // Its name is the words in the empty field, as the classic page's are. Sync reads what is typed.
+        TextField f = Ui.Search(bar, _ => { }, "FEATURES_FILTER");
+        f.name = "menu-features-query";
         f.SetValueWithoutNotify(Query);
-        f.style.flexGrow = 1f;
-        f.style.flexShrink = 1f;
-        f.style.minWidth = 0f;
-        f.style.fontSize = sz.Small;
-        Skin.When<TextField>(f, Skin.Field);
-        Cursors.Set(f, Cursors.Kind.Text);
-        bar.Add(f);
+        for(VisualElement e = f; e != null && e != bar; e = e.parent) {
+            e.style.flexGrow = 1f;
+            e.style.flexShrink = 1f;
+            e.style.minWidth = 0f;
+            e.style.maxWidth = StyleKeyword.None;   // Facet's search box stops at a toolbar's width
+            e.style.width = StyleKeyword.Auto;
+        }
         if(p.panel != null) (field, typed) = (f, Query);   // on screen: the search index builds a throwaway page too
         var chips = new List<Button>();
         for(int i = 0; i < Chips.Length; i++) {

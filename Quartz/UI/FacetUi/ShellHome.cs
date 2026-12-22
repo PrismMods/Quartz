@@ -61,17 +61,26 @@ internal static class ShellHome {
         Stat(row, "HOME_STAT_ADDONS", CorePages.AddonsPageKey, () => Quartz.Addons.AddonService.Addons.Count.ToString(CultureInfo.InvariantCulture));
     }
 
+    private static readonly Look StatLook = new() { Text = Role.Text, HoverBg = Role.Row, PressedBg = Role.RowHover, FocusBorder = Role.Focus };
+
     // A count and what it counts; a click opens the page it is about.
     private static void Stat(VisualElement row, string key, string page, Func<string> count) {
-        Button b = Ui.Btn(row, "", () => QuartzShell.Go(page));
+        // A box in the panels' fill, the button over it clear until the pointer is on it: one shade for every card on the page.
+        VisualElement box = Ui.Box(row);
+        Sizes sz = Theme.For(box).Sizes;
+        ShellRows.Half(box);
+        box.style.height = 2f * sz.RowHeight;   // the button has children, so no text measure of its own
+        box.style.backgroundColor = ClassicRows.PanelFill;
+        Ui.SetRadius(box, sz.Radius);
+        Button b = Ui.Btn(box, "", () => QuartzShell.Go(page));
         b.name = key;
-        Sizes sz = Theme.For(b).Sizes;
-        ShellRows.Half(b);
-        b.style.height = 2f * sz.RowHeight;   // it has children, so no text measure of its own
+        b.style.flexGrow = 1f;
+        b.style.marginRight = 0f;
         b.style.alignItems = Align.FlexStart;
         b.style.justifyContent = Justify.Center;
-        b.style.paddingLeft = sz.Pad;
-        Paint.Look(b, Theme.For(b).Looks.Row);
+        b.style.paddingLeft = sz.Line + sz.Pad;
+        Ui.SetBorderWidth(b, 0f);
+        Paint.Look(b, StatLook);
         Controls.Live(b, () => (object)count(), e => {
             e.pickingMode = PickingMode.Ignore;
             Ui.Text(e, count(), sz.Title, Role.Text, true).pickingMode = PickingMode.Ignore;

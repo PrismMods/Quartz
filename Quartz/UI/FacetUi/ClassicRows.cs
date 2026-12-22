@@ -198,10 +198,10 @@ internal static class ClassicRows {
         input.style.unityTextAlign = align;
         input.style.paddingRight = 0f;
         // In a narrow row the value gives way before the name does.
-        field.style.flexShrink = 10f;
+        field.style.flexShrink = 1000f;
         field.style.minWidth = 0f;
         if(field.parent is { name: "control" } cell) {
-            cell.style.flexShrink = 10f;
+            cell.style.flexShrink = 1000f;
             cell.style.minWidth = 0f;
         }
     }
@@ -326,7 +326,17 @@ internal static class ClassicRows {
         if(body.ClassListContains(Panel)) {
             card.style.backgroundColor = PanelFill;
             body.style.paddingBottom = sz.Pad - sz.Gap;   // with the gap under its tiles, as far from the edge as they are at the sides
-            if(titled) card[1].style.display = DisplayStyle.None;
+            if(!titled) return;
+            card[1].style.display = DisplayStyle.None;
+            // A chip for a heading sits as far from the top as the tiles do from the sides, near enough; plain words need less.
+            if(card[0].childCount > 0 && card[0][0] is Button) {
+                card[0].style.paddingTop = 2f * sz.Gap;
+                card[0].style.paddingBottom = sz.Gap;
+            }
+            else {
+                card[0].style.minHeight = sz.ListRowHeight;
+                card[0].style.paddingTop = sz.Gap;
+            }
             return;
         }
         card.style.backgroundColor = Color.clear;

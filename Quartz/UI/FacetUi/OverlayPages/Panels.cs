@@ -20,7 +20,7 @@ internal static class Panels {
     // While a stat is inspected its card takes the settings' place, as the Key Viewer's inspector does.
     private static void Cards(VisualElement p) {
         var (settings, inspector) = ShellRows.Swap(p, "panel-inspector-column", "PANEL_BACK", PanelsStats.Inspecting, PanelsStats.Deselect);
-        VisualElement panels = Controls.Card(settings, "SECTION_PANELS");
+        VisualElement panels = Controls.Card(settings, null);   // the page is headed Panels already
         ShellRows.Font(panels, PanelsOverlay.FontKey);
         ShellRows.Primary(Controls.Action(panels, "", "PANELS_CREATE", () => {
             PanelsOverlay.CreatePanel();
