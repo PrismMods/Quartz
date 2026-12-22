@@ -15,7 +15,7 @@
       },
       "question": {
         "en-US": "What is Quartz?",
-        "ko-KR": "Quartz가 뭔가요?",
+        "ko-KR": "Quartz가 무엇입니까?",
         "zh-CN": "Quartz是什么？"
       },
       "answer": {
@@ -32,7 +32,7 @@
       },
       "question": {
         "en-US": "Who made Quartz?",
-        "ko-KR": "Quartz는 누가 만들었나요?",
+        "ko-KR": "Quartz는 누가 만들었습니까?",
         "zh-CN": "Quartz是谁开发的？"
       },
       "answer": {
@@ -49,7 +49,7 @@
       },
       "question": {
         "en-US": "Is Quartz free and open source?",
-        "ko-KR": "무료이고 오픈소스인가요?",
+        "ko-KR": "무료이고 오픈소스입니까?",
         "zh-CN": "Quartz是免费且开源的吗？"
       },
       "answer": {
@@ -66,7 +66,7 @@
       },
       "question": {
         "en-US": "Is it stable yet?",
-        "ko-KR": "안정적인가요?",
+        "ko-KR": "안정적입니까?",
         "zh-CN": "它稳定吗？"
       },
       "answer": {
@@ -83,7 +83,7 @@
       },
       "question": {
         "en-US": "Where do I download Quartz?",
-        "ko-KR": "Quartz는 어디서 받나요?",
+        "ko-KR": "Quartz는 어디서 받습니까?",
         "zh-CN": "我在哪里下载Quartz？"
       },
       "answer": {
@@ -100,12 +100,12 @@
       },
       "question": {
         "en-US": "How do I open the Quartz menu?",
-        "ko-KR": "Quartz 메뉴는 어떻게 여나요?",
+        "ko-KR": "Quartz 메뉴는 어떻게 엽니까?",
         "zh-CN": "如何打开Quartz菜单？"
       },
       "answer": {
         "en-US": "Press Alt + K in game (Option + K on Mac). The shortcut lives in the Settings tab, and 'Show Quartz Settings at Startup' there opens the menu as soon as the game launches.",
-        "ko-KR": "게임에서 Alt + K(Mac은 Option + K)를 누르세요. 단축키는 설정 탭에서 바꿀 수 있고, 같은 탭의 '시작 시 Quartz 설정 창 열기'를 켜면 게임을 켤 때 메뉴가 바로 열립니다.",
+        "ko-KR": "게임에서 Alt + K(Mac은 Option + K)를 누르십시오. 단축키는 설정 탭에서 바꿀 수 있고, 같은 탭의 '시작 시 Quartz 설정 창 열기'를 켜면 게임을 켤 때 메뉴가 바로 열립니다.",
         "zh-CN": "在游戏中按 Alt + K（Mac上为 Option + K）。快捷键可在设置标签页修改，勾选「启动时显示Quartz设置」可在游戏启动时立即打开菜单。"
       }
     },
@@ -117,12 +117,12 @@
       },
       "question": {
         "en-US": "Which mod loader do I need?",
-        "ko-KR": "어떤 모드 로더가 필요한가요?",
+        "ko-KR": "어떤 모드 로더가 필요합니까?",
         "zh-CN": "我需要安装哪个模组加载器？"
       },
       "answer": {
         "en-US": "On Windows, NeoUMM is the easiest: it installs Quartz for you. On Mac and Linux, use Celestine Client, which sets up MelonLoader. If you already have MelonLoader or Unity Mod Manager, you can keep it: <b>Quartz.zip</b> is for MelonLoader and <b>QuartzUmm.zip</b> is for UMM. Both are the same mod with the same menu. Install only one of them.",
-        "ko-KR": "윈도우에서는 NeoUMM이 가장 쉽습니다. Quartz까지 설치해 줍니다. 맥과 리눅스에서는 MelonLoader를 설치해 주는 Celestine Client를 쓰세요. 이미 MelonLoader나 Unity Mod Manager를 쓰고 있다면 그대로 써도 됩니다. <b>Quartz.zip</b>은 MelonLoader용, <b>QuartzUmm.zip</b>은 UMM용입니다. 같은 모드에 같은 메뉴이니 둘 중 하나만 설치하세요.",
+        "ko-KR": "윈도우에서는 NeoUMM이 가장 쉽습니다. Quartz까지 설치해 줍니다. 맥과 리눅스에서는 MelonLoader를 설치해 주는 Celestine Client를 쓰십시오. 이미 MelonLoader나 Unity Mod Manager를 쓰고 있다면 그대로 써도 됩니다. <b>Quartz.zip</b>은 MelonLoader용, <b>QuartzUmm.zip</b>은 UMM용입니다. 같은 모드에 같은 메뉴이니 둘 중 하나만 설치하십시오.",
         "zh-CN": "在Windows上，NeoUMM最简单：它会为你安装Quartz。在Mac和Linux上，请使用Celestine Client，它会安装MelonLoader。如果你已经在用MelonLoader或Unity Mod Manager，可以继续使用：<b>Quartz.zip</b> 适用于MelonLoader，<b>QuartzUmm.zip</b> 适用于UMM。两者是同一个模组，菜单完全相同。请只安装其中一个。"
       }
     },
@@ -134,12 +134,12 @@
       },
       "question": {
         "en-US": "How do I install on Windows?",
-        "ko-KR": "윈도우에서는 어떻게 설치하나요?",
+        "ko-KR": "윈도우에서는 어떻게 설치합니까?",
         "zh-CN": "如何在Windows上安装？"
       },
       "answer": {
         "en-US": "Use NeoUMM (neoumm.modlist.org). 1) Close the game, then download NeoUMM and run it. 2) Next to A Dance of Fire and Ice, press Use this. 3) Tick the box to agree and press Move to NeoUMM. 4) Press Go to my mods, open Explore, search for Quartz and press Install. 5) Start the game from Steam. To use MelonLoader instead, follow the steps at quartzz.xyz/docs/install.",
-        "ko-KR": "NeoUMM(neoumm.modlist.org)을 쓰세요. 1) 게임을 종료하고 NeoUMM을 받아 실행합니다. 2) A Dance of Fire and Ice 옆의 '이 게임'을 누릅니다. 3) 동의란에 체크하고 'NeoUMM으로 옮기기'를 누릅니다. 4) '모드 관리로'를 누르고 '탐색'에서 Quartz를 검색해 '설치'를 누릅니다. 5) 스팀에서 게임을 실행합니다. MelonLoader를 쓰고 싶다면 quartzz.xyz/docs/install의 설명을 따라 하세요.",
+        "ko-KR": "NeoUMM(neoumm.modlist.org)을 쓰십시오. 1) 게임을 종료하고 NeoUMM을 받아 실행합니다. 2) A Dance of Fire and Ice 옆의 '이 게임'을 누릅니다. 3) 동의란에 체크하고 'NeoUMM으로 옮기기'를 누릅니다. 4) '모드 관리로'를 누르고 '탐색'에서 Quartz를 검색해 '설치'를 누릅니다. 5) 스팀에서 게임을 실행합니다. MelonLoader를 쓰고 싶다면 quartzz.xyz/docs/install의 설명을 따라 하십시오.",
         "zh-CN": "使用NeoUMM（neoumm.modlist.org）。1) 关闭游戏，下载并运行NeoUMM。2) 在A Dance of Fire and Ice旁边按「使用这个」。3) 勾选同意，然后按「迁移到 NeoUMM」。4) 按「前往我的模组」，打开「浏览」，搜索Quartz并按「安装」。5) 从Steam启动游戏。如果想使用MelonLoader，请按照quartzz.xyz/docs/install的步骤操作。"
       }
     },
@@ -151,7 +151,7 @@
       },
       "question": {
         "en-US": "How do I install the UMM build?",
-        "ko-KR": "UMM 빌드는 어떻게 설치하나요?",
+        "ko-KR": "UMM 빌드는 어떻게 설치합니까?",
         "zh-CN": "如何安装UMM版本？"
       },
       "answer": {
@@ -168,12 +168,12 @@
       },
       "question": {
         "en-US": "How do I install on Mac?",
-        "ko-KR": "Mac에서는 어떻게 설치하나요?",
+        "ko-KR": "Mac에서는 어떻게 설치합니까?",
         "zh-CN": "如何在Mac上安装？"
       },
       "answer": {
         "en-US": "Use Celestine Client (github.com/PrismMods/CelestineClient). macOS blocks it the first time: press Done, then Open Anyway in System Settings > Privacy & Security. In the app press MelonLoader, then Browse Mods, and install Quartz. Start the game from Steam. It works on Linux too. Don't drag the folders in by hand: Replace swaps the whole folder, so your other mods are gone.",
-        "ko-KR": "Celestine Client(github.com/PrismMods/CelestineClient)를 사용하세요. 처음 열 때 macOS가 차단하면 완료를 누른 뒤 시스템 설정 > 개인정보 보호 및 보안에서 그래도 열기를 누르세요. 앱에서 MelonLoader를 누르고, Browse Mods에서 Quartz를 설치한 다음 스팀에서 게임을 실행하세요. 리눅스에서도 쓸 수 있습니다. 폴더를 직접 끌어다 놓지 마세요. 대치를 누르면 폴더 전체가 교체되어 다른 모드가 사라집니다.",
+        "ko-KR": "Celestine Client(github.com/PrismMods/CelestineClient)를 사용하십시오. 처음 열 때 macOS가 차단하면 완료를 누른 뒤 시스템 설정 > 개인정보 보호 및 보안에서 그래도 열기를 누르십시오. 앱에서 MelonLoader를 누르고, Browse Mods에서 Quartz를 설치한 다음 스팀에서 게임을 실행하십시오. 리눅스에서도 쓸 수 있습니다. 폴더를 직접 끌어다 놓지 마십시오. 대치를 누르면 폴더 전체가 교체되어 다른 모드가 사라집니다.",
         "zh-CN": "使用Celestine Client（github.com/PrismMods/CelestineClient）。首次打开会被macOS阻止：点击「完成」，然后在「系统设置 > 隐私与安全性」中点击「仍要打开」。在应用中点击MelonLoader，再点击Browse Mods安装Quartz，最后从Steam启动游戏。Linux也可以使用。不要手动拖入文件夹：点击「替换」会替换整个文件夹，其他模组会丢失。"
       }
     },
@@ -185,7 +185,7 @@
       },
       "question": {
         "en-US": "Where are my settings stored?",
-        "ko-KR": "설정은 어디에 저장되나요?",
+        "ko-KR": "설정은 어디에 저장됩니까?",
         "zh-CN": "我的设置保存在哪里？"
       },
       "answer": {
@@ -202,7 +202,7 @@
       },
       "question": {
         "en-US": "What general settings are there?",
-        "ko-KR": "일반 설정에는 뭐가 있나요?",
+        "ko-KR": "일반 설정에는 무엇이 있습니까?",
         "zh-CN": "有哪些常规设置？"
       },
       "answer": {
@@ -219,7 +219,7 @@
       },
       "question": {
         "en-US": "How do I change the language?",
-        "ko-KR": "언어는 어떻게 바꾸나요?",
+        "ko-KR": "언어는 어떻게 바꿉니까?",
         "zh-CN": "如何更改语言？"
       },
       "answer": {
@@ -236,7 +236,7 @@
       },
       "question": {
         "en-US": "What are Profiles?",
-        "ko-KR": "프로필이 뭔가요?",
+        "ko-KR": "프로필이 무엇입니까?",
         "zh-CN": "什么是配置文件？"
       },
       "answer": {
@@ -253,7 +253,7 @@
       },
       "question": {
         "en-US": "Does Quartz update itself?",
-        "ko-KR": "자동으로 업데이트되나요?",
+        "ko-KR": "자동으로 업데이트됩니까?",
         "zh-CN": "Quartz会自动更新吗？"
       },
       "answer": {
@@ -270,7 +270,7 @@
       },
       "question": {
         "en-US": "Can I import settings from other mods?",
-        "ko-KR": "다른 모드의 설정을 가져올 수 있나요?",
+        "ko-KR": "다른 모드의 설정을 가져올 수 있습니까?",
         "zh-CN": "我能从其他模组导入设置吗？"
       },
       "answer": {
@@ -287,12 +287,12 @@
       },
       "question": {
         "en-US": "How do I install an addon?",
-        "ko-KR": "애드온은 어떻게 설치하나요?",
+        "ko-KR": "애드온은 어떻게 설치합니까?",
         "zh-CN": "如何安装插件？"
       },
       "answer": {
         "en-US": "Addons tab → Add Addon, or drop a .qaddon / .dll into the Addons folder and press Reload Addons. Addons can add their own tabs to this menu.",
-        "ko-KR": "애드온 탭 → 애드온 추가를 누르거나, Addons 폴더에 .qaddon / .dll 파일을 넣고 애드온 새로고침을 누르세요. 애드온은 이 메뉴에 자체 탭을 추가할 수 있습니다.",
+        "ko-KR": "애드온 탭 → 애드온 추가를 누르거나, Addons 폴더에 .qaddon / .dll 파일을 넣고 애드온 새로고침을 누르십시오. 애드온은 이 메뉴에 자체 탭을 추가할 수 있습니다.",
         "zh-CN": "插件标签页 → 添加插件，或直接将 .qaddon / .dll 文件拖入Addons文件夹后点击重载插件。插件可以在此菜单中添加自己的标签页。"
       }
     },
@@ -304,7 +304,7 @@
       },
       "question": {
         "en-US": "What is the Key Limiter?",
-        "ko-KR": "키 제한이 뭔가요?",
+        "ko-KR": "키 제한이 무엇입니까?",
         "zh-CN": "什么是按键限制器？"
       },
       "answer": {
@@ -321,7 +321,7 @@
       },
       "question": {
         "en-US": "What is the Chatter Blocker?",
-        "ko-KR": "채터링 차단이 뭔가요?",
+        "ko-KR": "채터링 차단이 무엇입니까?",
         "zh-CN": "什么是按键抖动屏蔽？"
       },
       "answer": {
@@ -338,7 +338,7 @@
       },
       "question": {
         "en-US": "What are Judgement Restriction and Death Limit?",
-        "ko-KR": "판정 제한과 죽음 개수 제한이 뭔가요?",
+        "ko-KR": "판정 제한과 죽음 개수 제한이 무엇입니까?",
         "zh-CN": "什么是判定限制和死亡次数限制？"
       },
       "answer": {
@@ -355,7 +355,7 @@
       },
       "question": {
         "en-US": "What is Auto Deafen?",
-        "ko-KR": "자동 헤드셋 음소거가 뭔가요?",
+        "ko-KR": "자동 헤드셋 음소거가 무엇입니까?",
         "zh-CN": "什么是自动静音？"
       },
       "answer": {
@@ -372,7 +372,7 @@
       },
       "question": {
         "en-US": "What are the Tweaks?",
-        "ko-KR": "트윅이 뭔가요?",
+        "ko-KR": "트윅이 무엇입니까?",
         "zh-CN": "什么是调整选项？"
       },
       "answer": {
@@ -389,7 +389,7 @@
       },
       "question": {
         "en-US": "What is the Optimizer?",
-        "ko-KR": "최적화가 뭔가요?",
+        "ko-KR": "최적화가 무엇입니까?",
         "zh-CN": "什么是优化器？"
       },
       "answer": {
@@ -406,7 +406,7 @@
       },
       "question": {
         "en-US": "What is the Effect Remover?",
-        "ko-KR": "이펙트 제거가 뭔가요?",
+        "ko-KR": "이펙트 제거가 무엇입니까?",
         "zh-CN": "什么是效果移除器？"
       },
       "answer": {
@@ -423,7 +423,7 @@
       },
       "question": {
         "en-US": "What does 'Enable Overlays' do?",
-        "ko-KR": "'오버레이 활성화'는 무슨 기능인가요?",
+        "ko-KR": "'오버레이 활성화'는 무슨 기능입니까?",
         "zh-CN": "「启用覆盖层」有什么作用？"
       },
       "answer": {
@@ -440,7 +440,7 @@
       },
       "question": {
         "en-US": "What are Panels?",
-        "ko-KR": "패널이 뭔가요?",
+        "ko-KR": "패널이 무엇입니까?",
         "zh-CN": "什么是面板？"
       },
       "answer": {
@@ -457,7 +457,7 @@
       },
       "question": {
         "en-US": "What stats can overlays show?",
-        "ko-KR": "오버레이에 어떤 스탯이 나오나요?",
+        "ko-KR": "오버레이에 어떤 스탯이 나옵니까?",
         "zh-CN": "覆盖层可以显示哪些状态？"
       },
       "answer": {
@@ -474,7 +474,7 @@
       },
       "question": {
         "en-US": "What is the Combo overlay?",
-        "ko-KR": "콤보 오버레이가 뭔가요?",
+        "ko-KR": "콤보 오버레이가 무엇입니까?",
         "zh-CN": "什么是连击覆盖层？"
       },
       "answer": {
@@ -491,7 +491,7 @@
       },
       "question": {
         "en-US": "What is the Judgement overlay?",
-        "ko-KR": "판정 오버레이가 뭔가요?",
+        "ko-KR": "판정 오버레이가 무엇입니까?",
         "zh-CN": "什么是判定覆盖层？"
       },
       "answer": {
@@ -508,7 +508,7 @@
       },
       "question": {
         "en-US": "What is the Key Viewer?",
-        "ko-KR": "키 뷰어가 뭔가요?",
+        "ko-KR": "키 뷰어가 무엇입니까?",
         "zh-CN": "什么是按键查看器？"
       },
       "answer": {
@@ -525,7 +525,7 @@
       },
       "question": {
         "en-US": "What is the Progress Bar?",
-        "ko-KR": "진행도 바가 뭔가요?",
+        "ko-KR": "진행도 바가 무엇입니까?",
         "zh-CN": "什么是进度条？"
       },
       "answer": {
@@ -542,7 +542,7 @@
       },
       "question": {
         "en-US": "What is the Song Title overlay?",
-        "ko-KR": "노래 제목 오버레이가 뭔가요?",
+        "ko-KR": "노래 제목 오버레이가 무엇입니까?",
         "zh-CN": "什么是歌曲标题覆盖层？"
       },
       "answer": {
@@ -559,7 +559,7 @@
       },
       "question": {
         "en-US": "What is the UI Hider?",
-        "ko-KR": "UI 숨기기가 뭔가요?",
+        "ko-KR": "UI 숨기기가 무엇입니까?",
         "zh-CN": "什么是UI隐藏器？"
       },
       "answer": {
@@ -576,7 +576,7 @@
       },
       "question": {
         "en-US": "What are Planet Colors?",
-        "ko-KR": "행성 색상이 뭔가요?",
+        "ko-KR": "행성 색상이 무엇입니까?",
         "zh-CN": "什么是行星颜色？"
       },
       "answer": {
@@ -593,7 +593,7 @@
       },
       "question": {
         "en-US": "What is the Otto Icon feature?",
-        "ko-KR": "Otto 아이콘 기능이 뭔가요?",
+        "ko-KR": "Otto 아이콘 기능이 무엇입니까?",
         "zh-CN": "什么是Otto图标功能？"
       },
       "answer": {
@@ -610,7 +610,7 @@
       },
       "question": {
         "en-US": "What does the Status / BPM feature track?",
-        "ko-KR": "상태·BPM 기능은 뭘 보여주나요?",
+        "ko-KR": "상태·BPM 기능은 무엇을 보여줍니까?",
         "zh-CN": "状态/BPM功能追踪什么？"
       },
       "answer": {
@@ -627,7 +627,7 @@
       },
       "question": {
         "en-US": "What is Play Count?",
-        "ko-KR": "플레이 횟수가 뭔가요?",
+        "ko-KR": "플레이 횟수가 무엇입니까?",
         "zh-CN": "什么是游戏次数？"
       },
       "answer": {
@@ -644,7 +644,7 @@
       },
       "question": {
         "en-US": "What editor tweaks are there?",
-        "ko-KR": "에디터 트윅에는 뭐가 있나요?",
+        "ko-KR": "에디터 트윅에는 무엇이 있습니까?",
         "zh-CN": "有哪些编辑器调整？"
       },
       "answer": {
@@ -661,12 +661,12 @@
       },
       "question": {
         "en-US": "Something broke — where do I look first?",
-        "ko-KR": "뭔가 고장났어요. 어디부터 봐야 하나요?",
+        "ko-KR": "뭔가 고장났습니다. 어디부터 봐야 합니까?",
         "zh-CN": "出问题了——我应该先看哪里？"
       },
       "answer": {
         "en-US": "The log. In Steam, right-click the game and choose Manage > Browse local files, then open the MelonLoader folder: the log is <b>Latest.log</b> (Windows may show just Latest). With NeoUMM, it is <b>Log.txt</b> in the UnityModManager folder. UMM keeps the same file in the game's Managed folder. Get it before you start the game again, because each start replaces it. To ask for help, drag the file into a message in the Discord.",
-        "ko-KR": "로그입니다. 스팀에서 게임을 우클릭하고 관리 > 로컬 파일 보기를 누른 다음 MelonLoader 폴더를 여세요. <b>Latest.log</b>가 로그입니다(윈도우에서는 Latest로만 보일 수 있습니다). NeoUMM은 게임 폴더의 UnityModManager 폴더 안 <b>Log.txt</b>에, UMM은 게임의 Managed 폴더 안 <b>UnityModManager/Log.txt</b>에 남깁니다. 게임을 켤 때마다 새로 만들어지니 다시 켜기 전에 챙기세요. 도움을 받으려면 그 파일을 디스코드 메시지에 끌어다 놓으세요.",
+        "ko-KR": "로그입니다. 스팀에서 게임을 우클릭하고 관리 > 로컬 파일 보기를 누른 다음 MelonLoader 폴더를 여십시오. <b>Latest.log</b>가 로그입니다(윈도우에서는 Latest로만 보일 수 있습니다). NeoUMM은 게임 폴더의 UnityModManager 폴더 안 <b>Log.txt</b>에, UMM은 게임의 Managed 폴더 안 <b>UnityModManager/Log.txt</b>에 남깁니다. 게임을 켤 때마다 새로 만들어지니 다시 켜기 전에 챙기십시오. 도움을 받으려면 그 파일을 디스코드 메시지에 끌어다 놓으십시오.",
         "zh-CN": "查看日志。在Steam中右键点击游戏，选择「管理 > 浏览本地文件」，然后打开MelonLoader文件夹：日志是 <b>Latest.log</b>（Windows可能只显示Latest）。NeoUMM的日志是游戏文件夹内UnityModManager文件夹中的 <b>Log.txt</b>，UMM的日志在游戏Managed文件夹内的 <b>UnityModManager/Log.txt</b>。每次启动游戏都会覆盖日志，请在再次启动前取出。需要帮助时，把该文件拖入Discord消息中。"
       }
     },
@@ -678,12 +678,12 @@
       },
       "question": {
         "en-US": "On Mac the mod replaced my whole folder / files are missing.",
-        "ko-KR": "Mac에서 모드가 폴더 전체를 덮어썼어요 / 파일이 사라졌어요.",
+        "ko-KR": "Mac에서 모드가 폴더 전체를 덮어썼습니다 / 파일이 사라졌습니다.",
         "zh-CN": "在Mac上模组替换了我的整个文件夹/文件丢失了。"
       },
       "answer": {
         "en-US": "Finder does that: pressing Replace swaps the whole folder instead of merging it. Install Quartz and your other mods again with Celestine Client, which only adds files.",
-        "ko-KR": "Finder에서 대치를 누르면 폴더가 병합되지 않고 전체가 교체됩니다. 파일만 추가하는 Celestine Client로 Quartz와 다른 모드를 다시 설치하세요.",
+        "ko-KR": "Finder에서 대치를 누르면 폴더가 병합되지 않고 전체가 교체됩니다. 파일만 추가하는 Celestine Client로 Quartz와 다른 모드를 다시 설치하십시오.",
         "zh-CN": "这是Finder的行为：点击「替换」会替换整个文件夹而不是合并。请使用只添加文件的Celestine Client重新安装Quartz和其他模组。"
       }
     },
@@ -695,12 +695,12 @@
       },
       "question": {
         "en-US": "Auto Deafen isn't working.",
-        "ko-KR": "자동 음소거가 안 돼요.",
+        "ko-KR": "자동 음소거가 안 됩니다.",
         "zh-CN": "自动静音不工作。"
       },
       "answer": {
         "en-US": "It needs your own Discord OAuth app — set the client id + token in the Gameplay tab, follow the setup tutorial video, and make sure Discord is running locally.",
-        "ko-KR": "본인의 디스코드 OAuth 앱이 필요합니다. 게임플레이 탭에서 클라이언트 ID와 토큰을 설정하고, 설정 튜토리얼 영상을 따라 하며, 디스코드가 로컬에서 실행 중인지 확인하세요.",
+        "ko-KR": "본인의 디스코드 OAuth 앱이 필요합니다. 게임플레이 탭에서 클라이언트 ID와 토큰을 설정하고, 설정 튜토리얼 영상을 따라 하며, 디스코드가 로컬에서 실행 중인지 확인하십시오.",
         "zh-CN": "需要你自己的Discord OAuth应用——在游戏玩法标签页设置客户端ID和令牌，按照设置教程视频操作，并确保Discord在本地运行。"
       }
     },
@@ -712,12 +712,12 @@
       },
       "question": {
         "en-US": "I can't reposition an overlay.",
-        "ko-KR": "오버레이를 옮길 수 없어요.",
+        "ko-KR": "오버레이를 옮길 수 없습니다.",
         "zh-CN": "我无法重新定位覆盖层。"
       },
       "answer": {
         "en-US": "Press Alt + K (Option + K on Mac). That opens the Reorganize hub, where you drag overlays into place.",
-        "ko-KR": "Alt + K(Mac은 Option + K)를 누르세요. 재배치 화면이 열리며, 거기서 오버레이를 끌어 옮길 수 있습니다.",
+        "ko-KR": "Alt + K(Mac은 Option + K)를 누르십시오. 재배치 화면이 열리며, 거기서 오버레이를 끌어 옮길 수 있습니다.",
         "zh-CN": "按 Alt + K（Mac上为 Option + K）。这会打开布局调整界面，可在其中拖动覆盖层。"
       }
     },
@@ -729,12 +729,12 @@
       },
       "question": {
         "en-US": "How do I report a bug or ask for a feature?",
-        "ko-KR": "버그 제보나 기능 제안은 어디서 하나요?",
+        "ko-KR": "버그 제보나 기능 제안은 어디서 합니까?",
         "zh-CN": "如何报告Bug或请求新功能？"
       },
       "answer": {
         "en-US": "Open an issue at github.com/PrismMods/Quartz, or say so in the Discord (discord.gg/mAzAghu5Xq). Attach the log and the level you were playing — that answers most questions on its own.",
-        "ko-KR": "github.com/PrismMods/Quartz에 이슈를 올리거나 디스코드(discord.gg/mAzAghu5Xq)에 알려주세요. 로그 파일과 플레이 중이던 레벨을 함께 올려주시면 대부분 바로 원인을 찾을 수 있습니다.",
+        "ko-KR": "github.com/PrismMods/Quartz에 이슈를 올리거나 디스코드(discord.gg/mAzAghu5Xq)에 알려주십시오. 로그 파일과 플레이 중이던 레벨을 함께 올려주시면 대부분 바로 원인을 찾을 수 있습니다.",
         "zh-CN": "在 github.com/PrismMods/Quartz 上提交Issue，或在Discord（discord.gg/mAzAghu5Xq）中说明。请附上日志文件和你正在玩的关卡——这些信息通常足以回答大多数问题。"
       }
     },
@@ -746,12 +746,12 @@
       },
       "question": {
         "en-US": "How do I edit this FAQ?",
-        "ko-KR": "이 FAQ는 어떻게 수정하나요?",
+        "ko-KR": "이 FAQ는 어떻게 수정합니까?",
         "zh-CN": "如何编辑这个FAQ？"
       },
       "answer": {
         "en-US": "Press <b>Open File</b> above to edit FAQ.json, add or change entries, then press <b>Reload</b>. These questions ship with Quartz, so a mod update replaces the file — your local edits are just for you. If the file has a syntax error Quartz keeps showing the shipped questions and prints the problem here.",
-        "ko-KR": "위의 <b>파일 열기</b>로 FAQ.json을 연 뒤 항목을 고치거나 추가하고 <b>새로고침</b>을 누르세요. 이 질문들은 Quartz에 포함되어 배포되므로 모드를 업데이트하면 파일이 교체되며, 직접 수정한 내용은 본인만 보게 됩니다. 파일에 문법 오류가 있으면 Quartz는 배포된 질문을 계속 보여주고 이 화면에 오류를 표시합니다.",
+        "ko-KR": "위의 <b>파일 열기</b>로 FAQ.json을 연 뒤 항목을 고치거나 추가하고 <b>새로고침</b>을 누르십시오. 이 질문들은 Quartz에 포함되어 배포되므로 모드를 업데이트하면 파일이 교체되며, 직접 수정한 내용은 본인만 보게 됩니다. 파일에 문법 오류가 있으면 Quartz는 배포된 질문을 계속 보여주고 이 화면에 오류를 표시합니다.",
         "zh-CN": "点击上方的 <b>打开文件</b> 来编辑FAQ.json，添加或修改条目后点击 <b>重载</b>。这些问题随Quartz一起发布，因此模组更新会替换文件——你的本地编辑仅供个人使用。如果文件有语法错误，Quartz会继续显示发布的问题并在此处打印错误信息。"
       }
     }
