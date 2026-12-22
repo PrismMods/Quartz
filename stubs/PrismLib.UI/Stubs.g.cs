@@ -333,7 +333,6 @@ namespace PrismLib.UI.Toolkit {
         public void Changed() => throw null;
         public void Dispose() => throw null;
         public void EditLayout() => throw null;
-        public void FeatureFrame(global::UnityEngine.UIElements.VisualElement page, string title, global::Facet.Bind<bool> on, string description, global::System.Action<global::UnityEngine.UIElements.VisualElement> cards, global::System.Action<global::UnityEngine.UIElements.VisualElement> preview = default) => throw null;
         public void Go(string pageKey) => throw null;
         public global::Facet.Control<bool> Header(global::UnityEngine.UIElements.VisualElement page, string title, global::Facet.Bind<bool> on, global::System.Func<string> description = default) => throw null;
         public bool Hide() => throw null;

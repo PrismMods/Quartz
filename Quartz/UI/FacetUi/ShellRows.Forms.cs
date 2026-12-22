@@ -35,7 +35,8 @@ internal static partial class ShellRows {
     }
     /// <summary>The hotkey menu on a feature page's header (Id headerId), for classicId: the classic Features page's switch.</summary>
     internal static void HeaderHotkey(VisualElement page, string headerId, string classicId) {
-        VisualElement head = page.Q(name: headerId);
+        // The switch's row where the page has one (QuartzShell.FeatureFrame), else the header itself.
+        VisualElement head = page.Q(name: headerId + "-row") ?? page.Q(name: headerId);
         if(head != null) Controls.Hook(head, o => Hotkeys(o, classicId, () => head));
     }
 

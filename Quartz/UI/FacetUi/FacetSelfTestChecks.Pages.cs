@@ -265,7 +265,7 @@ internal static partial class FacetSelfTestChecks {
             string page = NavRegistry.KeyFor(FeaturePages.StateFor("practice"));
             if(page != null) QuartzShell.Go(page);
             yield return Frames(1);
-            VisualElement pane = Body.Q(name: PracticeOverlay.FontKey + "-preview-pane");
+            VisualElement pane = WholeBody.Q(name: PracticeOverlay.FontKey + "-preview-pane");
             string edit = QuartzHost.Host.Translate("MENU_EDIT_LAYOUT");
             Button link = pane?.Query<Button>().Where(b => b.text == edit).First();
             bool shown = page != null && pane != null && (link != null && Displayed(link)) == PrismBridge.UiAvailable;

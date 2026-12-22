@@ -260,6 +260,7 @@ internal static partial class QuartzShell {
         s.Tick();
         if(s.Surface is not { Visible: true }) return;
         WindowEdge.Tick(s.Window?.Root);
+        ClassicSkin.ChromeTick();
         // Rows a page builds after it opens (a list refilled, a tab or a fold first shown) get the classic look as they come.
         if(s.Window?.Body is { panel: not null } body) ClassicRows.Dress(body);
 #endif
@@ -332,7 +333,23 @@ internal static partial class QuartzShell {
     private static void FeatureFrameImpl(VisualElement page, string title, Bind<bool> on, string description, Action<VisualElement> cards,
         Action<VisualElement> preview) {
 #if !QUARTZ_KEYVIEWER
-        ((SuiteShell)shell).FeatureFrame(page, title, on, description, cards, preview);
+        // The classic page's frame: its name and what it does, its switch as the first row ("Use this feature"), its rows, and
+        // its preview in a band under the page, which stays while the rows scroll.
+        Control<bool> head = Controls.PageHeader(page, title, null, o => {
+            o.Id = title;
+            o.Description = description;
+        });
+        Sizes sz = Theme.For(page).Sizes;
+        head.Root.style.paddingLeft = sz.Line + sz.Pad;
+        int n = 0;
+        ClassicSkin.Each(head.Root, e => { if(e is Label && n++ > 0) e.style.whiteSpace = WhiteSpace.Normal; });   // the first is the title
+        if(on != null) {
+            // Named as the header's switch was: title-input is the switch, title-row its row.
+            Control<bool> use = Controls.Toggle(Controls.Card(page, null), "FEATURE_PAGE_ENABLE", on, o => o.Id = title);
+            use.Root.name = title + "-row";
+        }
+        cards?.Invoke(page);
+        if(preview != null) PreviewBand.Dock(page, preview);
 #endif
     }
 

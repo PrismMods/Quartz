@@ -146,7 +146,7 @@ internal static partial class FacetSelfTestChecks {
     // Quartz off, the general reason. Within 3 frames each, translated.
     private static IEnumerator PanelsNote(Action<string, bool, string> check) {
         string none = QuartzHost.Translate("PANEL_NO_PANELS"), general = QuartzHost.Translate("MENU_PREVIEW_IN_LEVEL");
-        Label Note() => Body.Q<Label>(PanelsOverlay.FontKey + "-preview-empty");
+        Label Note() => WholeBody.Q<Label>(PanelsOverlay.FontKey + "-preview-empty");
         bool Says(string text) => Note() is { } note && Displayed(note) && note.text == text;
         List<PanelConfig> list = PanelsOverlay.Conf.Panels, keep = [.. list];
         bool empty, off;

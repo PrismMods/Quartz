@@ -31,6 +31,7 @@ internal static class FacetOverlayPreview {
         VisualElement stage = Controls.Preview(right, "MENU_PREVIEW", o => {
             o.Id = overlayId + "-preview";
             o.Aspect = 16f / 9f;
+            o.MaxHeight = PreviewBand.Stage;   // a band as wide as the page: its height is what is set
             o.EveryMs = 0;
             o.Show = _ => {
                 lease = OverlayPreview.Take(overlayId);
@@ -64,6 +65,15 @@ internal static class FacetOverlayPreview {
         }
         // Under the stage, above the link; Facet's own Note is fixed text and cannot follow the lease.
         VisualElement pane = stage.parent;
+        // The band is short: its caption and its link share the line over the stage.
+        if(pane.childCount > 1 && pane[0] is Label caption && pane[pane.childCount - 1] is Button link) {
+            VisualElement head = Ui.Row(null);
+            pane.Insert(0, head);
+            head.Add(caption);
+            caption.style.flexGrow = 1f;
+            head.Add(link);
+            link.style.marginRight = 0f;
+        }
         note = Ui.Muted(pane, noteKey);
         note.name = overlayId + "-preview-empty";
         note.style.marginTop = Theme.For(pane).Sizes.Gap / 2f;

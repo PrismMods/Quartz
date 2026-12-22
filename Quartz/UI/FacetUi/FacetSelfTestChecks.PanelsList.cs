@@ -274,7 +274,7 @@ internal static partial class FacetSelfTestChecks {
             $"frame={frame.Count} framed={(frame.Count > 0 ? frame[0].name : "-")} others hidden={others}");
         StatEntry first = created.Stats[0];
         Camera cam = typeof(Quartz.Overlay.OverlayPreview.Lease).GetField("cam", BindingFlags.Instance | BindingFlags.NonPublic)?.GetValue(lease) as Camera;
-        VisualElement note = PageContent().Q(name: PanelsOverlay.FontKey + "-preview-empty");
+        VisualElement note = WholeBody.Q(name: PanelsOverlay.FontKey + "-preview-empty");
         VisualElement stage = note?.parent is { } pane && pane.IndexOf(note) > 0 ? pane[pane.IndexOf(note) - 1] : null;
         bool picked = false, marked = false;
         if(cam != null && stage != null && text.textInfo.lineCount > 0) {

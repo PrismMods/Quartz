@@ -382,6 +382,7 @@ namespace Facet {
         public int EveryMs { get => throw null; set { } }
         public global::System.Action Hide { get => throw null; set { } }
         public string Link { get => throw null; set { } }
+        public float MaxHeight { get => throw null; set { } }
         public global::System.Action OnLink { get => throw null; set { } }
         public global::System.Action<global::UnityEngine.UIElements.VisualElement> Show { get => throw null; set { } }
         public global::System.Action<global::UnityEngine.UIElements.VisualElement> Tick { get => throw null; set { } }
@@ -505,10 +506,6 @@ namespace Facet {
         public float Track;
         public Sizes() { }
     }
-    public static unsafe partial class Skin {
-        public static void Field(global::UnityEngine.UIElements.VisualElement field) => throw null;
-        public static void When<T>(global::UnityEngine.UIElements.VisualElement e, global::System.Action<T> apply) where T : global::UnityEngine.UIElements.VisualElement => throw null;
-    }
     public unsafe partial class SliderOptions : global::Facet.Options<float> {
         public string Format { get => throw null; set { } }
         public float Max { get => throw null; set { } }
@@ -576,6 +573,7 @@ namespace Facet {
         public static global::UnityEngine.UIElements.Label Muted(global::UnityEngine.UIElements.VisualElement parent, string text, bool own = default) => throw null;
         public static global::System.IDisposable Pointer(global::UnityEngine.UIElements.VisualElement e, global::System.Action<global::UnityEngine.Vector2, int> down, global::System.Action<global::UnityEngine.Vector2> move = default, global::System.Action<global::UnityEngine.Vector2, int> up = default) => throw null;
         public static global::UnityEngine.UIElements.VisualElement Row(global::UnityEngine.UIElements.VisualElement parent = default) => throw null;
+        public static global::UnityEngine.UIElements.TextField Search(global::UnityEngine.UIElements.VisualElement parent, global::System.Action<string> changed, string placeholder = default) => throw null;
         public static void SetBorderWidth(global::UnityEngine.UIElements.VisualElement e, float v) => throw null;
         public static void SetMargin(global::UnityEngine.UIElements.VisualElement e, float v) => throw null;
         public static void SetPadding(global::UnityEngine.UIElements.VisualElement e, float v) => throw null;

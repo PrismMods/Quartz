@@ -107,7 +107,7 @@ internal static partial class FacetSelfTestChecks {
     // pane then borrows the popup again with the sample. The stage is never left blank without the note.
     private static IEnumerator CalibrationDismissed(Action<string, bool, string> check, Action<string> info) {
         string id = CalibrationPopupUI.PreviewId;
-        VisualElement note = Body.Q(name: id + "-preview-empty");
+        VisualElement note = WholeBody.Q(name: id + "-preview-empty");
         for(int i = 0; i < 10 && !OverlayPreview.Is(id); i++) yield return null;
         if(CalibrationPopupUI.Suggesting) {
             info($"{CalibrationPage}: a real suggestion is up, so none is shown and hidden under the pane");

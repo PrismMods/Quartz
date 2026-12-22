@@ -441,7 +441,7 @@ namespace UnityEngine.UIElements {
         global::UnityEngine.UIElements.Experimental.ITransitionAnimations global::UnityEngine.UIElements.IExperimentalFeatures.animation { get => throw null; }
     }
     public unsafe partial class TextField : global::UnityEngine.UIElements.TextInputBaseField<string> {
-        public TextField() => throw null;
+        public TextField() { }
     }
     public abstract unsafe partial class TextInputBaseField<TValueType> : global::UnityEngine.UIElements.BaseField<TValueType> {
         public bool isPasswordField { get => throw null; set { } }

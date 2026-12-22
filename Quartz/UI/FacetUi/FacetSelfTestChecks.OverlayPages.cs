@@ -285,30 +285,39 @@ internal static partial class FacetSelfTestChecks {
             $"header={head?.worldBound.xMax:0.0} row={row?.worldBound.xMax:0.0} scale={Scale:0.###}");
     }
 
-    /// <summary>The open page's two columns: side by side, the page's parts share the header's edges, the settings cards their
-    /// own and the preview ends on the header's right edge. The same once the window is narrowed until the columns stack.</summary>
+    /// <summary>The whole window under its title bar: the sidebar, the page, and the preview band under the page.</summary>
+    internal static VisualElement WholeBody => QuartzShell.Window.Body;
+
+    /// <summary>The open page's preview: in a band under the page's scroll view, outside it, on the page's left and right
+    /// edges. The same once the window is narrowed.</summary>
     internal static IEnumerator ColumnEdges(Action<string, bool, string> check, string pageKey, string overlayId) {
-        VisualElement page = PageContent(), right = page.Q(name: overlayId + "-preview-pane")?.parent, left = right?.parent?[0];
-        if(right == null || left == null || left == right) {
-            check($"{pageKey}: the settings and the preview sit in two columns", false, $"pane={right != null}");
+        VisualElement page = PageContent(), pane = WholeBody.Q(name: overlayId + "-preview-pane"), band = WholeBody.Q(name: "preview-band");
+        ScrollView scroll = ContentScroll;
+        if(pane == null || band == null || !band.Contains(pane)) {
+            check($"{pageKey}: the preview sits in a band under the page", false, $"pane={pane != null} band={band != null}");
             yield break;
         }
-        bool Stacked() => right.worldBound.yMin >= left.worldBound.yMax - 1f;
-        bool side = !Stacked();
-        string misfits = EdgeMisfits(page, left, right);
-        check($"{pageKey}: side by side, the page's parts share the header's edges, the cards their own, and the preview ends on the header's right (±1)",
-            side && misfits == "", $"side={side} {misfits}");
+        string Off() {
+            Rect view = scroll.contentViewport.worldBound, b = band.worldBound, stage = pane.worldBound;
+            var bad = new List<string>();
+            if(scroll.Contains(band)) bad.Add("the band scrolls with the page");
+            if(b.yMin < view.yMax - 1f) bad.Add($"band top {b.yMin:0.0} over the page's end {view.yMax:0.0}");
+            if(b.height <= 0f || stage.height <= 0f) bad.Add("nothing shown");
+            (float min, float max)? edges = null;
+            foreach(VisualElement part in page.Children())
+                if(part.ClassListContains(ClassicRows.Group) && Displayed(part)) { edges = (part.worldBound.xMin, part.worldBound.xMax); break; }
+            if(edges is { } e && (Mathf.Abs(stage.xMin - e.min) > 1f || Mathf.Abs(stage.xMax - e.max) > 1f))
+                bad.Add($"stage {stage.xMin:0.0}..{stage.xMax:0.0} vs the page's {e.min:0.0}..{e.max:0.0}");
+            return string.Join("; ", bad.Concat(EdgeMisfits(page) is { Length: > 0 } m ? [m] : Array.Empty<string>()));
+        }
+        string misfits = Off();
+        check($"{pageKey}: the preview sits in a band under the page, on the page's edges (±1)", misfits == "", misfits);
         Rect was = QuartzShell.Window.Rect;
         try {
-            // The window's layout width is its rect over its scale; the columns stack below 760 of theirs.
-            float columns = right.parent.layout.width, cut = (columns - 700f) * QuartzShell.Window.Scale;
-            QuartzShell.Window.Rect = new Rect(was.x, was.y, was.width - cut, was.height);
-            int frames = 0;
-            for(; frames < 10 && !Stacked(); frames++) yield return null;
-            yield return Frames(2);
-            misfits = EdgeMisfits(page, left, right);
-            check($"{pageKey}: narrowed below 760, the preview stacks under the cards and the edges still hold (±1)", Stacked() && misfits == "",
-                $"stacked={Stacked()} frames={frames} width={right.parent.layout.width:0} {misfits}");
+            QuartzShell.Window.Rect = new Rect(was.x, was.y, was.width * 0.75f, was.height);
+            yield return Frames(3);
+            misfits = Off();
+            check($"{pageKey}: narrowed, the band stays under the page and the edges still hold (±1)", misfits == "", misfits);
         } finally {
             QuartzShell.Window.Rect = was;
         }

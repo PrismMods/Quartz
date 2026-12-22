@@ -2606,11 +2606,13 @@
           "System.Action\u00601\u003CUnityEngine.UIElements.VisualElement\u003E Facet.PreviewOptions::Tick()",
           "System.Int32 Facet.PreviewOptions::EveryMs()",
           "System.Single Facet.PreviewOptions::Aspect()",
+          "System.Single Facet.PreviewOptions::MaxHeight()",
           "System.String Facet.PreviewOptions::Link()",
           "System.Void Facet.PreviewOptions::set_Aspect(System.Single)",
           "System.Void Facet.PreviewOptions::set_EveryMs(System.Int32)",
           "System.Void Facet.PreviewOptions::set_Hide(System.Action)",
           "System.Void Facet.PreviewOptions::set_Link(System.String)",
+          "System.Void Facet.PreviewOptions::set_MaxHeight(System.Single)",
           "System.Void Facet.PreviewOptions::set_OnLink(System.Action)",
           "System.Void Facet.PreviewOptions::set_Show(System.Action\u00601\u003CUnityEngine.UIElements.VisualElement\u003E)",
           "System.Void Facet.PreviewOptions::set_Tick(System.Action\u00601\u003CUnityEngine.UIElements.VisualElement\u003E)"
@@ -2786,13 +2788,6 @@
         ]
       },
       {
-        "type": "Facet.Skin",
-        "members": [
-          "System.Void Facet.Skin::Field(UnityEngine.UIElements.VisualElement)",
-          "System.Void Facet.Skin::When(UnityEngine.UIElements.VisualElement,System.Action\u00601\u003CT\u003E)"
-        ]
-      },
-      {
         "type": "Facet.SliderOptions",
         "members": [
           "System.Single Facet.SliderOptions::Max()",
@@ -2905,6 +2900,7 @@
           "UnityEngine.UIElements.Button Facet.Ui::IconButton(UnityEngine.UIElements.VisualElement,UnityEngine.UIElements.Background,System.String,System.Action)",
           "UnityEngine.UIElements.Label Facet.Ui::Muted(UnityEngine.UIElements.VisualElement,System.String,System.Boolean)",
           "UnityEngine.UIElements.Label Facet.Ui::Text(UnityEngine.UIElements.VisualElement,System.String,System.Nullable\u00601\u003CSystem.Single\u003E,Facet.Role,System.Boolean)",
+          "UnityEngine.UIElements.TextField Facet.Ui::Search(UnityEngine.UIElements.VisualElement,System.Action\u00601\u003CSystem.String\u003E,System.String)",
           "UnityEngine.UIElements.VisualElement Facet.Ui::Box(UnityEngine.UIElements.VisualElement)",
           "UnityEngine.UIElements.VisualElement Facet.Ui::Card(UnityEngine.UIElements.VisualElement)",
           "UnityEngine.UIElements.VisualElement Facet.Ui::Row(UnityEngine.UIElements.VisualElement)"
@@ -3906,7 +3902,6 @@
           "System.Void PrismLib.UI.Toolkit.SuiteShell::Changed()",
           "System.Void PrismLib.UI.Toolkit.SuiteShell::Dispose()",
           "System.Void PrismLib.UI.Toolkit.SuiteShell::EditLayout()",
-          "System.Void PrismLib.UI.Toolkit.SuiteShell::FeatureFrame(UnityEngine.UIElements.VisualElement,System.String,Facet.Bind\u00601\u003CSystem.Boolean\u003E,System.String,System.Action\u00601\u003CUnityEngine.UIElements.VisualElement\u003E,System.Action\u00601\u003CUnityEngine.UIElements.VisualElement\u003E)",
           "System.Void PrismLib.UI.Toolkit.SuiteShell::Go(System.String)",
           "System.Void PrismLib.UI.Toolkit.SuiteShell::LayoutRow(UnityEngine.UIElements.VisualElement,System.String)",
           "System.Void PrismLib.UI.Toolkit.SuiteShell::Open(System.String)",
@@ -8376,9 +8371,7 @@
       },
       {
         "type": "UnityEngine.UIElements.TextField",
-        "members": [
-          "System.Void UnityEngine.UIElements.TextField::.ctor()"
-        ]
+        "members": []
       },
       {
         "type": "UnityEngine.UIElements.TextInputBaseField\u00601",
