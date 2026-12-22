@@ -33,6 +33,7 @@ internal static class TutorialPage {
             o.Id = "menu-tour-" + t.Id;
             o.NoteText = () => QuartzHost.Translate(Tours.Done(t.Id) ? "TOUR_STATUS_DONE" : "TOUR_STATUS_NEW");
         });
+        ClassicSkin.TileCard(card);   // a panel each: eight Start blocks across the page would be a wall of red
         card.parent.style.flexGrow = 1f;
         card.style.flexGrow = 1f;
         ShellRows.PadText(ShellRows.Paragraph(card, t.Key + "_DESC"));

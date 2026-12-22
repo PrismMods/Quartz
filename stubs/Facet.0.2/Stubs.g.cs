@@ -390,12 +390,8 @@ namespace Facet {
         public PreviewOptions() { }
     }
     public sealed unsafe partial class RangeOptions : global::Facet.Options<global::UnityEngine.Vector2> {
-        public string Format { get => throw null; set { } }
         public string HighId { get => throw null; set { } }
-        public float Max { get => throw null; set { } }
-        public float Min { get => throw null; set { } }
         public global::System.Collections.Generic.IReadOnlyList<string> Names { get => throw null; set { } }
-        public float Step { get => throw null; set { } }
         public global::System.Action<global::UnityEngine.UIElements.VisualElement> Track { get => throw null; set { } }
         public RangeOptions() { }
     }

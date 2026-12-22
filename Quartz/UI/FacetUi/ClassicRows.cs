@@ -1,5 +1,7 @@
 #if !IL2CPP
 using Facet;
+using Quartz.Core;
+using Quartz.Resource;
 using UnityEngine;
 using UnityEngine.UIElements;
 namespace Quartz.UI.FacetUi;
@@ -11,6 +13,8 @@ namespace Quartz.UI.FacetUi;
 internal static class ClassicRows {
     /// <summary>The class on a card body that holds tiles: a flat panel, not blocks.</summary>
     internal const string Panel = "qz-panel";
+    /// <summary>The key viewer's editor: keys by the hundred and no rows, so no walk goes into it.</summary>
+    internal const string Canvas = "kle-root";
     /// <summary>The class on what was a card: a heading and its blocks, or a panel.</summary>
     internal const string Group = "qz-card";
     // What has been looked at, since the last page was built. Not a class on each element: adding one restyles it, which
@@ -44,6 +48,7 @@ internal static class ClassicRows {
             if(IsCard(e, sz)) Card(e, sz);
             else if(IsRow(e, sz, fill)) Row(e, sz, grouped);
             else if(e.name == "facet-picker" && e.parent?.parent is { } colour) Block(colour, sz, grouped);
+            else if(IsFold(e, sz)) Fold(e, sz, grouped);
             // The sidebar's open page is filled already, as the classic one is: no bar beside it. A tab's bar lies flat, this one stands.
             else if(e.name == "indicator" && e.style.width.value.value == sz.Indicator) e.style.display = DisplayStyle.None;
 #if !QUARTZ_KEYVIEWER
@@ -53,7 +58,7 @@ internal static class ClassicRows {
             else if(e is not Button && e.style.borderTopWidth.value == sz.Line && e.style.borderBottomWidth.value != sz.Line) e.style.borderTopWidth = 0f;
         }
         // A panel's tiles are drawn alike and stay as they are; the key viewer's editor holds keys, not rows.
-        if(e.ClassListContains(Panel) || e.name == "kle-root") return;
+        if(e.ClassListContains(Panel) || e.name == Canvas) return;
         grouped |= e.ClassListContains(Group);
         for(int i = 0; i < e.childCount; i++) Walk(e[i], sz, fill, grouped);
     }
@@ -77,6 +82,28 @@ internal static class ClassicRows {
     private static void Block(VisualElement row, Sizes sz, bool grouped) {
         Paint.Bg(row, Role.Row);
         Shape(row, sz, grouped);
+        for(int i = 0; i < row.childCount; i++) if(row[i].name == "changed") Corner(row[i]);
+    }
+
+    // Facet's fold head: its arrow (a fixed 18 wide), then its name. The classic one is a block with its arrow at the end.
+    private static bool IsFold(VisualElement e, Sizes sz) =>
+        e.childCount >= 2 && e[0] is Label arrow && e[1] is Label && arrow.style.width.value.value == 18f;
+
+    private static void Fold(VisualElement head, Sizes sz, bool grouped) {
+        var arrow = (Label)head[0];
+        var name = (Label)head[1];
+        Block(head, sz, grouped);
+        head.style.minHeight = sz.RowHeight;
+        head.style.marginTop = 0f;
+        head.Add(arrow);   // to the end
+        // Its rows start under its name: the room kept for them beside the arrow (ShellRows.Section) goes.
+        if(head.parent is { } box && box.IndexOf(head) + 1 < box.childCount) box[box.IndexOf(head) + 1].style.paddingLeft = 0f;
+        arrow.style.width = StyleKeyword.Auto;
+        arrow.style.fontSize = sz.Body;
+        Paint.Fg(arrow, Role.Off);
+        name.style.flexGrow = 1f;
+        name.style.unityFontStyleAndWeight = FontStyle.Normal;
+        Paint.Fg(name, Role.Text);
     }
 
     // A block. In what was a card it reaches the card's edges, while its words stay where the card's border put them, in one
@@ -114,9 +141,14 @@ internal static class ClassicRows {
         if(slider != null) Bar(row, slider, field, sz);
         else if(arrow != null) Drop(row, label, cell, arrow, sz);
         // A field with no name beside it is the row's own box (a toolbar's): it keeps it.
-        else if(field != null) { if(label is { text.Length: > 0 }) Flat(field, sz, TextAnchor.MiddleRight); }
+        else if(field != null) {
+            if(label is not { text.Length: > 0 }) return;
+            Flat(field, sz, TextAnchor.MiddleRight);
+            if(field.name == null || !field.name.EndsWith("-number", StringComparison.Ordinal)) Editable(cell, field, sz);
+        }
         else if(label is { text: "" } && Only<Button>(cell, out int buttons) && buttons > 0) Blocks(row, label, cell, sz);
         else if(Only<Label>(cell, out int texts)) Note(row, label, cell, texts, sz);
+        else Inline(cell);
     }
 
     // Whether everything under e is a T, or a box that holds only them (a row joined into this one keeps its own cell), or empty text.
@@ -136,7 +168,10 @@ internal static class ClassicRows {
     private static void Note(VisualElement row, Label label, VisualElement cell, int texts, Sizes sz) {
         Paint.Look(row, Bare);
         row.style.minHeight = sz.ListRowHeight;
-        if(label is not { text: "" } || texts == 0) return;
+        if(label is not { text: "" } || texts == 0) {
+            cell.style.flexShrink = 0f;   // a short value keeps its line; Facet caps it at 65% of the row, where it wraps
+            return;
+        }
         label.style.display = DisplayStyle.None;
         cell.style.marginLeft = 0f;
         cell.style.maxWidth = StyleKeyword.None;
@@ -148,7 +183,7 @@ internal static class ClassicRows {
     private static void Corner(VisualElement dot) {
         dot.style.position = Position.Absolute;
         dot.style.left = dot.style.top = 5f;
-        dot.style.marginLeft = dot.style.marginRight = 0f;
+        dot.style.marginLeft = dot.style.marginRight = dot.style.marginTop = 0f;
     }
 
     // The classic slider: the whole block is the control. Its fill runs behind the label, and its number is plain text at the end.
@@ -179,7 +214,19 @@ internal static class ClassicRows {
             track.style.height = StyleKeyword.Auto;
             track.style.marginTop = 0f;
             Ui.SetRadius(track, 0f);
-            if(track.childCount > 0) Ui.SetRadius(track[track.childCount - 1], sz.Radius);
+            if(track.childCount > 0) {
+                VisualElement fill = track[track.childCount - 1];
+                Ui.SetRadius(fill, sz.Radius);
+                // A grip at the fill's end: a full bar would otherwise read as a red button.
+                var grip = new VisualElement { name = "grip", pickingMode = PickingMode.Ignore };
+                grip.style.position = Position.Absolute;
+                grip.style.right = 3f;
+                grip.style.top = grip.style.bottom = Length.Percent(28f);
+                grip.style.width = 2f;
+                Ui.SetRadius(grip, 1f);
+                Paint.Bg(grip, Role.Accent);
+                fill.Add(grip);
+            }
         }
         if(slider.Q(className: "unity-base-slider__dragger") is { } thumb) {
             thumb.style.width = 0f;
@@ -191,12 +238,38 @@ internal static class ClassicRows {
         number.style.fontSize = sz.Body;
     }
 
+    // Words typed into the row, which may be empty: the field takes the row's free width, so a click anywhere beside the
+    // name starts typing, and the classic menu's "A" stands at the end to say so.
+    private static void Editable(VisualElement cell, TextField field, Sizes sz) {
+        cell.style.flexGrow = 1f;
+        field.style.flexGrow = 1f;
+        field.style.width = StyleKeyword.Auto;
+        var mark = new VisualElement { name = "editable", pickingMode = PickingMode.Ignore };
+        mark.style.width = mark.style.height = sz.Icon;
+        mark.style.marginLeft = sz.Gap;
+        mark.style.flexShrink = 0f;
+        mark.style.alignSelf = Align.Center;
+        mark.style.backgroundImage = Background.FromSprite(MainCore.Spr.Get(UISprite.Text128));
+        mark.style.unityBackgroundImageTintColor = UIColors.ObjectInactive;
+        cell.Add(mark);
+    }
+
+    // Buttons beside a name read as blocks of their own: none narrower than a short word, their words in the middle.
+    private static void Inline(VisualElement cell) {
+        for(int i = 0; i < cell.childCount; i++) {
+            if(cell[i] is not Button b) continue;
+            b.style.minWidth = 88f;
+            b.style.unityTextAlign = TextAnchor.MiddleCenter;
+        }
+    }
+
     private static void Flat(TextField field, Sizes sz, TextAnchor align) {
         VisualElement input = field.Q(className: "unity-base-text-field__input") ?? field.Q("unity-text-input");
         if(input == null) return;
         Paint.Look(input, Value);
         input.style.unityTextAlign = align;
         input.style.paddingRight = 0f;
+        field.style.fontSize = sz.Body;   // a value, as a bar's number is
         // In a narrow row the value gives way before the name does.
         field.style.flexShrink = 1000f;
         field.style.minWidth = 0f;
@@ -323,8 +396,13 @@ internal static class ClassicRows {
         card.AddToClassList(Group);
         Ui.SetBorderWidth(card, 0f);
         if(titled) seen.Add(card[0]);   // a heading, not a row
+        if(titled) for(int i = 1; i < card[0].childCount; i++) if(card[0][i] is Label note) {
+            note.style.whiteSpace = WhiteSpace.NoWrap;   // a count beside the heading stays on its line
+            note.style.flexShrink = 0f;
+        }
         if(body.ClassListContains(Panel)) {
             card.style.backgroundColor = PanelFill;
+            card.style.marginBottom = RowGap;   // as much under a panel as under a block
             body.style.paddingBottom = sz.Pad - sz.Gap;   // with the gap under its tiles, as far from the edge as they are at the sides
             if(!titled) return;
             card[1].style.display = DisplayStyle.None;

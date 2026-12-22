@@ -21,7 +21,11 @@ internal static class PreviewBand {
         VisualElement made = band = Ui.Box(null);
         made.name = "preview-band";
         made.style.flexShrink = 0f;
-        made.style.paddingTop = Theme.For(page).Sizes.Gap;
+        // A rule over it: rows scroll out under an edge, not into nothing.
+        Sizes sz = Theme.For(page).Sizes;
+        made.style.borderTopWidth = sz.Line;
+        Paint.Border(made, Role.Line);
+        made.style.paddingTop = sz.Gap;
         pane.Insert(pane.IndexOf(scroll) + 1, made);
         build(made);
         // Gone with its page: the page's content is cleared when another is built, or search results take its place.

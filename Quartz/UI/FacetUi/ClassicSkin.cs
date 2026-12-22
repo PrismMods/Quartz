@@ -19,7 +19,9 @@ internal static class ClassicSkin {
         Shape(t);
         return t;
     }
-    private static VisualElement foot, feedback;
+    private static VisualElement foot, feedback, bar;
+    private static VisualElement[] words;
+    private static bool folded;
 
     /// <summary>The window's own parts, once per window: the title bar's contents in its middle, and out of it into the
     /// sidebar's foot the sidebar button and the version (where the classic menu shows its version) and, over them, Suggest
@@ -29,7 +31,7 @@ internal static class ClassicSkin {
         if(root.childCount > 0) root[0].style.paddingTop = 0f;
         VisualElement toggle = root.Q("sidebar-toggle"), version = root.Q("menu-version"), power = root.Q("menu-master");
         VisualElement suggest = root.Q("suggest"), report = root.Q("report");
-        (foot, feedback) = (null, null);
+        (foot, feedback, bar, words, folded) = (null, null, root.Q("close")?.parent, null, false);
         if(power?.parent == null || toggle == null) return;
         Sizes sz = Theme.For(root).Sizes;
         VisualElement rail = power.parent;
@@ -61,6 +63,7 @@ internal static class ClassicSkin {
         toggle.style.marginLeft = toggle.style.marginRight = 0f;
         toggle.style.flexShrink = 0f;
         if(suggest != null && report != null) {
+            words = [suggest, report];
             feedback = Row("menu-feedback");
             feedback.style.paddingRight = sz.Gap;
             foreach(VisualElement b in new[] { suggest, report }) {
@@ -80,11 +83,29 @@ internal static class ClassicSkin {
         if(rail is ScrollView list) list.contentContainer.style.paddingBottom = power.style.height.value.value + (rows * sz.NavRowHeight);
     }
 
-    /// <summary>Per frame while the window shows: a folded sidebar is too narrow for Suggest and Report.</summary>
+    /// <summary>Per frame while the window shows: a folded sidebar is too narrow for Suggest and Report, which go back to the
+    /// title bar until it is opened again.</summary>
     internal static void ChromeTick() {
-        if(foot == null || feedback == null) return;
-        DisplayStyle want = foot.layout.width < 110f ? DisplayStyle.None : DisplayStyle.Flex;
-        if(feedback.style.display.value != want) feedback.style.display = want;
+        if(foot == null || feedback == null || bar == null || !(foot.layout.width > 0f)) return;
+        bool now = foot.layout.width < 110f;
+        if(now == folded) return;
+        folded = now;
+        Sizes sz = Theme.For(foot).Sizes;
+        feedback.style.display = now ? DisplayStyle.None : DisplayStyle.Flex;
+        for(int i = 0; i < words.Length; i++) {
+            VisualElement b = words[i];
+            (now ? bar : feedback).Insert(i, b);
+            b.style.flexGrow = now ? 0f : 1f;
+            b.style.flexBasis = now ? StyleKeyword.Auto : 0f;
+            b.style.paddingLeft = b.style.paddingRight = now ? sz.Pad * 0.75f : 0f;
+            b.style.marginRight = now ? sz.Gap : i == 0 ? sz.Gap / 2f : 0f;
+        }
+    }
+    // Page headers sit outside the key viewer's editor, whose keys by the hundred are not worth the walk.
+    private static void Headers(VisualElement e, Action<VisualElement> visit) {
+        if(e.name == ClassicRows.Canvas) return;
+        visit(e);
+        for(int i = 0; i < e.childCount; i++) Headers(e[i], visit);
     }
     // A plain walk: the CI stubs cannot declare UQueryBuilder (stubs/README.md).
     internal static void Each(VisualElement e, Action<VisualElement> visit) {
@@ -95,7 +116,7 @@ internal static class ClassicSkin {
     /// and a filled Hand/Foot strip in the key viewer editor so it reads as a tab rail.</summary>
     internal static void Polish(VisualElement page) {
         var sz = Theme.For(page).Sizes;
-        Each(page, h => {
+        Headers(page, h => {
             if(h.name == "menu-header" && h.childCount > 1) h[h.childCount - 1].style.marginLeft = sz.Pad;
             // The shell starts its own headers where the rows' text does; these pages make theirs.
             if(h.name is "menu-header" or "FXRM_HEADER" or "SECTION_KEY_VIEWER") h.style.paddingLeft = sz.Line + sz.Pad;
@@ -115,6 +136,7 @@ internal static class ClassicSkin {
     // element: left alone, cards sit in uneven gaps. A card that starts a wrapper gives its air to the wrapper. Cards hold tiles,
     // which are drawn alike, so the walk stops at a card.
     private static void Air(VisualElement e, VisualElement page, Sizes sz) {
+        if(e.name == ClassicRows.Canvas) return;
         if(!IsCard(e, sz)) {
             for(int i = 0; i < e.childCount; i++) Air(e[i], page, sz);
             return;
@@ -152,9 +174,10 @@ internal static class ClassicSkin {
         // Flat blocks, as the classic buttons are: no outline.
         k.Button = new Look { Bg = Role.RowHover, Text = Role.Text, HoverBg = Role.Off, PressedBg = Role.Panel,
             SelectedBg = Role.Guide, SelectedText = Role.Text, FocusBorder = Role.Focus };
-        // The classic danger button's orange fill; dark words on it, which read where its white ones do not.
-        k.DangerButton = new Look { Bg = Role.Danger, Text = Role.Panel, HoverBg = Role.Accent, PressedBg = Role.Off,
-            SelectedBg = Role.Danger, SelectedText = Role.AccentText, FocusBorder = Role.Focus };
+        // Outlined in the classic danger orange, and filled with it only under the pointer and while armed: a page's loudest
+        // block should not be the one that deletes. Dark words on the fill, which read where white ones do not.
+        k.DangerButton = new Look { Bg = Role.RowHover, Text = Role.Text, Border = Role.Danger, HoverBg = Role.Danger, HoverText = Role.Panel,
+            PressedBg = Role.Off, SelectedBg = Role.Danger, SelectedText = Role.Panel, FocusBorder = Role.Focus };
         k.FlatButton = new Look { Text = Role.Text, FocusBorder = Role.Focus };
         k.AccentButton = new Look { Bg = Role.Guide, Text = Role.Text, HoverBg = Role.Accent, HoverText = Role.Panel, FocusBorder = Role.Focus };
         // Rows carry the fill (a fold's rows sit in no card); Polish rounds each run of rows' outer corners.

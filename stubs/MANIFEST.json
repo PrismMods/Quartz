@@ -2625,17 +2625,9 @@
         "members": [
           "System.Action\u00601\u003CUnityEngine.UIElements.VisualElement\u003E Facet.RangeOptions::Track()",
           "System.Collections.Generic.IReadOnlyList\u00601\u003CSystem.String\u003E Facet.RangeOptions::Names()",
-          "System.Single Facet.RangeOptions::Max()",
-          "System.Single Facet.RangeOptions::Min()",
-          "System.Single Facet.RangeOptions::Step()",
-          "System.String Facet.RangeOptions::Format()",
           "System.String Facet.RangeOptions::HighId()",
-          "System.Void Facet.RangeOptions::set_Format(System.String)",
           "System.Void Facet.RangeOptions::set_HighId(System.String)",
-          "System.Void Facet.RangeOptions::set_Max(System.Single)",
-          "System.Void Facet.RangeOptions::set_Min(System.Single)",
           "System.Void Facet.RangeOptions::set_Names(System.Collections.Generic.IReadOnlyList\u00601\u003CSystem.String\u003E)",
-          "System.Void Facet.RangeOptions::set_Step(System.Single)",
           "System.Void Facet.RangeOptions::set_Track(System.Action\u00601\u003CUnityEngine.UIElements.VisualElement\u003E)"
         ]
       },
@@ -7928,6 +7920,7 @@
           "System.Void UnityEngine.UIElements.IStyle::set_top(UnityEngine.UIElements.StyleLength)",
           "System.Void UnityEngine.UIElements.IStyle::set_transformOrigin(UnityEngine.UIElements.StyleTransformOrigin)",
           "System.Void UnityEngine.UIElements.IStyle::set_translate(UnityEngine.UIElements.StyleTranslate)",
+          "System.Void UnityEngine.UIElements.IStyle::set_unityBackgroundImageTintColor(UnityEngine.UIElements.StyleColor)",
           "System.Void UnityEngine.UIElements.IStyle::set_unityFontDefinition(UnityEngine.UIElements.StyleFontDefinition)",
           "System.Void UnityEngine.UIElements.IStyle::set_unityFontStyleAndWeight(UnityEngine.UIElements.StyleEnum\u00601\u003CUnityEngine.FontStyle\u003E)",
           "System.Void UnityEngine.UIElements.IStyle::set_unityTextAlign(UnityEngine.UIElements.StyleEnum\u00601\u003CUnityEngine.TextAnchor\u003E)",
@@ -7944,6 +7937,7 @@
           "UnityEngine.UIElements.StyleColor UnityEngine.UIElements.IStyle::color()",
           "UnityEngine.UIElements.StyleColor UnityEngine.UIElements.IStyle::get_backgroundColor()",
           "UnityEngine.UIElements.StyleColor UnityEngine.UIElements.IStyle::get_borderTopColor()",
+          "UnityEngine.UIElements.StyleColor UnityEngine.UIElements.IStyle::unityBackgroundImageTintColor()",
           "UnityEngine.UIElements.StyleEnum\u00601\u003CUnityEngine.FontStyle\u003E UnityEngine.UIElements.IStyle::unityFontStyleAndWeight()",
           "UnityEngine.UIElements.StyleEnum\u00601\u003CUnityEngine.TextAnchor\u003E UnityEngine.UIElements.IStyle::unityTextAlign()",
           "UnityEngine.UIElements.StyleEnum\u00601\u003CUnityEngine.UIElements.Align\u003E UnityEngine.UIElements.IStyle::alignItems()",

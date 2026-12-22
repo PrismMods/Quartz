@@ -195,6 +195,7 @@ namespace UnityEngine.UIElements {
         global::UnityEngine.UIElements.StyleLength top { get; set; }
         global::UnityEngine.UIElements.StyleTransformOrigin transformOrigin { get; set; }
         global::UnityEngine.UIElements.StyleTranslate translate { get; set; }
+        global::UnityEngine.UIElements.StyleColor unityBackgroundImageTintColor { get; set; }
         global::UnityEngine.UIElements.StyleFontDefinition unityFontDefinition { get; set; }
         global::UnityEngine.UIElements.StyleEnum<global::UnityEngine.FontStyle> unityFontStyleAndWeight { get; set; }
         global::UnityEngine.UIElements.StyleEnum<global::UnityEngine.TextAnchor> unityTextAlign { get; set; }

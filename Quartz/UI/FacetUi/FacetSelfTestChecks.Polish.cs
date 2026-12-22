@@ -266,9 +266,9 @@ internal static partial class FacetSelfTestChecks {
         bool open = fold != null && ((Func<bool>)foldIsOpen.GetValue(fold))();
         set?.Invoke(true, false);
         yield return Frames(1);
-        // The section's header row is built just before its body; its labels are the arrow, then the title.
+        // The section's header row is built just before its body; its labels are the title, then the arrow at its end.
         int at = body?.parent?.IndexOf(body) ?? -1;
-        Label title = at > 0 ? body!.parent[at - 1].Query<Label>().AtIndex(1) : null, label = orbit?.Q<Label>();
+        Label title = at > 0 ? body!.parent[at - 1].Query<Label>().AtIndex(0) : null, label = orbit?.Q<Label>();
         float tx = title != null ? TextX(title) : float.NaN, lx = label != null ? TextX(label) : float.NaN;
         if(!open) set?.Invoke(false, false);
         check("polish: a section's rows start under its title", Mathf.Abs(tx - lx) <= 1f,
