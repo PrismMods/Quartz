@@ -20,7 +20,11 @@ internal static class SongTitle {
 
     private static void Cards(VisualElement p) {
         Action apply = SongTitleOverlay.Apply, save = SongTitleOverlay.Save;
-        VisualElement title = Controls.Card(p, "SECTION_SONG_TITLE");
+        // One row that opens, shut until asked, as the classic page folds it. A self-test looks inside, so it starts open there.
+        VisualElement title = ShellRows.Section(Controls.Card(p, null), "SECTION_SONG_TITLE", o => {
+            o.Id = "SECTION_SONG_TITLE_FOLD";
+            o.Open = PreviewBand.Forced;
+        });
         ShellRows.Text(title, "SONGTITLE_FORMAT", Bind.To(() => C.Format, v => C.Format = v), 80, null, save, o => {
             o.Default = Def.Format;
             o.Tooltip = "DESC_SONGTITLE_FORMAT";

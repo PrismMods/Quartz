@@ -26,7 +26,7 @@ internal static class PanelsList {
             o.Id = "PANEL_NO_PANELS";
             o.VisibleWhen = () => Panels.Count == 0;
         });
-        Controls.Reorder<PanelConfig>(card, o => {
+        Reorder<PanelConfig> list = Controls.Reorder<PanelConfig>(card, o => {
             o.Id = "PANELS_LIST";
             o.Vertical = true;
             o.Tooltip = "DESC_PANEL_LAYER";
@@ -36,17 +36,60 @@ internal static class PanelsList {
             o.Build = (e, _) => ShellRows.Grip(e);
             o.Move = Move;
             o.Selected = p => p == Shown;
+            // A press on the open panel shuts it; on another, opens that one.
             o.Select = p => {
+                shut = p == Shown && !shut;
                 Show(p);
                 QuartzShell.Surface?.Refresh();
             };
         });
         // Built again when another panel is picked or a panel comes, goes or moves; detached (the search index's build), with no panel.
-        Controls.Live(card, () => card.panel == null || Shown is not { } p ? "" : ShellRows.ItemKey(p, Panels.IndexOf(p)) + "|" + Panels.Count, box => {
-            if(card.panel == null || Shown is not { } p) return;
+        VisualElement rows = Controls.Live(card, () => card.panel == null || shut || Shown is not { } p ? "" : ShellRows.ItemKey(p, Panels.IndexOf(p)) + "|" + Panels.Count, box => {
+            if(card.panel == null || shut || Shown is not { } p) return;
             Build(box, p, Panels.IndexOf(p) + 1);
         });
+        // The open panel's rows sit under its own name in the list, as the classic page opens a panel in place. The list
+        // empties itself when it is refilled, which drops them out, so their place is kept up as the page shows.
+        Ui.Every(card, 16, () => InPlace(list.Root, rows));
     }
+
+    private static bool shut;
+
+    // Each name a block with an arrow at its end; the open panel's rows right under its name.
+    private static void InPlace(VisualElement listRoot, VisualElement rows) {
+        if(listRoot.childCount == 0) return;
+        VisualElement names = listRoot[0];
+        Sizes sz = Theme.For(listRoot).Sizes;
+        int open = shut || Shown is not { } p ? -1 : Panels.IndexOf(p), n = 0, at = -1;
+        for(int i = 0; i < names.childCount; i++) {
+            VisualElement item = names[i];
+            if(item == rows) continue;
+            Label arrow = item.childCount > 0 ? item[item.childCount - 1] as Label : null;
+            if(arrow is not { name: "fold" }) {
+                item.style.minHeight = sz.RowHeight;
+                item.style.marginBottom = ClassicRows.RowGap;
+                item.style.paddingRight = sz.Pad;
+                Ui.SetRadius(item, sz.Radius);
+                Paint.Look(item, Name);
+                arrow = Ui.Text(item, "", sz.Body, Role.Off, true);
+                arrow.name = "fold";
+                arrow.pickingMode = PickingMode.Ignore;
+                arrow.style.marginLeft = StyleKeyword.Auto;
+            }
+            string glyph = n == open ? "\u25be" : "\u25b8";
+            if(arrow.text != glyph) arrow.text = glyph;
+            if(n == open) at = i + 1;
+            n++;
+        }
+        if(at < 0) {
+            if(rows.parent == names) listRoot.parent.Insert(listRoot.parent.IndexOf(listRoot) + 1, rows);
+            return;
+        }
+        if(rows.parent == names && names.IndexOf(rows) < at) at--;
+        if(rows.parent != names || names.IndexOf(rows) != at) names.Insert(Math.Min(at, names.childCount), rows);
+    }
+
+    private static readonly Look Name = new() { Bg = Role.Row, Text = Role.Text, HoverBg = Role.RowHover, SelectedBg = Role.RowHover, SelectedText = Role.Text };
 
     /// <summary>The panel picked: the one last picked while it is still there, else the first; null with no panels.</summary>
     internal static PanelConfig Shown => Panels.Contains(PanelsOverlay.PreviewPanel) ? PanelsOverlay.PreviewPanel : Panels.Count > 0 ? Panels[0] : null;

@@ -27,7 +27,11 @@ internal static class Judgement {
 
     private static void Cards(VisualElement p) {
         Action apply = JudgementOverlay.Apply, save = JudgementOverlay.Save;
-        VisualElement counts = Controls.Card(p, "SECTION_JUDGEMENT");
+        // One row that opens, shut until asked, as the classic page folds it. A self-test looks inside, so it starts open there.
+        VisualElement counts = ShellRows.Section(Controls.Card(p, null), "SECTION_JUDGEMENT", o => {
+            o.Id = "SECTION_JUDGEMENT_FOLD";
+            o.Open = PreviewBand.Forced;
+        });
         if(XPerfectBridge.Installed)
             ShellRows.Toggle(counts, "JUDGEMENT_XPERFECT", "judgement_xperfect", Bind.To(() => C.ShowXPerfect, v => C.ShowXPerfect = v), apply, save, o => {
                 o.Default = Def.ShowXPerfect;
