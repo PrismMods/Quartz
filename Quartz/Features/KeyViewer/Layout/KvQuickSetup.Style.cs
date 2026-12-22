@@ -85,13 +85,15 @@ internal static partial class KvQuickSetup {
         doc == null || !doc.HasTab(tab) ? null : GapOf(GridKeys(doc, tab));
     internal static float? GapOf(IReadOnlyList<KvElement> keys) {
         float best = float.MaxValue;
-        foreach(KvElement a in keys) {
-            foreach(KvElement b in keys) {
-                if(ReferenceEquals(a, b)) continue;
-                if(b.X >= a.X + a.W - EdgeTolerance && b.Y < a.Y + a.H && a.Y < b.Y + b.H)
-                    best = Math.Min(best, b.X - (a.X + a.W));
-                if(b.Y >= a.Y + a.H - EdgeTolerance && b.X < a.X + a.W && a.X < b.X + b.W)
-                    best = Math.Min(best, b.Y - (a.Y + a.H));
+        // Read once: each of an element's bounds is a JSON lookup, and every pair is compared.
+        (float L, float T, float R, float B)[] rects = [.. keys.Select(static k => (k.X, k.Y, k.X + k.W, k.Y + k.H))];
+        for(int i = 0; i < rects.Length; i++) {
+            (float L, float T, float R, float B) a = rects[i];
+            for(int j = 0; j < rects.Length; j++) {
+                if(i == j) continue;
+                (float L, float T, float R, float B) b = rects[j];
+                if(b.L >= a.R - EdgeTolerance && b.T < a.B && a.T < b.B) best = Math.Min(best, b.L - a.R);
+                if(b.T >= a.B - EdgeTolerance && b.L < a.R && a.L < b.R) best = Math.Min(best, b.T - a.B);
             }
         }
         return best == float.MaxValue ? null : Math.Max(0f, best);
