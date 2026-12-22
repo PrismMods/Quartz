@@ -407,6 +407,7 @@ namespace Facet {
         public ReorderOptions() { }
     }
     public sealed unsafe partial class Reorder<T> where T : class {
+        public global::UnityEngine.UIElements.VisualElement Root { get => throw null; }
         private Reorder() { }
     }
     public enum Role : int {

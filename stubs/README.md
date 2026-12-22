@@ -20,9 +20,9 @@ resources, and no types the mod never touches.
 | `Assembly-CSharp` | 135 | 1173 |
 | `Assembly-CSharp-firstpass` | 2 | 12 |
 | `DOTween` | 4 | 2 |
-| `Facet.0.2` | 67 | 537 |
-| `MelonLoader` | 8 | 32 |
-| `Newtonsoft.Json` | 22 | 145 |
+| `Facet.0.2` | 67 | 539 |
+| `MelonLoader` | 8 | 23 |
+| `Newtonsoft.Json` | 22 | 136 |
 | `PrismLib` | 17 | 119 |
 | `PrismLib.UI` | 29 | 350 |
 | `RDTools` | 2 | 0 |
@@ -43,9 +43,9 @@ resources, and no types the mod never touches.
 | `UnityEngine.UnityWebRequestAudioModule` | 2 | 2 |
 | `UnityEngine.UnityWebRequestModule` | 4 | 21 |
 | `UnityEngine.UnityWebRequestTextureModule` | 4 | 9 |
-| `UnityModManager` | 4 | 17 |
+| `UnityModManager` | 4 | 12 |
 
-**703 types, 5286 members.**
+**703 types, 5265 members.**
 
 ## How it is used
 

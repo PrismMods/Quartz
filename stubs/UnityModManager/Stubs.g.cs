@@ -17,11 +17,9 @@ namespace UnityModManagerNet {
         public unsafe partial class ModEntry {
             public readonly global::UnityModManagerNet.UnityModManager.ModInfo Info;
             public readonly global::UnityModManagerNet.UnityModManager.ModEntry.ModLogger Logger;
-            public readonly global::UnityModManagerNet.UnityModManager.ModEntry.ModLogger Logger;
             public global::System.Func<global::UnityModManagerNet.UnityModManager.ModEntry, bool, bool> OnToggle;
             public global::System.Func<global::UnityModManagerNet.UnityModManager.ModEntry, bool> OnUnload;
             public global::System.Action<global::UnityModManagerNet.UnityModManager.ModEntry, float> OnUpdate;
-            public readonly string Path;
             public readonly string Path;
             protected ModEntry() { }
             public unsafe partial class ModLogger {

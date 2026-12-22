@@ -178,7 +178,6 @@ namespace Newtonsoft.Json.Linq {
     public abstract unsafe partial class JToken : global::System.Collections.Generic.IEnumerable<global::Newtonsoft.Json.Linq.JToken> {
         public virtual bool HasValues { get => throw null; }
         public virtual global::Newtonsoft.Json.Linq.JToken this[object key] { get => throw null; set { } }
-        public virtual global::Newtonsoft.Json.Linq.JToken this[object key] { get => throw null; set { } }
         public global::Newtonsoft.Json.Linq.JContainer Parent { get => throw null; }
         public virtual global::Newtonsoft.Json.Linq.JTokenType Type { get => throw null; }
         public global::Newtonsoft.Json.Linq.JToken DeepClone() => throw null;

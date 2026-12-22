@@ -10,7 +10,7 @@ namespace Quartz.UI.FacetUi;
 /// group is a plain heading over its blocks with no box around them, and a group of tiles is a flat panel. The pages build
 /// cards of ruled rows (Facet's); this redraws them once built. The layout stays the new menu's.
 /// </summary>
-internal static class ClassicRows {
+internal static partial class ClassicRows {
     /// <summary>The class on a card body that holds tiles: a flat panel, not blocks.</summary>
     internal const string Panel = "qz-panel";
     /// <summary>The key viewer's editor: keys by the hundred and no rows, so no walk goes into it.</summary>
@@ -89,6 +89,8 @@ internal static class ClassicRows {
     private static readonly Look Value = new() { Text = Role.Text, HoverText = Role.Accent, FocusBorder = Role.Focus };
     private static readonly Look Bare = new();
     private const int MaxDashes = 40;
+    /// <summary>With Panel: a panel with no fill or padding of its own (a list the page shows bare).</summary>
+    internal const string FlatPanel = "qz-flat";
 
     // A row with no fill of its own (a colour) took the card's; the card has none now.
     private static void Block(VisualElement row, Sizes sz, bool grouped) {
@@ -134,6 +136,7 @@ internal static class ClassicRows {
 
     // A two-ended scale (TUF's difficulties): its name small over it, the scale across the block.
     private static void Scale(VisualElement row, Label label, VisualElement cell, VisualElement track, Sizes sz) {
+        Paint.Look(row, Bare);   // the scale is the control; no block behind it, as on the classic page
         row.style.flexDirection = FlexDirection.Column;
         row.style.alignItems = Align.Stretch;
         row.style.paddingTop = row.style.paddingBottom = sz.Gap;
@@ -400,60 +403,6 @@ internal static class ClassicRows {
         }
     }
 
-    /// <summary>Facet's dropdown, with the classic row of dashes under its name: one per choice, the picked one longer and lit.</summary>
-    internal static Control<int> Dropdown(VisualElement parent, string label, Bind<int> bind, Action<DropdownOptions> configure = null) {
-        IList<string> items = null;
-        Control<int> c = null;
-        c = Controls.Dropdown(parent, label, bind, o => {
-            configure?.Invoke(o);
-            items = o.Items;
-        });
-        Dashes(c.Root, () => items?.Count ?? 0, () => c.Value);
-        return c;
-    }
-
-    /// <inheritdoc cref="Dropdown(VisualElement, string, Bind{int}, Action{DropdownOptions})"/>
-    internal static Control<T> Dropdown<T>(VisualElement parent, string label, Bind<T> bind, IList<T> values, Func<T, string> text,
-        Action<DropdownOptions<T>> configure = null) {
-        Control<T> c = Controls.Dropdown(parent, label, bind, values, text, configure);
-        Dashes(c.Root, () => values.Count, () => values.IndexOf(c.Value));
-        return c;
-    }
-
-    private static void Dashes(VisualElement row, Func<int> count, Func<int> index) {
-        Sizes sz = Theme.For(row).Sizes;
-        var line = new VisualElement { name = "dashes", pickingMode = PickingMode.Ignore };
-        line.style.position = Position.Absolute;
-        line.style.left = sz.Pad;   // Drop moves it under the name once the row has its block shape
-        line.style.right = sz.Pad * 2f;
-        line.style.bottom = 6f;
-        line.style.height = 3f;
-        line.style.flexDirection = FlexDirection.Row;
-        line.style.overflow = Overflow.Hidden;
-        row.Add(line);
-        row.style.paddingBottom = 7f;   // the name sits over the dashes
-        int shown = -1, at = -2;
-        void Update() {
-            int n = Math.Min(count(), MaxDashes), now = index();
-            if(n == shown && now == at) return;
-            (shown, at) = (n, now);
-            line.Clear();
-            for(int i = 0; i < n; i++) {
-                var dash = new VisualElement { pickingMode = PickingMode.Ignore };
-                dash.style.width = i == now ? 14f : 8f;
-                dash.style.height = 3f;
-                dash.style.marginRight = 3f;
-                dash.style.flexShrink = 0f;
-                Ui.SetRadius(dash, 1.5f);
-                Paint.Bg(dash, i == now ? Role.Accent : Role.Off);
-                if(i != now) dash.style.opacity = 0.7f;
-                line.Add(dash);
-            }
-        }
-        Update();
-        Ui.Every(row, 200, Update);
-    }
-
     private static void Card(VisualElement card, Sizes sz) {
         bool titled = card.childCount == 3 && card[1].style.height.value.value == sz.Line;
         VisualElement body = card[card.childCount - 1];
@@ -463,6 +412,11 @@ internal static class ClassicRows {
         if(titled) for(int i = 1; i < card[0].childCount; i++) if(card[0][i] is Label note) {
             note.style.whiteSpace = WhiteSpace.NoWrap;   // a count beside the heading stays on its line
             note.style.flexShrink = 0f;
+        }
+        if(body.ClassListContains(FlatPanel)) {
+            card.style.backgroundColor = Color.clear;
+            card.style.marginBottom = 0f;
+            return;
         }
         if(body.ClassListContains(Panel)) {
             card.style.backgroundColor = PanelFill;
