@@ -1,11 +1,12 @@
 #if !IL2CPP
 using Facet;
+using Quartz.Features;
 using Quartz.Features.Overlay;
 using UnityEngine.UIElements;
 namespace Quartz.UI.FacetUi.OverlayPages;
 /// <summary>
-/// Overlay ▸ General in the new menu, row for row as PageOverlayGeneral: the switch for every overlay, and how they slide
-/// in and out. No preview: the motion draws nothing of its own.
+/// Overlay ▸ General in the new menu, as PageOverlayGeneral, whose switch for every overlay is the header's here, and how they
+/// slide in and out. No preview: the motion draws nothing of its own.
 /// </summary>
 internal static class General {
     // Read on every call: a profile switch may replace what OverlaySwitch.Conf returns.
@@ -15,18 +16,19 @@ internal static class General {
 
     internal static void Page(VisualElement p) {
         OverlaySwitch.EnsureConf();
-        ShellPage.Feature(p, "overlay", "MODULE_OVERLAY_CORE", "OVERLAY_GENERAL_DESC", null, Cards);
+        // One switch for every overlay. The feature's own only stops the slide animation: turning the overlays on resumes it.
+        Bind<bool> all = Bind.To(() => OverlaySwitch.Enabled && FeatureService.IsActive("overlay"), v => {
+            if(v && !FeatureService.IsActive("overlay")) FeatureService.SetActive("overlay", true);
+            OverlaySwitch.Enabled = v;   // saves when it changes
+        });
+        ShellRows.Flips("overlay_enabled", all);
+        QuartzShell.FeatureFrame(p, "MODULE_OVERLAY_CORE", all, "OVERLAY_GENERAL_DESC", Cards);
+        ShellRows.HeaderHotkey(p, "MODULE_OVERLAY_CORE", "overlay_enabled");
     }
 
     private static void Cards(VisualElement p) {
-        // Its setter saves when the value changes.
-        ShellRows.Toggle(Controls.Card(p, "OVERLAY_GENERAL"), "OVERLAY_ENABLED", "overlay_enabled",
-            Bind.To(() => OverlaySwitch.Enabled, v => OverlaySwitch.Enabled = v), null, null, o => {
-                o.Default = Def.Enabled;
-                o.Tooltip = "DESC_OVERLAY_ENABLED";
-            });
         // The classic section's header switch: the group's own, with no hotkey there either.
-        VisualElement pop = Controls.ToggleGroup(Controls.Card(p, "SECTION_POP_IN_ANIMATION"), "SECTION_POP_IN_ANIMATION",
+        VisualElement pop = Controls.ToggleGroup(Controls.Card(p, null), "SECTION_POP_IN_ANIMATION",
             QuartzShell.Writes(() => C.PopEnabled, v => {
                 C.PopEnabled = v;
                 OverlaySwitch.Save();
