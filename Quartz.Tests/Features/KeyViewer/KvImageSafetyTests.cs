@@ -55,7 +55,8 @@ static class KvImageSafetyTests {
         Assert(!KvImageSafety.TryLocalPath("\\\\evil\\s\\a.png", out _)
             && !KvImageSafety.TryLocalPath("//evil/s/a.png", out _)
             && !KvImageSafety.TryLocalPath("file://evil/s/a.png", out _)
-            && !KvImageSafety.TryLocalPath("https://x/a.png", out _),
+            && !KvImageSafety.TryLocalPath("https://x/a.png", out _)
+            && !KvImageSafety.TryLocalPath("addon://CamDisplay/camera", out _),
             "UNC, file://host and web sources are never opened as local files");
     }
 

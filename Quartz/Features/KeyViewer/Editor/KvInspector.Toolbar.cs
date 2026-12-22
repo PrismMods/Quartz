@@ -27,21 +27,27 @@ internal sealed partial class KvInspector {
             create, UISprite.Layer128, "kvi_add", null,
             "DESC_KVI_ADD", "Adds a key, readout, KPS graph or image to the middle of the view, next to anything already there."
         );
-        add.OnClick = () => KvPopup.Show(
-            host, add.Rect,
-            [
-                ("KVI_ADD_KEY", "Add Key"),
-                ("KVI_ADD_STAT", "Add Stat"),
-                ("KVI_ADD_GRAPH", "Add Graph"),
-                ("KVI_ADD_IMAGE", "Add Image"),
-            ],
-            index => canvas.AddElement(NewElement(index switch {
-                1 => KvElementKind.Stat,
-                2 => KvElementKind.Graph,
-                3 => KvElementKind.Image,
-                _ => KvElementKind.Key,
-            }))
-        );
+        add.OnClick = () => {
+            List<string> live = KvLiveImages.Sources;
+            KvPopup.Show(
+                host, add.Rect,
+                [
+                    ("KVI_ADD_KEY", "Add Key"),
+                    ("KVI_ADD_STAT", "Add Stat"),
+                    ("KVI_ADD_GRAPH", "Add Graph"),
+                    ("KVI_ADD_IMAGE", "Add Image"),
+                    .. live.Select(source => (source, KvLiveImages.AddLabel(source))),
+                ],
+                index => canvas.AddElement(index > 3
+                    ? KvLiveImages.NewElement(live[index - 4], canvas.ViewCenter())
+                    : NewElement(index switch {
+                        1 => KvElementKind.Stat,
+                        2 => KvElementKind.Graph,
+                        3 => KvElementKind.Image,
+                        _ => KvElementKind.Key,
+                    }))
+            );
+        };
         RectTransform element = KvToolbar.Pill(bar);
         Scoped(KvToolbar.Icon(
             element, UISprite.PlusBold128, "kvi_duplicate", canvas.DuplicateSelection,
@@ -139,21 +145,8 @@ internal sealed partial class KvInspector {
     private void Scoped(UIObject obj) => selectionScoped.Add(obj);
     private KvElement NewElement(KvElementKind kind) {
         Vector2 at = canvas.ViewCenter();
-        if(kind == KvElementKind.Image) {
-            Newtonsoft.Json.Linq.JObject raw = new() {
-                ["dx"] = Mathf.Round(at.x - (ImageW * 0.5f)),
-                ["dy"] = Mathf.Round(at.y - (ImageH * 0.5f)),
-                ["width"] = ImageW,
-                ["height"] = ImageH,
-                ["backgroundColor"] = "rgba(0, 0, 0, 0)",
-                ["borderColor"] = "rgba(255, 255, 255, 0)",
-                ["borderRadius"] = 0f,
-                ["borderWidth"] = 0f,
-                ["imageFit"] = "contain",
-                ["imageOpacity"] = 100,
-            };
-            return KvElement.Wrap(raw, KvElementKind.Image);
-        }
+        if(kind == KvElementKind.Image)
+            return KvElement.Wrap(KvPresets.NewImage(at, ImageW, ImageH, "contain"), KvElementKind.Image);
         float w = kind switch {
             KvElementKind.Graph => GraphW,
             KvElementKind.Stat => StatW,

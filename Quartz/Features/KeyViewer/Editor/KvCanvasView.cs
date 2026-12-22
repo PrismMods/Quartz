@@ -89,7 +89,7 @@ internal sealed partial class KvCanvas {
                 v.Label.gameObject.SetActive(showPlaceholder);
                 if(showPlaceholder) {
                     v.Label.color = Fade(new Color(0.8f, 0.8f, 0.85f, 0.8f), dim);
-                    v.Label.text = MainCore.Tr.Get("KVI_KIND_IMAGE", "image");
+                    v.Label.text = KvLiveImages.Label(RawStr(el, "inactiveImage", ""));
                     v.Label.alignment = TextAlignmentOptions.Center;
                 }
             }
@@ -188,12 +188,14 @@ internal sealed partial class KvCanvas {
         string inactive = RawStr(el, "inactiveImage", "").Trim();
         string active = el.Kind == KvElementKind.Image ? "" : RawStr(el, "activeImage", "").Trim();
         string source = inactive.Length > 0 ? inactive : active;
+        bool live = KvLiveImages.Is(el);
+        if(!live) v.Live?.Follow(null, null, 0f, 0f);
         if(source.Length == 0) {
             if(v.KeyImage != null) v.KeyImage.enabled = false;
             return false;
         }
-        Texture2D texture = KeyViewerOverlay.ResolveImage(source, doc);
-        if(texture == null) {
+        Texture2D texture = live ? null : KeyViewerOverlay.ResolveImage(source, doc);
+        if(!live && texture == null) {
             if(v.KeyImage != null) v.KeyImage.enabled = false;
             return false;
         }
@@ -210,13 +212,25 @@ internal sealed partial class KvCanvas {
             : RawStr(el, "activeImageFit", "");
         string defaultFit = el.Kind == KvElementKind.Image ? "contain" : "cover";
         string fit = specificFit.Length > 0 ? specificFit : RawStr(el, "imageFit", defaultFit);
-        KeyViewerOverlay.ApplyImageFit(v.KeyImage, texture, fit, el.W, el.H);
+        if(live) {
+            LiveOf(v).Follow(source, fit, el.W, el.H);
+        } else {
+            KeyViewerOverlay.ApplyImageFit(v.KeyImage, texture, fit, el.W, el.H);
+        }
         float opacity = el.Kind == KvElementKind.Image
             ? Mathf.Clamp01(RawFloat(el, "imageOpacity", 100f) / 100f)
             : 1f;
         v.KeyImage.color = new Color(1f, 1f, 1f, dim * opacity);
+        if(live) return LiveOf(v).Showing;
         v.KeyImage.enabled = true;
         return true;
+    }
+    private KvLiveImage LiveOf(Visual v) {
+        if(v.Live == null) {
+            v.Live = KvLiveImage.On(v.KeyImage);
+            v.Live.ShowingChanged = () => Paint(v, ghosts.Contains(v) ? GhostAlpha : 1f);
+        }
+        return v.Live;
     }
     private void PaintCounter(Visual v, KvElement el, KeyViewerOverlay.DmNoteSpec spec, float dim) {
         if(v.Counter == null) return;

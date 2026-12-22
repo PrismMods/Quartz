@@ -20,6 +20,7 @@ internal sealed partial class KvCanvas {
         internal RawImage BorderGrad;
         internal Image Outline;
         internal RawImage KeyImage;
+        internal KvLiveImage Live;
         internal TextMeshProUGUI Label;
         internal TextMeshProUGUI Counter;
         internal float Radius = float.NaN;

@@ -359,8 +359,8 @@ internal static partial class FacetSelfTestChecks {
             $"added={added.Count} armed={armed} status='{status}'");
         IList<global::Facet.MenuItem> items = KvEditorPage.Editor.Menus[2].Items;
         List<string> ids = [.. items.Where(i => i != null && !i.IsSeparator).Select(i => i.Id)];
-        check($"{KvCanvasPage}: the Insert menu is Key, Stat and Graph, with no Knob",
-            ids.SequenceEqual(["KVI_ADD_KEY", "KVI_ADD_STAT", "KVI_ADD_GRAPH"]) && !KvMenuWords(items).Any(w => w.Contains("KNOB")),
+        check($"{KvCanvasPage}: the Insert menu is Key, Stat, Graph and each addon picture, with no Knob",
+            ids.SequenceEqual(["KVI_ADD_KEY", "KVI_ADD_STAT", "KVI_ADD_GRAPH", .. Quartz.Features.KeyViewer.KvLiveImages.Sources]) && !KvMenuWords(items).Any(w => w.Contains("KNOB")),
             string.Join(",", ids));
         yield return KvBoxesSettle();
     }
