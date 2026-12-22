@@ -138,7 +138,7 @@ public field/property becomes a control by type:
 | Member type | Control |
 |---|---|
 | `bool` | toggle |
-| `enum`, `string` + `[Choices("A", "B")]` | dropdown |
+| `enum`, `string` + `[Choices("A", "B")]` or `[Choices(From = nameof(Method))]` (a `string[]` method of the class, for choices only known at run time) | dropdown |
 | `int` / `float` / `double` + `[Slider(min, max, step)]` | slider |
 | `int` / `float` / `double` | text input (parsed) |
 | `int?` / `float?` / `double?` | text input — empty field = `null` |

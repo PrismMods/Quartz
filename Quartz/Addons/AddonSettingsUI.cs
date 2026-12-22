@@ -66,9 +66,9 @@ internal static class AddonSettingsUI {
                 o => SplitPascal(o.ToString()), o => Commit(o), id, 260f, label
             );
             tipTarget = dd.Rect;
-        } else if(type == typeof(string) && member.GetCustomAttribute<ChoicesAttribute>() is { Values.Length: > 0 } choices) {
+        } else if(type == typeof(string) && member.GetCustomAttribute<ChoicesAttribute>()?.For(data) is { Length: > 0 } choices) {
             UIDropDown<string> dd = GenerateUI.DropDown<string>(
-                GenerateUI.Row(content), (string)defVal, (string)val, choices.Values,
+                GenerateUI.Row(content), (string)defVal, (string)val, choices,
                 s => s, s => Commit(s), id, 260f, label
             );
             tipTarget = dd.Rect;
