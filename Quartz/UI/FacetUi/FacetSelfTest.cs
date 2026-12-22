@@ -27,6 +27,8 @@ public sealed class FacetSelfTest(string name = "facet-selftest", Func<Action<st
     private int pass, fail;
     private StringBuilder log;
     private readonly Stack<IEnumerator> steps = new();
+    // The runs look at the previews, which the player may have folded away.
+    private readonly bool previews = PreviewBand.Forced = true;
     public void Tick() {
         if(done || Time.realtimeSinceStartup < StartAfterSeconds) return;
         if(steps.Count == 0) {

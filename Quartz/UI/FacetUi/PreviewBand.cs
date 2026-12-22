@@ -9,7 +9,38 @@ namespace Quartz.UI.FacetUi;
 internal static class PreviewBand {
     /// <summary>The stage's height: the band is this, its caption and its gaps.</summary>
     internal const float Stage = 118f;
+    private const string Store = "preview.band";
     private static VisualElement band;
+    /// <summary>Set by a self-test, which looks at the previews: shown whatever the player chose.</summary>
+    internal static bool Forced { get; set; }
+
+    /// <summary>Whether the band shows its stage. Folded until the player opens it, as the classic pages have no preview;
+    /// the choice is kept.</summary>
+    internal static bool Open => Forced || QuartzHost.Host.Read(Store) == "1";
+
+    // The band's first line (its caption and link) stays; what is under it folds away behind an arrow before the caption.
+    private static void Fold(VisualElement made) {
+        if(made.childCount == 0 || made[0] is not { childCount: > 1 } pane) return;
+        VisualElement head = pane[0], body = Ui.Box(null);
+        while(pane.childCount > 1) body.Add(pane[1]);
+        pane.Add(body);
+        Button arrow = null;
+        void Show() {
+            bool open = Open;
+            body.style.display = open ? DisplayStyle.Flex : DisplayStyle.None;
+            if(arrow != null) arrow.text = open ? "\u25be" : "\u25b8";
+        }
+        arrow = Ui.Btn(head, "", () => {
+            QuartzHost.Host.Write(Store, Open ? null : "1");
+            Show();
+        }, true);
+        arrow.name = "preview-fold";
+        Paint.Look(arrow, Theme.For(head).Looks.FlatButton);
+        arrow.style.paddingLeft = arrow.style.paddingRight = 0f;
+        arrow.style.width = 18f;
+        head.Insert(0, arrow);
+        Show();
+    }
 
     internal static void Dock(VisualElement page, Action<VisualElement> build) {
         if(page.panel == null) return;   // the search index's throwaway page shows nothing
@@ -28,6 +59,7 @@ internal static class PreviewBand {
         made.style.paddingTop = sz.Gap;
         pane.Insert(pane.IndexOf(scroll) + 1, made);
         build(made);
+        Fold(made);
         // Gone with its page: the page's content is cleared when another is built, or search results take its place.
         Ui.WhileAttached(Ui.Box(page), () => { }, () => {
             made.RemoveFromHierarchy();
