@@ -84,7 +84,7 @@ internal static class ClassicSkin {
         // The classic toggle: a ring when off, a filled dot when on. A round track with no knob drawn.
         s.SwitchWidth = 16f; s.SwitchHeight = 16f; s.SwitchRadius = 8f; s.KnobRadius = 6f;
         s.Track = 4f; s.ThumbWidth = 10f; s.ThumbHeight = 10f;
-        s.SliderWidth = 180f; s.NumberWidth = 64f; s.DropdownWidth = 160f;
+        s.SliderWidth = 180f; s.NumberWidth = 80f; s.DropdownWidth = 160f;
         s.Indicator = 3f; s.Icon = 18f;
         s.RowPadY = 6f;
         s.TabGap = s.Gap + s.Pad;
@@ -102,7 +102,8 @@ internal static class ClassicSkin {
         k.Row = new Look { Bg = Role.Row, HoverBg = Role.RowHover };
         // The selected page: filled, its name white among muted ones, as the classic sidebar draws it.
         k.RailItem = new Look { Text = Role.TextMuted, HoverBg = Role.Row, HoverText = Role.Text, SelectedBg = Role.Row, SelectedText = Role.Text };
-        k.Field = new Look { Bg = Role.Row, Text = Role.Text, HoverBg = Role.RowHover, FocusBorder = Role.Focus };
+        // The shortcut fields' box: on a row of the row's own colour a field would read as plain text.
+        k.Field = new Look { Bg = Role.RowHover, Text = Role.Text, Border = Role.Line, HoverBg = Role.Off, FocusBorder = Role.Focus };
         k.Ring = new Look { FocusBorder = Role.Focus };
         k.Chrome = new Look { Bg = Role.TitleBar };
         k.Card = new Look { Bg = Role.Panel, Border = Role.PanelBorder };
