@@ -33,7 +33,8 @@ internal static partial class FacetSelfTestChecks {
                 rec = PageContent().Q(name: "SECTION_RECORDING_PROFILE");
             float gap = play != null && shortcut != null ? play.worldBound.yMin - shortcut.worldBound.yMax : float.NaN;
             float hp = play?.worldBound.height ?? 0f, hr = rec?.worldBound.height ?? 0f;
-            check("spacing: a section head follows the row above with no gap and is a row tall", Near(gap, 0f) && Near(hp, hr) && hp >= rowH - 1f,
+            float blockGap = shortcut is { layout.height: > 0f } ? ClassicRows.RowGap * shortcut.worldBound.height / shortcut.layout.height : float.NaN;
+            check("spacing: a section head follows the row above by the gap between blocks and is a row tall", Near(gap, blockGap) && Near(hp, hr) && hp >= rowH - 1f,
                 $"gap={gap:0.#} playing={hp:0.#} recording={hr:0.#} row={rowH:0.#}");
 
             QuartzShell.Go("overlay.combo");

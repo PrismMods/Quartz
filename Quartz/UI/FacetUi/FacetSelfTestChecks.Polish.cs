@@ -117,6 +117,8 @@ internal static partial class FacetSelfTestChecks {
     private static (float min, float max)? Ink(VisualElement e) {
         if(e.resolvedStyle.display == DisplayStyle.None || e.resolvedStyle.visibility == Visibility.Hidden) return null;
         if(Paints(e)) return (e.worldBound.xMin, e.worldBound.xMax);
+        // What was a card has no box of its own now; its blocks and its heading still keep to its edges.
+        if(e.ClassListContains(ClassicRows.Group)) return (e.worldBound.xMin, e.worldBound.xMax);
         (float min, float max)? ink = null;
         for(int i = 0; i < e.hierarchy.childCount; i++)
             if(Ink(e.hierarchy[i]) is { } c) ink = ink is { } a ? (Mathf.Min(a.min, c.min), Mathf.Max(a.max, c.max)) : c;
@@ -157,7 +159,7 @@ internal static partial class FacetSelfTestChecks {
     private static float HeaderInset(VisualElement e) {
         Sizes sz = QuartzHost.Host.Theme.Sizes;
         Label title = e.Q<Label>();
-        bool header = title != null && title.resolvedStyle.unityFontStyleAndWeight == FontStyle.Bold && Mathf.Abs(title.resolvedStyle.fontSize - sz.Title) < 0.01f;
+        bool header = title != null && !e.ClassListContains(ClassicRows.Group) && e.Q(className: ClassicRows.Group) == null && title.resolvedStyle.unityFontStyleAndWeight == FontStyle.Bold && Mathf.Abs(title.resolvedStyle.fontSize - sz.Title) < 0.01f;
         return header && e.layout.width > 0f ? (sz.Line + sz.Pad) * e.worldBound.width / e.layout.width : 0f;
     }
 

@@ -50,7 +50,7 @@ internal static partial class ShellSettings {
             o.Capture = done => KeyCaptureService.Start(k => done(k == KeyCode.None ? null : k.ToString()), null);
             o.CancelCapture = KeyCaptureService.Cancel;
         });
-        Controls.Dropdown(card, "PRISM_MENU_MODIFIER", QuartzShell.Writes(() => C.ToggleModifier, m => UICore.TrySetMenuHotkey(m, C.ToggleKey)), o => {
+        ClassicRows.Dropdown(card, "PRISM_MENU_MODIFIER", QuartzShell.Writes(() => C.ToggleModifier, m => UICore.TrySetMenuHotkey(m, C.ToggleKey)), o => {
             o.Id = "PRISM_MENU_MODIFIER";
             o.Items = ["PRISM_MODIFIER_NONE", .. new[] { Keybind.KeyModifier.Ctrl, Keybind.KeyModifier.Alt, Keybind.KeyModifier.Shift, Keybind.KeyModifier.Cmd }
                 .Select(Keybind.ModifierName)];
@@ -122,7 +122,7 @@ internal static partial class ShellSettings {
 
     private static void Language(VisualElement card) {
         string[] langs = LanguageActions.Languages();
-        Control<int> pick = Controls.Dropdown(card, "LANGUAGE", QuartzShell.Writes(() => Array.IndexOf(langs, MainCore.Tr.Language), i => {
+        Control<int> pick = ClassicRows.Dropdown(card, "LANGUAGE", QuartzShell.Writes(() => Array.IndexOf(langs, MainCore.Tr.Language), i => {
             if(i >= 0 && i < langs.Length) LanguageActions.Apply(langs[i]);
         }), o => {
             o.Id = "LANGUAGE";

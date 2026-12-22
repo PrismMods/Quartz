@@ -17,7 +17,7 @@ internal static class Positions {
         VisualElement card = Controls.Card(p, "SAVEDPOS_HEADING");
         string[] scopes = [SavedPositions.All, .. SavedPositions.Overlays().Select(s => s.Id)];
         if(!scopes.Contains(scope)) scope = SavedPositions.All;
-        Controls.Dropdown(card, "SAVEDPOS_SCOPE_LABEL", Bind.To(() => scope, v => scope = v), scopes, Name, o => {
+        ClassicRows.Dropdown(card, "SAVEDPOS_SCOPE_LABEL", Bind.To(() => scope, v => scope = v), scopes, Name, o => {
             o.Id = "SAVEDPOS_SCOPE_LABEL";
             o.Undoable = false;
         });

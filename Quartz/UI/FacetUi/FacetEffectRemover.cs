@@ -40,7 +40,7 @@ internal static class FacetEffectRemover {
             // A Section has no VisibleWhen; its wrapper follows the switch instead.
             if(decoTypes != null) decoTypes.style.display = C.Decorations ? DisplayStyle.Flex : DisplayStyle.None;
         }
-        Controls.Dropdown(Controls.Card(page, null), "FXRM_MODE_LABEL", Bind.To(() => C.IsSimple ? 0 : 1, v => {
+        ClassicRows.Dropdown(Controls.Card(page, null), "FXRM_MODE_LABEL", Bind.To(() => C.IsSimple ? 0 : 1, v => {
             C.Mode = v == 0 ? EffectRemoverSettings.ModeSimple : EffectRemoverSettings.ModeEnhanced;
             Save();
             EffectRemover.RefreshEditorSaveButtons();

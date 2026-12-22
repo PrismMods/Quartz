@@ -277,14 +277,15 @@ internal static partial class FacetSelfTestChecks {
             yield return Frames(1);
             FeatureService.SetActive(id, false);
             // The switch follows on the next refresh, every 100 ms.
-            for(int i = 0; i < 30 && !(Body.Q(name: "SECTION_OTTO_ICON-input") is { } s && Shows(s, false)); i++) yield return null;
+            for(float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 0.5f && !(Body.Q(name: "SECTION_OTTO_ICON-input") is { } s && Shows(s, false));)
+                yield return null;
             NavPage now = NavRegistry.ByKey(QuartzShell.CurrentPage);
             VisualElement track = Body.Q(name: "SECTION_OTTO_ICON-input");
             string tab = SelectedTab(), label = now == null ? null : QuartzHost.Host.Translate(QuartzShell.Label(now.LocaleKey, now.Title));
             bool off = track != null && Shows(track, false), failed = AnyFailed();
             check("pausing a feature keeps its page open with the switch off",
                 now?.Key == key && FeaturePages.FeatureOf(now) == id && tab == label && off && !failed,
-                $"from={key} page={QuartzShell.CurrentPage} tab={tab} want={label} off={off} failed={failed}");
+                $"from={key} page={QuartzShell.CurrentPage} tab={tab} want={label} off={off} bg={track?.style.backgroundColor} failed={failed}");
             FeatureService.SetActive(id, true);
             yield return Frames(3);
             check("resuming it leaves the same page open",

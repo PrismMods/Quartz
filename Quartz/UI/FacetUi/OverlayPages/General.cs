@@ -37,7 +37,7 @@ internal static class General {
                 o.Default = Def.PopEnabled;
                 o.Tooltip = "DESC_OVERLAY_POP";
             });
-        Controls.Dropdown(pop, "OVERLAY_POP_EDGE_LABEL", QuartzShell.Writes(() => Array.IndexOf(Edges, C.PopEdge), v => {
+        ClassicRows.Dropdown(pop, "OVERLAY_POP_EDGE_LABEL", QuartzShell.Writes(() => Array.IndexOf(Edges, C.PopEdge), v => {
             C.PopEdge = Edges[v];
             OverlaySwitch.Save();
         }), o => {
@@ -46,7 +46,7 @@ internal static class General {
             o.Default = Array.IndexOf(Edges, Def.PopEdge);
         });
         // The easings' own names, untranslated, as the classic list shows them.
-        Controls.Dropdown(pop, "OVERLAY_POP_EASE_LABEL", QuartzShell.Writes(() => Array.IndexOf(OverlayMotion.Eases, C.PopEase), v => {
+        ClassicRows.Dropdown(pop, "OVERLAY_POP_EASE_LABEL", QuartzShell.Writes(() => Array.IndexOf(OverlayMotion.Eases, C.PopEase), v => {
             C.PopEase = OverlayMotion.Eases[v];
             OverlaySwitch.Save();
         }), o => {

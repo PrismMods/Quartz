@@ -89,6 +89,7 @@ internal static class ShellHome {
             VisualElement half = Ui.Box(row);
             ShellRows.Half(half);
             VisualElement card = Controls.Card(half, QuartzShell.Label(c.LocaleKey, c.Title));
+            ClassicSkin.TileCard(card);
             card.parent.style.flexGrow = 1f;   // as tall as its neighbour
             Controls.Live(card, () => StatusLines(c), e => {
                 Label lines = Ui.Text(e, StatusLines(c), null, Role.Text, true);
@@ -126,6 +127,7 @@ internal static class ShellHome {
     private static void Reset(VisualElement p) {
         resetFailed = false;
         VisualElement card = Controls.Card(p, "HOME_RESET", o => o.Id = "menu-home-reset");
+        ClassicSkin.TileCard(card);   // a panel, as the classic Home's is: its two buttons are not the page's main blocks
         ShellRows.PadText(ShellRows.Paragraph(card, "HOME_RESET_DESC"));
         ShellRows.Buttons(card, new ShellRows.Btn("HOME_RESET_ALL", () => Reset(false), danger: true),
             new ShellRows.Btn("HOME_RESET_CLEAN", () => Reset(true), danger: true));

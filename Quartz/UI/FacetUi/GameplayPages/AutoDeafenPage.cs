@@ -21,7 +21,7 @@ internal static class AutoDeafenPage {
     private static void Cards(VisualElement p) {
         Action save = AutoDeafen.Save;
         VisualElement card = Controls.Card(p, null);
-        var mode = Controls.Dropdown(card, "AD_MODE_LABEL", QuartzShell.Writes(() => AutoDeafen.EffectiveMode, v => {
+        var mode = ClassicRows.Dropdown(card, "AD_MODE_LABEL", QuartzShell.Writes(() => AutoDeafen.EffectiveMode, v => {
             C.Mode = v;
             save();
         }), PageRules.DeafenModes(AutoDeafen.ShortcutSupported, VoiceDeafen.Registered), m => m switch {

@@ -173,6 +173,7 @@ namespace UnityEngine.UIElements {
         global::UnityEngine.UIElements.StyleLength height { get; set; }
         global::UnityEngine.UIElements.StyleEnum<global::UnityEngine.UIElements.Justify> justifyContent { get; set; }
         global::UnityEngine.UIElements.StyleLength left { get; set; }
+        global::UnityEngine.UIElements.StyleLength letterSpacing { get; set; }
         global::UnityEngine.UIElements.StyleLength marginBottom { get; set; }
         global::UnityEngine.UIElements.StyleLength marginLeft { get; set; }
         global::UnityEngine.UIElements.StyleLength marginRight { get; set; }
@@ -193,6 +194,7 @@ namespace UnityEngine.UIElements {
         global::UnityEngine.UIElements.StyleTextShadow textShadow { get; set; }
         global::UnityEngine.UIElements.StyleLength top { get; set; }
         global::UnityEngine.UIElements.StyleTransformOrigin transformOrigin { get; set; }
+        global::UnityEngine.UIElements.StyleTranslate translate { get; set; }
         global::UnityEngine.UIElements.StyleFontDefinition unityFontDefinition { get; set; }
         global::UnityEngine.UIElements.StyleEnum<global::UnityEngine.FontStyle> unityFontStyleAndWeight { get; set; }
         global::UnityEngine.UIElements.StyleEnum<global::UnityEngine.TextAnchor> unityTextAlign { get; set; }
@@ -365,6 +367,7 @@ namespace UnityEngine.UIElements {
         private global::UnityEngine.UIElements.StyleKeyword m_Keyword;
         private T m_Value;
         public T value { get => throw null; set { } }
+        public bool Equals(global::UnityEngine.UIElements.StyleEnum<T> other) => throw null;
         public static bool operator ==(global::UnityEngine.UIElements.StyleEnum<T> lhs, global::UnityEngine.UIElements.StyleEnum<T> rhs) => throw null;
         public static implicit operator global::UnityEngine.UIElements.StyleEnum<T>(T v) => throw null;
         public static bool operator !=(global::UnityEngine.UIElements.StyleEnum<T> lhs, global::UnityEngine.UIElements.StyleEnum<T> rhs) => throw null;
@@ -404,6 +407,7 @@ namespace UnityEngine.UIElements {
     public unsafe partial struct StyleScale : global::System.IEquatable<global::UnityEngine.UIElements.StyleScale> {
         private global::UnityEngine.UIElements.StyleKeyword m_Keyword;
         private global::UnityEngine.UIElements.Scale m_Value;
+        public bool Equals(global::UnityEngine.UIElements.StyleScale other) => throw null;
         public static implicit operator global::UnityEngine.UIElements.StyleScale(global::UnityEngine.UIElements.Scale v) => throw null;
         bool global::System.IEquatable<global::UnityEngine.UIElements.StyleScale>.Equals(global::UnityEngine.UIElements.StyleScale other) => throw null;
     }
@@ -418,6 +422,12 @@ namespace UnityEngine.UIElements {
         private global::UnityEngine.UIElements.TransformOrigin m_Value;
         public static implicit operator global::UnityEngine.UIElements.StyleTransformOrigin(global::UnityEngine.UIElements.TransformOrigin v) => throw null;
         bool global::System.IEquatable<global::UnityEngine.UIElements.StyleTransformOrigin>.Equals(global::UnityEngine.UIElements.StyleTransformOrigin other) => throw null;
+    }
+    public unsafe partial struct StyleTranslate : global::System.IEquatable<global::UnityEngine.UIElements.StyleTranslate> {
+        private global::UnityEngine.UIElements.StyleKeyword m_Keyword;
+        private global::UnityEngine.UIElements.Translate m_Value;
+        public bool Equals(global::UnityEngine.UIElements.StyleTranslate other) => throw null;
+        bool global::System.IEquatable<global::UnityEngine.UIElements.StyleTranslate>.Equals(global::UnityEngine.UIElements.StyleTranslate other) => throw null;
     }
     public unsafe partial class StyleValueCollection {
         public StyleValueCollection() { }
@@ -453,6 +463,13 @@ namespace UnityEngine.UIElements {
         private float m_Z;
         public TransformOrigin(global::UnityEngine.UIElements.Length x, global::UnityEngine.UIElements.Length y) => throw null;
         bool global::System.IEquatable<global::UnityEngine.UIElements.TransformOrigin>.Equals(global::UnityEngine.UIElements.TransformOrigin other) => throw null;
+    }
+    public unsafe partial struct Translate : global::System.IEquatable<global::UnityEngine.UIElements.Translate> {
+        private global::UnityEngine.UIElements.Length m_X;
+        private global::UnityEngine.UIElements.Length m_Y;
+        private float m_Z;
+        private bool m_isNone;
+        bool global::System.IEquatable<global::UnityEngine.UIElements.Translate>.Equals(global::UnityEngine.UIElements.Translate other) => throw null;
     }
     public enum TrickleDown : int {
         NoTrickleDown = 0,
@@ -497,6 +514,7 @@ namespace UnityEngine.UIElements {
         public virtual global::UnityEngine.UIElements.VisualElement contentContainer { get => throw null; }
         public bool enabledSelf { get => throw null; set { } }
         public global::System.Action<global::UnityEngine.UIElements.MeshGenerationContext> generateVisualContent { get => throw null; set { } }
+        public global::UnityEngine.UIElements.VisualElement.Hierarchy hierarchy { get => throw null; }
         public global::UnityEngine.Rect layout { get => throw null; }
         public string name { get => throw null; set { } }
         public global::UnityEngine.UIElements.IPanel panel { get => throw null; }
@@ -508,8 +526,10 @@ namespace UnityEngine.UIElements {
         public global::UnityEngine.Rect worldBound { get => throw null; }
         public VisualElement() => throw null;
         public void Add(global::UnityEngine.UIElements.VisualElement child) => throw null;
+        public void AddToClassList(string className) => throw null;
         public void BringToFront() => throw null;
         public global::System.Collections.Generic.IEnumerable<global::UnityEngine.UIElements.VisualElement> Children() => throw null;
+        public bool ClassListContains(string cls) => throw null;
         public void Clear() => throw null;
         public T GetFirstAncestorOfType<T>() where T : class => throw null;
         public int IndexOf(global::UnityEngine.UIElements.VisualElement element) => throw null;
@@ -543,6 +563,11 @@ namespace UnityEngine.UIElements {
             Undefined = 0,
             Exactly = 1,
             AtMost = 2,
+        }
+        public unsafe partial struct Hierarchy {
+            private readonly global::UnityEngine.UIElements.VisualElement m_Owner;
+            public int IndexOf(global::UnityEngine.UIElements.VisualElement element) => throw null;
+            public void Insert(int index, global::UnityEngine.UIElements.VisualElement child) => throw null;
         }
     }
     public static unsafe partial class VisualElementExtensions {

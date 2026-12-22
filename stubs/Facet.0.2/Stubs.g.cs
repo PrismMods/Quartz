@@ -577,6 +577,7 @@ namespace Facet {
         public static global::System.IDisposable Pointer(global::UnityEngine.UIElements.VisualElement e, global::System.Action<global::UnityEngine.Vector2, int> down, global::System.Action<global::UnityEngine.Vector2> move = default, global::System.Action<global::UnityEngine.Vector2, int> up = default) => throw null;
         public static global::UnityEngine.UIElements.VisualElement Row(global::UnityEngine.UIElements.VisualElement parent = default) => throw null;
         public static void SetBorderWidth(global::UnityEngine.UIElements.VisualElement e, float v) => throw null;
+        public static void SetMargin(global::UnityEngine.UIElements.VisualElement e, float v) => throw null;
         public static void SetPadding(global::UnityEngine.UIElements.VisualElement e, float v) => throw null;
         public static void SetRadius(global::UnityEngine.UIElements.VisualElement e, float v) => throw null;
         public static global::UnityEngine.UIElements.Label Text(global::UnityEngine.UIElements.VisualElement parent, string text, global::System.Nullable<float> size = default, global::Facet.Role role = default, bool own = default) => throw null;

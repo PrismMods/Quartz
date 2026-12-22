@@ -145,7 +145,7 @@ internal static partial class ShellRows {
     /// SetAnchor, which moves the element to that anchor's default spot, as the classic row does.</summary>
     internal static Control<int> Anchor(VisualElement card, string labelKey, Func<int> anchor, Func<bool> closest, Action<int> setAnchor,
         Action<bool> setClosest, Action<DropdownOptions> configure = null) =>
-        Controls.Dropdown(card, labelKey, QuartzShell.Writes(() => closest() ? 0 : anchor() + 1, v => {
+        ClassicRows.Dropdown(card, labelKey, QuartzShell.Writes(() => closest() ? 0 : anchor() + 1, v => {
             setClosest(v == 0);
             if(v == 0) Reorganizer.SnapAllAnchors();
             else setAnchor(v - 1);
@@ -160,7 +160,7 @@ internal static partial class ShellRows {
     /// (QuartzShell follows FontManager), so the list is read once here. Each item shows in its own face, as on the classic
     /// picker; the global item in the global font.</summary>
     internal static Control<string> Font(VisualElement card, string overlayKey) =>
-        Controls.Dropdown(card, "FONT_OVERLAY", QuartzShell.Writes(() => OverlayFontPicker.Current(overlayKey),
+        ClassicRows.Dropdown(card, "FONT_OVERLAY", QuartzShell.Writes(() => OverlayFontPicker.Current(overlayKey),
             v => FontManager.SetOverlayFont(overlayKey, v)), [.. OverlayFontPicker.Values()], OverlayFontPicker.Display, o => {
             o.Id = "FONT_OVERLAY";
             o.Default = FontManager.FollowGlobal;

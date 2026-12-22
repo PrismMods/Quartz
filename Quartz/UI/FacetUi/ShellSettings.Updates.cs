@@ -19,7 +19,7 @@ internal static partial class ShellSettings {
 
     internal static void UpdatesCard(VisualElement p) {
         VisualElement card = Card(p, "UPDATES");
-        Controls.Dropdown(card, "UPDATE_CHANNEL_LABEL", QuartzShell.Writes(() => C.GetUpdateChannel(), ch => {
+        ClassicRows.Dropdown(card, "UPDATE_CHANNEL_LABEL", QuartzShell.Writes(() => C.GetUpdateChannel(), ch => {
             C.UpdateChannel = (int)ch;
             Save();
             UpdateLaunchPrefs.Write();

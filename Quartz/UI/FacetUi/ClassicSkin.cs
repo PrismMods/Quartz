@@ -13,12 +13,42 @@ internal static class ClassicSkin {
         t[Role.Panel] = UIColors.PanelBG; t[Role.TitleBar] = UIColors.TopBar; t[Role.Rail] = UIColors.MenuBG;
         t[Role.Row] = UIColors.ObjectBG; t[Role.RowHover] = UIColors.MenuHighlight; t[Role.RowAlt] = UIColors.MenuHighlight;
         t[Role.Line] = UIColors.Border; t[Role.PanelBorder] = UIColors.Border; t[Role.Off] = UIColors.ObjectInactive;
-        t[Role.Text] = Color.white; t[Role.TextMuted] = UIColors.TextSecondary; t[Role.Danger] = Color.Lerp(UIColors.SoftRed, Color.white, 0.4f);   // 4.5:1 on a button
-       
+        t[Role.Text] = Color.white; t[Role.TextMuted] = UIColors.TextSecondary; t[Role.Danger] = UIColors.SoftRed;
         // Facet has no role for the classic menu's button red. Only a canvas's snap guides wear Guide, and they read in it too.
         t[Role.Guide] = UIColors.ObjectButton;
         Shape(t);
         return t;
+    }
+    /// <summary>The window's own parts, once per window: the title bar's contents in its middle, and the sidebar button and
+    /// the version out of the title bar into the sidebar's foot, where the classic menu shows its version.</summary>
+    internal static void Chrome(VisualElement root) {
+        // The suite's title bar keeps room over its contents only.
+        if(root.childCount > 0) root[0].style.paddingTop = 0f;
+        VisualElement toggle = root.Q("sidebar-toggle"), version = root.Q("menu-version"), power = root.Q("menu-master");
+        if(power?.parent == null || toggle == null) return;
+        Sizes sz = Theme.For(root).Sizes;
+        VisualElement foot = Ui.Row(null);
+        foot.name = "menu-foot";
+        foot.style.position = Position.Absolute;
+        foot.style.left = foot.style.right = 0f;
+        foot.style.bottom = power.style.height;
+        foot.style.height = sz.NavRowHeight;
+        foot.style.paddingLeft = sz.Gap;
+        foot.style.paddingRight = sz.Gap / 2f;
+        foot.style.overflow = Overflow.Hidden;
+        power.parent.hierarchy.Insert(power.parent.hierarchy.IndexOf(power), foot);
+        if(version != null) {
+            foot.Add(version);
+            // Gives way first: a folded sidebar is as wide as the button alone.
+            version.style.flexGrow = version.style.flexShrink = 1f;
+            version.style.minWidth = 0f;
+            version.style.marginLeft = version.style.marginRight = version.style.marginTop = 0f;
+            version.style.overflow = Overflow.Hidden;
+            version.style.opacity = 0.7f;
+        }
+        foot.Add(toggle);
+        toggle.style.marginLeft = toggle.style.marginRight = 0f;
+        toggle.style.flexShrink = 0f;
     }
     // A plain walk: the CI stubs cannot declare UQueryBuilder (stubs/README.md).
     internal static void Each(VisualElement e, Action<VisualElement> visit) {
@@ -35,32 +65,8 @@ internal static class ClassicSkin {
             if(h.name is "menu-header" or "FXRM_HEADER" or "SECTION_KEY_VIEWER") h.style.paddingLeft = sz.Line + sz.Pad;
         });
         Air(page, page, sz);
-        // The sidebar's selected row is filled already, as the classic one is: no bar beside it. The rail is refilled before each page.
-        if(page.panel != null && QuartzShell.Window?.Body is { } body)
-            Each(body, e => { if(e.name == "indicator" && e.style.width.value.value == sz.Indicator) e.style.display = DisplayStyle.None; });
-        // A card's title strip (title, rule, body) sits darker than its rows, as the classic section labels do over theirs.
-        Each(page, e => {
-            if(e.childCount == 3 && e[1].style.height.value.value == sz.Line && e[0].style.minHeight.value.value == sz.RowHeight) Dark(e[0], sz, true);
-        });
-        // A run of filled rows reads as one container: round its first row's top corners and its last row's bottom ones.
-        // Rows are found by their fill and height, the two things the skin sets on every row.
-        Theme t = Theme.For(page);
-        Color fill = t[Role.Row];
-        var runs = new Dictionary<VisualElement, List<VisualElement>>();
-        Each(page, e => {
-            if(e.parent == null || e.style.minHeight.value.value != sz.RowHeight) return;
-            if(e.style.backgroundColor.keyword != StyleKeyword.Undefined || e.style.backgroundColor.value != fill) return;
-            if(!runs.TryGetValue(e.parent, out var list)) runs[e.parent] = list = [];
-            list.Add(e);
-        });
-        foreach(var list in runs.Values) {
-            float r = sz.Radius;
-            list[0].style.borderTopLeftRadius = list[0].style.borderTopRightRadius = r;
-            list[^1].style.borderBottomLeftRadius = list[^1].style.borderBottomRightRadius = r;
-        }
-#if !QUARTZ_KEYVIEWER
-        Each(page, e => { if(e is ScrollView sv) WindowEdge.Bare(sv); });
-#endif
+        ClassicRows.Forget();
+        ClassicRows.Dress(page);
         VisualElement strip = page.Q("kle-strip");
         if(strip == null) return;
         Paint.Bg(strip, Role.Row);
@@ -80,33 +86,24 @@ internal static class ClassicSkin {
         VisualElement top = e;
         while(top != page && top.parent != page && top.parent.IndexOf(top) == 0) top = top.parent;
         if(top == page || top.parent.style.flexDirection.value == FlexDirection.Row) return;
-        int at = top.parent.IndexOf(top);
-        if(at > 1 || (at == 1 && IsCard(top.parent[0], sz))) top.style.marginTop = 12f;
+        // Only after another card: a header keeps its own gap under it, and a status line between them takes no room while empty.
+        bool after = false;
+        for(int i = top.parent.IndexOf(top) - 1; i >= 0 && !after; i--) Each(top.parent[i], x => after |= IsCard(x, sz));
+        if(after) top.style.marginTop = 12f;
     }
-    private static bool IsCard(VisualElement e, Sizes sz) =>
+    internal static bool IsCard(VisualElement e, Sizes sz) =>
         e is not Button && e.childCount > 0 && e.style.marginBottom.value.value == sz.Gap && e.style.borderTopWidth.value == sz.Line;
     /// <summary>The body of a card that holds tiles, a search box or level cards, darker than they are so they still show.</summary>
-    internal static void TileCard(VisualElement body, bool titled = true) {
-        Sizes sz = Theme.For(body).Sizes;
-        Dark(body, sz, false);
-        if(!titled) Dark(body, sz, true);
-    }
-    // Rounded to fit inside the card's border at the end it fills.
-    private static void Dark(VisualElement e, Sizes sz, bool top) {
-        Paint.Bg(e, Role.Rail);
-        float r = sz.Radius - sz.Line;
-        if(top) e.style.borderTopLeftRadius = e.style.borderTopRightRadius = r;
-        else e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = r;
-    }
+    internal static void TileCard(VisualElement body, bool titled = true) => body.AddToClassList(ClassicRows.Panel);
     private static void Shape(Theme t) {
         var s = t.Sizes;
-        s.Radius = 5f; s.Line = 2f;
+        s.Radius = 7f; s.Line = 2f;
         s.Pad = 18f; s.Gap = 6f;
         s.ControlPad = 6f; s.FieldPad = 6f;
         s.RowHeight = 44f; s.ListRowHeight = 30f; s.NavRowHeight = 36f; s.TitleBarHeight = 44f; s.ItemHeight = 44f;
         s.Title = 22f; s.Body = 16f; s.Small = 13f; s.Caps = 13f; s.CapsSpacing = 0.5f;
         // The classic toggle: a ring when off, a filled dot when on. A round track with no knob drawn.
-        s.SwitchWidth = 16f; s.SwitchHeight = 16f; s.SwitchRadius = 8f; s.KnobRadius = 6f;
+        s.SwitchWidth = 22f; s.SwitchHeight = 22f; s.SwitchRadius = 11f; s.KnobRadius = 6f;
         s.Track = 4f; s.ThumbWidth = 10f; s.ThumbHeight = 10f;
         s.SliderWidth = 180f; s.NumberWidth = 80f; s.DropdownWidth = 160f;
         s.Indicator = 3f; s.Icon = 18f;
@@ -116,9 +113,11 @@ internal static class ClassicSkin {
         s.DialogMinWidth = 280f; s.DialogMaxWidth = 420f;
         s.CardWidth = 168f;
         var k = t.Looks;
-        k.Button = new Look { Bg = Role.RowHover, Text = Role.Text, Border = Role.Line, HoverBg = Role.Off, PressedBg = Role.Panel,
+        // Flat blocks, as the classic buttons are: no outline.
+        k.Button = new Look { Bg = Role.RowHover, Text = Role.Text, HoverBg = Role.Off, PressedBg = Role.Panel,
             SelectedBg = Role.Guide, SelectedText = Role.Text, FocusBorder = Role.Focus };
-        k.DangerButton = new Look { Bg = Role.RowHover, Text = Role.Danger, Border = Role.Line, HoverBg = Role.Off, PressedBg = Role.Panel,
+        // The classic danger button's orange fill; dark words on it, which read where its white ones do not.
+        k.DangerButton = new Look { Bg = Role.Danger, Text = Role.Panel, HoverBg = Role.Accent, PressedBg = Role.Off,
             SelectedBg = Role.Danger, SelectedText = Role.AccentText, FocusBorder = Role.Focus };
         k.FlatButton = new Look { Text = Role.Text, FocusBorder = Role.Focus };
         k.AccentButton = new Look { Bg = Role.Guide, Text = Role.Text, HoverBg = Role.Accent, HoverText = Role.Panel, FocusBorder = Role.Focus };
@@ -127,7 +126,7 @@ internal static class ClassicSkin {
         // The selected page: filled, its name white among muted ones, as the classic sidebar draws it.
         k.RailItem = new Look { Text = Role.TextMuted, HoverBg = Role.Row, HoverText = Role.Text, SelectedBg = Role.Row, SelectedText = Role.Text };
         // The shortcut fields' box: on a row of the row's own colour a field would read as plain text.
-        k.Field = new Look { Bg = Role.RowHover, Text = Role.Text, Border = Role.Line, HoverBg = Role.Off, FocusBorder = Role.Focus };
+        k.Field = new Look { Bg = Role.RowHover, Text = Role.Text, HoverBg = Role.Off, FocusBorder = Role.Focus };
         k.Ring = new Look { FocusBorder = Role.Focus };
         k.Chrome = new Look { Bg = Role.TitleBar };
         k.Card = new Look { Bg = Role.Panel, Border = Role.PanelBorder };
@@ -138,7 +137,8 @@ internal static class ClassicSkin {
         k.Track = new Look { Bg = Role.Panel };   // dark, so the red fill stands out on it
         k.Fill = new Look { Bg = Role.Guide };
         k.Thumb = new Look { Bg = Role.Accent };
-        k.Tab = new Look { Text = Role.TextMuted, HoverText = Role.Text, SelectedText = Role.Text, FocusBorder = Role.Focus };
+        // The open tab sits on a pill over its underline, as the classic strip's does.
+        k.Tab = new Look { Text = Role.TextMuted, HoverText = Role.Text, SelectedBg = Role.Row, SelectedText = Role.Text, FocusBorder = Role.Focus };
         k.Indicator = new Look { SelectedBg = Role.Accent };
         k.Tile = new Look { Bg = Role.Row, Text = Role.TextMuted, HoverBg = Role.RowHover, SelectedBg = Role.Guide, SelectedText = Role.Text,
             FocusBorder = Role.Focus };

@@ -21,7 +21,7 @@ internal static class SpecialDaysPage {
     }
 
     private static void Mode(VisualElement card, string key, Func<SpecialDayMode> get, Action<SpecialDayMode> set, SpecialDayMode def) =>
-        Controls.Dropdown(card, key, QuartzShell.Writes(get, v => {
+        ClassicRows.Dropdown(card, key, QuartzShell.Writes(get, v => {
             set(v);
             SpecialDays.Save();
         }), [SpecialDayMode.Auto, SpecialDayMode.On, SpecialDayMode.Off], m => m switch {

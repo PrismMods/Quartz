@@ -34,7 +34,7 @@ internal static partial class FacetSelfTestChecks {
         var cut = new List<string>();
         int rows = 0;
         foreach(UnityEngine.UIElements.Slider s in PageContent().Query<UnityEngine.UIElements.Slider>().ToList()) {
-            VisualElement row = s.parent?.parent;
+            VisualElement row = s.parent?.name == "control" ? s.parent.parent : s.parent;   // the classic bar lies in the row itself
             Label l = row?.Children().OfType<Label>().FirstOrDefault();
             if(l == null || l.resolvedStyle.display == DisplayStyle.None || l.contentRect.width <= 0f) continue;
             rows++;

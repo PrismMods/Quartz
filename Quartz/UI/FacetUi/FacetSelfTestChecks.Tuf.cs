@@ -281,7 +281,7 @@ internal static partial class FacetSelfTestChecks {
         float pad = filters != null ? filters.resolvedStyle.paddingTop + filters.resolvedStyle.paddingBottom : 0f;
         float h = filters?.layout.height ?? float.NaN;
         check($"{TufLevelsKey}: the levels filter card is at most 4.5 rows tall with Special shut and Quantum off",
-            filters != null && specialShut && !s.QuantumEnabled && h <= 4.5f * rowH + pad,
+            filters != null && specialShut && !s.QuantumEnabled && h <= 4.5f * (rowH + ClassicRows.RowGap) + pad,
             $"card={filters != null} h={h} limit={4.5f * rowH + pad} special shut={specialShut} quantum={s.QuantumEnabled}");
         if(quantumWas) {
             ClickRow("TUF_QUANTUM");

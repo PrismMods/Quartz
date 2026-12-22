@@ -53,7 +53,7 @@ internal static class RestrictionPage {
     private static void Cards(VisualElement p) {
         Action save = Restriction.Save;
         VisualElement mode = Controls.Card(p, null);
-        Controls.Dropdown(mode, "JR_MODE_LABEL", QuartzShell.Writes(() => PageRules.ShownMode(C.JRestrictMode, XPerfectBridge.Installed), v => {
+        ClassicRows.Dropdown(mode, "JR_MODE_LABEL", QuartzShell.Writes(() => PageRules.ShownMode(C.JRestrictMode, XPerfectBridge.Installed), v => {
             C.JRestrictMode = v;
             save();
         }), PageRules.RestrictModes(XPerfectBridge.Installed), m => m switch {

@@ -174,7 +174,7 @@ internal static class PanelsList {
             Row(o, "PANEL_SEPARATOR");
             o.Default = Def.LabelSeparator;
         });
-        Controls.Dropdown(look, "PANEL_SEPARATORSPACING_LABEL", QuartzShell.Writes(() => panel.LabelSeparatorSpacing, v => {
+        ClassicRows.Dropdown(look, "PANEL_SEPARATORSPACING_LABEL", QuartzShell.Writes(() => panel.LabelSeparatorSpacing, v => {
             panel.LabelSeparatorSpacing = v;
             save();
         }), Spacings, s => s switch {

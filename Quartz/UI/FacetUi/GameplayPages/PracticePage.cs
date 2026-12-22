@@ -74,7 +74,7 @@ internal static class PracticePage {
                 o.Tooltip = "DESC_PRACTICE_KEY";
                 o.UndoDocument = document;
             });
-        Controls.Dropdown(body, "PRACTICE_DIFFICULTY_LABEL", QuartzShell.Writes(() => b.Difficulty, v => {
+        ClassicRows.Dropdown(body, "PRACTICE_DIFFICULTY_LABEL", QuartzShell.Writes(() => b.Difficulty, v => {
             b.Difficulty = v;
             save();
         }), Difficulties, d => d switch {

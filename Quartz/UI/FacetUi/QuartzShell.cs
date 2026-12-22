@@ -258,7 +258,10 @@ internal static partial class QuartzShell {
 #if !QUARTZ_KEYVIEWER
         var s = (SuiteShell)shell;
         s.Tick();
-        if(s.Surface is { Visible: true }) WindowEdge.Tick(s.Window?.Root);
+        if(s.Surface is not { Visible: true }) return;
+        WindowEdge.Tick(s.Window?.Root);
+        // Rows a page builds after it opens (a list refilled, a tab or a fold first shown) get the classic look as they come.
+        if(s.Window?.Body is { panel: not null } body) ClassicRows.Dress(body);
 #endif
     }
 

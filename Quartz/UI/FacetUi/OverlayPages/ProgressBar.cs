@@ -28,7 +28,7 @@ internal static class ProgressBar {
         Action swap = () => QuartzShell.Surface?.Refresh();
         VisualElement bar = Controls.Card(p, "SECTION_PROGRESS_BAR");
         // The classic page is built per style, so it rebuilds; this one shows the style's rows and keeps its preview.
-        Controls.Dropdown(bar, "PROGRESSBAR_STYLE_LABEL", QuartzShell.Writes(() => (int)C.Style, v => {
+        ClassicRows.Dropdown(bar, "PROGRESSBAR_STYLE_LABEL", QuartzShell.Writes(() => (int)C.Style, v => {
             C.Style = (ProgressBarStyle)v;
             apply();
             save();
@@ -52,7 +52,7 @@ internal static class ProgressBar {
         VisualElement size = Controls.Card(p, "HEADING_SIZE");
         ShellRows.Slider(size, "PROGRESSBAR_LINETHICKNESS", Bind.To(() => C.LineThickness, v => C.LineThickness = v), 1f, 40f, 1f, "0 px", apply, save,
             o => { o.Default = Def.LineThickness; o.VisibleWhen = line; });
-        Controls.Dropdown(size, "PROGRESSBAR_LINEEDGE_LABEL", QuartzShell.Writes(() => C.LineAtBottom ? 1 : 0, v => {
+        ClassicRows.Dropdown(size, "PROGRESSBAR_LINEEDGE_LABEL", QuartzShell.Writes(() => C.LineAtBottom ? 1 : 0, v => {
             C.LineAtBottom = v == 1;
             apply();
             save();

@@ -30,7 +30,7 @@ internal static class KeyLimiterPage {
         // Rebuilt when a profile comes or goes, so the dropdown lists them all.
         Controls.Live(card, () => KeyLimiter.Profiles.Count, box => {
             int[] indices = [.. Enumerable.Range(0, KeyLimiter.Profiles.Count)];
-            Controls.Dropdown(box, "KL_PROFILE_LABEL", QuartzShell.Writes(() => KeyLimiter.ActiveProfileIndex, KeyLimiter.SwitchProfile), indices,
+            ClassicRows.Dropdown(box, "KL_PROFILE_LABEL", QuartzShell.Writes(() => KeyLimiter.ActiveProfileIndex, KeyLimiter.SwitchProfile), indices,
                 ProfileName, o => {
                     o.Id = "KL_PROFILE_LABEL";
                     o.Undoable = false;

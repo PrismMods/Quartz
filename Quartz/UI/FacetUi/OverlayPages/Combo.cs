@@ -128,7 +128,7 @@ internal static class Combo {
 
     // A dropdown that only saves: the overlay reads these as it counts and pulses.
     private static void Pick<T>(VisualElement card, string key, Bind<T> bind, IReadOnlyList<T> items, Func<T, string> text, T def, Func<bool> visible,
-        string tip = null) => Controls.Dropdown(card, key, QuartzShell.Writes(bind.Get, v => {
+        string tip = null) => ClassicRows.Dropdown(card, key, QuartzShell.Writes(bind.Get, v => {
             bind.Set(v);
             ComboOverlay.Save();
         }), [.. items], text, o => {

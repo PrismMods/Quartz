@@ -135,7 +135,7 @@ internal static partial class KeyViewer {
             o.CancelCapture = Utility.KeyCaptureService.Cancel;
             o.VisibleWhen = usable;
         });
-        Controls.Dropdown(kv, "MENU_KVE_SWITCHER_MODIFIER", Bind.To(() => MainCore.Conf.KvSwitcherModifier,
+        ClassicRows.Dropdown(kv, "MENU_KVE_SWITCHER_MODIFIER", Bind.To(() => MainCore.Conf.KvSwitcherModifier,
             m => KvSwitcherHotkey.TrySet(m, MainCore.Conf.KvSwitcherKey)), o => {
             o.Id = "MENU_KVE_SWITCHER_MODIFIER";
             o.Items = ["PRISM_MODIFIER_NONE", .. new[] { Keybind.KeyModifier.Ctrl, Keybind.KeyModifier.Alt, Keybind.KeyModifier.Shift, Keybind.KeyModifier.Cmd }

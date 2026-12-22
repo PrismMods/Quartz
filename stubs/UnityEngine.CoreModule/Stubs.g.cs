@@ -722,6 +722,10 @@ namespace UnityEngine {
         public static global::UnityEngine.Rect MinMaxRect(float xmin, float ymin, float xmax, float ymax) => throw null;
         public static global::UnityEngine.Vector2 NormalizedToPoint(global::UnityEngine.Rect rectangle, global::UnityEngine.Vector2 normalizedRectCoordinates) => throw null;
         public static global::UnityEngine.Vector2 PointToNormalized(global::UnityEngine.Rect rectangle, global::UnityEngine.Vector2 point) => throw null;
+        public static bool operator ==(global::UnityEngine.Rect lhs, global::UnityEngine.Rect rhs) => throw null;
+        public static bool operator !=(global::UnityEngine.Rect lhs, global::UnityEngine.Rect rhs) => throw null;
+        public override bool Equals(object obj) => throw null;
+        public override int GetHashCode() => throw null;
         bool global::System.IEquatable<global::UnityEngine.Rect>.Equals(global::UnityEngine.Rect other) => throw null;
     }
     public unsafe partial class RectOffset {

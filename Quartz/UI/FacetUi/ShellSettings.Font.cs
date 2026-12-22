@@ -24,7 +24,7 @@ internal static partial class ShellSettings {
         DropGoneFaces();
         VisualElement card = Card(p, "FONT");
         StatusLine status = null;
-        Controls.Dropdown(card, "FONT_OVERLAY", QuartzShell.Writes(() => FontManager.CurrentName, name => {
+        ClassicRows.Dropdown(card, "FONT_OVERLAY", QuartzShell.Writes(() => FontManager.CurrentName, name => {
             Say(status, "", Role.TextMuted);
             FontManager.SetFont(name, true);
         }), [.. FontManager.GetAvailableFonts()], FontText, o => {
@@ -45,7 +45,7 @@ internal static partial class ShellSettings {
         if(fontMessage.Text.Length > 0) Say(status, fontMessage.Text, fontMessage.Tone);
 
         VisualElement window = Card(p, "SETTINGS_FONT");
-        Controls.Dropdown(window, "FONT_OVERLAY", QuartzShell.Writes(() => string.IsNullOrEmpty(C.SettingsFontName) ? FontManager.UiDefault : C.SettingsFontName, name => {
+        ClassicRows.Dropdown(window, "FONT_OVERLAY", QuartzShell.Writes(() => string.IsNullOrEmpty(C.SettingsFontName) ? FontManager.UiDefault : C.SettingsFontName, name => {
             C.SettingsFontName = name == FontManager.UiDefault ? "" : name;
             Save();
             FontManager.ApplyMenuFont();

@@ -27,7 +27,7 @@ internal static class VisualTweaksPage {
             save, o => { o.Default = Def.RemovePlanetGlow; o.Tooltip = "DESC_TW_PGLOW"; });
         ShellRows.Toggle(card, "TW_SBPM", "tw_sbpm", Bind.To(() => C.ShowSpeedChangeBpm, v => C.ShowSpeedChangeBpm = v), labels, save,
             o => { o.Default = Def.ShowSpeedChangeBpm; o.Tooltip = "DESC_TW_SBPM"; });
-        Controls.Dropdown(card, "TW_SBPM_SHOW_LABEL", QuartzShell.Writes(() => C.SpeedBpmDisplay, v => {
+        ClassicRows.Dropdown(card, "TW_SBPM_SHOW_LABEL", QuartzShell.Writes(() => C.SpeedBpmDisplay, v => {
             C.SpeedBpmDisplay = v;
             labels();
             save();
@@ -39,7 +39,7 @@ internal static class VisualTweaksPage {
             o.Id = "TW_SBPM_SHOW_LABEL";
             o.Default = Def.SpeedBpmDisplay;
         });
-        Controls.Dropdown(card, "TW_SBPM_POS_LABEL", QuartzShell.Writes(() => C.SpeedBpmPosition, v => {
+        ClassicRows.Dropdown(card, "TW_SBPM_POS_LABEL", QuartzShell.Writes(() => C.SpeedBpmPosition, v => {
             C.SpeedBpmPosition = v;
             labels();
             save();
