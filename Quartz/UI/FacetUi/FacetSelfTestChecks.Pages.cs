@@ -58,11 +58,12 @@ internal static partial class FacetSelfTestChecks {
         List<Label> labels = Body.Q(name: "menu-header")?.Query<Label>().ToList() ?? [];
         string line = labels.Count > 1 ? labels[1].text : null;
         int on = FeatureService.Features.Count(h => h.Enabled), total = FeatureService.Features.Count;
-        bool counts = QuartzHost.Host.Language == "en" ? line?.Contains($"{on} of {total}") == true
-            : line?.Contains(on.ToString()) == true && line.Contains(total.ToString());
-        check("Home's header reads the version, the features on and the profile",
-            QuartzShell.CurrentPage == CorePages.HomePageKey && line != null && line.Contains(Info.DisplayVersion) && line.Contains(ProfileManager.Active) && counts,
-            $"page={QuartzShell.CurrentPage} line={line} on={on}/{total} profile={ProfileManager.Active}");
+        // The version sits in the sidebar's foot and the count in a Home tile; the header keeps the profile.
+        string version = (QuartzShell.Window.Root.Q(name: "menu-version") as TextElement)?.text;
+        bool counts = Body.Query<TextElement>().ToList().Any(t => t.text == on + "/" + total);
+        check("Home shows the version, the features on and the profile",
+            QuartzShell.CurrentPage == CorePages.HomePageKey && line != null && version?.Contains(Info.DisplayVersion) == true && line.Contains(ProfileManager.Active) && counts,
+            $"page={QuartzShell.CurrentPage} line={line} version={version} on={on}/{total} profile={ProfileManager.Active}");
     }
 
     private static List<VisualElement> Tiles() => Body.Q(name: "menu-quick")?.Children().ToList() ?? [];
@@ -162,8 +163,9 @@ internal static partial class FacetSelfTestChecks {
     // An element on Facet's popup surface, a document of its own.
     private static VisualElement Popped(string name) {
         foreach(UIDocument d in UnityEngine.Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None)) {
-            VisualElement e = d.rootVisualElement?.Q(name: name);
-            if(e?.panel != null && e.enabledInHierarchy) return e;   // a closed popup is disabled while it fades out
+            // A closed popup is disabled while it fades out, and can still be there when the next one opens.
+            foreach(VisualElement e in d.rootVisualElement?.Query(name: name).ToList() ?? [])
+                if(e.panel != null && e.enabledInHierarchy) return e;
         }
         return null;
     }
