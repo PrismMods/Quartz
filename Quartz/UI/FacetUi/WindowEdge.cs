@@ -7,8 +7,8 @@ namespace Quartz.UI.FacetUi;
 /// <summary>
 /// The window's border as the classic menu uses it: a thumb on its right side shows where the scroll view under the pointer is
 /// (UI/Utility/ScrollIndicator), and while something loads a light runs around it instead (UI/Utility/LoadingBorder).
-/// The window clips its children inside its border, so the same drawing goes on the window itself, for the border, and on a
-/// layer over its content, for what reaches further in. Nothing is drawn or repainted at rest.
+/// The window clips its children inside its border, so the drawing goes on a layer beside the window, laid exactly over it:
+/// the thumb and the light cover the border, as the classic ones do. Nothing is drawn or repainted at rest.
 /// </summary>
 internal static class WindowEdge {
     private const float Corner = 6f, Thick = 3f, Glow = 12f;   // Corner is the suite window's radius
@@ -25,6 +25,7 @@ internal static class WindowEdge {
     private static VisualElement window, layer;
     private static ScrollView view;
     private static Vector2 pickedAt;
+    private static Rect placed;
     private static float pickAgain, alpha, targetFrac, targetSize = 1f, frac, size = 1f;
     private static readonly List<(Vector2 Pos, Vector2 Inward, float At)> path = [];
     private static Vector2 pathSize;
@@ -48,11 +49,11 @@ internal static class WindowEdge {
     internal static void Tick(VisualElement root) {
         if(root?.panel == null) return;
         if(window != root) Attach(root);
+        Place();
         float dt = Time.unscaledDeltaTime;
         bool dirty = Light(dt);
         dirty |= Thumb(dt);
         if(!dirty) return;
-        window.MarkDirtyRepaint();
         layer.MarkDirtyRepaint();
     }
 
@@ -62,15 +63,34 @@ internal static class WindowEdge {
         alpha = 0f;
         faded = TailLaps;
         loading = false;
+        layer?.RemoveFromHierarchy();
         layer = new VisualElement { name = "window-edge", pickingMode = PickingMode.Ignore };
         layer.style.position = Position.Absolute;
-        // Over the border too, so both elements draw in the same coordinates.
-        float line = Theme.For(root).Sizes.Line;
-        layer.style.left = layer.style.right = layer.style.top = layer.style.bottom = -line;
-        root.Add(layer);
-        root.generateVisualContent += Draw;
+        layer.style.transformOrigin = root.style.transformOrigin;
         layer.generateVisualContent += Draw;
+        placed = default;
+        ClassicSkin.Chrome(root);
         ClassicSkin.Each(root, e => { if(e is ScrollView sv) Bare(sv); });
+    }
+
+    // Over the window, in its own coordinates: right after it among its siblings, with its place, size, scale and slide.
+    private static void Place() {
+        VisualElement parent = window.parent;
+        if(layer.parent != parent || parent.IndexOf(layer) != parent.IndexOf(window) + 1) {
+            layer.RemoveFromHierarchy();
+            parent.Insert(parent.IndexOf(window) + 1, layer);
+        }
+        Rect now = window.layout;
+        if(now != placed) {
+            placed = now;
+            layer.style.left = now.x;
+            layer.style.top = now.y;
+            layer.style.width = now.width;
+            layer.style.height = now.height;
+        }
+        if(!layer.style.scale.Equals(window.style.scale)) layer.style.scale = window.style.scale;
+        if(!layer.style.translate.Equals(window.style.translate)) layer.style.translate = window.style.translate;
+        if(!layer.style.display.Equals(window.style.display)) layer.style.display = window.style.display;
     }
 
     private static bool Light(float dt) {
