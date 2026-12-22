@@ -54,6 +54,7 @@ internal static class ShellFeatures {
             });
             TitleButton(card.parent, c);
             if(features.Count == 0) continue;
+            ClassicSkin.TileCard(card);
             VisualElement grid = Controls.Tiles(card, o => o.Columns = 5);
             foreach(Entry e in entries) Tile(grid, e);
         }
@@ -106,18 +107,19 @@ internal static class ShellFeatures {
             o.TooltipText = () => h.Error ?? (described ? QuartzHost.Translate(desc) : null);
             o.VisibleWhen = () => Matches(e);
         }).Root;
+        ShellRows.NoEdge(tile);
         Button gear = Ui.IconButton(tile, Background.FromSprite(MainCore.Spr.Get(Resource.UISprite.Gear128)), null,
             () => QuartzShell.Go(NavRegistry.KeyFor(FeaturePages.StateFor(id))));
         gear.name = "menu-feature-" + id + "-open";
         gear.style.flexShrink = 0f;
         gear.style.marginRight = Theme.For(gear).Sizes.Gap / 2f;
-        Controls.When(gear, () => h.Loaded && NavRegistry.KeyFor(FeaturePages.StateFor(id)) != null);
+        Controls.Hook(gear, o => o.VisibleWhen = () => h.Loaded && NavRegistry.KeyFor(FeaturePages.StateFor(id)) != null);
         // A failed feature is marked in red; its tooltip says why.
         Label error = Ui.Text(tile, "!", null, Role.Danger, true);
         error.style.marginRight = Theme.For(error).Sizes.Gap;
         error.pickingMode = PickingMode.Ignore;
         error.PlaceBehind(gear);
-        Controls.When(error, () => h.Error != null);
+        Controls.Hook(error, o => o.VisibleWhen = () => h.Error != null);
     }
 
     // The filter and its chips on one row, on the cards' edges: its label, then the field taking whatever width the chips

@@ -13,7 +13,8 @@ internal static partial class FacetSelfTestChecks {
         Color Text(Color a) => Theme.FromAccent(a)[Role.AccentText];
         check("suite: classic sizes", z.Radius == 5 && z.Body == 16 && z.Title == 22 && z.SwitchWidth == 16,
             $"radius={z.Radius} body={z.Body} title={z.Title} switch={z.SwitchWidth}");
-        check("suite: classic roles", Near(th[Role.Panel], UIColors.MenuBG) && Near(th[Role.TitleBar], UIColors.TopBar),
+        check("suite: classic roles", Near(th[Role.Panel], UIColors.PanelBG) && Near(th[Role.TitleBar], UIColors.TopBar)
+            && Near(th[Role.Guide], UIColors.ObjectButton),
             $"panel={th[Role.Panel]} titlebar={th[Role.TitleBar]}");
         check("suite: the accent", Near(th[Role.Accent], accent) && Near(th[Role.Focus], accent) && Near(th[Role.AccentText], Text(accent)),
             $"accent={th[Role.Accent]} focus={th[Role.Focus]} text={th[Role.AccentText]}");
@@ -22,13 +23,13 @@ internal static partial class FacetSelfTestChecks {
             yield return Frames(2);
             Color bg = w.Root.resolvedStyle.backgroundColor;
             float radius = w.Root.resolvedStyle.borderTopLeftRadius;
-            check("suite: a window wears it", radius == 5 && Near(bg, UIColors.MenuBG), $"radius={radius} bg={bg}");
+            check("suite: a window wears it", radius == 5 && Near(bg, UIColors.PanelBG), $"radius={radius} bg={bg}");
         } finally {
             s.Dispose();
         }
         Color test = Near(accent, Color.red) ? Color.cyan : Color.red;
         QuartzHost.Recolour(test);
-        bool mid = Near(th[Role.Accent], test) && Near(th[Role.Focus], test) && Near(th[Role.AccentText], Text(test)) && Near(th[Role.TitleBar], UIColors.TopBar) && Near(th[Role.Panel], UIColors.MenuBG);
+        bool mid = Near(th[Role.Accent], test) && Near(th[Role.Focus], test) && Near(th[Role.AccentText], Text(test)) && Near(th[Role.TitleBar], UIColors.TopBar) && Near(th[Role.Panel], UIColors.PanelBG);
         string midDetail = $"accent={th[Role.Accent]} focus={th[Role.Focus]} text={th[Role.AccentText]} titlebar={th[Role.TitleBar]} panel={th[Role.Panel]}";
         QuartzHost.Recolour(accent);
         check("suite: Recolour sets the accent in the same frame and keeps the neutrals", mid, midDetail);

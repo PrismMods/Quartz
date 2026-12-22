@@ -22,14 +22,14 @@ internal static class Panels {
         var (settings, inspector) = ShellRows.Swap(p, "panel-inspector-column", "PANEL_BACK", PanelsStats.Inspecting, PanelsStats.Deselect);
         VisualElement panels = Controls.Card(settings, "SECTION_PANELS");
         ShellRows.Font(panels, PanelsOverlay.FontKey);
-        Controls.Action(panels, "", "PANELS_CREATE", () => {
+        ShellRows.Primary(Controls.Action(panels, "", "PANELS_CREATE", () => {
             PanelsOverlay.CreatePanel();
             PanelsList.Show(PanelsOverlay.Conf.Panels[^1]);   // picked: its rows and the preview show it
             QuartzShell.Surface?.Refresh();   // the count follows at once
         }, o => {
             o.Id = "PANELS_CREATE";
             o.Tooltip = "DESC_PANELS_CREATE";
-        });
+        }));
         ShellRows.Info(panels, "PANEL_COUNT", () => PanelsOverlay.Conf.Panels.Count, CountText);
         PanelsList.List(panels);
         PanelsStats.InspectorColumn(inspector);

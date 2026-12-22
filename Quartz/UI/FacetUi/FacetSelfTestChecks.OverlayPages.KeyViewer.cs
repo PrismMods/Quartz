@@ -113,7 +113,7 @@ internal static partial class FacetSelfTestChecks {
             int keys = KvQuickActions.BindOrder().Count, boxes = 0;
             for(int i = 0; i < keys; i++) if(PageContent().Q<Button>("kvq-key-" + i) is { } b && b.layout.width > 1f && b.layout.height > 1f) boxes++;
             check($"{KeyViewerPage}: every key that can be bound has a box to click", keys > 0 && boxes == keys, $"keys={keys} boxes={boxes}");
-            if(PageContent().Q<Button>("KVQ_BIND") is { } bind) Submit(bind);
+            if(PageContent().Q<Button>("KVQ_BIND-input") is { } bind) Submit(bind);
             yield return Frames(2);
             bool capturing = Quartz.UI.Utility.KeyCaptureService.IsCapturing;
             Quartz.UI.Utility.KeyCaptureService.Cancel();

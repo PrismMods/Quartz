@@ -89,17 +89,15 @@ internal static partial class FacetSelfTestChecks {
     }
 
     private static IEnumerator ShellWindow(Action<string, bool, string> check, Action<string> info) {
-        (float X, float Y, float W, float H) want = default;
         bool At() {
             Rect panel = QuartzShell.Surface.Root.layout, r = QuartzShell.Window.Rect;
-            want = ShellModel.InitialRect(panel.width, panel.height);
-            return Mathf.Abs(r.x - want.X) <= 2f && Mathf.Abs(r.y - want.Y) <= 2f && Mathf.Abs(r.width - want.W) <= 2f && Mathf.Abs(r.height - want.H) <= 2f;
+            return r.width > 0f && r.xMin >= 0f && r.yMin >= 0f && Mathf.Abs(r.center.x - panel.width / 2f) <= 2f && Mathf.Abs(r.center.y - panel.height / 2f) <= 2f;
         }
         // The rect lands on the first tick that knows the panel's size.
         for(int i = 0; i < 10 && QuartzShell.FreshGeometry && !At(); i++) yield return null;
         bool at = At();
-        string detail = $"rect={QuartzShell.Window.Rect} want={want} panel={QuartzShell.Surface.Root.layout.size}";
-        if(QuartzShell.FreshGeometry) check("the new menu opens at 80% of the panel, centred", at, detail);
+        string detail = $"rect={QuartzShell.Window.Rect} panel={QuartzShell.Surface.Root.layout.size}";
+        if(QuartzShell.FreshGeometry) check("the new menu opens centred, inside the panel", at, detail);
         else info("new menu had saved geometry when built; initial rect not asserted: " + detail);
         VisualElement left = QuartzShell.Window.TitleBarLeft, logo = left.childCount > 0 ? left[0] : null;
         check("the title bar leads with the Quartz logo", logo?.name == "menu-logo" && logo.style.backgroundImage.value.sprite != null,
@@ -260,10 +258,26 @@ internal static partial class FacetSelfTestChecks {
                 yield return Frames(3);
             }
             string key = NavRegistry.KeyFor(FeaturePages.StateFor(id));
+            QuartzShell.Go(CorePages.SettingsPageKey);
+            yield return Frames(3);
+            ContentScroll.scrollOffset = new Vector2(0f, ContentScroll.contentContainer.layout.height);
+            yield return Frames(1);
+            float scrolled = ContentScroll.scrollOffset.y;
+            QuartzShell.Go(CorePages.FeaturesPageKey);
+            yield return Frames(3);
+            check("another page opens at its top, whatever the last one was scrolled to", scrolled > 0f && ContentScroll.scrollOffset.y == 0f,
+                $"last={scrolled:0} now={ContentScroll.scrollOffset.y:0}");
+            check("a lit tile has no bar at its left", Body.Query<VisualElement>().ToList().Where(e => e.name?.StartsWith("menu-feature-") == true)
+                .All(t => t.Children().All(c => c.style.position.value != Position.Absolute || c.resolvedStyle.display == DisplayStyle.None)), null);
+            Button[] bar = [.. new[] { "suggest", "report", "close" }.Select(n => QuartzShell.Window.Root.Q<Button>(n))];
+            check("the title bar's worded buttons place their text alike", bar.All(b => b != null && b.resolvedStyle.paddingTop == 0f && b.resolvedStyle.paddingBottom == 0f
+                && b.resolvedStyle.height == bar[0].resolvedStyle.height), string.Join(" ", bar.Select(b => b == null ? "null" : $"{b.resolvedStyle.paddingTop:0}/{b.resolvedStyle.height:0}")));
+            check("the title bar's Close is in the player's language", QuartzHost.Translate("Close") == MainCore.Tr.Get("CLOSE", "Close"), QuartzHost.Translate("Close"));
             QuartzShell.Go(key);
             yield return Frames(1);
             FeatureService.SetActive(id, false);
-            yield return Frames(3);
+            // The switch follows on the next refresh, every 100 ms.
+            for(int i = 0; i < 30 && !(Body.Q(name: "SECTION_OTTO_ICON-input") is { } s && Shows(s, false)); i++) yield return null;
             NavPage now = NavRegistry.ByKey(QuartzShell.CurrentPage);
             VisualElement track = Body.Q(name: "SECTION_OTTO_ICON-input");
             string tab = SelectedTab(), label = now == null ? null : QuartzHost.Host.Translate(QuartzShell.Label(now.LocaleKey, now.Title));

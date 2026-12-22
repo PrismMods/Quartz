@@ -27,7 +27,7 @@ internal static class PracticePage {
             o.VisibleWhen = () => C.Bindings.Count == 0;
         });
         Controls.Repeat<PracticeBinding>(card, () => C.Bindings, b => ShellRows.ItemKey(b, C.Bindings.IndexOf(b)), Binding);
-        Controls.Action(card, "", "PRACTICE_ADD", () => {
+        ShellRows.Primary(Controls.Action(card, "", "PRACTICE_ADD", () => {
             if(C.Bindings.Count >= 16) return;
             C.Bindings.Add(new PracticeBinding());
             save();
@@ -36,7 +36,7 @@ internal static class PracticePage {
             o.Id = "PRACTICE_ADD";
             o.Tooltip = "DESC_PRACTICE_ADD";
             o.EnabledWhen = () => C.Bindings.Count < 16;
-        });
+        }));
 
         VisualElement readout = Controls.Card(p, "PRACTICE_INDICATOR", o => o.Id = "PRACTICE_INDICATOR");
         ShellRows.Toggle(readout, "PRACTICE_SHOWINDICATOR", "practice_showindicator", Bind.To(() => C.ShowIndicator, v => C.ShowIndicator = v), null, save, o => {

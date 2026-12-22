@@ -39,7 +39,7 @@ internal static partial class ShellSettings {
             o.Undoable = false;
             o.VisibleWhen = custom;
         });
-        ShellRows.Buttons(card, new ShellRows.Btn("FONT_RENAME", () => Rename(status), visible: custom),
+        ShellRows.Buttons(card, new ShellRows.Btn("FONT_RENAME", () => Rename(status), visible: custom, primary: true),
             new ShellRows.Btn("FONT_DELETE", () => Delete(status), visible: custom, danger: true));
         status = Controls.Status(card);
         if(fontMessage.Text.Length > 0) Say(status, fontMessage.Text, fontMessage.Tone);

@@ -45,10 +45,10 @@ internal static class TutorialPage {
         });
         VisualElement gap = Ui.Box(card);   // Start sits at the bottom of the taller neighbour's height
         gap.style.flexGrow = 1f;
-        Controls.Action(card, "", "TOUR_CARD_START", () => Tours.Start(t), o => {
+        ShellRows.Primary(Controls.Action(card, "", "TOUR_CARD_START", () => Tours.Start(t), o => {
             o.Id = "menu-tour-start-" + t.Id;
             o.EnabledWhen = () => Tours.Ready(t);
-        });
+        }));
     }
 }
 #endif

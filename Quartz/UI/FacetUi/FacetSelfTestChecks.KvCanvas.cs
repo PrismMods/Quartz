@@ -136,7 +136,7 @@ internal static partial class FacetSelfTestChecks {
     private static void KvSelect(params KvElement[] items) => KvEditorPage.Editor.Select(items);
     private static List<KvElement> KvSel() => [.. KvEditorPage.Editor.Canvas.Selection];
     private static string KvJson() => KvStore.Current.ToJson();
-    private static Button KvHeaderUndo() => QuartzShell.Window.TitleBarRight.Query<Button>().Where(b => b.text == "↶").First();
+    private static Button KvUndoButton() => QuartzShell.Window.Root.Query<Button>().Where(b => b.text == "↶").First();
 
     // ---- drawing
 
@@ -328,9 +328,9 @@ internal static partial class FacetSelfTestChecks {
     private static void StepLive(Action<string, bool, string> check, string what, string key) {
         string want = QuartzHost.Translate(key), next = global::Facet.History.NextUndoText;
         bool can = global::Facet.History.CanUndo;
-        Button undo = KvHeaderUndo();
-        check($"{KvCanvasPage}: {what} leaves a live step labelled in the player's language, and the header's undo is enabled",
-            can && next == want && want != key && undo != null && undo.enabledSelf, $"can={can} next='{next}' want='{want}' header={undo?.enabledSelf}");
+        Button undo = KvUndoButton();
+        check($"{KvCanvasPage}: {what} leaves a live step labelled in the player's language, and the editor's undo button is enabled",
+            can && next == want && want != key && undo != null && undo.enabledSelf, $"can={can} next='{next}' want='{want}' button={undo?.enabledSelf}");
     }
 
     // ---- insert

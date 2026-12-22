@@ -43,11 +43,14 @@ internal static class ShellHome {
         Sizes sz = Theme.For(row).Sizes;
         row.style.minHeight = sz.RowHeight;
         row.style.paddingLeft = row.style.paddingRight = sz.Pad;
-        foreach((string key, UpdateStatus status) in new[] { ("HOME_UPDATE_AVAILABLE", UpdateStatus.Available), ("HOME_UPDATE_INSTALLED", UpdateStatus.Installed) })
-            Controls.When(Ui.Text(row, key), () => UpdateService.Status == status).style.flexGrow = 1f;
-        Button open = Ui.Btn(row, "HOME_UPDATE_OPEN", () => QuartzShell.Go(CorePages.SettingsPageKey));
+        foreach((string key, UpdateStatus status) in new[] { ("HOME_UPDATE_AVAILABLE", UpdateStatus.Available), ("HOME_UPDATE_INSTALLED", UpdateStatus.Installed) }) {
+            Label text = Ui.Text(row, key);
+            text.style.flexGrow = 1f;
+            Controls.Hook(text, o => o.VisibleWhen = () => UpdateService.Status == status);
+        }
+        Button open = ShellRows.Primary(Ui.Btn(row, "HOME_UPDATE_OPEN", () => QuartzShell.Go(CorePages.SettingsPageKey)));
         open.name = "HOME_UPDATE_OPEN";
-        Controls.When(open, () => UpdateService.Status == UpdateStatus.Available);
+        Controls.Hook(open, o => o.VisibleWhen = () => UpdateService.Status == UpdateStatus.Available);
         Action changed = () => QuartzShell.Surface?.Refresh();
         Ui.WhileAttached(card, () => UpdateService.OnChanged += changed, () => UpdateService.OnChanged -= changed);
     }
@@ -94,22 +97,26 @@ internal static class ShellHome {
                 ShellRows.PadText(lines);
             });
         }
-        if(cards.Count % 2 == 1) ShellRows.Half(Ui.Box(row));
+        if(cards.Count % 2 == 1) {
+            ShellRows.Half(Ui.Box(row));
+            row!.name = "menu-home-odd";
+        }
     }
 
     private static void QuickSwitches(VisualElement p) {
         VisualElement quick = null;
         quick = Controls.Card(p, "MENU_QUICK_SWITCHES", o => o.Actions = new List<KeyValuePair<string, Action>> { new("MENU_EDIT", () => EditSwitches(quick)) });
+        ClassicSkin.TileCard(quick);
         VisualElement grid = Controls.Tiles(quick, o => {
             o.Id = "menu-quick";
             o.Columns = 3;
         });
         foreach(string id in Chosen()) {
             FeatureService.Handle h = FeatureService.Find(id);
-            Controls.Tile(grid, QuartzShell.Label(h.Info.NameKey, h.Name), QuartzShell.FeatureSwitch(id), o => {
+            ShellRows.NoEdge(Controls.Tile(grid, QuartzShell.Label(h.Info.NameKey, h.Name), QuartzShell.FeatureSwitch(id), o => {
                 o.Id = "menu-switch-" + id;
                 o.Open = () => QuartzShell.Go(NavRegistry.KeyFor(FeaturePages.StateFor(id)));
-            });
+            }).Root);
         }
     }
 
@@ -162,10 +169,10 @@ internal static class ShellHome {
         List<string> chosen = Chosen();   // once, here: the tiles' getters run on every refresh
         foreach(FeatureService.Handle h in FeatureService.Features) {
             string id = h.Id;
-            Controls.Tile(grid, QuartzShell.Label(h.Info.NameKey, h.Name), Bind.To(() => chosen.Contains(id), on => Choose(chosen, id, on)), o => {
+            ShellRows.NoEdge(Controls.Tile(grid, QuartzShell.Label(h.Info.NameKey, h.Name), Bind.To(() => chosen.Contains(id), on => Choose(chosen, id, on)), o => {
                 o.Id = "menu-pick-" + id;
                 o.Switch = false;
-            });
+            }).Root);
         }
     }, QuartzShell.Changed);
 

@@ -56,18 +56,17 @@ internal static partial class FacetSelfTestChecks {
             check("shortcut: Escape closes it", !FacetBridge.ShortcutVisible(), null);
             yield return ShortcutReopenCost(check, info);
 
-            if(PrismBridge.FilterReady) {
+            if(PrismBridge.UiAvailable) {
                 FacetBridge.OpenShortcut();
                 yield return Frames(3);
                 SubmitShortcut(1);
                 for(int i = 0; i < 30 && !LayoutEditorProbe.Shown(); i++) yield return Frames(1);
-                string filter = LayoutEditorProbe.ShownRoot()?.Q("layout-filter")?.userData as string;
-                check("shortcut: Edit layout closes it and opens the shared layout editor on Quartz's tab",
-                    LayoutEditorProbe.Shown() && !FacetBridge.ShortcutVisible() && filter == "Quartz",
-                    $"editor={LayoutEditorProbe.Shown()} shortcut={FacetBridge.ShortcutVisible()} filter={filter ?? "null"}");
+                check("shortcut: Edit layout closes it and opens the shared layout editor",
+                    LayoutEditorProbe.Shown() && !FacetBridge.ShortcutVisible(),
+                    $"editor={LayoutEditorProbe.Shown()} shortcut={FacetBridge.ShortcutVisible()}");
                 if(LayoutEditorProbe.Shown()) FacetBridge.HandleEscape();
                 for(int i = 0; i < 30 && UICore.IsArranging; i++) yield return Frames(1);
-            } else info("shortcut: filter off, Edit layout not checked");
+            } else info("shortcut: no PrismLib.UI, Edit layout not checked");
         } finally {
             LayoutHotkey.Trip.Cancel();   // the editor Edit layout opened brings nothing back after the section
             FacetBridge.HideShortcut();

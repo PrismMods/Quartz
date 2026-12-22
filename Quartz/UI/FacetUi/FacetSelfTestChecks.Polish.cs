@@ -129,25 +129,26 @@ internal static partial class FacetSelfTestChecks {
     // ends on the cards' control edge instead, a card border and Pad in, so its switch stands over the rows' switches.
     private static string EdgeMisfits(VisualElement page, VisualElement left = null, VisualElement right = null) {
         var bad = new List<string>();
-        (float min, float max)? Off(VisualElement holder, bool byCard, string where) {
+        (float min, float max)? Off(VisualElement holder, string where) {
             var parts = holder.Children().Select(e => (e, ink: Ink(e) ?? (float.NaN, float.NaN))).Where(p => !float.IsNaN(p.ink.Item1)).ToList();
             if(parts.Count == 0) return null;
-            // The first card (a part that paints, else the first that is not a page header: the header can head the left column,
-            // Panels'), else the first part.
+            // The first card (a part that paints, else the first that is not a page header), else the first part. A header's text
+            // starts and ends in from the card edges.
             int card = parts.FindIndex(p => Paints(p.e));
-            if(card < 0) card = parts.FindIndex(p => HeaderInset(p.e) == 0f);
-            var want = parts[byCard ? Math.Max(0, card) : 0].ink;
+            if(card < 0) card = Math.Max(0, parts.FindIndex(p => HeaderInset(p.e) == 0f));
+            var want = parts[card].ink;
             for(int i = 0; i < parts.Count; i++) {
+                if(parts[i].e.name == "menu-home-odd") continue;   // Home's last card alone in its row: half as wide on purpose
                 var got = parts[i].ink;
-                float max = want.Item2 - (i > 0 || byCard ? HeaderInset(parts[i].e) : 0f);
-                if(Mathf.Abs(got.Item1 - want.Item1) > 1f || Mathf.Abs(got.Item2 - max) > 1f)
-                    bad.Add($"{where}{i} {parts[i].e.name}[{string.Join(".", parts[i].e.GetClasses())}] paints={Paints(parts[i].e)} inset={HeaderInset(parts[i].e):0.0} first={parts[i].e.Q<Label>()?.text} {got.Item1:0.0}..{got.Item2:0.0} vs {want.Item1:0.0}..{max:0.0}");
+                float inset = i == card ? 0f : HeaderInset(parts[i].e), min = want.Item1 + inset, max = want.Item2 - inset;
+                if(Mathf.Abs(got.Item1 - min) > 1f || Mathf.Abs(got.Item2 - max) > 1f)
+                    bad.Add($"{where}{i} {parts[i].e.name}[{string.Join(".", parts[i].e.GetClasses())}] paints={Paints(parts[i].e)} inset={HeaderInset(parts[i].e):0.0} first={parts[i].e.Q<Label>()?.text} {got.Item1:0.0}..{got.Item2:0.0} vs {min:0.0}..{max:0.0}");
             }
             return want;
         }
-        (float min, float max)? edges = Off(page, left == null, "");
+        (float min, float max)? edges = Off(page, "");
         if(edges == null) return "nothing drawn";
-        if(left != null) Off(left, true, "left ");
+        if(left != null) Off(left, "left ");
         if(right != null && Ink(right) is { } r && Mathf.Abs(r.max - edges.Value.max) > 1f) bad.Add($"right column ends {r.max:0.0} vs {edges.Value.max:0.0}");
         return string.Join("; ", bad);
     }
@@ -189,16 +190,17 @@ internal static partial class FacetSelfTestChecks {
             Anim.Speed = 1f;   // with motion off nothing could slide; Polish puts the speed back
             QuartzShell.Go(CorePages.FeaturesPageKey);
             yield return Frames(2);
-            VisualElement track = Body.Q(name: FeatureTile + id + "-input");
-            if(track != null) Click(track);
+            VisualElement tile = FeatureTileOf(id);
+            if(tile != null) Click(tile);
             int frames = 0;
-            for(; frames < 10 && ReferenceEquals(Body.Q(name: FeatureTile + id + "-input"), track); frames++) yield return null;
-            bool rebuilt = track != null && FeatureService.IsEnabled(id) != was && !ReferenceEquals(Body.Q(name: FeatureTile + id + "-input"), track);
+            for(; frames < 30 && ReferenceEquals(FeatureTileOf(id), tile); frames++) yield return null;
+            bool rebuilt = tile != null && FeatureService.IsEnabled(id) != was && FeatureTileOf(id) is { } now && !ReferenceEquals(now, tile);
+            QuartzShell.Go(CorePages.HomePageKey);   // its tiles have the switches
             yield return Frames(1);
             var off = new List<string>();
             int seen = 0;
             foreach(FeatureService.Handle h in FeatureService.Features) {
-                VisualElement t = Body.Q(name: FeatureTile + h.Id + "-input");
+                VisualElement t = Body.Q(name: "menu-switch-" + h.Id + "-input");
                 if(t == null || !Displayed(t) || t.hierarchy.childCount == 0) continue;
                 seen++;
                 VisualElement knob = t.hierarchy[0];
@@ -207,7 +209,7 @@ internal static partial class FacetSelfTestChecks {
                 float want = h.Enabled ? t.resolvedStyle.width - knob.resolvedStyle.width - 2f : 2f;
                 if(Mathf.Abs(knob.resolvedStyle.left - want) >= 1f) off.Add($"{h.Id} {knob.resolvedStyle.left:0.#} vs {want:0.#}");
             }
-            check("a tile's switch rebuilds the Features page, and every switch on it is at its value on the first frame after",
+            check("a tile's click rebuilds the Features page, and every switch on Home is at its value on the first frame after it opens",
                 rebuilt && seen > 0 && off.Count == 0, $"rebuilt={rebuilt} frames={frames} switches={seen} moving={string.Join(",", off)}");
         } finally {
             RestoreFeature(id, was, had, stored);

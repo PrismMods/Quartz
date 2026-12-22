@@ -50,7 +50,7 @@ internal static partial class FacetSelfTestChecks {
     private static KvLayoutModel KvM => KvEditorPage.Model;
     private static List<string> KvTabs(LayoutGroup g) => [.. KvM.Layouts(g)];
     private static bool KvUndoNamed(string key) => global::Facet.History.CanUndo && global::Facet.History.NextUndoText == KvTr(key)
-        && KvHeaderUndo() is { enabledSelf: true };
+        && KvUndoButton() is { enabledSelf: true };
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static global::Facet.Reorder<string> KvStrip(bool hands) => (global::Facet.Reorder<string>)typeof(PrismLib.UI.Toolkit.KeyLayoutEditor<KvElement>)

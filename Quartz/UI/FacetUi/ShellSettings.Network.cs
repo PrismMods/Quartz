@@ -25,11 +25,11 @@ internal static partial class ShellSettings {
         ShellRows.PadText(ShellRows.Paragraph(card, "NETWORK_PROXY_HINT"));
         ShellRows.Info(card, "NETWORK_PROXY_INVALID", () => QuartzHttp.ProxyError, _ => QuartzHost.Translate("NETWORK_PROXY_INVALID"),
             () => QuartzHttp.ProxyError != ProxyError.None, () => Role.Danger);
-        Controls.Action(card, "", "NETWORK_TEST", () => QuartzShell.Do("network.test", NetworkCheck.Run), o => {
+        ShellRows.Primary(Controls.Action(card, "", "NETWORK_TEST", () => QuartzShell.Do("network.test", NetworkCheck.Run), o => {
             o.Id = "NETWORK_TEST";
             o.Tooltip = "DESC_NETWORK_TEST";
             o.EnabledWhen = () => !NetworkCheck.Busy;
-        });
+        }));
         Controls.Live(card, () => (NetworkCheck.Busy, NetworkCheck.Results), box => {
             if(!NetworkCheck.Busy && NetworkCheck.Results.Count == 0) return;
             Label text = ShellRows.Wrapped(Ui.Muted(box, NetworkCheck.Busy ? QuartzHost.Translate("NETWORK_TESTING")

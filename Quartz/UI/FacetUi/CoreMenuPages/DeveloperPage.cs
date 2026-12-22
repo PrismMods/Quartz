@@ -25,14 +25,14 @@ internal static class DeveloperPage {
         Toggle(updater, "DEV_SIM_UPDATE", "dev_sim_update", () => UpdateService.DevSimulate, v => QuartzShell.Do("developer.simulate:" + v, () => {
             UpdateService.SetDevSimulate(v);
         }));
-        ShellRows.Buttons(updater, new ShellRows.Btn("DEV_CHECK", () => QuartzShell.Do("developer.check", UpdateService.Check)),
+        ShellRows.Buttons(updater, new ShellRows.Btn("DEV_CHECK", () => QuartzShell.Do("developer.check", UpdateService.Check), primary: true),
             new ShellRows.Btn("DEV_CLEAR_SKIP", () => {
                 QuartzShell.Do("developer.clearskip", () => {
                     MainCore.Conf.SkippedVersion = "";
                     MainCore.ConfMgr.RequestSave();
                 });
                 Refresh();
-            }), new ShellRows.Btn("DEV_REFRESH", Refresh));
+            }, primary: true), new ShellRows.Btn("DEV_REFRESH", Refresh, primary: true));
 
         VisualElement seasonal = ShellRows.Section(card, "SECTION_SEASONAL", o => {
             o.Id = "SECTION_SEASONAL";

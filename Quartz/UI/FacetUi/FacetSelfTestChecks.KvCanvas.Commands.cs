@@ -235,7 +235,7 @@ internal static partial class FacetSelfTestChecks {
         yield return Frames(1);
         foreign();
         yield return Frames(2);   // the editor's tick sees the change on the next frame
-        Button undo = KvHeaderUndo();
+        Button undo = KvUndoButton();
         bool off = undo != null && !undo.enabledSelf;
         string json = KvJson();
         bool undid = global::Facet.History.Undo();

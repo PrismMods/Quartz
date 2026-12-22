@@ -27,10 +27,10 @@ internal static partial class ShellSettings {
             o.Id = "UPDATE_CHANNEL_LABEL";
             o.Tooltip = "DESC_UPDATE_CHANNEL";
         });
-        Button check = Controls.Action(card, "", "CHECK_FOR_UPDATES", UpdateService.Check, o => {
+        Button check = ShellRows.Primary(Controls.Action(card, "", "CHECK_FOR_UPDATES", UpdateService.Check, o => {
             o.Id = "CHECK_FOR_UPDATES";
             o.EnabledWhen = () => UpdateService.Status is not (UpdateStatus.Checking or UpdateStatus.Installing);
-        });
+        }));
         Control<string> status = ShellRows.Info(card, "UPDATE_STATUS",
             () => (UpdateService.Status, UpdateService.Failure, UpdateService.Message, UpdateService.SkippedTag, RestartError()),
             _ => StatusText(), null, () => UpdateService.Status switch {
@@ -54,14 +54,14 @@ internal static partial class ShellSettings {
             if(!string.IsNullOrEmpty(url)) Application.OpenURL(url);
         }, "DESC_UPDATE_NOTES", () => UpdateReady),
             new ShellRows.Btn("UPDATE_SKIP", () => UpdateService.Skip(UpdateService.Available), "DESC_UPDATE_SKIP", () => UpdateReady),
-            new ShellRows.Btn("UPDATE_INSTALL", () => UpdateService.Install(UpdateService.Available), visible: () => UpdateReady),
+            new ShellRows.Btn("UPDATE_INSTALL", () => UpdateService.Install(UpdateService.Available), visible: () => UpdateReady, primary: true),
             new ShellRows.Btn("UPDATE_UNDO", UpdateService.UndoSkip, visible: () => UpdateService.Status == UpdateStatus.Skipped),
             new ShellRows.Btn("UPDATE_RESTART", () => {
                 restartError = null;
                 if(GameRestarter.Restart()) return;
                 restartError = QuartzHost.Translate("UPDATE_RESTART_FAILED");
                 QuartzShell.Surface?.Refresh();
-            }, "DESC_UPDATE_RESTART", () => UpdateService.Status == UpdateStatus.Installed && GameRestarter.Available, danger: true));
+            }, "DESC_UPDATE_RESTART", () => UpdateService.Status == UpdateStatus.Installed && GameRestarter.Available, danger: true, primary: true));
         // Only while shown: the search index builds this page detached, and must not subscribe. With no shell there is no card,
         // and nothing to refresh.
         Action changed = () => QuartzShell.Surface?.Refresh();

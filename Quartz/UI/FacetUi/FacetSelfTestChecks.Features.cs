@@ -137,11 +137,15 @@ internal static partial class FacetSelfTestChecks {
         float ms = (Time.realtimeSinceStartup - t0) * 1000f;
         check("a click on a tile switches the feature and its card's note shows the new count within 150 ms",
             track != null && h.Enabled != was && Note(cat) == want, $"tile={track != null} was={was} now={h.Enabled} note={Note(cat)} want={want} ms={ms:0}");
+        // The switch lands on a later pump, and the gear follows on the refresh after it.
         FeatureService.SetEnabled(id, false);
-        yield return Frames(3);
-        bool hidden = FeatureTileOf(id)?.Q<Button>(FeatureTile + id + "-open") is { } off && !Displayed(off);
+        bool Gear() => FeatureTileOf(id)?.Q<Button>(FeatureTile + id + "-open") is { } g && Displayed(g);
+        for(int i = 0; i < 60 && (h.Loaded || Gear()); i++) yield return null;
+        bool hidden = FeatureTileOf(id) != null && !Gear();
+        List<Label> marks = [.. Body.Query<Label>().Where(l => l.text == "!" && Displayed(l)).ToList()];
+        check("only a tile whose feature failed is marked", marks.Count == FeatureService.Features.Count(f => f.Error != null), $"marks={marks.Count}");
         FeatureService.SetEnabled(id, true);
-        yield return Frames(3);
+        for(int i = 0; i < 60 && !Gear(); i++) yield return null;
         Button gear = FeatureTileOf(id)?.Q<Button>(FeatureTile + id + "-open");
         bool there = gear != null && Displayed(gear);
         if(there) Submit(gear);

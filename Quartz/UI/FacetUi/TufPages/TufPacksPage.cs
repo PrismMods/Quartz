@@ -53,6 +53,7 @@ internal static class TufPacksPage {
         ShellRows.BarRow(sort.Root);
 
         VisualElement results = Controls.Card(list, null);
+        ClassicSkin.TileCard(results, titled: false);
         Texts texts = new(s);
         SearchList packs = Controls.SearchList(results, o => {
             o.Query = Bind.To(() => s.Query, s.SetQuery);
@@ -103,6 +104,7 @@ internal static class TufPacksPage {
                 expanded.Clear();
             }
             VisualElement card = Controls.Card(box, null);
+            ClassicSkin.TileCard(card, titled: false);
             Button back = Ui.Btn(card, "", s.ClosePack);
             back.name = "tuf-back";
             back.text = "←   " + pack.Name;

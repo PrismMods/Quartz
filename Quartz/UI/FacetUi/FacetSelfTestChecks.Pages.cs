@@ -131,8 +131,8 @@ internal static partial class FacetSelfTestChecks {
         while(Body.Q(name: "menu-switch-combo") == null && Time.realtimeSinceStartup - t0 < 0.15f) yield return null;
         float ms = (Time.realtimeSinceStartup - t0) * 1000f;
         check("closing the popup shows the Combo tile on Home within 150 ms",
-            took && pick.panel == null && Body.Q(name: "menu-switch-combo") != null && TilesAre(["ottoicon", "combo"]),
-            $"took={took} closed={pick.panel == null} ms={ms:0} shown={TilesShown()}");
+            took && Popped("menu-pick-combo") == null && Body.Q(name: "menu-switch-combo") != null && TilesAre(["ottoicon", "combo"]),
+            $"took={took} closed={Popped("menu-pick-combo") == null} ms={ms:0} shown={TilesShown()}");
     }
 
     private static TextElement StatusValue(string cardKey) => Body.Q<TextElement>("menu-status-" + cardKey + "-input");
@@ -163,7 +163,7 @@ internal static partial class FacetSelfTestChecks {
     private static VisualElement Popped(string name) {
         foreach(UIDocument d in UnityEngine.Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None)) {
             VisualElement e = d.rootVisualElement?.Q(name: name);
-            if(e?.panel != null) return e;
+            if(e?.panel != null && e.enabledInHierarchy) return e;   // a closed popup is disabled while it fades out
         }
         return null;
     }

@@ -21,7 +21,7 @@ internal static class MainMenuPage {
             o => { o.Default = Def.DisableMenuMusic; o.Tooltip = "DESC_TW_MENUMUSIC"; });
         Controls.Info(card, "", () => string.IsNullOrEmpty(C.MenuMusicPath)
             ? QuartzHost.Text("TW_MENUMUSIC_DEFAULT", "Using the game's menu music") : Path.GetFileName(C.MenuMusicPath), (InfoOptions o) => o.Id = "TW_MENUMUSIC_DEFAULT");
-        ShellRows.Buttons(card, new("TW_MENUMUSIC_FILE", () => QuartzShell.Do("mainmenu.music", () => MenuTweaks.ImportMenuMusic()), "DESC_TW_MENUMUSIC_FILE"),
+        ShellRows.Buttons(card, new("TW_MENUMUSIC_FILE", () => QuartzShell.Do("mainmenu.music", () => MenuTweaks.ImportMenuMusic()), "DESC_TW_MENUMUSIC_FILE", primary: true),
             new("TW_MENUMUSIC_CLEAR", MenuTweaks.ClearMenuMusic));
         ShellRows.Toggle(card, "TW_MENUBPM", "tw_menubpm", Bind.To(() => C.MenuBpmEnabled, v => C.MenuBpmEnabled = v), null, save,
             o => { o.Default = Def.MenuBpmEnabled; o.Tooltip = "DESC_TW_MENUBPM"; });

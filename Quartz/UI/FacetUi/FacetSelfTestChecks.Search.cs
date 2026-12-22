@@ -46,6 +46,9 @@ internal static partial class FacetSelfTestChecks {
         yield return Frames(3);
     }
 
+    // The row's label as the player sees it: the index holds the menu's language, not English beside it.
+    private static string AllowSaving => QuartzHost.Host.Translate("FXRM_ENABLE_SAVE").ToLowerInvariant();
+
     private static List<SearchIndex.Hit> Find(string q) {
         QuartzShell.Nav.Filter(q);   // Index alone never rebuilds a stale index
         return QuartzShell.Nav.Index?.Find(q) ?? [];
@@ -75,7 +78,7 @@ internal static partial class FacetSelfTestChecks {
 
     // A moved page's row: its result opens Effect Remover's tab with the row in view. Clearing a search shows the page again.
     private static IEnumerator SearchMovedRow(Action<string, bool, string> check) {
-        List<SearchIndex.Hit> hits = Find("allow saving");
+        List<SearchIndex.Hit> hits = Find(AllowSaving);
         int at = hits.FindIndex(h => h.Key == "FXRM_ENABLE_SAVE" && h.Tab == "SECTION_EFFECT_REMOVER");
         check("search finds a moved page's row, on its tab", at >= 0, Hits(hits));
         if(at < 0) yield break;
@@ -90,7 +93,7 @@ internal static partial class FacetSelfTestChecks {
         string tab = QuartzHost.Host.Translate("SECTION_EFFECT_REMOVER");
         check("its result opens Visuals on Effect Remover with the row in view",
             QuartzShell.CurrentPage == FxPage && SelectedTab() == tab && inView, $"page={QuartzShell.CurrentPage} tab={SelectedTab()} inView={inView}");
-        QuartzShell.Nav.Filter("allow saving");
+        QuartzShell.Nav.Filter(AllowSaving);
         bool results = Body.Q(name: "FXRM_HEADER") == null;
         QuartzShell.Nav.Filter("");
         check("clearing the search shows the page again", results && Body.Q(name: "FXRM_HEADER") != null && QuartzShell.CurrentPage == FxPage,
@@ -129,7 +132,8 @@ internal static partial class FacetSelfTestChecks {
         ContentScroll.ScrollTo(b);
         yield return Frames(2);
         Submit(b);
-        yield return Frames(2);
+        for(int i = 0; i < 30 && MenuRow(shown) == null; i++) yield return null;
+        yield return Frames(1);
         if(MenuRow(shown) is { } row) Pick(row);
         yield return Frames(3);
     }
@@ -137,7 +141,7 @@ internal static partial class FacetSelfTestChecks {
     // A mode changed in the page itself reaches the index: "allow saving" is Enhanced's alone.
     private static IEnumerator SearchModeChange(Action<string, bool, string> check) {
         string simple = null, enhanced = null;
-        bool Saves() => Find("allow saving").Any(h => h.Key == "FXRM_ENABLE_SAVE" && h.Tab == "SECTION_EFFECT_REMOVER");
+        bool Saves() => Find(AllowSaving).Any(h => h.Key == "FXRM_ENABLE_SAVE" && h.Tab == "SECTION_EFFECT_REMOVER");
         yield return PickMode("FXRM_MODE_SIMPLE");
         bool inSimple = C.IsSimple, hitSimple = Saves();
         simple = $"mode={C.Mode} hit={hitSimple}";
@@ -211,32 +215,28 @@ internal static partial class FacetSelfTestChecks {
         check(name, q != Hangul.Initials(english) && hits.Any(h => h.Key == key && h.Tab == tab && h.PageRef != null), $"q={q} {Hits(hits)}");
     }
 
-    // The index follows a feature switched off. On its tab the moved page's rows give way to the off
-    // page, whose header has the same title (the feature's Lang keys stay loaded). The switch lands on a later pump,
-    // which a busy queue can push past a fixed frame count: wait for it.
+    // The index follows a feature switched off: its page goes with its rows, and only its tile on the Features page is left.
+    // The switch lands on a later pump, which a busy queue can push past a fixed frame count: wait for it.
     private static IEnumerator SearchFresh(Action<string, bool, string> check) {
-        const string id = "ottoicon", q = "otto icon", stubKey = "feature-off." + id;
+        const string id = "ottoicon", q = "otto icon";
         bool was = FeatureService.IsEnabled(id), had = FeatureService.State.Features.TryGetValue(id, out bool stored);
-        bool Has(string tab, string key) => Find(q).Any(h => h.PageRef != null && h.Tab == tab && h.Key == key);
-        // The moved page's own rows on its tab, other than its header.
-        bool Source(string tab) => Find(q).Any(h => h.PageRef != null && h.Tab == tab && h.Key != tab);
+        NavPage Page() => NavRegistry.ByState(FeaturePages.StateFor(id));
         try {
             if(!was) {
                 FeatureService.SetEnabled(id, true);
-                for(int i = 0; i < 60 && NavRegistry.ByKey(stubKey) != null; i++) yield return null;
+                for(int i = 0; i < 60 && Page() == null; i++) yield return null;
             }
-            NavPage page = NavRegistry.ByState(FeaturePages.StateFor(id));
+            NavPage page = Page();
             string tab = page == null ? null : QuartzShell.Label(page.LocaleKey, page.Title);
-            bool on = Source(tab);
+            bool Rows() => Find(q).Any(h => h.PageRef != null && h.Tab == tab);
+            bool on = page != null && Rows();
             if(page != null) yield return SearchMoved(check, q, tab, page.Key);
             FeatureService.SetEnabled(id, false);
             int frames = 0;
-            for(; frames < 60 && NavRegistry.ByKey(stubKey) == null; frames++) yield return null;
-            NavPage stub = NavRegistry.ByKey(stubKey);
-            string offTab = stub == null ? null : QuartzShell.Label(stub.LocaleKey, stub.Title);
-            bool header = Has(offTab, offTab), gone = !Source(tab) && !Source(offTab);
-            check("search follows a feature switched off: its moved rows give way to its off page's header", on && header && gone,
-                $"tab={tab} offTab={offTab} rows={on} header={header} rowsGone={gone} switched after {frames} frames {Hits(Find(q))}");
+            for(; frames < 60 && Page() != null; frames++) yield return null;
+            bool gone = Page() == null && !Rows(), tile = Find(q).Any(h => h.PageRef != null);
+            check("search follows a feature switched off: its page's rows go, its tile on Features stays", on && gone && tile,
+                $"tab={tab} rows={on} rowsGone={gone} tile={tile} switched after {frames} frames {Hits(Find(q))}");
         } finally {
             RestoreFeature(id, was, had, stored);
         }

@@ -14,6 +14,9 @@ namespace Quartz.UI.FacetUi;
 /// For a look by eye; one PASS per picture written.
 /// </summary>
 internal static partial class FacetSelfTestChecks {
+    /// <summary>Writes the picture to a path instead of Unity's screen capture: the Unity editor, run without a window, has no screen.</summary>
+    internal static Action<string> Capture { get; set; }
+
     internal static IEnumerator Shots(Action<string, bool, string> check, Action<string> info) {
         MethodInfo capture = Type.GetType("UnityEngine.ScreenCapture, UnityEngine.ScreenCaptureModule")
             ?.GetMethod("CaptureScreenshot", [typeof(string)]);
@@ -28,7 +31,8 @@ internal static partial class FacetSelfTestChecks {
             for(float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 0.6f;) yield return null;   // past fades
             string file = Path.Combine(dir, name + ".png");
             if(File.Exists(file)) File.Delete(file);
-            capture.Invoke(null, [file]);
+            if(Capture != null) Capture(file);
+            else capture.Invoke(null, [file]);
             for(float t0 = Time.realtimeSinceStartup; !File.Exists(file) && Time.realtimeSinceStartup - t0 < 3f;) yield return null;
             check($"shots: {name}", File.Exists(file), file);
         }
@@ -49,13 +53,11 @@ internal static partial class FacetSelfTestChecks {
         if(ummOpen) Umm(false);
         try {
             yield return Showcase(check, Shot, Page);
-            yield return Page("01-restriction", "gameplay.judgement");
             yield return Page("02-panels", "overlay.panels");
             yield return Page("03-tuf-levels", "tuf.levels");
             yield return Page("04-tuf-settings", "tuf.settings");
             yield return Page("05-tuf-packs", "tuf.packs");
             yield return Page("06-effect-remover", "visuals.effectremover", "FXRM_PLANET_ALL");
-            yield return Page("07-hide-judgements", "visuals.hidejudgements");
             // 12: a page tab after a pointer click (no focus ring).
             QuartzShell.Open("overlay.general");
             yield return Frames(3);
@@ -160,7 +162,27 @@ internal static partial class FacetSelfTestChecks {
             yield return Shown("00m-overlay-judgement", "overlay.judgement");
             yield return Shown("00n-overlay-progressbar", "overlay.progressbar");
             yield return Shown("00o-gameplay-practice", "gameplay.practice");
-            yield return Shown("00p-visuals-planetcolors", "visuals.planetcolors");
+
+            // Every other page, by its key, with every feature on so that none is missing.
+            foreach(FeatureService.Handle h in FeatureService.Features)
+                if(!h.Enabled) FeatureService.SetEnabledForRun(h.Id, true);
+            yield return Frames(5);
+            string[] had = [CorePages.HomePageKey, CorePages.FeaturesPageKey, CorePages.SettingsPageKey, KvEditorPage.PageKey, "overlay.general", "overlay.judgement",
+                "overlay.progressbar", "gameplay.practice", "overlay.panels", "tuf.levels", "tuf.settings", "tuf.packs", "visuals.effectremover"];
+            foreach(NavPage p in NavRegistry.AllVisible().Where(p => !had.Contains(p.Key)).ToList())
+                yield return page("20-" + p.Key.Replace('.', '-'), p.Key, null);
+
+            // What opens over a page: search results, a dropdown's list and the Report form (opened only: Send is never pressed).
+            QuartzShell.Open(CorePages.SettingsPageKey);
+            yield return Frames(3);
+            QuartzShell.Nav.Filter(QuartzHost.Translate("LANGUAGE"));
+            yield return shot("30-search-results");
+            QuartzShell.Nav.Filter("");
+            yield return Frames(3);
+            Button pick = Body.Q<Button>("LANGUAGE-input");
+            if(pick != null) { Submit(pick); yield return shot("31-dropdown-open"); global::Facet.Popup.CloseAll(); }
+            Button report = QuartzShell.Window.Root.Q<Button>("report");
+            if(report != null) { Submit(report); yield return shot("32-report-form"); }
         } finally {
             global::Facet.Popup.CloseAll();
             QuartzShell.Hide();

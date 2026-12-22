@@ -171,10 +171,10 @@ internal static partial class KeyViewer {
         });
 
     private static void Button(VisualElement card, string key, Action onClick, string tip = null, Func<bool> visible = null) =>
-        Controls.Action(card, "", key, onClick, o => {
+        ShellRows.Primary(Controls.Action(card, "", key, onClick, o => {
             o.Id = key;
             o.Tooltip = tip;
             o.VisibleWhen = visible;
-        });
+        }));
 }
 #endif

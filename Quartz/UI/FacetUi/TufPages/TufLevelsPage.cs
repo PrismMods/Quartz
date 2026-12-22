@@ -24,6 +24,7 @@ internal static class TufLevelsPage {
         TufFilters.Build(Controls.Card(p, null), s);
 
         VisualElement results = Controls.Card(p, null);
+        ClassicSkin.TileCard(results, titled: false);
         Texts texts = new(s);
         SearchList list = Controls.SearchList(results, o => {
             o.Query = Bind.To(() => s.Query, s.SetQuery);

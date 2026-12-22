@@ -120,6 +120,7 @@ internal static class TufFilters {
     // inset and rule; the grid shrinks to what b leaves (its tiles size from its own width).
     private static void TileLine(VisualElement grid, Button b) {
         var line = new VisualElement();
+        Paint.Bg(line, Role.Rail);   // darker than an off tile, so that one still shows
         line.style.flexDirection = FlexDirection.Row;
         line.style.alignItems = Align.Center;
         grid.parent.Insert(grid.parent.IndexOf(grid), line);

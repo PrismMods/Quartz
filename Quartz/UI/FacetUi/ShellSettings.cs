@@ -128,8 +128,8 @@ internal static partial class ShellSettings {
             o.Id = "LANGUAGE";
             o.Items = [.. langs.Select(LanguageActions.LanguageName)];
         });
-        Button reload = Controls.Action(card, "", "RELOAD", () => LanguageActions.Reload(null), o => o.Id = "RELOAD");
-        if(pick?.Input?.parent is { } value && reload != null) ShellRows.Join(value, reload);   // on the picker's row
+        Button reload = ShellRows.Primary(Controls.Action(card, "", "RELOAD", () => LanguageActions.Reload(null), o => o.Id = "RELOAD"));
+        if(pick?.Root is { } row && reload != null) ShellRows.Join(row, reload);   // on the picker's row, after it
     }
 }
 #endif

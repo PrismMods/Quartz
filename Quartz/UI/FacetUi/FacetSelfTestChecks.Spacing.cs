@@ -22,6 +22,7 @@ internal static partial class FacetSelfTestChecks {
             on.Add((id, FeatureService.IsEnabled(id), FeatureService.State.Features.TryGetValue(id, out bool s), s));
             if(!FeatureService.IsEnabled(id)) FeatureService.SetEnabled(id, true);
         }
+        for(int i = 0; i < 60 && on.Any(o => FeaturePages.StateFor(o.id) < 0); i++) yield return null;   // a feature's pages come on a later pump
         int mode = -1;
         try {
             float rowH = Theme.For(Body).Sizes.RowHeight;
@@ -80,7 +81,7 @@ internal static partial class FacetSelfTestChecks {
                 yield return Frames(2);
                 (y1, s1) = (label.worldBound.yMin, input.worldBound.yMin);
                 left = dot.worldBound.xMax <= label.worldBound.xMin + 1f && dot.worldBound.yMin >= label.worldBound.yMin - 1f;
-                still = Near(y0, y1) && Near(s0, s1);
+                still = Near(y0, y1, 1.5f) && Near(s0, s1, 1.5f);   // whole screen pixels, up to 1.4 units each
                 dot.style.display = had;
             }
             bool edgeless = tile != null && tile.Children().All(c => c.style.position.value != Position.Absolute || c.name == JudgementBar.FillName

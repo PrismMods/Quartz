@@ -47,7 +47,7 @@ internal static partial class KeyViewer {
         RainCard(p);
         VisualElement finish = Controls.Card(p, "KVQ_FINISH_HEADER");
         ShellRows.Buttons(finish,
-            new ShellRows.Btn("KVQ_ARRANGE", PrismBridge.OpenLayoutEditor, "DESC_KVQ_ARRANGE", () => PrismBridge.UiAvailable),
+            new ShellRows.Btn("KVQ_ARRANGE", PrismBridge.OpenLayoutEditor, "DESC_KVQ_ARRANGE", () => PrismBridge.UiAvailable, primary: true),
             new ShellRows.Btn("KVQ_UNDO", () => {
                 if(KvEditorDoor.Usable) History.Undo();
                 else KvQuickActions.Undo();
@@ -194,7 +194,7 @@ internal static partial class KeyViewer {
         ShellRows.Buttons(card, new ShellRows.Btn("KVQ_BIND", () => {
             if(KvQuickActions.BindOrder().Count == 0) Say(T("KVQ_BIND_EMPTY"));
             else StartBinding(0, false);
-        }, "DESC_KVQ_BIND", () => bindAt < 0));
+        }, "DESC_KVQ_BIND", () => bindAt < 0, primary: true));
         ShellRows.Buttons(card, new ShellRows.Btn("KVQ_BIND_STOP", KeyCaptureService.Cancel, null, () => bindAt >= 0));
         // Leaving the page ends the capture: a key pressed elsewhere binds nothing.
         Ui.WhileAttached(card, null, () => { if(bindAt >= 0) KeyCaptureService.Cancel(); });

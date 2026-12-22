@@ -167,18 +167,25 @@ internal static partial class ShellRows {
             o.ItemFace = name => ShellSettings.Face(name == FontManager.FollowGlobal ? FontManager.Current : FontManager.GetFont(name));
         });
 
+    /// <summary>Paints a button as the classic menu's red one, which its secondary buttons are not.</summary>
+    internal static Button Primary(Button b) {
+        Paint.Look(b, Theme.For(b).Looks.AccentButton);
+        return b;
+    }
+
     internal static Button ResetPosition(VisualElement card, string key, Action reset) => Controls.Action(card, "", key, reset, o => o.Id = key);
 
     /// <summary>An unlabeled button for Buttons: key is its text and its row's Id, tip its tooltip key; more sets the rest of
     /// its row's options (another Id, Undoable).</summary>
     internal readonly struct Btn(string key, Action click, string tip = null, Func<bool> visible = null, Func<bool> enabled = null,
-        bool danger = false, Action<ControlOptions> more = null) {
+        bool danger = false, Action<ControlOptions> more = null, bool primary = false) {
         internal string Key { get; } = key;
         internal Action Click { get; } = click;
         internal string Tip { get; } = tip;
         internal Func<bool> Visible { get; } = visible;
         internal Func<bool> Enabled { get; } = enabled;
         internal bool Danger { get; } = danger;
+        internal bool Primary { get; } = primary;
         internal Action<ControlOptions> More { get; } = more;
     }
 
@@ -201,6 +208,7 @@ internal static partial class ShellRows {
             };
             Button b = made[i] = Controls.Action(card, "", x.Key, x.Danger ? null : x.Click, opts);
             if(x.Danger) Hold(b, x.Click);
+            if(x.Primary) Primary(b);
             if(!first) {
                 Inline(made[0], b);
                 continue;
@@ -216,6 +224,12 @@ internal static partial class ShellRows {
 
     /// <summary>Moves b's unlabeled row (a Controls.Action or Danger) into host's row, after host's buttons.</summary>
     internal static void Inline(Button host, Button b) => Join(host.parent, b);
+
+    /// <summary>Hides a tile's selection edge: its red fill already says on.</summary>
+    internal static void NoEdge(VisualElement tile) {
+        for(int i = 0; i < tile.childCount; i++)
+            if(tile[i].style.position.value == Position.Absolute) tile[i].style.display = DisplayStyle.None;
+    }
 
     /// <summary>Moves b's unlabeled row into bar (a row of controls, or another row's control box), after what it holds; returns
     /// the moved row.</summary>

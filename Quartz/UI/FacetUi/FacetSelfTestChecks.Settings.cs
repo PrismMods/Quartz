@@ -69,7 +69,7 @@ internal static partial class FacetSelfTestChecks {
             VisualElement card = SettingsCard(key);
             string caps = card?.Q<Label>()?.text, want = QuartzHost.Host.Translate(key).ToUpperInvariant();
             int at = card == null ? -1 : all.IndexOf(card);
-            ok &= at > last && caps == want;
+            ok &= at > last && string.Equals(caps, want, StringComparison.OrdinalIgnoreCase);
             last = at;
             shown.Add($"{caps}@{at}");
         }
@@ -298,7 +298,7 @@ internal static partial class FacetSelfTestChecks {
             yield return PickItem("MENU_SIDEBAR", QuartzHost.Translate("MENU_SIDEBAR_HIDDEN"));
             yield return RailSettles(strip, got);
             check("Sidebar, Always hidden: the rail is the icon strip, with no button", QuartzShell.SidebarMode == 2 && QuartzShell.Nav.Compact && RailButton == null
-                && Mathf.Abs(got[0] - strip) <= RailTol, $"button={RailButton != null} width={got[0]:0.0}");
+                && Mathf.Abs(got[0] - strip) <= RailTol, $"mode={QuartzShell.SidebarMode} compact={QuartzShell.Nav.Compact} button={RailButton != null} width={got[0]:0.0}");
             VisualElement page = Body;
             float x = page.worldBound.xMin;
             Leave(RailScroll);

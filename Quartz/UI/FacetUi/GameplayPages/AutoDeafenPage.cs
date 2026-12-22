@@ -60,7 +60,7 @@ internal static class AutoDeafenPage {
         VisualElement bot = Controls.When(card, () => AutoDeafen.EffectiveMode == AutoDeafenSettings.ModeBot);
         ShellRows.Text(bot, "AD_CLIENT_ID", Bind.To(() => C.DiscordClientId, v => C.DiscordClientId = v), 0, null, save,
             o => o.Default = Def.DiscordClientId);
-        ShellRows.Buttons(bot, new("AD_AUTHORIZE", AutoDeafen.OpenAuthorizeUrl), new("AD_COPY_URL", AutoDeafen.CopyAuthorizeUrl),
+        ShellRows.Buttons(bot, new("AD_AUTHORIZE", AutoDeafen.OpenAuthorizeUrl, primary: true), new("AD_COPY_URL", AutoDeafen.CopyAuthorizeUrl),
             new("AD_TUTORIAL", AutoDeafen.OpenTutorial), new("AD_UNLINK", AutoDeafen.Unlink));
 
         Control<string> status = ShellRows.Info(card, "AD_STATUS", () => AutoDeafen.Status,

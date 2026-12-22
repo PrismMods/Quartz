@@ -31,10 +31,6 @@ internal static class ShellModel {
 
     internal static string FormatSwitches(IEnumerable<string> ids) => string.Join(",", ids);
 
-    /// <summary>The first window rectangle: 80% of the panel, centred.</summary>
-    internal static (float X, float Y, float W, float H) InitialRect(float panelW, float panelH) =>
-        (panelW * 0.1f, panelH * 0.1f, panelW * 0.8f, panelH * 0.8f);
-
     /// <summary>
     /// Features that offer the shared layout editor. Mirrors the features that call SetLayoutTarget (see
     /// Quartz/UI/Utility/LayoutIds.cs), so a new target must be added here too.

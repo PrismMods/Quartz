@@ -96,7 +96,7 @@ internal static class RestrictionPage {
             o.VisibleWhen = () => C.JRestrictSections.Count == 0;
         });
         Controls.Repeat<JudgementSection>(region, () => C.JRestrictSections, s => ShellRows.ItemKey(s, C.JRestrictSections.IndexOf(s)), Section);
-        Controls.Action(region, "", "JR_SECTIONS_ADD", () => {
+        ShellRows.Primary(Controls.Action(region, "", "JR_SECTIONS_ADD", () => {
             if(C.JRestrictSections.Count >= RestrictionSettings.MaxSections) return;
             C.JRestrictSections.Add(new JudgementSection());
             save();
@@ -105,7 +105,7 @@ internal static class RestrictionPage {
             o.Id = "JR_SECTIONS_ADD";
             o.Tooltip = "DESC_JR_SECTIONS_ADD";
             o.EnabledWhen = () => C.JRestrictSections.Count < RestrictionSettings.MaxSections;
-        });
+        }));
         Controls.AfterChange(region, save);
         Control<string> message = ShellRows.Text(card, "JR_MESSAGE", Bind.To(() => C.JRestrictMessage, v => C.JRestrictMessage = v), 0, null, save, o => {
             o.Default = Def.JRestrictMessage;

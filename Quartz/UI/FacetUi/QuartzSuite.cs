@@ -24,12 +24,21 @@ internal sealed class QuartzSuite : SuiteAdapter {
     public override float RailWidth => 160f;
     public override int Revision => NavRegistry.Version;
 
-    public override IList<SuiteCategory> Categories() => NavRegistry.AllCategories.Select(c => new SuiteCategory {
+    // One object per category, brought up to date on each call: the shell keeps the ones it filled the rail with, and a feature
+    // switched on or off changes how many pages a category has, so whether it needs a tab row.
+    private readonly Dictionary<string, SuiteCategory> categories = [];
+
+    public override IList<SuiteCategory> Categories() => [.. NavRegistry.AllCategories.Select(c => {
+        if(!categories.TryGetValue(c.Key, out SuiteCategory s)) categories[c.Key] = s = New(c);
+        s.Label = QuartzShell.Label(c.LocaleKey, c.Title);
+        s.Tabs = NavRegistry.ShowsSubmenu(c);
+        return s;
+    })];
+
+    private static SuiteCategory New(NavCategory c) => new() {
         Key = c.Key,
-        Label = QuartzShell.Label(c.LocaleKey, c.Title),
         Icon = QuartzShell.CategoryIcon(c) is { } icon ? Background.FromSprite(icon) : default,   // the rail draws a fixed square: IconScale has no say
         Group = ShellModel.RailGroup(c.Key),
-        Tabs = NavRegistry.ShowsSubmenu(c),
         Visible = () => c.IsVisible && NavRegistry.PagesIn(c.Key).Count > 0,
         Pages = () => NavRegistry.PagesIn(c.Key).Select(pg => new SuitePage {
             Key = pg.Key,
@@ -37,11 +46,16 @@ internal sealed class QuartzSuite : SuiteAdapter {
             Feature = FeaturePages.FeatureOf(pg),
             Visible = pg.Visible,
         }).ToList(),
-    }).ToList();
+    };
+
+    private string built;
 
     public override void BuildPage(VisualElement panel, SuitePage page) {
         NavPage pg = NavRegistry.ByKey(page.Key);
         if(pg == null) return;
+        // Facet workaround: every page shares one scroll view, and Nav.Go leaves it where the last page was scrolled to.
+        if(built != page.Key && panel.GetFirstAncestorOfType<ScrollView>() is { } scroll) scroll.scrollOffset = UnityEngine.Vector2.zero;
+        built = page.Key;
         if(QuartzShell.PoweredOff && pg.Key != CorePages.SettingsPageKey) QuartzShell.Inactive(panel);
         else if(QuartzShell.BuilderFor(pg) is { } build) build(panel);
         else QuartzShell.Undrawable(panel, pg);

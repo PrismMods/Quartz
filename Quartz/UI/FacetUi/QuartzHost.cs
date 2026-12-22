@@ -57,7 +57,10 @@ internal static class QuartzHost {
     }
     // Labels are Lang keys; the DEFAULT language answers every Get with its fallback, so that is the English text.
     // Facet's faces draw Latin, plus Hangul, Han and kana through its CJK fallback; any other language would draw boxes, so it reads English.
-    internal static string Translate(string s) => Text(s, MainCore.Tr.GetForLanguage(s, "en-US", s));
+    internal static string Translate(string s) {
+        if(s == "Close") s = "CLOSE";   // the shared title bar's button names itself in English
+        return Text(s, MainCore.Tr.GetForLanguage(s, "en-US", s));
+    }
     /// <summary>Text Quartz formats itself: the key's translation when Facet can draw the language, else the given English.</summary>
     internal static string Text(string key, string english) =>
         Drawable(LanguageCode(MainCore.Tr.Language)) ? MainCore.Tr.Get(key, english) : english;

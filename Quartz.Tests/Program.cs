@@ -178,7 +178,7 @@ List<(string Name, Action Run)> tests = [
     ("Hotkeys that are no panel's stay as they are", PanelBindsTests.TestBindsThatAreNoPanelsStayAsTheyAre),
     ("New menu rail groups home, features, then app pages", ShellModelTests.TestRailGroups),
     ("New menu switch list defaults, parses, and drops unknown or repeated ids", ShellModelTests.TestSwitches),
-    ("New menu opens centred at 80% and offers layout on on-screen features", ShellModelTests.TestInitialRectAndLayout),
+    ("New menu offers layout on on-screen features", ShellModelTests.TestLayout),
     ("Judgement restriction offers X-Perfect only with XPerfect, and shows mode 2 as 1 without it", PageRulesTests.TestRestrictModes),
     ("judgement bar orders timings early to late", PageRulesTests.TestBarBits),
     ("judgement restriction blocks per mode, a custom mask of 0 blocks nothing", PageRulesTests.TestRestrictionBlocked),

@@ -29,12 +29,12 @@ internal static class Positions {
             o.Live = v => pending = v ?? "";
         });
         if(name?.Input?.parent is { } bar) {
-            Button save = Ui.Btn(bar, "SAVEDPOS_SAVE", () => {
+            Button save = ShellRows.Primary(Ui.Btn(bar, "SAVEDPOS_SAVE", () => {
                 SavedPositions.Save(pending, scope);
                 pending = "";
                 (name.Input as TextField)?.SetValueWithoutNotify("");
                 QuartzShell.Surface?.Refresh();
-            });
+            }));
             save.name = "SAVEDPOS_SAVE";
             save.style.marginLeft = Theme.For(save).Sizes.Gap;
             save.style.marginRight = 0f;
@@ -66,7 +66,7 @@ internal static class Positions {
             o.Tooltip = "DESC_SAVEDPOS_RENAME";
         });
         if(name?.Input?.parent is not { } bar) return;
-        Button load = Ui.Btn(bar, "SAVEDPOS_LOAD", () => SavedPositions.Load(slot));
+        Button load = ShellRows.Primary(Ui.Btn(bar, "SAVEDPOS_LOAD", () => SavedPositions.Load(slot)));
         load.name = "menu-savedpos-load";
         load.style.marginLeft = Theme.For(load).Sizes.Gap;
         Words.Tip(load, "DESC_SAVEDPOS_LOAD");

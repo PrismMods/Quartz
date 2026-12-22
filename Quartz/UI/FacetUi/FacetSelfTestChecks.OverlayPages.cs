@@ -402,7 +402,7 @@ internal static partial class FacetSelfTestChecks {
     // The open popup menu's row reading `shown`; menus live on Facet's popup surface, a document of its own.
     private static VisualElement MenuRow(string shown) {
         foreach(UIDocument d in UnityEngine.Object.FindObjectsByType<UIDocument>(FindObjectsSortMode.None))
-            if(d.rootVisualElement?.Query<Label>().Where(l => l.text == shown && l.panel != null).First() is { } label) return label.parent;
+            if(d.rootVisualElement?.Query<Label>().Where(l => l.text == shown && l.panel != null && l.enabledInHierarchy).First() is { } label) return label.parent;
         return null;
     }
 

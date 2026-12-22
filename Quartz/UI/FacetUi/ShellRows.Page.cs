@@ -11,11 +11,13 @@ internal static partial class ShellRows {
         return l;
     }
 
-    /// <summary>A muted text of as many lines as it needs.</summary>
+    /// <summary>A muted text of as many lines as it needs, on a page: it starts where the cards' text does.</summary>
     internal static Label Paragraph(VisualElement parent, string key) {
         Label l = Wrapped(Ui.Muted(parent, key));
         l.name = key;
-        l.style.marginBottom = Theme.For(l).Sizes.Gap;
+        Sizes sz = Theme.For(l).Sizes;
+        l.style.paddingLeft = l.style.paddingRight = sz.Line + sz.Pad;
+        l.style.marginBottom = sz.Gap;
         return l;
     }
 

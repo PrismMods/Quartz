@@ -9,10 +9,13 @@ namespace Quartz.UI.FacetUi;
 /// </summary>
 internal static class ClassicSkin {
     internal static Theme Wear(Theme t) {
-        t[Role.Panel] = UIColors.MenuBG; t[Role.TitleBar] = UIColors.TopBar; t[Role.Rail] = UIColors.MenuBG;
+        // The page sits darker than the sidebar and the title bar around it.
+        t[Role.Panel] = UIColors.PanelBG; t[Role.TitleBar] = UIColors.TopBar; t[Role.Rail] = UIColors.MenuBG;
         t[Role.Row] = UIColors.ObjectBG; t[Role.RowHover] = UIColors.MenuHighlight; t[Role.RowAlt] = UIColors.MenuHighlight;
         t[Role.Line] = UIColors.Border; t[Role.PanelBorder] = UIColors.Border; t[Role.Off] = UIColors.ObjectInactive;
         t[Role.Text] = Color.white; t[Role.TextMuted] = UIColors.TextSecondary; t[Role.Danger] = UIColors.SoftRed;
+        // Facet has no role for the classic menu's button red. Only a canvas's snap guides wear Guide, and they read in it too.
+        t[Role.Guide] = UIColors.ObjectButton;
         Shape(t);
         return t;
     }
@@ -27,6 +30,12 @@ internal static class ClassicSkin {
         var sz = Theme.For(page).Sizes;
         Each(page, h => {
             if(h.name == "menu-header" && h.childCount > 1) h[h.childCount - 1].style.marginLeft = sz.Pad;
+            // The shell starts its own headers where the rows' text does; these pages make theirs.
+            if(h.name is "menu-header" or "FXRM_HEADER" or "SECTION_KEY_VIEWER") h.style.paddingLeft = sz.Line + sz.Pad;
+        });
+        // A card's title strip (title, rule, body) sits darker than its rows, as the classic section labels do over theirs.
+        Each(page, e => {
+            if(e.childCount == 3 && e[1].style.height.value.value == sz.Line && e[0].style.minHeight.value.value == sz.RowHeight) Dark(e[0], sz, true);
         });
         // A run of filled rows reads as one container: round its first row's top corners and its last row's bottom ones.
         // Rows are found by their fill and height, the two things the skin sets on every row.
@@ -52,6 +61,19 @@ internal static class ClassicSkin {
         // Layouts' text over the first tab's, which the strip's padding moved right: its box reaches back only its border.
         if(page.Q("kle-layouts") is { } layouts) layouts.style.marginLeft = -sz.Line;
     }
+    /// <summary>The body of a card that holds tiles, a search box or level cards, darker than they are so they still show.</summary>
+    internal static void TileCard(VisualElement body, bool titled = true) {
+        Sizes sz = Theme.For(body).Sizes;
+        Dark(body, sz, false);
+        if(!titled) Dark(body, sz, true);
+    }
+    // Rounded to fit inside the card's border at the end it fills.
+    private static void Dark(VisualElement e, Sizes sz, bool top) {
+        Paint.Bg(e, Role.Rail);
+        float r = sz.Radius - sz.Line;
+        if(top) e.style.borderTopLeftRadius = e.style.borderTopRightRadius = r;
+        else e.style.borderBottomLeftRadius = e.style.borderBottomRightRadius = r;
+    }
     private static void Shape(Theme t) {
         var s = t.Sizes;
         s.Radius = 5f; s.Line = 2f;
@@ -71,31 +93,30 @@ internal static class ClassicSkin {
         s.CardWidth = 168f;
         var k = t.Looks;
         k.Button = new Look { Bg = Role.RowHover, Text = Role.Text, Border = Role.Line, HoverBg = Role.Off, PressedBg = Role.Panel,
-            SelectedBg = Role.Accent, SelectedText = Role.AccentText, FocusBorder = Role.Focus };
+            SelectedBg = Role.Guide, SelectedText = Role.Text, FocusBorder = Role.Focus };
         k.DangerButton = new Look { Bg = Role.RowHover, Text = Role.Danger, Border = Role.Line, HoverBg = Role.Off, PressedBg = Role.Panel,
             SelectedBg = Role.Danger, SelectedText = Role.AccentText, FocusBorder = Role.Focus };
         k.FlatButton = new Look { Text = Role.Text, FocusBorder = Role.Focus };
-        k.AccentButton = new Look { Bg = Role.Accent, Text = Role.AccentText, FocusBorder = Role.Focus };
+        k.AccentButton = new Look { Bg = Role.Guide, Text = Role.Text, HoverBg = Role.Accent, HoverText = Role.Panel, FocusBorder = Role.Focus };
         // Rows carry the fill (a fold's rows sit in no card); Polish rounds each run of rows' outer corners.
         k.Row = new Look { Bg = Role.Row, HoverBg = Role.RowHover };
-        // The selected page: an accent outline, as the classic sidebar draws it.
-        k.RailItem = new Look { Text = Role.Text, HoverBg = Role.Row, SelectedBg = Role.Row, SelectedText = Role.Text,
-            SelectedBorder = Role.Accent };
+        // The selected page: filled, its name white among muted ones, as the classic sidebar draws it.
+        k.RailItem = new Look { Text = Role.TextMuted, HoverBg = Role.Row, HoverText = Role.Text, SelectedBg = Role.Row, SelectedText = Role.Text };
         k.Field = new Look { Bg = Role.Row, Text = Role.Text, HoverBg = Role.RowHover, FocusBorder = Role.Focus };
         k.Ring = new Look { FocusBorder = Role.Focus };
         k.Chrome = new Look { Bg = Role.TitleBar };
         k.Card = new Look { Bg = Role.Panel, Border = Role.PanelBorder };
-        k.Group = new Look { Bg = Role.Row, Border = Role.Line };
+        k.Group = new Look { Bg = Role.Row, Border = Role.Line };   // its rows' fill, so rows without their own (colours, folds) match
         k.Stage = new Look { Bg = Role.Rail, Border = Role.Line };
         k.Switch = new Look { Border = Role.Off, SelectedBg = Role.Accent, SelectedBorder = Role.Accent, FocusBorder = Role.Focus };
         k.Knob = new Look();
-        k.Track = new Look { Bg = Role.Off };
-        k.Fill = new Look { Bg = Role.Accent };
+        k.Track = new Look { Bg = Role.Panel };   // dark, so the red fill stands out on it
+        k.Fill = new Look { Bg = Role.Guide };
         k.Thumb = new Look { Bg = Role.Accent };
         k.Tab = new Look { Text = Role.TextMuted, HoverText = Role.Text, SelectedText = Role.Text, FocusBorder = Role.Focus };
         k.Indicator = new Look { SelectedBg = Role.Accent };
-        k.Tile = new Look { Bg = Role.Row, Text = Role.TextMuted, HoverBg = Role.RowHover, SelectedText = Role.Text,
-            SelectedBorder = Role.Accent, FocusBorder = Role.Focus };
+        k.Tile = new Look { Bg = Role.Row, Text = Role.TextMuted, HoverBg = Role.RowHover, SelectedBg = Role.Guide, SelectedText = Role.Text,
+            FocusBorder = Role.Focus };
         k.Link = new Look { Text = Role.Accent, HoverText = Role.Text, FocusBorder = Role.Focus };
         k.Rule = new Look { Bg = Role.Line };
         k.Caps = new Look { Text = Role.TextMuted };

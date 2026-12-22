@@ -108,7 +108,7 @@ internal static partial class ShellRows {
         EndOnLeave(b, () => {
             if(capturing()) cancel();
         });
-        return b;
+        return Primary(b);
     }
 
     /// <summary>One key, shown by name (Keybind.KeyName by default). A capture listens through KeyCaptureService and skips the
@@ -223,7 +223,7 @@ internal static partial class ShellRows {
     internal static void FilePick(VisualElement card, string pickKey, string clearKey, Func<string> status, Action pick, Action clear,
         string descKey = null) {
         Info(card, pickKey + "_STATUS", status, s => s);
-        Buttons(card, new Btn(pickKey, pick, descKey), new Btn(clearKey, clear));
+        Buttons(card, new Btn(pickKey, pick, descKey, primary: true), new Btn(clearKey, clear));
     }
 
     private static readonly ConditionalWeakTable<object, string> Serials = new();

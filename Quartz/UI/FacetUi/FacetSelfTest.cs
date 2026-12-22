@@ -148,13 +148,13 @@ public sealed class FacetSelfTest(string name = "facet-selftest", Func<Action<st
         }
     }
     // The player may have switched off features the Facet checks open: Effect Remover's page, Otto Icon's tile switch, and
-    // Visual Tweaks beside it on the Features page, and Combo, whose overlay the preview checks borrow. Turn them on for the
+    // Visual Tweaks beside it on the Features page, Key Limiter and Practice for their pages, and Combo, whose overlay the preview checks borrow. Turn them on for the
     // run only, in memory, and put every switch back after: Features.json is the player's and keeps its bytes.
-    private static readonly string[] Needed = ["effectremover", "ottoicon", "visualtweaks", "combo"];
+    private static readonly string[] Needed = ["effectremover", "ottoicon", "visualtweaks", "combo", "keylimiter", "practice"];
     private IEnumerator FeaturesOn(IEnumerator run) {
         string path = FeatureState.Path;
         byte[] file = File.Exists(path) ? File.ReadAllBytes(path) : null;
-        Dictionary<string, bool> was = FeatureService.Features.ToDictionary(h => h.Id, h => h.Enabled);
+        Dictionary<string, bool> was = FeatureService.Features.ToDictionary(h => h.Id, h => h.Enabled), stored = new(FeatureService.State.Features);
         try {
             foreach(string id in Needed)
                 if(!FeatureService.IsEnabled(id)) FeatureService.SetEnabledForRun(id, true);
@@ -166,6 +166,10 @@ public sealed class FacetSelfTest(string name = "facet-selftest", Func<Action<st
             foreach(FeatureService.Handle h in FeatureService.Features)
                 if(h.Enabled != was[h.Id]) FeatureService.SetEnabledForRun(h.Id, was[h.Id]);
             string off = string.Join(", ", FeatureService.Features.Where(h => h.Enabled != was[h.Id]).Select(h => h.Id));
+            // A check that switches a feature on stores its dependencies too: what the player had stored comes back as it was.
+            FeatureService.State.Features.Clear();
+            foreach(KeyValuePair<string, bool> s in stored) FeatureService.State.Features[s.Key] = s.Value;
+            if(file != null) FeatureService.State.Save();
             byte[] now = File.Exists(path) ? File.ReadAllBytes(path) : null;
             Check("the run puts every feature switch back and leaves Features.json's bytes alone",
                 off == "" && (file == null ? now == null : now != null && now.SequenceEqual(file)),

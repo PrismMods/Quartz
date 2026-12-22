@@ -60,10 +60,12 @@ internal static partial class FacetSelfTestChecks {
         Tours.Tour basics = Tours.All[0];
         Tours.Start(basics);
         int shown = 0;
+        Button last = null;   // a closing popup's button can still be found for a few frames
         for(int i = 0; i < basics.Steps.Length && Tours.Running; i++) {
             Button next = null;
-            for(int f = 0; f < 30 && (next = Popped("menu-tour-next") as Button) == null; f++) yield return null;
-            if(next == null) break;
+            for(int f = 0; f < 30 && ((next = Popped("menu-tour-next") as Button) == null || next == last); f++) yield return null;
+            if(next == null || next == last) break;
+            last = next;
             shown++;
             Submit(next);
             yield return Frames(2);
