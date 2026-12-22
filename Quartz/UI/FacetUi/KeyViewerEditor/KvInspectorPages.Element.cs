@@ -24,11 +24,13 @@ internal static partial class KvInspectorPages {
         else if(AllOf(batch, KvElementKind.Graph)) at = Graph(p);
         Flag(at, "KVI_HIDDEN", false, Sel, e => e.Hidden, (e, v) => e.Hidden = v, "DESC_KVI_HIDDEN");
 
-        VisualElement label = Section(p, "KVI_SEC_LABEL");
-        Flag(label, "KVI_LABEL_ENABLED", true, Sel, e => e.LabelEnabled, (e, v) => e.LabelEnabled = v, "DESC_KVI_LABEL_ENABLED", rebuild: true);
-        Func<bool> anyLabel = () => AnyOf(Sel, e => e.LabelEnabled);
-        Text(label, "KVI_DISPLAY", Sel, e => e.DisplayText, (e, v) => e.DisplayText = v, 24, visible: anyLabel);
-        if(allKeys) Text(label, "KVI_DISPLAY_PRESSED", Sel, e => e.PressedText, (e, v) => e.PressedText = v, 24, visible: anyLabel);
+        if(!AllOf(batch, KvElementKind.Image)) {
+            VisualElement label = Section(p, "KVI_SEC_LABEL");
+            Flag(label, "KVI_LABEL_ENABLED", true, Sel, e => e.LabelEnabled, (e, v) => e.LabelEnabled = v, "DESC_KVI_LABEL_ENABLED", rebuild: true);
+            Func<bool> anyLabel = () => AnyOf(Sel, e => e.LabelEnabled);
+            Text(label, "KVI_DISPLAY", Sel, e => e.DisplayText, (e, v) => e.DisplayText = v, 24, visible: anyLabel);
+            if(allKeys) Text(label, "KVI_DISPLAY_PRESSED", Sel, e => e.PressedText, (e, v) => e.PressedText = v, 24, visible: anyLabel);
+        }
 
         if(allKeys) {
             VisualElement count = Section(p, "KVI_SEC_COUNT");

@@ -112,7 +112,9 @@ Everything an addon overrides or calls lives in `Quartz.Addons`:
   override `OnCall(object[])` / `GetApi()` to let other addons talk to yours.
 - `AddonContext` (as `Context`) — `Msg`/`Wrn`/`Err`, `GetSettings<T>` /
   `SaveSettings`, `RegisterSettingsTab` (see below), `RegisterStat`,
-  `RegisterTag`, `RegisterTab`, `RegisterTopLevelTab` /
+  `RegisterTag`, `RegisterKeyViewerImage` (a live picture, such as a camera,
+  that players can add to their key viewer), `CreateOverlay` (an overlay
+  players can move with Quartz's own), `RegisterTab`, `RegisterTopLevelTab` /
   `RegisterTopLevelSettingsTab` (see below), `RegisterAction` (buttons under your addon on
   the Addons page), `RegisterTranslations` (raw JSON or an embedded resource,
   same format as the mod's Lang files), `Harmony` / `PatchAll` (patches applied
@@ -138,7 +140,7 @@ public field/property becomes a control by type:
 | Member type | Control |
 |---|---|
 | `bool` | toggle |
-| `enum`, `string` + `[Choices("A", "B")]` | dropdown |
+| `enum`, `string` + `[Choices("A", "B")]` or `[Choices(From = nameof(Method))]` (a `string[]` method of the class, for choices only known at run time) | dropdown |
 | `int` / `float` / `double` + `[Slider(min, max, step)]` | slider |
 | `int` / `float` / `double` | text input (parsed) |
 | `int?` / `float?` / `double?` | text input — empty field = `null` |

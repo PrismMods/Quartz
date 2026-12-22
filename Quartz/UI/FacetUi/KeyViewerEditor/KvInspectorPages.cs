@@ -48,6 +48,7 @@ internal static partial class KvInspectorPages {
             KvElementKind.Key => "KVI_KIND_KEY",
             KvElementKind.Stat => "KVI_KIND_STAT",
             KvElementKind.Graph => "KVI_KIND_GRAPH",
+            KvElementKind.Image => "KVI_KIND_IMAGE",
             _ => "KVI_KIND_KNOB",
         };
         return string.Format(QuartzHost.Translate("KVI_TITLE"), QuartzHost.Translate(kind));

@@ -4,6 +4,7 @@ using System.Reflection;
 using Facet;
 using Quartz.Addons;
 using Quartz.Async;
+using Quartz.Core;
 using UnityEngine;
 using UnityEngine.UIElements;
 namespace Quartz.UI.FacetUi.CoreMenuPages;
@@ -28,14 +29,14 @@ internal static class AddonForm {
                 if(m.GetCustomAttribute<SectionAttribute>() is { } section) {
                     Flush();
                     string sectionKey = Quartz.Localization.LocaleKeys.FromId(id + "_section");
-                    into = ShellRows.Section(card, QuartzShell.Label(sectionKey, section.Title), o => {
+                    into = ShellRows.Section(card, Text(sectionKey, section.Title), o => {
                         o.Id = sectionKey;
                         o.Open = true;
                     });
                 }
                 Type type = TypeOf(m);
                 bool slider = m.GetCustomAttribute<SliderAttribute>() != null;
-                bool choices = m.GetCustomAttribute<ChoicesAttribute>() is { Values.Length: > 0 };
+                bool choices = m.GetCustomAttribute<ChoicesAttribute>()?.For(tab.Data) is { Length: > 0 };
                 AddonFieldKind kind = AddonFieldRules.Kind(type, slider, choices);
                 if(kind == AddonFieldKind.Unsupported) {
                     // Only on a shown build: the search index builds this page detached on every rebuild.
@@ -69,6 +70,10 @@ internal static class AddonForm {
         if(m is FieldInfo f) f.SetValue(o, v);
         else ((PropertyInfo)m).SetValue(o, v);
     }
+    // An addon may ship its translations without an en-US block, and Facet follows a key only through English: such a label is
+    // put in the current language when the page is built.
+    private static string Text(string key, string english) =>
+        MainCore.Tr.HasKeyForLanguage(key, "en-US") ? key : QuartzHost.Text(key, english);
     private static string NumText(object v) => v == null ? "" : Convert.ToString(v, CultureInfo.InvariantCulture);
 
     // Saves, then with [ReloadRequired] reloads every addon on the next pump, as classic's Commit does.
@@ -87,8 +92,8 @@ internal static class AddonForm {
         Action commit = Commit(tab, m);
         var f = new Field {
             Id = key,
-            Label = QuartzShell.Label(key, AddonFieldRules.Label(m.Name, m.GetCustomAttribute<NameAttribute>()?.Label)),
-            Tooltip = desc == null ? null : QuartzShell.Label("DESC_" + key, desc),
+            Label = Text(key, AddonFieldRules.Label(m.Name, m.GetCustomAttribute<NameAttribute>()?.Label)),
+            Tooltip = desc == null ? null : Text("DESC_" + key, desc),
             Committed = commit,
             UndoDocument = () => AddonSettingsTabs.TryGet(tab.Key, out AddonSettingsTabs.Tab now) ? now : null,
         };
@@ -103,7 +108,7 @@ internal static class AddonForm {
             case AddonFieldKind.Choices:
                 IList<object> values = kind == AddonFieldKind.Enum
                     ? [.. Enum.GetValues(type).Cast<object>()]
-                    : [.. m.GetCustomAttribute<ChoicesAttribute>().Values];
+                    : [.. m.GetCustomAttribute<ChoicesAttribute>().For(data)];
                 f.Kind = FieldKind.Dropdown;
                 f.Options = [.. values.Select(v => kind == AddonFieldKind.Enum ? AddonFieldRules.Label(v.ToString(), null) : (string)v)];
                 f.Get = () => values.IndexOf(Get(m, data));
@@ -157,7 +162,7 @@ internal static class AddonForm {
     private static void Pairs(VisualElement into, AddonSettingsTabs.Tab tab, MemberInfo m, string id, AddonFieldKind kind) {
         object data = tab.Data;
         string key = Quartz.Localization.LocaleKeys.FromId(id);
-        Label label = Ui.Muted(into, QuartzShell.Label(key, AddonFieldRules.Label(m.Name, m.GetCustomAttribute<NameAttribute>()?.Label)));
+        Label label = Ui.Muted(into, Text(key, AddonFieldRules.Label(m.Name, m.GetCustomAttribute<NameAttribute>()?.Label)));
         label.name = key;
         // The collection the copy was taken from: when the addon or the classic menu puts a new one in the member, the copy is
         // taken again, so an edit here never writes an old copy over it. A change made inside the same collection is not seen.
@@ -229,7 +234,7 @@ internal static class AddonForm {
             remove.style.marginLeft = Theme.For(remove).Sizes.Gap;
         });
         string add = Quartz.Localization.LocaleKeys.FromId(id + "_add");
-        Controls.Action(into, "", QuartzShell.Label(add, "Add Row"), () => {
+        Controls.Action(into, "", Text(add, "Add Row"), () => {
             Sync();
             pairs.Add(new("", ""));
             Write();

@@ -168,6 +168,7 @@
     "DESC_KVI_ADD_STAT": "Adds a new readout in the middle of the view. Pick its number in the panel beside it.",
     "KVI_ADD_GRAPH": "Add Graph",
     "KVI_ADD_IMAGE": "Add Image",
+    "KVI_ADD_LIVE": "Add {0}",
     "DESC_KVI_ADD": "Adds a key, readout, KPS graph or image to the middle of the view, next to anything already there.",
     "DESC_KVI_ADD_GRAPH": "Adds a new KPS graph in the middle of the view.",
     "KVI_DUPLICATE": "Duplicate",

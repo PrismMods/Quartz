@@ -80,7 +80,7 @@ internal sealed partial class KvLayoutModel {
     public override bool Hidden(KvElement e) => e.Hidden;
     public override void Draw(VisualElement box, KvElement e) => KvElementView.Draw(box, e);
 
-    // Key, Stat ▸ (KPS, Avg, Max, Total) and Graph; existing Knobs stay editable, but none is inserted.
+    // Key, Stat ▸ (KPS, Avg, Max, Total), Graph and any addon's live picture; existing Knobs stay editable, but none is inserted.
     public override IList<MenuItem> InsertItems(KeyLayoutEditor editor) => [
         new() { Id = "KVI_ADD_KEY", Text = "KVI_ADD_KEY", Run = () => {
             if(Insert(editor, KvElementKind.Key, null) is { } e) Rebind(editor, [e]);
@@ -91,6 +91,10 @@ internal sealed partial class KvLayoutModel {
                 StatItem(editor, "KVI_STAT_KPSMAX", "kpsMax"), StatItem(editor, "KVI_STAT_TOTAL", "total")],
         },
         new() { Id = "KVI_ADD_GRAPH", Text = "KVI_ADD_GRAPH", Run = () => Insert(editor, KvElementKind.Graph, "kps") },
+        .. KvLiveImages.Sources.Select(source => new MenuItem {
+            Id = source, TextOf = () => KvLiveImages.AddLabel(source),
+            Run = () => Insert(editor, KvLiveImages.NewElement(source, editor.Canvas.ViewCentre)),
+        }),
     ];
 
     private MenuItem StatItem(KeyLayoutEditor editor, string key, string stat) =>
@@ -103,13 +107,17 @@ internal sealed partial class KvLayoutModel {
             KvElementKind.Stat => (StatW, StatH),
             _ => (KeyW, KeyH),
         };
-        string tab = Editing;
-        if(!KvStore.Current.HasTab(tab)) return null;
         Vector2 at = editor.Canvas.ViewCentre;
         KvElement e = KvElement.Wrap(KvPresets.NewPosition(Mathf.Round(at.x - w * 0.5f), Mathf.Round(at.y - h * 0.5f), w, h,
             KvPresets.NewElementStyle(kind != KvElementKind.Key)), kind);
         if(kind == KvElementKind.Graph) e.Raw["graphType"] = "line";
         if(stat != null) e.StatType = stat;
+        return Insert(editor, e);
+    }
+
+    private KvElement Insert(KeyLayoutEditor editor, KvElement e) {
+        string tab = Editing;
+        if(!KvStore.Current.HasTab(tab)) return null;
         editor.Do(KeyLayoutText.Insert, () => {
             KvDocument doc = KvStore.Current;
             float top = -1f;

@@ -1,4 +1,5 @@
 #if !IL2CPP && !QUARTZ_KEYVIEWER
+using Facet;
 using Newtonsoft.Json.Linq;
 using Quartz.Core;
 using Quartz.Features.KeyViewer;
@@ -10,7 +11,7 @@ namespace Quartz.UI.FacetUi.KeyViewerEditor;
 /// <summary>
 /// Draws one key viewer element into a canvas box as the classic editor's canvas does: its idle fill, border, corner radius,
 /// idle image, label and a "0" counter placed as the overlay places it. A stat shows its type word, a graph its word and a
-/// knob a ring. Each Draw replaces what the box held.
+/// knob a ring; an image without a picture shows its name. Each Draw replaces what the box held.
 /// </summary>
 internal static class KvElementView {
     private const string DefaultBg = "rgba(46, 46, 47, 0.9)", DefaultBorder = "rgba(113, 113, 113, 0.9)", DefaultFont = "rgba(121, 121, 121, 0.9)";
@@ -20,12 +21,18 @@ internal static class KvElementView {
 
     internal static void Draw(VisualElement box, KvElement e) {
         box.Clear();
-        float radius = Mathf.Clamp(Num(e, "borderRadius", 10f), 0f, 100f), width = Mathf.Clamp(Num(e, "borderWidth", 3f), 0f, 20f);
+        bool image = e.Kind == KvElementKind.Image;
+        float radius = Mathf.Clamp(Num(e, "borderRadius", image ? 0f : 10f), 0f, 100f);
+        float width = Mathf.Clamp(Num(e, "borderWidth", image ? 0f : 3f), 0f, 20f);
         IStyle s = box.style;
         s.backgroundColor = Fill(e);
         s.borderTopColor = s.borderBottomColor = s.borderLeftColor = s.borderRightColor = Border(e);
         s.borderTopWidth = s.borderBottomWidth = s.borderLeftWidth = s.borderRightWidth = width;
         s.borderTopLeftRadius = s.borderTopRightRadius = s.borderBottomLeftRadius = s.borderBottomRightRadius = radius;
+        if(image) {
+            DrawPicture(box, e, radius);
+            return;
+        }
         DrawImage(box, e, radius);
         if(e.Kind == KvElementKind.Knob) Ring(box, e);
 
@@ -119,6 +126,59 @@ internal static class KvElementView {
         };
         s.borderTopLeftRadius = s.borderTopRightRadius = s.borderBottomLeftRadius = s.borderBottomRightRadius = radius;
         box.Add(image);
+    }
+
+    // An image element: its file, or an addon's live picture, which is read again while the box is on screen.
+    private static void DrawPicture(VisualElement box, KvElement e, float radius) {
+        string source = Str(e, "inactiveImage", "").Trim();
+        Label name = Text("kv-label", KvLiveImages.Label(source), 16f, new Color(0.8f, 0.8f, 0.85f, 0.8f));
+        IStyle n = name.style;
+        n.position = Position.Absolute;
+        n.left = n.right = n.top = n.bottom = 0f;
+        n.unityTextAlign = TextAnchor.MiddleCenter;
+        box.Add(name);
+        var clip = new VisualElement { name = "kv-image", pickingMode = PickingMode.Ignore };
+        IStyle c = clip.style;
+        c.position = Position.Absolute;
+        c.left = c.right = c.top = c.bottom = 0f;
+        c.overflow = Overflow.Hidden;
+        c.borderTopLeftRadius = c.borderTopRightRadius = c.borderBottomLeftRadius = c.borderBottomRightRadius = radius;
+        c.opacity = Mathf.Clamp01(Num(e, "imageOpacity", 100f) / 100f);
+        box.Add(clip);
+        string fit = Str(e, "imageFit", "contain");
+        bool live = KvLiveImages.Is(source);
+        Rect uv = new(0f, 0f, 1f, 1f);
+        Texture shown = null;
+        void Show() {
+            Rect part = new(0f, 0f, 1f, 1f);
+            Texture texture = live ? KvLiveImages.Read(source, out part) : KeyViewerOverlay.ResolveImage(source, KvStore.Current);
+            shown = texture;
+            uv = part;
+            name.style.display = texture == null ? DisplayStyle.Flex : DisplayStyle.None;
+            clip.MarkDirtyRepaint();
+        }
+        clip.generateVisualContent = mgc => Quad(mgc, clip.contentRect, shown, uv, fit);
+        Show();
+        if(live) Ui.Every(clip, 100, Show);
+    }
+
+    private static readonly ushort[] QuadIndices = [0, 1, 2, 2, 3, 0];
+
+    // One textured quad: a style's background takes no camera texture, and mirrors nothing.
+    private static void Quad(MeshGenerationContext mgc, Rect area, Texture texture, Rect uv, string fit) {
+        if(texture == null || !(area.width > 0f && area.height > 0f)) return;
+        Vector2 half = KeyViewerOverlay.FitImage(texture, ref uv, fit, area.width, area.height) * 0.5f, at = area.center;
+        MeshWriteData mesh = mgc.Allocate(4, 6, texture);
+        Vertex Corner(float x, float y) => new() {
+            position = new Vector3(at.x + (x * 2f - 1f) * half.x, at.y + (1f - y * 2f) * half.y, Vertex.nearZ),
+            uv = new Vector2(uv.x + uv.width * x, uv.y + uv.height * y),
+            tint = Color.white,
+        };
+        mesh.SetNextVertex(Corner(0f, 0f));
+        mesh.SetNextVertex(Corner(0f, 1f));
+        mesh.SetNextVertex(Corner(1f, 1f));
+        mesh.SetNextVertex(Corner(1f, 0f));
+        mesh.SetAllIndices(QuadIndices);
     }
 
     private static void Ring(VisualElement box, KvElement e) {

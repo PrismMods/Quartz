@@ -329,6 +329,7 @@ namespace Facet {
         public global::System.Action Run { get => throw null; set { } }
         public static global::Facet.MenuItem Separator { get => throw null; }
         public string Text { get => throw null; set { } }
+        public global::System.Func<string> TextOf { get => throw null; set { } }
         public MenuItem() => throw null;
     }
     public enum MoreState : int {

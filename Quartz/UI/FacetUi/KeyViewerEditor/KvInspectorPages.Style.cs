@@ -24,6 +24,10 @@ internal static partial class KvInspectorPages {
             GraphStyle(p);
             return;
         }
+        if(AllOf(batch, KvElementKind.Image)) {
+            ImageStyle(p, batch);
+            return;
+        }
         KvElement[] boxes = [.. batch.Where(e => e.Kind != KvElementKind.Graph)];
         VisualElement colors = Section(p, "KVI_SEC_COLORS");
         Box(colors, "KVI_BG", Sel, "backgroundColor", DefBg, 0.9f);
@@ -65,6 +69,22 @@ internal static partial class KvInspectorPages {
         CssRows(p);
     }
 
+    private static void ImageStyle(VisualElement p, KvElement[] batch) {
+        VisualElement image = Section(p, "KVI_SEC_IMAGE");
+        // An addon's picture has no file to pick.
+        if(!batch.All(KvLiveImages.Is)) ImageField(image, "KVI_IMAGE_IDLE", "inactiveImage", "DESC_KVI_IMAGE_IDLE");
+        FitRow(image, "contain");
+        Num(image, "KVI_IMAGE_OPACITY", 100f, 0f, 100f, "0' %'", 1f, Sel, e => KvProps.Int(e.Raw, "imageOpacity", 100),
+            (e, v) => KvProps.SetInt(e.Raw, "imageOpacity", v));
+        VisualElement colors = Section(p, "KVI_SEC_COLORS");
+        Box(colors, "KVI_BG", Sel, "backgroundColor", "rgba(0, 0, 0, 0)", 0f);
+        Box(colors, "KVI_BORDER", Sel, "borderColor", "rgba(255, 255, 255, 0)", 0f);
+        VisualElement shape = Section(p, "KVI_SEC_SHAPE");
+        Num(shape, "KVI_RADIUS", 0f, 0f, 100f, "0 px", 1f, Sel, e => KvProps.Float(e.Raw, "borderRadius", 0f), (e, v) => e.Raw["borderRadius"] = v);
+        Num(shape, "KVI_BORDER_WIDTH", 0f, 0f, 20f, "0 px", 1f, Sel, e => KvProps.Float(e.Raw, "borderWidth", 0f), (e, v) => e.Raw["borderWidth"] = v);
+        CssRows(p);
+    }
+
     private static void Box(VisualElement p, string id, Func<IReadOnlyList<KvElement>> items, string field, string def, float defAlpha) =>
         Colour(p, id, KeyViewerOverlay.HexToColor(def, defAlpha), true, items,
             e => KvProps.Color(e.Raw, field, def, defAlpha), (e, c) => KvProps.SetColor(e.Raw, field, c));
@@ -73,11 +93,15 @@ internal static partial class KvInspectorPages {
         VisualElement s = Section(p, "KVI_SEC_IMAGE");
         ImageField(s, "KVI_IMAGE_IDLE", "inactiveImage", "DESC_KVI_IMAGE_IDLE");
         if(includeActive) ImageField(s, "KVI_IMAGE_ACTIVE", "activeImage", "DESC_KVI_IMAGE_ACTIVE");
-        Pick(s, "kv-image-fit", ImageFits, ImageFitKey, "cover", Sel, e => KvProps.Str(e.Raw, "imageFit", "cover"), (e, v) => {
-            if(v == "cover") e.Raw.Remove("imageFit");
+        FitRow(s, "cover");
+    }
+
+    // def: what the overlay draws for an element that names no fit.
+    private static void FitRow(VisualElement s, string def) =>
+        Pick(s, "kv-image-fit", ImageFits, ImageFitKey, def, Sel, e => KvProps.Str(e.Raw, "imageFit", def), (e, v) => {
+            if(v == def) e.Raw.Remove("imageFit");
             else e.Raw["imageFit"] = v;
         });
-    }
 
     private static void ImageField(VisualElement p, string id, string field, string tip) =>
         Text(p, id, Sel, e => KvProps.Str(e.Raw, field, ""), (e, v) => {

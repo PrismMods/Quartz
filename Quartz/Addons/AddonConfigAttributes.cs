@@ -20,6 +20,10 @@ public sealed class SliderAttribute(float min, float max, float step = 0f) : Att
 [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property)]
 public sealed class ChoicesAttribute(params string[] values) : Attribute {
     public string[] Values { get; } = values;
+    // For choices known only at run time: a public string[] method of the settings class, called each time the page is built.
+    public string From { get; set; }
+    internal string[] For(object settings) =>
+        From == null ? Values : settings.GetType().GetMethod(From)?.Invoke(settings, null) as string[] ?? [];
 }
 [AttributeUsage(AttributeTargets.Field | AttributeTargets.Property)]
 public sealed class ReloadRequiredAttribute : Attribute { }

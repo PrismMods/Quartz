@@ -103,6 +103,11 @@ internal sealed partial class KvInspector {
     }
     private void BuildImageElement(RectTransform root, List<UIObject> tracked, KvElement[] batch) {
         Header(root, "KVI_SEC_IMAGE", "Image");
+        // An addon's picture has no file to pick; only how it fits its box is the user's.
+        if(batch.All(KvLiveImages.Is)) {
+            ImageFitSegments(root, batch, "contain");
+            return;
+        }
         ImageField(root, tracked, batch, "kvi_image_idle", "Image (path or URL)", "inactiveImage")
             .Rect.AddToolTip(
                 "DESC_KVI_IMAGE_IDLE",

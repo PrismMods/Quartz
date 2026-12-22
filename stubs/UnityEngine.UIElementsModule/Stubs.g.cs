@@ -260,6 +260,7 @@ namespace UnityEngine.UIElements {
         protected MeshGenerationContext() { }
     }
     public unsafe partial class MeshWriteData {
+        public void SetAllIndices(ushort[] indices) => throw null;
         public void SetNextIndex(ushort index) => throw null;
         public void SetNextVertex(global::UnityEngine.UIElements.Vertex vertex) => throw null;
         protected MeshWriteData() { }
@@ -512,6 +513,7 @@ namespace UnityEngine.UIElements {
         public global::UnityEngine.UIElements.VisualElement this[int key] { get => throw null; }
         public int childCount { get => throw null; }
         public virtual global::UnityEngine.UIElements.VisualElement contentContainer { get => throw null; }
+        public global::UnityEngine.Rect contentRect { get => throw null; }
         public bool enabledSelf { get => throw null; set { } }
         public global::System.Action<global::UnityEngine.UIElements.MeshGenerationContext> generateVisualContent { get => throw null; set { } }
         public global::UnityEngine.UIElements.VisualElement.Hierarchy hierarchy { get => throw null; }
