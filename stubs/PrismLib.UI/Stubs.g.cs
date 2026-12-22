@@ -101,6 +101,7 @@ namespace PrismLib.UI.Toolkit {
         public void Refresh() => throw null;
         public void Say(string text, global::Facet.Role role = default) => throw null;
         public void Select(global::System.Collections.Generic.IEnumerable<T> items) => throw null;
+        public static void Step(global::PrismLib.UI.Toolkit.KeyLayoutModel<T> model, string labelId, global::System.Action change) => throw null;
         public bool Tick(global::System.Func<global::UnityEngine.KeyCode, bool> down, global::System.Func<global::UnityEngine.KeyCode, bool> held, bool ctrlOrCmd, bool shift, bool alt) => throw null;
         private KeyLayoutEditor() { }
     }
@@ -289,6 +290,7 @@ namespace PrismLib.UI.Toolkit {
         public virtual int Revision { get => throw null; }
         public virtual float Scale { get => throw null; }
         public virtual string Title { get => throw null; }
+        public virtual string Version { get => throw null; }
         public virtual string WindowId { get => throw null; }
         protected SuiteAdapter() => throw null;
         public virtual void BuildPage(global::UnityEngine.UIElements.VisualElement panel, global::PrismLib.UI.Toolkit.SuitePage page) => throw null;

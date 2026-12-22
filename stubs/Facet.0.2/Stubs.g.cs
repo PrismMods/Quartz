@@ -40,7 +40,6 @@ namespace Facet {
     }
     public sealed unsafe partial class CardOptions : global::Facet.ControlOptions {
         public global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, global::System.Action>> Actions { get => throw null; set { } }
-        public string Note { get => throw null; set { } }
         public global::System.Func<string> NoteText { get => throw null; set { } }
         public CardOptions() { }
     }
@@ -92,7 +91,6 @@ namespace Facet {
         public static global::Facet.Control<T> Choice<T>(global::UnityEngine.UIElements.VisualElement parent, string label, global::Facet.Bind<T> bind, global::System.Collections.Generic.IList<T> values, global::System.Func<T, string> text, global::System.Action<global::Facet.ChoiceOptions<T>> configure = default) => throw null;
         public static global::Facet.Control<global::UnityEngine.Color> Colour(global::UnityEngine.UIElements.VisualElement parent, string label, global::Facet.Bind<global::UnityEngine.Color> bind, global::System.Action<global::Facet.ColourOptions> configure = default) => throw null;
         public static global::Facet.Columns Columns(global::UnityEngine.UIElements.VisualElement parent, global::System.Action<global::Facet.ColumnsOptions> configure = default) => throw null;
-        public static global::UnityEngine.UIElements.Button Danger(global::UnityEngine.UIElements.VisualElement parent, string label, string button, global::System.Action onConfirm, global::System.Action<global::Facet.ControlOptions> configure = default) => throw null;
         public static global::Facet.Control<int> Dropdown(global::UnityEngine.UIElements.VisualElement parent, string label, global::Facet.Bind<int> bind, global::System.Action<global::Facet.DropdownOptions> configure = default) => throw null;
         public static global::Facet.Control<T> Dropdown<T>(global::UnityEngine.UIElements.VisualElement parent, string label, global::Facet.Bind<T> bind, global::System.Collections.Generic.IList<T> values, global::System.Func<T, string> text, global::System.Action<global::Facet.DropdownOptions<T>> configure = default) => throw null;
         public static global::UnityEngine.UIElements.Label Header(global::UnityEngine.UIElements.VisualElement parent, string text) => throw null;
@@ -186,6 +184,7 @@ namespace Facet {
         public static void Record(string label, string key, global::System.Action undo, global::System.Action redo, global::System.Func<string, string> translate = default) => throw null;
         public static void Snapshot<T>(string label, string key, global::System.Func<T> capture, global::System.Action<T> restore, global::System.Action change, global::System.Func<bool> valid = default, global::System.Func<string, string> translate = default) => throw null;
         public static global::System.IDisposable Step(string label, string key = default, global::System.Func<bool> valid = default, global::System.Func<string, string> translate = default) => throw null;
+        public static bool Undo() => throw null;
     }
     public sealed unsafe partial class Host {
         public string Language { get => throw null; }
@@ -364,11 +363,13 @@ namespace Facet {
     }
     public static unsafe partial class Paint {
         public static void Bg(global::UnityEngine.UIElements.VisualElement e, global::Facet.Role r) => throw null;
+        public static void Border(global::UnityEngine.UIElements.VisualElement e, global::Facet.Role r) => throw null;
         public static void Enable(global::UnityEngine.UIElements.VisualElement e, bool on) => throw null;
         public static void Fg(global::UnityEngine.UIElements.VisualElement e, global::Facet.Role r) => throw null;
         public static void Forget(global::UnityEngine.UIElements.VisualElement e) => throw null;
         public static void Look(global::UnityEngine.UIElements.VisualElement e, global::Facet.Look look) => throw null;
         public static void Select(global::UnityEngine.UIElements.VisualElement e, bool on) => throw null;
+        public static void Tint(global::UnityEngine.UIElements.VisualElement e, global::Facet.Role r) => throw null;
     }
     public sealed unsafe partial class Popup {
         public void Close() => throw null;
@@ -587,6 +588,7 @@ namespace Facet {
         public const float MinHeight = 12f;
         public const float MinWidth = 13f;
         public const float RailAlign = 14f;
+        public global::UnityEngine.UIElements.VisualElement Root { get => throw null; }
         public float Scale { get => throw null; set { } }
         private Window() { }
     }

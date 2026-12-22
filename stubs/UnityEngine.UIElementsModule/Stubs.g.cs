@@ -287,6 +287,7 @@ namespace UnityEngine.UIElements {
         public global::UnityEngine.UIElements.VisualElement contentViewport { get => throw null; }
         public global::UnityEngine.Vector2 scrollOffset { get => throw null; set { } }
         public global::UnityEngine.UIElements.Scroller verticalScroller { get => throw null; }
+        public void ScrollTo(global::UnityEngine.UIElements.VisualElement child) => throw null;
         public ScrollView() { }
         public enum TouchScrollBehavior : int {
             Unrestricted = 0,
@@ -404,6 +405,7 @@ namespace UnityEngine.UIElements {
         public TextField() => throw null;
     }
     public abstract unsafe partial class TextInputBaseField<TValueType> : global::UnityEngine.UIElements.BaseField<TValueType> {
+        public bool isPasswordField { get => throw null; set { } }
         protected TextInputBaseField() { }
     }
     public enum TextOverflow : int {
@@ -468,6 +470,7 @@ namespace UnityEngine.UIElements {
         public T GetFirstAncestorOfType<T>() where T : class => throw null;
         public int IndexOf(global::UnityEngine.UIElements.VisualElement element) => throw null;
         public void Insert(int index, global::UnityEngine.UIElements.VisualElement element) => throw null;
+        public void PlaceBehind(global::UnityEngine.UIElements.VisualElement sibling) => throw null;
         public void RemoveFromHierarchy() => throw null;
         public void SetEnabled(bool value) => throw null;
         global::UnityEngine.UIElements.Experimental.ValueAnimation<global::UnityEngine.Rect> global::UnityEngine.UIElements.Experimental.ITransitionAnimations.Layout(global::UnityEngine.Rect to, int durationMs) => throw null;

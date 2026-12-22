@@ -2148,9 +2148,7 @@
         "members": [
           "System.Collections.Generic.List\u00601\u003CSystem.Collections.Generic.KeyValuePair\u00602\u003CSystem.String,System.Action\u003E\u003E Facet.CardOptions::Actions()",
           "System.Func\u00601\u003CSystem.String\u003E Facet.CardOptions::NoteText()",
-          "System.String Facet.CardOptions::Note()",
           "System.Void Facet.CardOptions::set_Actions(System.Collections.Generic.List\u00601\u003CSystem.Collections.Generic.KeyValuePair\u00602\u003CSystem.String,System.Action\u003E\u003E)",
-          "System.Void Facet.CardOptions::set_Note(System.String)",
           "System.Void Facet.CardOptions::set_NoteText(System.Func\u00601\u003CSystem.String\u003E)"
         ]
       },
@@ -2253,7 +2251,6 @@
           "System.Void Facet.Controls::AfterChange(UnityEngine.UIElements.VisualElement,System.Action)",
           "System.Void Facet.Controls::Hook(UnityEngine.UIElements.VisualElement,System.Action\u00601\u003CFacet.ControlOptions\u003E)",
           "UnityEngine.UIElements.Button Facet.Controls::Action(UnityEngine.UIElements.VisualElement,System.String,System.String,System.Action,System.Action\u00601\u003CFacet.ControlOptions\u003E)",
-          "UnityEngine.UIElements.Button Facet.Controls::Danger(UnityEngine.UIElements.VisualElement,System.String,System.String,System.Action,System.Action\u00601\u003CFacet.ControlOptions\u003E)",
           "UnityEngine.UIElements.Label Facet.Controls::Header(UnityEngine.UIElements.VisualElement,System.String)",
           "UnityEngine.UIElements.VisualElement Facet.Controls::Advanced(UnityEngine.UIElements.VisualElement,System.String)",
           "UnityEngine.UIElements.VisualElement Facet.Controls::Card(UnityEngine.UIElements.VisualElement,System.String,System.Action\u00601\u003CFacet.CardOptions\u003E)",
@@ -2349,6 +2346,7 @@
         "members": [
           "System.Action Facet.History::AfterApply",
           "System.Boolean Facet.History::Applying()",
+          "System.Boolean Facet.History::Undo()",
           "System.Boolean Facet.History::get_Applying()",
           "System.Func\u00601\u003CSystem.Boolean\u003E Facet.History::BoundTo(System.Func\u00601\u003CSystem.Object\u003E)",
           "System.IDisposable Facet.History::Step(System.String,System.String,System.Func\u00601\u003CSystem.Boolean\u003E,System.Func\u00602\u003CSystem.String,System.String\u003E)",
@@ -2624,11 +2622,13 @@
         "type": "Facet.Paint",
         "members": [
           "System.Void Facet.Paint::Bg(UnityEngine.UIElements.VisualElement,Facet.Role)",
+          "System.Void Facet.Paint::Border(UnityEngine.UIElements.VisualElement,Facet.Role)",
           "System.Void Facet.Paint::Enable(UnityEngine.UIElements.VisualElement,System.Boolean)",
           "System.Void Facet.Paint::Fg(UnityEngine.UIElements.VisualElement,Facet.Role)",
           "System.Void Facet.Paint::Forget(UnityEngine.UIElements.VisualElement)",
           "System.Void Facet.Paint::Look(UnityEngine.UIElements.VisualElement,Facet.Look)",
-          "System.Void Facet.Paint::Select(UnityEngine.UIElements.VisualElement,System.Boolean)"
+          "System.Void Facet.Paint::Select(UnityEngine.UIElements.VisualElement,System.Boolean)",
+          "System.Void Facet.Paint::Tint(UnityEngine.UIElements.VisualElement,Facet.Role)"
         ]
       },
       {
@@ -2963,7 +2963,9 @@
           "System.Single Facet.Window::MinWidth",
           "System.Single Facet.Window::RailAlign",
           "System.Single Facet.Window::Scale()",
-          "System.Single Facet.Window::get_Scale()"
+          "System.Single Facet.Window::get_Scale()",
+          "UnityEngine.UIElements.VisualElement Facet.Window::Root()",
+          "UnityEngine.UIElements.VisualElement Facet.Window::get_Root()"
         ]
       },
       {
@@ -3623,6 +3625,7 @@
           "System.Void PrismLib.UI.Toolkit.KeyLayoutEditor\u00601::Refresh()",
           "System.Void PrismLib.UI.Toolkit.KeyLayoutEditor\u00601::Say(System.String,Facet.Role)",
           "System.Void PrismLib.UI.Toolkit.KeyLayoutEditor\u00601::Select(System.Collections.Generic.IEnumerable\u00601\u003CT\u003E)",
+          "System.Void PrismLib.UI.Toolkit.KeyLayoutEditor\u00601::Step(PrismLib.UI.Toolkit.KeyLayoutModel\u00601\u003CT\u003E,System.String,System.Action)",
           "System.Void PrismLib.UI.Toolkit.KeyLayoutEditor\u00601::set_InvertPan(System.Func\u00601\u003CSystem.Boolean\u003E)",
           "UnityEngine.UIElements.VisualElement PrismLib.UI.Toolkit.KeyLayoutEditor\u00601::Root()",
           "UnityEngine.UIElements.VisualElement PrismLib.UI.Toolkit.KeyLayoutEditor\u00601::get_Root()"
@@ -3863,10 +3866,12 @@
           "System.String PrismLib.UI.Toolkit.SuiteAdapter::Key(System.String,System.String)",
           "System.String PrismLib.UI.Toolkit.SuiteAdapter::MasterLabel()",
           "System.String PrismLib.UI.Toolkit.SuiteAdapter::Title()",
+          "System.String PrismLib.UI.Toolkit.SuiteAdapter::Version()",
           "System.String PrismLib.UI.Toolkit.SuiteAdapter::WindowId()",
           "System.String PrismLib.UI.Toolkit.SuiteAdapter::get_HomePage()",
           "System.String PrismLib.UI.Toolkit.SuiteAdapter::get_MasterLabel()",
           "System.String PrismLib.UI.Toolkit.SuiteAdapter::get_Title()",
+          "System.String PrismLib.UI.Toolkit.SuiteAdapter::get_Version()",
           "System.String PrismLib.UI.Toolkit.SuiteAdapter::get_WindowId()",
           "System.Void PrismLib.UI.Toolkit.SuiteAdapter::.ctor()",
           "System.Void PrismLib.UI.Toolkit.SuiteAdapter::BuildPage(UnityEngine.UIElements.VisualElement,PrismLib.UI.Toolkit.SuitePage)",
@@ -8171,6 +8176,7 @@
       {
         "type": "UnityEngine.UIElements.ScrollView",
         "members": [
+          "System.Void UnityEngine.UIElements.ScrollView::ScrollTo(UnityEngine.UIElements.VisualElement)",
           "System.Void UnityEngine.UIElements.ScrollView::set_scrollOffset(UnityEngine.Vector2)",
           "UnityEngine.UIElements.Scroller UnityEngine.UIElements.ScrollView::get_verticalScroller()",
           "UnityEngine.UIElements.Scroller UnityEngine.UIElements.ScrollView::verticalScroller()",
@@ -8345,7 +8351,10 @@
       },
       {
         "type": "UnityEngine.UIElements.TextInputBaseField\u00601",
-        "members": []
+        "members": [
+          "System.Boolean UnityEngine.UIElements.TextInputBaseField\u00601::isPasswordField()",
+          "System.Void UnityEngine.UIElements.TextInputBaseField\u00601::set_isPasswordField(System.Boolean)"
+        ]
       },
       {
         "type": "UnityEngine.UIElements.TextOverflow",
@@ -8432,6 +8441,7 @@
           "System.Void UnityEngine.UIElements.VisualElement::BringToFront()",
           "System.Void UnityEngine.UIElements.VisualElement::Clear()",
           "System.Void UnityEngine.UIElements.VisualElement::Insert(System.Int32,UnityEngine.UIElements.VisualElement)",
+          "System.Void UnityEngine.UIElements.VisualElement::PlaceBehind(UnityEngine.UIElements.VisualElement)",
           "System.Void UnityEngine.UIElements.VisualElement::RemoveFromHierarchy()",
           "System.Void UnityEngine.UIElements.VisualElement::SetEnabled(System.Boolean)",
           "System.Void UnityEngine.UIElements.VisualElement::set_name(System.String)",
