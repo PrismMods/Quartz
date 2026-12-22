@@ -71,9 +71,15 @@ public static class ToggleBinds {
     private static void Fire(string id) {
         // A feature's own switch needs no page.
         if(id.StartsWith("feature_", StringComparison.Ordinal)) {
-            string feature = id["feature_".Length..];
-            if(Quartz.Features.FeatureService.Find(feature) != null)
-                Quartz.Features.FeatureService.SetEnabled(feature, !Quartz.Features.FeatureService.IsEnabled(feature));
+            // "feature_active_<id>" is a page's own switch, "feature_<id>" the Features tile's.
+            const string active = "feature_active_";
+            if(id.StartsWith(active, StringComparison.Ordinal)) {
+                string page = id[active.Length..];
+                Quartz.Features.FeatureService.SetActive(page, !Quartz.Features.FeatureService.IsActive(page));
+                return;
+            }
+            if(Quartz.Features.FeatureService.Find(id["feature_".Length..]) is { } feature)
+                Quartz.Features.FeatureService.SetEnabled(feature.Id, !feature.Enabled);
             return;
         }
         // Once per page set: a bind left for a row that is gone does not rebuild every page on each press.
@@ -86,6 +92,7 @@ public static class ToggleBinds {
 #else
     private static void Fire(string id) {
         if(!live.TryGetValue(id, out List<UIToggle> list)) {
+            UICore.EnsureBuilt();
             // A feature's switch lives on the Features page: build that one, not every classic page.
             if(id.StartsWith("feature_", StringComparison.Ordinal)
                && Quartz.UI.Nav.NavRegistry.ByKey(Quartz.UI.Nav.CorePages.FeaturesPageKey) is { } features)

@@ -165,6 +165,10 @@ internal static partial class FacetSelfTestChecks {
         e.SendEvent(ev);
     }
     private static void Submit(Button b) {
+        if(b.userData is Action held) {   // a hold-to-confirm button (ShellRows.Hold), held until full
+            held();
+            return;
+        }
         using NavigationSubmitEvent ev = Pooled<NavigationSubmitEvent>();
         ev.target = b;
         b.SendEvent(ev);

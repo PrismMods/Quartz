@@ -48,6 +48,7 @@ internal static class PageImport {
         rescanBtn.Rect.AddToolTip("DESC_IMPORT_RESCAN", "Re-scan for supported mods loaded through Unity Mod Manager.");
         var statusRow = GenerateUI.Row(content.transform, 32f);
         statusText = GenerateUI.AddMutedText(statusRow, 18f, 0.45f, true);
+        GenerateUI.WrapGrow(statusText);
         statusText.text = "";
         GameObject list = new("Mods");
         list.transform.SetParent(content.transform, false);
@@ -76,7 +77,7 @@ internal static class PageImport {
                 emptyText,
                 "IMPORT_NONE",
                 "No supported mods detected. Load one through Unity Mod Manager — KorenResourcePack (v1), " +
-                "JipperResourcePack, JipperKeyViewer, ADOFAI Tweaks, KeyboardChatterBlocker, or Enhanced Effect Remover — then press Rescan."
+                "JipperKeyViewer, ADOFAI Tweaks, KeyboardChatterBlocker, or Enhanced Effect Remover — then press Rescan."
             );
             return;
         }
@@ -99,8 +100,12 @@ internal static class PageImport {
         tagLe.preferredWidth = 170f;
         tagLe.minWidth = 170f;
         tagLe.flexibleWidth = 0f;
-        if(mod.Suite) GenerateUI.Localize(tag, "IMPORT_PRISM_SUITE", "Prism suite · works alongside Quartz");
-        else GenerateUI.Localize(tag, "IMPORT_NOT_COMPATIBLE", "Not Compatible");
+        if(mod.Suite) {
+            GenerateUI.Localize(tag, "IMPORT_PRISM_SUITE", "Prism suite · works alongside Quartz");
+            return;
+        }
+        GenerateUI.Localize(tag, "IMPORT_NOT_COMPATIBLE", "Not Compatible");
+        row.AddToolTip("DESC_IMPORT_NOT_COMPATIBLE", "Quartz can't read this mod's settings, so there's nothing to import from it.");
     }
     private static void CreateOptionCard(SettingsImportOption option) {
         var row = GenerateUI.Row(listContainer, 50f);
@@ -113,7 +118,7 @@ internal static class PageImport {
         GenerateUI.FixWidth(importBtn, 140f);
         importBtn.Rect.AddToolTip(
             "DESC_IMPORT_DO",
-            "Copy this mod's settings into Quartz. Settings it doesn't cover are left as they are."
+            "Copies this mod's settings into your current profile, replacing the matching Quartz settings. Use Import Profile to try them first."
         );
         UIButton profileBtn = GenerateUI.Button(row, () => RunImport(option, true), "Import Profile", "import_profile").SetSecondary();
         GenerateUI.FixWidth(profileBtn, 190f);
@@ -188,11 +193,12 @@ internal static class PageImport {
         }
         if(separateProfile && result.ImportedCount > 0) {
             statusText.text = string.Format(
-                GenerateUI.Tr("IMPORT_PROFILE_OK", "Imported {0} settings from {1} into profile {2}."),
+                GenerateUI.Tr("IMPORT_PROFILE_OK", "Imported {0} settings from {1} into profile {2}. Select it on the Profiles page to use it."),
                 result.ImportedCount,
                 option.Label,
                 result.ProfileName
             );
+            if(!string.IsNullOrEmpty(result.Message)) statusText.text += " " + result.Message;
             return;
         }
         statusText.text = result.ImportedCount > 0

@@ -11,7 +11,7 @@
 #   (default)  the latest published release, from the feed (prismlib.json); SHA-256 checked per file.
 #   DEV=1      copy the local Release build of PrismLib and PrismLib.UI instead ("./dev.sh" in
 #              PrismLib builds them); Facet is left to tools/update-facet.sh.
-# The PrismLib repo is $PRISMLIB_ROOT if set, else ../../PrismLib-suite relative to the MAIN
+# The PrismLib repo is $PRISMLIB_ROOT if set, else ../../PrismLib relative to the MAIN
 # checkout (found via the git common dir, so this works from a worktree).
 set -euo pipefail
 
@@ -23,7 +23,7 @@ if [[ "${DEV:-}" == 1 ]]; then
     if [[ -n "${PRISMLIB_ROOT:-}" ]]; then
         ROOT="$PRISMLIB_ROOT"
     else
-        ROOT="$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd)/../../PrismLib-suite"
+        ROOT="$(cd "$(git rev-parse --path-format=absolute --git-common-dir)/.." && pwd)/../../PrismLib"
     fi
     A="$ROOT/PrismLib/bin/Release/PrismLib.dll"
     B="$ROOT/PrismLib.UI/bin/Release/PrismLib.UI.dll"

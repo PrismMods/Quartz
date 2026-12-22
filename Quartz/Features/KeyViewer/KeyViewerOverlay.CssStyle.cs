@@ -84,15 +84,15 @@ public static partial class KeyViewerOverlay {
         if(i.Bg.Has) spec.Bg = ToColor(i.Bg);
         if(i.BorderColor.Has) spec.Outline = ToColor(i.BorderColor);
         if(i.TextColor.Has) spec.Text = ToColor(i.TextColor);
-        spec.FillGradient = AssignGradient(ToGradient(i.BgGradient), ref spec.Bg);
-        spec.LabelGradient = AssignGradient(ToGradient(i.TextGradient), ref spec.Text);
+        ApplyCssGradient(ref spec.FillGradient, i.BgGradient, i.Bg.Has, ref spec.Bg);
+        ApplyCssGradient(ref spec.LabelGradient, i.TextGradient, i.TextColor.Has, ref spec.Text);
         if(i.TextShadow.On) spec.LabelGlow = ToGlow(i.TextShadow);
         if(i.BoxShadow.On) spec.BoxGlow = ToGlow(i.BoxShadow);
         if(a.Bg.Has) spec.ActiveBg = ToColor(a.Bg);
         if(a.BorderColor.Has) spec.ActiveOutline = ToColor(a.BorderColor);
         if(a.TextColor.Has) spec.ActiveText = ToColor(a.TextColor);
-        spec.ActiveFillGradient = AssignGradient(ToGradient(a.BgGradient), ref spec.ActiveBg);
-        spec.ActiveLabelGradient = AssignGradient(ToGradient(a.TextGradient), ref spec.ActiveText);
+        ApplyCssGradient(ref spec.ActiveFillGradient, a.BgGradient, a.Bg.Has, ref spec.ActiveBg);
+        ApplyCssGradient(ref spec.ActiveLabelGradient, a.TextGradient, a.TextColor.Has, ref spec.ActiveText);
         if(a.TextShadow.On) spec.ActiveLabelGlow = ToGlow(a.TextShadow);
         if(a.BoxShadow.On) spec.ActiveBoxGlow = ToGlow(a.BoxShadow);
         if(i.Transform != null) {
@@ -139,8 +139,8 @@ public static partial class KeyViewerOverlay {
         if(a.StrokeColor.Has) spec.ActiveCounterStroke = ToColor(a.StrokeColor);
         float? strokeW = a.StrokeWidth ?? i.StrokeWidth;
         if(strokeW.HasValue) spec.CounterStrokeWidth = strokeW.Value;
-        spec.CounterGradient = AssignGradient(ToGradient(i.Gradient), ref spec.CounterText);
-        spec.ActiveCounterGradient = AssignGradient(ToGradient(a.Gradient), ref spec.ActiveCounterText);
+        ApplyCssGradient(ref spec.CounterGradient, i.Gradient, i.Color.Has, ref spec.CounterText);
+        ApplyCssGradient(ref spec.ActiveCounterGradient, a.Gradient, a.Color.Has, ref spec.ActiveCounterText);
         if(i.TextShadow.On) spec.CounterGlow = ToGlow(i.TextShadow);
         if(a.TextShadow.On) spec.ActiveCounterGlow = ToGlow(a.TextShadow);
     }
@@ -155,9 +155,16 @@ public static partial class KeyViewerOverlay {
         float v = Mathf.Clamp01(m);
         return new Color(v, v, v, 1f);
     }
-    private static CssAnimGradient AssignGradient(CssAnimGradient grad, ref Color solidFallback) {
-        if(grad != null && grad.Stops.Length > 0) solidFallback = grad.Stops[0];
-        return grad;
+    private static void ApplyCssGradient(
+        ref CssAnimGradient slot, CssGradient cssGrad, bool cssSolidColor, ref Color solidFallback
+    ) {
+        CssAnimGradient parsed = ToGradient(cssGrad);
+        if(parsed != null && parsed.Stops.Length > 0) {
+            solidFallback = parsed.Stops[0];
+            slot = parsed;
+        } else if(cssSolidColor) {
+            slot = null;
+        }
     }
     private static Color ToColor(CssColor c) => new(c.R, c.G, c.B, c.A);
     private static CssGlow ToGlow(CssShadow s) =>

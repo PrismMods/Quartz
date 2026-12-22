@@ -30,6 +30,7 @@ public static partial class GenerateUI {
         TextMeshProUGUI tmp = AddText(rect, true);
         tmp.text = text;
         tmp.alignment = TextAlignmentOptions.Center;
+        tmp.margin = new Vector4(12f, 0f, 12f, 0f);
         LocalizeById(tmp, id, text);
         FitLine(tmp, 14f);
         Image bg = rect.GetComponent<Image>();
@@ -41,17 +42,67 @@ public static partial class GenerateUI {
             bg,
             onClick
         );
-        AddButton(rect.gameObject, btn => {
-            if(btn == InputButton.Left) button.Click();
-        }, false);
-        EventTrigger trigger = rect.gameObject.GetComponent<EventTrigger>()
-            ?? rect.gameObject.AddComponent<EventTrigger>();
-        UnityUtils.AddEvent(EventTriggerType.PointerEnter, e => button.OnHoverEnter(), trigger);
-        UnityUtils.AddEvent(EventTriggerType.PointerExit, e => button.OnHoverExit(), trigger);
+        WireButton(button);
         return button;
     }
-    public static void AddButton(GameObject obj, Action<InputButton> onClick, bool outline = true) => UguiButton.Add(obj, onClick, outline);
-    internal static Image AddOutlineHover(GameObject obj, EventTrigger trigger) => UguiButton.OutlineHover(obj, trigger);
+    internal static void WireButton(UIButton button, bool outline = true) {
+        GameObject obj = button.Rect.gameObject;
+        EventTrigger trigger = obj.GetComponent<EventTrigger>() ?? obj.AddComponent<EventTrigger>();
+        if(outline) AddOutlineHover(obj, trigger);
+        UnityUtils.AddEvent(EventTriggerType.PointerEnter, _ => button.OnHoverEnter(), trigger);
+        UnityUtils.AddEvent(EventTriggerType.PointerExit, _ => button.OnHoverExit(), trigger);
+        UnityUtils.AddEvent(EventTriggerType.PointerDown, e => {
+            if(e.button == InputButton.Left) button.OnPressEnter();
+        }, trigger);
+        UnityUtils.AddEvent(EventTriggerType.PointerUp, e => {
+            if(e.button == InputButton.Left) button.OnPressExit(true);
+        }, trigger);
+        PressHandler.Attach(obj, trigger).OnDisabled = button.ResetScale;
+    }
+    // Acts on the press, as O5Kit's controls do; AddButton acts on the release.
+    internal static EventTrigger AddPress(GameObject obj, Action<InputButton> onPress, bool outline = true) {
+        EventTrigger trigger = obj.GetComponent<EventTrigger>() ?? obj.AddComponent<EventTrigger>();
+        PressHandler.Attach(obj, trigger).OnPress = onPress;
+        if(outline) AddOutlineHover(obj, trigger);
+        return trigger;
+    }
+    public static void AddButton(GameObject obj, Action<InputButton> onClick, bool outline = true) {
+        EventTrigger trigger = obj.AddComponent<EventTrigger>();
+        AddClick(trigger, onClick);
+        if(outline) {
+            AddOutlineHover(obj, trigger);
+        }
+    }
+    private static void AddClick(EventTrigger trigger, Action<InputButton> onClick)
+        => UnityUtils.AddClickEvent(trigger, e => onClick?.Invoke(e.button));
+    internal static Image AddOutlineHover(GameObject obj, EventTrigger trigger, Func<Color> hoverColor = null) {
+        GTween hoverSeq = null;
+        GameObject hover = new("Hover");
+        hover.transform.SetParent(obj.transform, false);
+        hover.transform.SetAsFirstSibling();
+        RectTransform hoverRect = hover.AddComponent<RectTransform>();
+        hoverRect.anchorMin = Vector2.zero;
+        hoverRect.anchorMax = Vector2.one;
+        hoverRect.pivot = new Vector2(0.5f, 0.5f);
+        hoverRect.offsetMin = Vector2.zero;
+        hoverRect.offsetMax = Vector2.zero;
+        hover.AddComponent<LayoutElement>().ignoreLayout = true;
+        Image hoverImage = hover.AddComponent<Image>();
+        hoverImage.sprite = MainCore.Spr.Get(UISliceSprite.CircleOutline256P2048);
+        hoverImage.type = Image.Type.Sliced;
+        hoverImage.color = new Color(1f, 1f, 1f, 0f);
+        void Fade(Func<Color> target) {
+            hoverSeq?.Kill();
+            Color start = hoverImage.color;
+            hoverSeq = UITween.Progress(t => {
+                if(hoverImage != null) hoverImage.color = Color.Lerp(start, target(), t);
+            }, 0.1f);
+        }
+        hoverColor ??= static () => UIColors.ObjectActive;
+        UnityUtils.AddEvent(EventTriggerType.PointerEnter, e => Fade(hoverColor), trigger);
+        UnityUtils.AddEvent(EventTriggerType.PointerExit, e => Fade(static () => new Color(1f, 1f, 1f, 0f)), trigger);
+        return hoverImage;
+    }
     public static void FixWidth(UIButton button, float width) {
         LayoutElement le = button.Rect.gameObject.AddComponent<LayoutElement>();
         le.preferredWidth = width;
@@ -98,13 +149,24 @@ public static partial class GenerateUI {
             layout.childForceExpandWidth = true;
             layout.childForceExpandHeight = true;
         }
-        var options = new List<(T value, Image bg, TextMeshProUGUI label)>();
+        var options = new List<Segment<T>>();
         T current = value;
-        void Refresh() {
-            foreach((T optValue, Image bg, TextMeshProUGUI label) in options) {
-                bool selected = EqualityComparer<T>.Default.Equals(optValue, current);
-                bg.color = selected ? UIColors.ObjectButton : UIColors.ObjectBG;
-                label.color = selected ? Color.white : new Color(1f, 1f, 1f, 0.6f);
+        Color Target(Segment<T> o) {
+            bool selected = EqualityComparer<T>.Default.Equals(o.Value, current);
+            Color rest = selected ? UIColors.ObjectButton : UIColors.ObjectBG;
+            return o.Hovered ? Oklch.Hover(rest) : rest;
+        }
+        void Tint(Segment<T> o, float duration) {
+            o.Tween?.Kill();
+            if(o.Background != null) o.Tween = UITween.Color(o.Background, Target(o), duration);
+        }
+        void Refresh(bool animate) {
+            foreach(Segment<T> o in options) {
+                bool selected = EqualityComparer<T>.Default.Equals(o.Value, current);
+                if(animate) Tint(o, 0.15f);
+                else o.Background.color = Target(o);
+                o.Label.color = selected ? Color.white : new Color(1f, 1f, 1f, 0.6f);
+                o.Label.fontStyle = selected ? FontStyles.Bold : FontStyles.Normal;
             }
         }
         foreach(T optValue in values) {
@@ -128,20 +190,35 @@ public static partial class GenerateUI {
             else label.text = text;
             label.alignment = TextAlignmentOptions.Center;
             label.fontSize = 22f;
-            T captured = optValue;
-            AddButton(obj, btn => {
+            Segment<T> option = new() { Value = optValue, Background = bg, Label = label };
+            EventTrigger trigger = AddPress(obj, btn => {
                 if(btn != InputButton.Left) return;
-                if(EqualityComparer<T>.Default.Equals(current, captured)) return;
-                current = captured;
-                Refresh();
-                onChanged?.Invoke(captured);
-            });
-            options.Add((optValue, bg, label));
+                if(EqualityComparer<T>.Default.Equals(current, option.Value)) return;
+                current = option.Value;
+                Refresh(true);
+                onChanged?.Invoke(option.Value);
+            }, false);
+            UnityUtils.AddEvent(EventTriggerType.PointerEnter, _ => {
+                option.Hovered = true;
+                Tint(option, 0.12f);
+            }, trigger);
+            UnityUtils.AddEvent(EventTriggerType.PointerExit, _ => {
+                option.Hovered = false;
+                Tint(option, 0.12f);
+            }, trigger);
+            options.Add(option);
         }
-        Refresh();
+        Refresh(false);
         return v => {
             current = v;
-            Refresh();
+            Refresh(true);
         };
+    }
+    private sealed class Segment<T> {
+        internal T Value;
+        internal Image Background;
+        internal TextMeshProUGUI Label;
+        internal bool Hovered;
+        internal GTween Tween;
     }
 }

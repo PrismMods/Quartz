@@ -28,7 +28,10 @@ public static class OverlaySwitch {
             ConfMgr.Save();
         }
     }
-    public static void Save() => ConfMgr?.RequestSave();
+    public static void Save() {
+        OverlayMotion.SyncEnabled();
+        ConfMgr?.RequestSave();
+    }
     private static bool TryReadLegacyEnabled(out bool enabled) {
         enabled = true;
         string path = Path.Combine(MainCore.Paths.RootPath, LegacyFileName);

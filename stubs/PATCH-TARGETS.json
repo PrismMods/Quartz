@@ -27,6 +27,12 @@
       "assembly": "Assembly-CSharp"
     },
     {
+      "type": "DG.Tweening.DOTween",
+      "member": "Sequence",
+      "resolved": true,
+      "assembly": "DOTween"
+    },
+    {
       "type": "FloorMesh",
       "member": "GetPositions",
       "resolved": true,
@@ -35,6 +41,12 @@
     {
       "type": "FloorMesh",
       "member": "SmallestAngleBetweenTwoAngles",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "FloorMesh",
+      "member": "UpdateMesh",
       "resolved": true,
       "assembly": "Assembly-CSharp"
     },
@@ -203,6 +215,12 @@
     {
       "type": "TextureManager",
       "member": "LoadTexture",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "TrackColorPulse",
+      "member": "None",
       "resolved": true,
       "assembly": "Assembly-CSharp"
     },
@@ -472,6 +490,12 @@
     },
     {
       "type": "scrController",
+      "member": "Checkpoint_Update",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrController",
       "member": "EnterLevel",
       "resolved": true,
       "assembly": "Assembly-CSharp"
@@ -549,6 +573,60 @@
       "assembly": "Assembly-CSharp"
     },
     {
+      "type": "scrDecoration",
+      "member": "SetPlacementType",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrDecoration",
+      "member": "Setup",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrDecoration",
+      "member": "UpdatePosition",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrDecorationManager",
+      "member": "ClearDecorations",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrDecorationManager",
+      "member": "CreateDecoration",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrDecorationManager",
+      "member": "GetDecoration",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrDecorationManager",
+      "member": "GetDecorationIndex",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrDecorationManager",
+      "member": "UpdateBordersSizes",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrFloor",
+      "member": "LateUpdate",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
       "type": "scrFloor",
       "member": "LightUp",
       "resolved": true,
@@ -567,14 +645,110 @@
       "assembly": "Assembly-CSharp"
     },
     {
+      "type": "scrFloor",
+      "member": "Update",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrFloor",
+      "member": "extendAnim",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrFloor",
+      "member": "freeroamFloors",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrFloor",
+      "member": "holdCompletion",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrFloor",
+      "member": "holdCompletionEased",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrFloor",
+      "member": "holdOpacity",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrFloor",
+      "member": "radiusScale",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrFloor",
+      "member": "showHoldTiming",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrFloor",
+      "member": "specialColorPulse",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
       "type": "scrHUDText",
       "member": "Update",
       "resolved": true,
       "assembly": "Assembly-CSharp"
     },
     {
+      "type": "scrHitErrorMeter",
+      "member": "AddHit",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
       "type": "scrHitTextMesh",
       "member": "Show",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrHoldRenderer",
+      "member": "Update",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrHoldRenderer",
+      "member": "UpdateColor",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrHoldRenderer",
+      "member": "UpdateMesh",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrHoldRenderer",
+      "member": "hit",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrHoldRenderer",
+      "member": "touchColor",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrHoldRenderer",
+      "member": "unfilling",
       "resolved": true,
       "assembly": "Assembly-CSharp"
     },
@@ -597,6 +771,18 @@
       "assembly": "Assembly-CSharp"
     },
     {
+      "type": "scrMisc",
+      "member": "GetHitMarginInDeg",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrMisc",
+      "member": "GetHitMarginInSec",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
       "type": "scrMistakesManager",
       "member": "MarkCheckpoint",
       "resolved": true,
@@ -605,6 +791,18 @@
     {
       "type": "scrMistakesManager",
       "member": "RevertToLastCheckpoint",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrObjectDecoration",
+      "member": "SetFloorAngle",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrObjectDecoration",
+      "member": "SetType",
       "resolved": true,
       "assembly": "Assembly-CSharp"
     },
@@ -640,6 +838,12 @@
     },
     {
       "type": "scrPlayer",
+      "member": "CheckPostHoldFail",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrPlayer",
       "member": "Die",
       "resolved": true,
       "assembly": "Assembly-CSharp"
@@ -665,6 +869,12 @@
     {
       "type": "scrVisualDecoration",
       "member": "OnDestroy",
+      "resolved": true,
+      "assembly": "Assembly-CSharp"
+    },
+    {
+      "type": "scrVisualDecoration",
+      "member": "UpdateShader",
       "resolved": true,
       "assembly": "Assembly-CSharp"
     }

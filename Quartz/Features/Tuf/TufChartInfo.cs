@@ -1,7 +1,6 @@
 #nullable enable
 using System.Text;
 using Newtonsoft.Json;
-using Newtonsoft.Json.Linq;
 using Quartz.Core;
 namespace Quartz.Features.Tuf;
 public sealed class TufChartInfo {
@@ -36,14 +35,47 @@ public sealed class TufChartInfo {
                     continue;
                 }
                 if(!reader.Read() || reader.TokenType != JsonToken.StartObject) return null;
-                JObject settings = JObject.Load(reader);
+                string? song = null;
+                string? artist = null;
+                string? author = null;
+                int found = 0;
+                while(reader.Read() && reader.TokenType != JsonToken.EndObject) {
+                    if(reader.TokenType != JsonToken.PropertyName) continue;
+                    string prop = (string)reader.Value!;
+                    if(!reader.Read()) break;
+                    if(prop == "song") {
+                        song = ReadString(reader);
+                        found |= 1;
+                    } else if(prop == "artist") {
+                        artist = ReadString(reader);
+                        found |= 2;
+                    } else if(prop == "author") {
+                        author = ReadString(reader);
+                        found |= 4;
+                    } else {
+                        reader.Skip();
+                    }
+                    if(found == 7) break;
+                }
                 TufChartInfo info = new(
-                    TufInput.CapDisplay(settings.Value<string>("song"), ""),
-                    TufInput.CapDisplay(settings.Value<string>("artist"), ""),
-                    TufInput.CapDisplay(settings.Value<string>("author"), ""));
+                    TufInput.CapDisplay(song, ""),
+                    TufInput.CapDisplay(artist, ""),
+                    TufInput.CapDisplay(author, ""));
                 return info.IsEmpty ? null : info;
             }
         } catch(Exception e) { Diag.Ignore(e); }
         return null;
+    }
+    private static string? ReadString(JsonTextReader reader) {
+        switch(reader.TokenType) {
+            case JsonToken.String: return (string?)reader.Value;
+            case JsonToken.Integer:
+            case JsonToken.Float:
+            case JsonToken.Boolean: return Convert.ToString(reader.Value, System.Globalization.CultureInfo.InvariantCulture);
+            case JsonToken.Null: return null;
+            default:
+                reader.Skip();
+                return null;
+        }
     }
 }

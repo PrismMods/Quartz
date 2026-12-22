@@ -21,7 +21,7 @@ using TMPro;
 namespace Quartz.UI.Factory.Page;
 internal static partial class PageSettings {
     private static bool reopenAccentPicker;
-    private static bool reopenAccentHsv;
+    private static UIColorMode reopenAccentMode;
     internal static string[] Languages() => LanguageActions.Languages();
     internal static string LanguageName(string lang) => LanguageActions.LanguageName(lang);
     internal static void ApplyLanguage(string lang) => LanguageActions.Apply(lang);
@@ -202,7 +202,7 @@ internal static partial class PageSettings {
             "UI Scale",
             "ui_scale"
         );
-        uiScale.Format = "0.00x";
+        uiScale.Format = "0.00 x";
         uiScale.OnChanged = value => MainCore.Conf.UIScale = value;
         uiScale.OnComplete = value => UICore.ApplyUIScale(value, true);
         var uiScaleTr = uiScale.Label.gameObject.AddComponent<TextLocalization>().Init("UI_SCALE", "UI Scale");
@@ -236,6 +236,32 @@ internal static partial class PageSettings {
                 "Glides every Prism window to where the mouse wheel sends it instead of jumping. The same setting as in Prism · Settings."
             );
         }
+        UISlider scrollSensitivity = GenerateUI.Slider(
+            GenerateUI.Row(content.transform),
+            1f,
+            0.1f,
+            3f,
+            MainCore.Conf.ScrollSensitivity,
+            static v => Mathf.Round(v * 100f) / 100f,
+            v => MainCore.Conf.ScrollSensitivity = v,
+            v => { MainCore.Conf.ScrollSensitivity = v; MainCore.ConfMgr.RequestSave(); },
+            "Scroll Sensitivity",
+            "scroll_sensitivity"
+        );
+        scrollSensitivity.Format = "0.00 x";
+        scrollSensitivity.Rect.AddToolTip(
+            "DESC_SCROLL_SENSITIVITY",
+            "How far the page follows the mouse when you drag to scroll with Shift held."
+        );
+        GenerateUI.ToggleTip(
+            content.transform,
+            true,
+            MainCore.Conf.ScrollEasing,
+            v => { MainCore.Conf.ScrollEasing = v; MainCore.ConfMgr.RequestSave(); },
+            "Scroll Easing",
+            "scroll_easing",
+            "Glide to the new position when scrolling instead of jumping."
+        );
         var opacityRow = GenerateUI.Row(content.transform);
         UISlider opacity = GenerateUI.Slider(
             opacityRow,
@@ -249,12 +275,31 @@ internal static partial class PageSettings {
             "Window Opacity",
             "window_opacity"
         );
-        opacity.Format = "0'%'";
+        opacity.Format = "0' %'";
         opacity.Rect.AddToolTip(
             "DESC_WINDOW_OPACITY",
             "Transparency of the settings window."
         );
         var opacityTr = opacity.Label.gameObject.AddComponent<TextLocalization>().Init("WINDOW_OPACITY", "Window Opacity");
+        GenerateUI.DropDown(
+            GenerateUI.Row(content.transform),
+            defSet.Sidebar,
+            MainCore.Conf.Sidebar,
+            new[] { SidebarMode.Hover, SidebarMode.Show, SidebarMode.Hide },
+            static mode => mode switch {
+                SidebarMode.Show => GenerateUI.Tr("SIDEBAR_SHOW", "Show Always"),
+                SidebarMode.Hide => GenerateUI.Tr("SIDEBAR_HIDE", "Hide Always"),
+                _ => GenerateUI.Tr("SIDEBAR_HOVER", "Auto (Show on Hover)"),
+            },
+            mode => {
+                MainCore.Conf.Sidebar = mode;
+                MainCore.ConfMgr.RequestSave();
+                UICore.ApplySidebarMode();
+            },
+            "sidebar",
+            0f,
+            "Sidebar"
+        );
         var accentRow = GenerateUI.Row(content.transform);
         UIColorPicker accentPicker = null;
         accentPicker = GenerateUI.ColorPicker(
@@ -265,7 +310,7 @@ internal static partial class PageSettings {
             c => {
                 // The save rebuilds the UI, which would close the picker mid-edit: reopen it after.
                 reopenAccentPicker = accentPicker != null && accentPicker.Expanded;
-                reopenAccentHsv = accentPicker != null && accentPicker.HsvMode;
+                reopenAccentMode = accentPicker?.Mode ?? UIColorMode.Rgb;
                 UICore.SetAccentColor(c, true);
             },
             "Accent Color",
@@ -278,7 +323,7 @@ internal static partial class PageSettings {
         );
         if(reopenAccentPicker) {
             reopenAccentPicker = false;
-            accentPicker.SetMode(reopenAccentHsv);
+            accentPicker.SetMode(reopenAccentMode);
             accentPicker.SetExpanded(true, true);
         }
         var accentTr = accentPicker.Label.gameObject.AddComponent<TextLocalization>().Init("ACCENT_COLOR", "Accent Color");

@@ -164,18 +164,14 @@ internal static partial class FacetSelfTestChecks {
                 int other = Array.IndexOf(ProfileManager.List(), spare) + 1;
                 if(made && other > 0) {
                     string id = "PROFILE_DELETE#" + other;
-                    var first = new List<string>();
-                    var second = new List<string>();
-                    yield return Recording(first, () => PressRow(id));
-                    string armed = PageContent().Q<Button>(id + "-input")?.text;
-                    yield return Recording(second, () => PressRow(id));
-                    check($"{ProfilesKey} PROFILE_DELETE#n: the first click arms, only the second reaches Delete",
-                        first.Count == 0 && armed == QuartzHost.Host.Translate("PROFILE_DELETE_CONFIRM") && second.SequenceEqual(["profiles.delete:" + spare]),
-                        $"first={string.Join(",", first)} armed='{armed}' second={string.Join(",", second)}");
+                    Button delete = PageContent().Q<Button>(id + "-input");
+                    check($"{ProfilesKey} PROFILE_DELETE#n: is held to confirm", delete is { userData: Action, clickable: null }, $"button={delete != null}");
+                    yield return Recorded(check, $"{ProfilesKey} PROFILE_DELETE#n: a full hold acts only through Do", () => PressRow(id),
+                        "profiles.delete:" + spare);
                     yield return Recorded(check, $"{ProfilesKey} PROFILE_SELECT#n: a click acts only through Do", () => PressRow("PROFILE_SELECT#" + other),
                         "profiles.select:" + spare);
 
-                    // Still armed from above. Only this row's Delete and Select run for real; any other Do is held.
+                    // Only this row's Delete and Select run for real; any other Do is held.
                     Directory.Delete(spareDir, true);
                     string activeBefore = ProfileManager.Active;
                     Func<string, bool> was = QuartzShell.Doing;
@@ -184,9 +180,8 @@ internal static partial class FacetSelfTestChecks {
                     try {
                         PressRow(id);
                         yield return Frames(3);
-                        string still = PageContent().Q<Button>(id + "-input")?.text;
-                        check($"{ProfilesKey} PROFILE_DELETE#n: a Delete that fails stays armed, so one more click retries",
-                            still == QuartzHost.Host.Translate("PROFILE_DELETE_CONFIRM") && ProfileManager.Active == activeBefore, $"label='{still}' active={ProfileManager.Active}");
+                        check($"{ProfilesKey} PROFILE_DELETE#n: a Delete that fails keeps its row and the active profile",
+                            PageContent().Q<Button>(id + "-input") != null && ProfileManager.Active == activeBefore, $"active={ProfileManager.Active}");
                         PressRow("PROFILE_SELECT#" + other);
                         bool off = select != null && !select.enabledSelf;
                         yield return Frames(3);

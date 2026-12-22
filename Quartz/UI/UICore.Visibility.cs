@@ -97,6 +97,7 @@ public static partial class UICore {
     private static void HandleResolutionChange() {
         if(Screen.width == lastScreenWidth && Screen.height == lastScreenHeight) return;
         if(Panel == null || !TryGetCanvasSize(out _)) return;
+        Credits.CreditsIntro.Abort();
         lastScreenWidth = Screen.width;
         lastScreenHeight = Screen.height;
         LastPanelSize = LoadSavedPanelSize();
@@ -110,6 +111,7 @@ public static partial class UICore {
         }
     }
     public static void HandleUpdate() {
+        if(!initialized) return;
         // Polled even with the menu closed: a Facet window can be open on its own.
         if(Input.GetKeyDown(KeyCode.Escape)) EscapeDown();
         // A runtime UI Toolkit panel here does not get WheelEvent; Facet scrolls its window from this, and pans a canvas on both axes.
@@ -120,8 +122,8 @@ public static partial class UICore {
         KvSwitcherHotkey.Tick();
         LayoutHotkey.Tick();
         TickHubUnderSwitcher();
-        if(canvasObj == null) return;
-        HandleResolutionChange();
+        if(canvasObj != null) HandleResolutionChange();
+        TickTour();
         Keybind.KeyModifier mod = (Keybind.KeyModifier)MainCore.Conf.ToggleModifier;
         KeyCode key = (KeyCode)MainCore.Conf.ToggleKey;
         bool modHeld = Keybind.ModifierHeld(mod);
@@ -145,16 +147,19 @@ public static partial class UICore {
         if(!held) holdingToggle = false;
         if(isOpen && !editing && !Keybind.Capturing) HandleShortcuts();
         ToggleBinds.HandleUpdate();
-        Quartz.UI.Search.SettingsSearch.Tick();
-        if(!canvasObj.activeSelf) {
+        if(canvasObj == null || !canvasObj.activeSelf) {
             if(canvasWasVisible) {
                 canvasWasVisible = false;
+                Quartz.UI.Search.SettingsSearch.HidePopup();
                 UIObject.NotifyHidden();
             }
             return;
         }
         canvasWasVisible = true;
+        Quartz.UI.Search.SettingsSearch.Tick();
         UIObject.TickAll();
+        LoadingBorder.Tick();
+        ScrollIndicator.Tick();
         Tooltip.Tick();
     }
     // The menu hotkey fires only when nobody is typing (uGUI or Facet) or capturing a key, nor in the frame a capture took it,
@@ -230,7 +235,9 @@ public static partial class UICore {
     }
     public static void Open(bool noAnimate = false) {
         dismissed = MenuHandOff.Menu.None;   // OpenAt comes through here too
-        if(isOpen || Panel == null) return;
+        if(isOpen) return;
+        EnsureBuilt();
+        if(Panel == null || canvasObj == null) return;
         FreshenClassic();   // every classic opener comes through here: pages the new menu left stale rebuild once first
         if(isOpen || Panel == null) return;   // that rebuild's show-on-startup open got there first
         // Never over the new menu: it hides. Opened from here, its Hidden brings this menu back (calling in here
@@ -296,7 +303,7 @@ public static partial class UICore {
         refreshedAtlasCount = font?.atlasTextures?.Length ?? 0;
     }
     public static void Close(bool noAnimate = false) {
-        if(!isOpen) return;
+        if(!isOpen || Panel == null || canvasObj == null) return;
         // A classic menu opened from the new one goes back there; a rebuild's close is no user's.
         bool handBack = !rebuilding && MenuHandOff.ReturnTo == MenuHandOff.Menu.New;
         if(handBack) {
@@ -306,15 +313,19 @@ public static partial class UICore {
         // From the hub the panel is invisible; sliding it out would flash it back in.
         if(IsReorganizing) noAnimate = true;
         ExitReorganize();
+        Credits.CreditsIntro.Abort();
+        Quartz.UI.Search.SettingsSearch.HidePopup();
         isOpen = false;
         LastPanelPosition = Panel.anchoredPosition;
         LastPanelSize = Panel.sizeDelta;
-        CloseImage.color = new Color(
-            CloseImage.color.r,
-            CloseImage.color.g,
-            CloseImage.color.b,
-            0f
-        );
+        if(CloseImage != null) {
+            CloseImage.color = new Color(
+                CloseImage.color.r,
+                CloseImage.color.g,
+                CloseImage.color.b,
+                0f
+            );
+        }
         panelTweener.CompleteAndKill();
         resetSequence.CompleteAndKill();
         if(noAnimate) canvasObj.SetActive(false);
@@ -370,6 +381,7 @@ public static partial class UICore {
     }
     // The panel's X: settings opened from the hub closes back to the hub, not out of the UI.
     private static void ClosePanel() {
+        Credits.CreditsIntro.Abort();
         if(IsReorganizing && panelOverHub) HidePanelToHub();
         else Close();
     }
@@ -391,6 +403,7 @@ public static partial class UICore {
         OpenToHub();
     }
     public static void ResetScalePosition(bool noAnimate = false) {
+        Credits.CreditsIntro.Abort();
         Vector2 targetSize = DefaultPanelSize;
         LastPanelPosition = Vector2.zero;
         LastPanelSize = targetSize;
@@ -401,6 +414,7 @@ public static partial class UICore {
         MainCore.ConfMgr.RequestSave();
         panelTweener?.Kill();
         resetSequence?.Kill();
+        if(Panel == null) return;
         if(noAnimate) {
             Panel.anchoredPosition = LastPanelPosition;
             Panel.sizeDelta = LastPanelSize;
@@ -418,7 +432,7 @@ public static partial class UICore {
     private static Vector2 MenuOpenPosition => new(0f, -TOP_BAR_HEIGHT * 0.5f);
     private static Vector2 MenuClosedPosition => new(-MENU_WIDTH, -TOP_BAR_HEIGHT * 0.5f);
     public static void OpenMenu() {
-        if(ShellNavHidden) return;
+        if(ShellNavHidden || Menu == null || menuCanvasGroup == null) return;
         isMenuOpen = true;
         Menu.anchoredPosition = MenuClosedPosition;
         menuCanvasGroup.interactable = true;
@@ -426,6 +440,7 @@ public static partial class UICore {
         ApplyShellLayout(true, 0.6f);
     }
     public static void CloseMenu() {
+        if(Menu == null || menuCanvasGroup == null) return;
         SetRailExpanded(false);
         menuCanvasGroup.interactable = false;
         menuCanvasGroup.blocksRaycasts = false;

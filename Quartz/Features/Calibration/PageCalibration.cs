@@ -1,5 +1,6 @@
 using Quartz.Core;
 using Quartz.UI.Generator;
+using Quartz.UI.Objects.Impl;
 using UnityEngine;
 namespace Quartz.Features.Calibration;
 public static class PageCalibration {
@@ -38,23 +39,27 @@ public static class PageCalibration {
             def.SongPitch, 1f, 500f, conf.SongPitch, "0.#' %'", 0.5f,
             v => conf.SongPitch = v, null, Save);
         GenerateUI.SnapSlider(sec.Body, "Repeat Song", "calibration_song_repeat",
-            def.SongRepeat, 0f, 20f, conf.SongRepeat, "0 times", 1f,
+            def.SongRepeat, 0f, 20f, conf.SongRepeat, MainCore.Tr.Get("CALIBRATION_SONG_REPEAT_FORMAT", "0 'times'"), 1f,
             v => conf.SongRepeat = Mathf.RoundToInt(v), null, Save);
+        UISlider minimum = null;
         GenerateUI.ToggleTip(
             sec.Body, def.SongUseMinimum, conf.SongUseMinimum,
             v => {
                 conf.SongUseMinimum = v;
                 if(!v) conf.SongMinimum = 0;
+                if(minimum != null) {
+                    minimum.SetOnlyValue(conf.SongMinimum, true);
+                    minimum.Rect.parent.gameObject.SetActive(v);
+                }
                 Save();
             },
             "Use Minimum Offset Value", "calibration_song_use_minimum",
             "Fixes calibration values reading smaller than they should once the calibration planet has gone around a full loop."
         );
-        if(conf.SongUseMinimum) {
-            GenerateUI.SnapSlider(sec.Body, "Minimum Value", "calibration_song_minimum",
-                def.SongMinimum, 0f, 2000f, conf.SongMinimum, "0 ms", 10f,
-                v => conf.SongMinimum = Mathf.RoundToInt(v), null, Save);
-        }
+        minimum = GenerateUI.SnapSlider(sec.Body, "Minimum Value", "calibration_song_minimum",
+            def.SongMinimum, 0f, 2000f, conf.SongMinimum, "0 ms", 10f,
+            v => conf.SongMinimum = Mathf.RoundToInt(v), null, Save);
+        minimum.Rect.parent.gameObject.SetActive(conf.SongUseMinimum);
         GenerateUI.Localize(GenerateUI.AddTextH1(GenerateUI.Row(sec.Body)), "SECTION_CALIBRATION_TIMING_HISTORY", "Timing History");
         BuildHistoryList(sec.Body, "CALIBRATION_TIMING_CURRENT_MAP", "Current Map", CalibrationTimingLogger.RecentForCurrentMap());
         BuildHistoryList(sec.Body, "CALIBRATION_TIMING_ALL_MAPS", "All Maps", CalibrationTimingLogger.RecentAll());

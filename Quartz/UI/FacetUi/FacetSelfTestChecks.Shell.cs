@@ -123,17 +123,16 @@ internal static partial class FacetSelfTestChecks {
         check("Go opens Effect Remover, drawn in Facet, on its tab",
             QuartzShell.CurrentPage == "visuals.effectremover" && tab == fx && Body.Q(name: "FXRM_MODE") != null,
             $"page={QuartzShell.CurrentPage} tab={tab} want={fx} mode={Body.Q(name: "FXRM_MODE") != null}");
-        int moved = 0, classic = 0, stub = 0;
+        int moved = 0, undrawn = 0;
         var failed = new List<string>();
         foreach(NavPage page in NavRegistry.AllVisible()) {
             if(ShellModel.RailGroup(page.CategoryKey) < 0) continue;   // Credits stays off the rail
             QuartzShell.Go(page.Key);
             if(QuartzShell.CurrentPage != page.Key || AnyFailed()) failed.Add($"{page.Key}->{QuartzShell.CurrentPage}");
             if(QuartzShell.Moved.ContainsKey(page.Key)) moved++;
-            else if(FeaturePages.IsStub(page)) stub++;
-            else classic++;
+            else undrawn++;
         }
-        info($"new menu pages: moved={moved} classic={classic} stub={stub}");
+        info($"new menu pages: moved={moved} undrawn={undrawn}");
         check("every page on the rail opens in the new menu without a failed card", moved > 0 && failed.Count == 0,
             $"moved={moved} " + string.Join(", ", failed));
         yield return ShellHiddenCategory(check);
@@ -250,7 +249,7 @@ internal static partial class FacetSelfTestChecks {
         yield return FacetSelfTestFixture.Unregister();
     }
 
-    // A feature switched off and on under its open page keeps its tab.
+    // A feature paused and resumed under its open page keeps its tab and its rows.
     private static IEnumerator ShellFeatureFlip(Action<string, bool, string> check) {
         const string id = "ottoicon";
         bool was = FeatureService.IsEnabled(id), had = FeatureService.State.Features.TryGetValue(id, out bool stored);
@@ -262,18 +261,18 @@ internal static partial class FacetSelfTestChecks {
             string key = NavRegistry.KeyFor(FeaturePages.StateFor(id));
             QuartzShell.Go(key);
             yield return Frames(1);
-            FeatureService.SetEnabled(id, false);
+            FeatureService.SetActive(id, false);
             yield return Frames(3);
             NavPage now = NavRegistry.ByKey(QuartzShell.CurrentPage);
-            VisualElement track = Body.Q(name: "menu-header-input");
+            VisualElement track = Body.Q(name: "SECTION_OTTO_ICON-input");
             string tab = SelectedTab(), label = now == null ? null : QuartzHost.Host.Translate(QuartzShell.Label(now.LocaleKey, now.Title));
             bool off = track != null && Shows(track, false), failed = AnyFailed();
-            check("switching a feature off keeps its tab, now its off page with the switch off",
-                FeaturePages.IsStub(now) && FeaturePages.FeatureOf(now) == id && tab == label && off && !failed,
+            check("pausing a feature keeps its page open with the switch off",
+                now?.Key == key && FeaturePages.FeatureOf(now) == id && tab == label && off && !failed,
                 $"from={key} page={QuartzShell.CurrentPage} tab={tab} want={label} off={off} failed={failed}");
-            FeatureService.SetEnabled(id, true);
+            FeatureService.SetActive(id, true);
             yield return Frames(3);
-            check("switching it back on brings its moved page back on the same tab",
+            check("resuming it leaves the same page open",
                 QuartzShell.CurrentPage == key && Body.Q(name: "SECTION_OTTO_ICON") != null && Body.Q(name: "menu-classic") == null && !AnyFailed(),
                 $"page={QuartzShell.CurrentPage} want={key}");
         } finally {

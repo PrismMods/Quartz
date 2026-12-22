@@ -56,7 +56,22 @@ public static partial class GenerateUI {
     internal static KeyCapture AttachToggleBind(RectTransform rect, UIToggle toggle, string id) {
         if(rect == null || toggle == null || string.IsNullOrEmpty(id)) return null;
         ToggleBinds.Register(id, toggle);
+        if(!ToggleBinds.TryGet(id, out Keybind.KeyModifier modifier, out KeyCode key)) return null;
+        return CreateToggleBind(rect, toggle, id, true, modifier, key);
+    }
+    internal static KeyCapture EnsureToggleBind(RectTransform rect, UIToggle toggle, string id) {
+        if(rect == null || toggle == null || string.IsNullOrEmpty(id)) return null;
         bool bound = ToggleBinds.TryGet(id, out Keybind.KeyModifier modifier, out KeyCode key);
+        return CreateToggleBind(rect, toggle, id, bound, modifier, key);
+    }
+    private static KeyCapture CreateToggleBind(
+        RectTransform rect,
+        UIToggle toggle,
+        string id,
+        bool bound,
+        Keybind.KeyModifier modifier,
+        KeyCode key
+    ) {
         GameObject box = new("BindLabel");
         box.transform.SetParent(rect, false);
         RectTransform boxRect = box.AddComponent<RectTransform>();
@@ -69,6 +84,7 @@ public static partial class GenerateUI {
         display.alignment = TextAlignmentOptions.Right;
         display.raycastTarget = false;
         display.text = bound ? Keybind.Format(modifier, key) : "";
+        toggle.OnBindLabelCreated?.Invoke(boxRect, display);
         KeyCapture capture = rect.gameObject.AddComponent<KeyCapture>();
         capture.Display = display;
         capture.Modifier = modifier;

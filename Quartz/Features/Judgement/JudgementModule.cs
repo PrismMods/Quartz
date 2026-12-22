@@ -6,6 +6,13 @@ public sealed class JudgementModule : QuartzFeature {
         foreach(string lang in new[] { "en-US", "ko-KR", "zh-CN" })
             Context.RegisterTranslations(typeof(JudgementModule), $"Quartz.Features.Judgement.Lang.{lang}.json");
         JudgementOverlay.EnsureConf();
+        Quartz.Features.Overlay.SavedPositions.Register(new Quartz.Features.Overlay.PositionSource {
+            Id = "judgement",
+            Name = static () => Quartz.Core.MainCore.Tr.Get("SECTION_JUDGEMENT", "Judgement"),
+            Target = static () => JudgementOverlay.ConfMgr?.Data,
+            Fields = [nameof(JudgementSettings.Anchor), nameof(JudgementSettings.AnchorClosest), nameof(JudgementSettings.OffsetX), nameof(JudgementSettings.OffsetY)],
+            Applied = static () => { JudgementOverlay.Apply(); JudgementOverlay.Save(); },
+        });
         FeatureMasters.Claim(JudgementOverlay.ConfMgr, JudgementOverlay.Conf.Enabled, static c => c.Enabled = true);
         Context.RegisterRescalable("judgement", JudgementOverlay.Rescale);
         Context.AddPage(new NavPage {

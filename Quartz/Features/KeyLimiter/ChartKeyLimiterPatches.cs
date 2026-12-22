@@ -6,25 +6,46 @@ using Quartz.Core;
 using UnityEngine;
 namespace Quartz.Features.KeyLimiter;
 internal static class EnumToStringPatch {
+    // All Assembly-CSharp call sites that stringify LevelEventType via Enum.ToString() or string.Format boxing
+    // (editor UI, chart serialization, favorites) instead of GCS.levelEventTypeString. None run during gameplay.
+    private static readonly (string TypeName, string MethodName)[] TargetSpecs = [
+        ("ADOFAI.LevelEvent", "Encode"),
+        ("ADOFAI.LevelEvent", "ToString"),
+        ("scnEditor", "RemoveEventAtSelected"),
+        ("Persistence", "SetFavoriteEditorEvents"),
+        ("ADOFAI.InspectorPanel", "ShowPanel"),
+        ("ADOFAI.InspectorPanel", "ShowTabsForFloor"),
+        ("ADOFAI.InspectorTab", "Init"),
+        ("ADOFAI.LevelEventButton", "Init"),
+        ("ADOFAI.LevelEventButton", "ShowAsSelected"),
+        ("ADOFAI.ListItem_Event", "SetEvent"),
+        ("ADOFAI.LevelEditor.Controls.PropertyControl_EventsList", "FilterSearchResults"),
+    ];
+    private static readonly List<MethodBase> patchedTargets = [];
     private static HarmonyLib.Harmony harmony;
-    private static MethodInfo target;
     private static bool applied;
     internal static void Bind(HarmonyLib.Harmony instance) => harmony = instance;
     internal static bool Apply() {
         if(applied) return true;
         if(harmony == null) return false;
         try {
-            target ??= AccessTools.Method(typeof(Enum), nameof(ToString), Type.EmptyTypes);
-            if(target == null) {
-                MainCore.Log.Err("[KeyLimiter] Enum.ToString() is missing, chart key limiter events stay off");
+            HarmonyMethod transpiler = new(AccessTools.Method(typeof(EnumToStringPatch), nameof(Transpiler)));
+            patchedTargets.Clear();
+            foreach((string typeName, string methodName) in TargetSpecs) {
+                Type type = AccessTools.TypeByName(typeName);
+                MethodInfo method = type == null ? null : AccessTools.Method(type, methodName);
+                if(method == null) continue;
+                harmony.Patch(method, transpiler: transpiler);
+                patchedTargets.Add(method);
+            }
+            if(patchedTargets.Count == 0) {
+                MainCore.Log.Err("[KeyLimiter] no LevelEventType serialization targets found, chart key limiter events stay off");
                 return false;
             }
-            harmony.CreateProcessor(target)
-                .AddPrefix(new HarmonyMethod(AccessTools.Method(typeof(EnumToStringPatch), nameof(Prefix))))
-                .Patch();
             applied = true;
             return true;
         } catch(Exception e) {
+            RemovePatched();
             MainCore.Log.Err($"[KeyLimiter] could not name the chart event type: {e}");
             return false;
         }
@@ -32,18 +53,49 @@ internal static class EnumToStringPatch {
     internal static void Remove() {
         if(!applied) return;
         applied = false;
-        try {
-            harmony.Unpatch(target, HarmonyPatchType.Prefix, harmony.Id);
-        } catch(Exception e) {
-            Diag.Warn(e, "unpatching the chart key limiter event name hook");
+        RemovePatched();
+    }
+    private static void RemovePatched() {
+        for(int i = 0; i < patchedTargets.Count; i++) {
+            try {
+                harmony?.Unpatch(patchedTargets[i], HarmonyPatchType.Transpiler, harmony.Id);
+            } catch(Exception e) {
+                Diag.Warn(e, "unpatching the chart key limiter event name hook");
+            }
         }
+        patchedTargets.Clear();
     }
-    private static bool Prefix(Enum __instance, ref string __result) {
-        if(__instance is not LevelEventType type) return true;
-        if((int)type != ChartKeyLimiter.EventTypeId) return true;
-        __result = ChartKeyLimiter.EventName;
-        return false;
+    private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> instructions) {
+        List<CodeInstruction> code = [.. instructions];
+        MethodInfo toStringHelper = AccessTools.Method(typeof(EnumToStringPatch), nameof(EventTypeToString));
+        MethodInfo formatArgHelper = AccessTools.Method(typeof(EnumToStringPatch), nameof(EventTypeToFormatArg));
+        for(int i = 0; i < code.Count; i++) {
+            if(code[i].opcode == OpCodes.Constrained
+                && Equals(code[i].operand, typeof(LevelEventType))
+                && i + 1 < code.Count
+                && code[i + 1].opcode == OpCodes.Callvirt
+                && code[i + 1].operand is MethodInfo mi
+                && mi.Name == nameof(ToString)
+                && mi.GetParameters().Length == 0) {
+                code[i].opcode = OpCodes.Call;
+                code[i].operand = toStringHelper;
+                code.RemoveAt(i + 1);
+            } else if(code[i].opcode == OpCodes.Box
+                && Equals(code[i].operand, typeof(LevelEventType))
+                && i + 1 < code.Count
+                && code[i + 1].operand is MethodInfo fmt
+                && fmt.DeclaringType == typeof(string)
+                && (fmt.Name == nameof(string.Format) || fmt.Name == nameof(string.Concat))) {
+                code[i].opcode = OpCodes.Call;
+                code[i].operand = formatArgHelper;
+            }
+        }
+        return code;
     }
+    private static string EventTypeToString(ref LevelEventType type) =>
+        (int)type == ChartKeyLimiter.EventTypeId ? ChartKeyLimiter.EventName : type.ToString();
+    private static object EventTypeToFormatArg(LevelEventType type) =>
+        (int)type == ChartKeyLimiter.EventTypeId ? ChartKeyLimiter.EventName : type;
 }
 public static partial class ChartKeyLimiter {
     [HarmonyPatch(typeof(ADOStartup), nameof(ADOStartup.SetupLevelEventsInfo))]

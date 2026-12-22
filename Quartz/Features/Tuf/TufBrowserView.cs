@@ -33,18 +33,16 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
     private Image specialArrow;
     private GTween specialArrowSeq;
     private GTween filterLayoutSeq;
-    private GTween chartChooserSeq;
+    private VirtualList list;
     private bool specialExpanded;
     private bool lastQuantumOn;
     private float quantumLayout;
     private float specialChecksScale = 0.82f;
-    private const float ArmSeconds = 4f;
     private const float MetaGap = 12f;
     private const float GridMinWidth = 268f;
     private const float GridGap = 8f;
     private const float GridCardHeight = 176f;
     private readonly Dictionary<int, TMP_Text> cardLabels = [];
-    private readonly Dictionary<int, Image> deleteChips = [];
     private TufPreviewGroup previews;
     private Image installedChip;
     private TMP_Text installedLabel;
@@ -52,15 +50,17 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
     private Image updatesChip;
     private TMP_Text updatesLabel;
     private int gridColumns = 2;
-    private string listSignature;
     private bool built;
     private bool pendingRebuild;
-    private int armedDeleteId;
-    private float armedUntil;
-    private void OnEnable() {
-        if(!pendingRebuild) return;
-        pendingRebuild = false;
-        Rebuild();
+    private readonly StringBuilder sigBuilder = new(96);
+    private readonly StringBuilder gridSigBuilder = new(256);
+    // One refill per frame, however many changes land in it; none while the page is hidden.
+    private void OnChanged() => pendingRebuild = true;
+    private void OnProgressChanged(TufLevel level) {
+        if(!built || pendingRebuild || level == null) return;
+        if(!cardLabels.TryGetValue(level.Id, out TMP_Text label) || label == null) return;
+        string text = ActionLabel(level);
+        if(label.text != text) label.text = text;
     }
     public void Build(RectTransform parent) {
         service = TufService.Instance;
@@ -75,36 +75,39 @@ internal sealed partial class TufBrowserView : MonoBehaviour {
         ApplyFilterLayout();
         content = Rect("Level Cards", viewport, new(0f, 1f), new(1f, 1f), Vector2.zero, Vector2.zero);
         content.pivot = new(0.5f, 1f);
-        GenerateUI.FitVertical(content.gameObject, 8f);
+        list = VirtualList.Attach(content, viewport, 8f);
         scroll = pad.gameObject.AddComponent<UIScrollController>();
         scroll.SetContent(content, viewport);
+        scroll.gutter = -pad.offsetMax.x;
         built = true;
         previews = new TufPreviewGroup();
-        service.Changed += Rebuild;
+        service.Changed += OnChanged;
+        service.ProgressChanged += OnProgressChanged;
         service.EnsureLoaded();
         Rebuild();
     }
     private void Update() {
         if(!built || service == null || content == null || viewport == null) return;
         previews?.Tick();
+        if(pendingRebuild) Rebuild();
         if(service.GridView) {
             int columns = ComputeColumns();
             if(columns != gridColumns) {
                 gridColumns = columns;
-                listSignature = null;
                 Rebuild();
             }
         }
-        if(armedDeleteId != 0 && Time.unscaledTime >= armedUntil) DisarmDelete();
         if(!service.HasMore || service.LoadingMore || service.State != TufListState.Ready) return;
         float max = content.rect.height - viewport.rect.height;
         if(max <= 0f || content.anchoredPosition.y >= max - 400f) service.LoadMore();
     }
     private void OnDestroy() {
-        if(service != null) service.Changed -= Rebuild;
+        if(service != null) {
+            service.Changed -= OnChanged;
+            service.ProgressChanged -= OnProgressChanged;
+        }
         previews?.Dispose();
         filterLayoutSeq?.Kill();
         specialArrowSeq?.Kill();
-        chartChooserSeq?.Kill();
     }
 }

@@ -1,33 +1,105 @@
 using UnityEngine;
+using UnityEngine.UI;
 namespace Quartz.UI.Objects.Impl;
 public sealed partial class UIColorPicker {
+    private static Color32[] sharedRingPixels;
+    private bool renderedOklch;
+    private static Color32[] GetRingPixels() {
+        if(sharedRingPixels != null) return sharedRingPixels;
+        Color32[] ring = new Color32[TextureSize * TextureSize];
+        const float invSize = 1f / TextureSize;
+        const float invTwoPi = 1f / (Mathf.PI * 2f);
+        const float ringInnerSq = RingInner * RingInner;
+        const float ringOuterSq = RingOuter * RingOuter;
+        for(int y = 0; y < TextureSize; y++) {
+            float py = ((y + 0.5f) * invSize) - 0.5f;
+            float pySq = py * py;
+            int row = y * TextureSize;
+            for(int x = 0; x < TextureSize; x++) {
+                float px = ((x + 0.5f) * invSize) - 0.5f;
+                float distSq = (px * px) + pySq;
+                if(distSq >= ringInnerSq && distSq <= ringOuterSq) {
+                    float angle = Mathf.Repeat(Mathf.Atan2(py, px) * invTwoPi, 1f);
+                    ring[row + x] = Color.HSVToRGB(angle, 1f, 1f);
+                }
+            }
+        }
+        sharedRingPixels = ring;
+        return ring;
+    }
+    private Texture2D EnsureTexture() {
+        if(texture != null) return texture;
+        texture = new Texture2D(TextureSize, TextureSize, TextureFormat.RGBA32, false) {
+            name = $"ColorPicker_{Id}",
+            filterMode = FilterMode.Bilinear,
+            wrapMode = TextureWrapMode.Clamp
+        };
+        textureSprite = Sprite.Create(texture, new Rect(0f, 0f, TextureSize, TextureSize), new Vector2(0.5f, 0.5f), 100f);
+        wheelRect.GetComponent<Image>().sprite = textureSprite;
+        renderedHue = -1f;
+        return texture;
+    }
     private void UpdateTexture() {
-        if(renderedHue >= 0f && Mathf.Abs(Mathf.DeltaAngle(renderedHue * 360f, hue * 360f)) < 0.5f) return;
-        renderedHue = hue;
+        if(!Expanded || !popupBuilt) return;
+        Texture2D tex = EnsureTexture();
+        bool oklch = mode == UIColorMode.Oklch;
+        float active = oklch ? oklchH : hue;
+        if(renderedHue >= 0f && renderedOklch == oklch
+            && Mathf.Abs(Mathf.DeltaAngle(renderedHue * 360f, active * 360f)) < (oklch ? 0.25f : 0.5f)) return;
+        renderedHue = active;
+        renderedOklch = oklch;
+        if(oklch) {
+            RenderOklch(tex);
+            return;
+        }
+        Array.Copy(GetRingPixels(), sharedPixels, sharedPixels.Length);
         Color hueColor = Color.HSVToRGB(hue, 1f, 1f);
         Vector2 huePoint = Direction(hue) * TriangleRadius;
         Vector2 whitePoint = Direction(hue + (1f / 3f)) * TriangleRadius;
         Vector2 blackPoint = Direction(hue - (1f / 3f)) * TriangleRadius;
-        for(int y = 0; y < TextureSize; y++) {
-            for(int x = 0; x < TextureSize; x++) {
-                Vector2 point = new(
-                    ((x + 0.5f) / TextureSize) - 0.5f,
-                    ((y + 0.5f) / TextureSize) - 0.5f
-                );
-                float distance = point.magnitude;
-                Color color = Color.clear;
-                if(distance is >= RingInner and <= RingOuter) {
-                    float angle = Mathf.Repeat(Mathf.Atan2(point.y, point.x) / (Mathf.PI * 2f), 1f);
-                    color = Color.HSVToRGB(angle, 1f, 1f);
-                } else if(Barycentric(point, huePoint, whitePoint, blackPoint, out Vector3 weights)) {
-                    color = (hueColor * weights.x) + (Color.white * weights.y) + (Color.black * weights.z);
-                    color.a = 1f;
+        float v0x = whitePoint.x - huePoint.x;
+        float v0y = whitePoint.y - huePoint.y;
+        float v1x = blackPoint.x - huePoint.x;
+        float v1y = blackPoint.y - huePoint.y;
+        float denom = (v0x * v1y) - (v1x * v0y);
+        if(Mathf.Abs(denom) >= 0.00001f) {
+            float invDenom = 1f / denom;
+            float minXf = Mathf.Min(huePoint.x, Mathf.Min(whitePoint.x, blackPoint.x));
+            float maxXf = Mathf.Max(huePoint.x, Mathf.Max(whitePoint.x, blackPoint.x));
+            float minYf = Mathf.Min(huePoint.y, Mathf.Min(whitePoint.y, blackPoint.y));
+            float maxYf = Mathf.Max(huePoint.y, Mathf.Max(whitePoint.y, blackPoint.y));
+            int minX = Mathf.Max(0, Mathf.FloorToInt((minXf + 0.5f) * TextureSize));
+            int maxX = Mathf.Min(TextureSize - 1, Mathf.CeilToInt((maxXf + 0.5f) * TextureSize));
+            int minY = Mathf.Max(0, Mathf.FloorToInt((minYf + 0.5f) * TextureSize));
+            int maxY = Mathf.Min(TextureSize - 1, Mathf.CeilToInt((maxYf + 0.5f) * TextureSize));
+            const float invSize = 1f / TextureSize;
+            float hr = hueColor.r;
+            float hg = hueColor.g;
+            float hb = hueColor.b;
+            for(int y = minY; y <= maxY; y++) {
+                float py = ((y + 0.5f) * invSize) - 0.5f;
+                float v2y = py - huePoint.y;
+                int row = y * TextureSize;
+                for(int x = minX; x <= maxX; x++) {
+                    float px = ((x + 0.5f) * invSize) - 0.5f;
+                    float v2x = px - huePoint.x;
+                    float wy = ((v2x * v1y) - (v1x * v2y)) * invDenom;
+                    if(wy < 0f) continue;
+                    float wz = ((v0x * v2y) - (v2x * v0y)) * invDenom;
+                    if(wz < 0f) continue;
+                    float wx = 1f - wy - wz;
+                    if(wx < 0f) continue;
+                    sharedPixels[row + x] = new Color32(
+                        (byte)Mathf.RoundToInt(Mathf.Clamp01((hr * wx) + wy) * 255f),
+                        (byte)Mathf.RoundToInt(Mathf.Clamp01((hg * wx) + wy) * 255f),
+                        (byte)Mathf.RoundToInt(Mathf.Clamp01((hb * wx) + wy) * 255f),
+                        255
+                    );
                 }
-                texturePixels[(y * TextureSize) + x] = color;
             }
         }
-        texture.SetPixels32(texturePixels);
-        texture.Apply(false, false);
+        tex.SetPixels32(sharedPixels);
+        tex.Apply(false, false);
     }
     private static Vector2 Direction(float turns) {
         float radians = turns * Mathf.PI * 2f;

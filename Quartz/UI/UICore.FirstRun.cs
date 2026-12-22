@@ -83,13 +83,7 @@ public static partial class UICore {
                     .Append(firstRunHelperImage.GTAlpha(0.04f, 1f).SetEasing(Easing.OutSine))
                     .Build()
                     .SetMaxLoops();
-                string fullText = string.Format(
-                    MainCore.Tr.Get("FIRST_RUN_PRESS", "Press {0}"),
-                    Keybind.Format(
-                        (Keybind.KeyModifier)MainCore.Conf.ToggleModifier,
-                        (KeyCode)MainCore.Conf.ToggleKey
-                    )
-                );
+                string fullText = string.Format(MainCore.Tr.Get("FIRST_RUN_PRESS", "Press {0} to open Quartz"), MenuKeyText());
                 secondRunHelperTextSequence = GTweenSequenceBuilder.New()
                     .Append(GTweenExtensions.Tween(
                         () => 0,
@@ -116,6 +110,7 @@ public static partial class UICore {
         if(firstRunCanvasObj != null) UnityEngine.Object.Destroy(firstRunCanvasObj);
         firstRunCanvasObj = null;
     }
+    private static string MenuKeyText() => Keybind.Format((Keybind.KeyModifier)MainCore.Conf.ToggleModifier, (KeyCode)MainCore.Conf.ToggleKey);
     private static void EndFirstRunHelper() {
         MainCore.Conf.IsFirstRun = false;
         MainCore.ConfMgr.Save();
@@ -127,7 +122,7 @@ public static partial class UICore {
             return;
         }
         firstRunHelperText.text = "";
-        string endText = MainCore.Tr.Get("FIRST_RUN_GREAT_JOB", "Great Job!");
+        string endText = string.Format(MainCore.Tr.Get("FIRST_RUN_DONE", "Nice! Press {0} any time to open or close Quartz."), MenuKeyText());
         var sequence = GTweenSequenceBuilder.New()
             .Append(firstRunHelperImage.GTAlpha(1.0f, 0.2f).SetEasing(Easing.OutSine))
             .Join(GTweenExtensions.Tween(

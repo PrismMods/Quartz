@@ -26,6 +26,20 @@ internal static class PageCombo {
             "combo_auto",
             "Count auto-hit judgements (e.g. holds/repeats) toward the combo, not just manual key presses."
         );
+        GenerateUI.DropDown(
+            GenerateUI.Row(sec.Body),
+            def.BreakCondition,
+            conf.BreakCondition,
+            ComboRule.AllBreakConditions,
+            BreakConditionName,
+            v => { conf.BreakCondition = v; Save(); },
+            "combo_break",
+            260f,
+            "Break Combo On"
+        ).Rect.AddToolTip(
+            "DESC_COMBO_BREAK",
+            "Choose which judgement breaks the combo. Hits better than this keep building the combo. XPerfect Combo (X Only) overrides this while active."
+        );
         if(XPerfectBridge.Installed) {
             GenerateUI.ToggleTip(
                 sec.Body,
@@ -71,7 +85,7 @@ internal static class PageCombo {
         GenerateUI.SnapSlider(sec.Body, "Caption Offset", "combo_captionoffset",
             def.CaptionOffsetY, -200f, 200f, conf.CaptionOffsetY, "0 px", 1f,
             v => conf.CaptionOffsetY = v, Apply, Save);
-        GenerateUI.Toggle(
+        UIToggle captionShadow = GenerateUI.Toggle(
             GenerateUI.Row(sec.Body),
             def.CaptionShadowEnabled,
             conf.CaptionShadowEnabled,
@@ -79,16 +93,16 @@ internal static class PageCombo {
             "Caption Shadow",
             "combo_caption_shadow_enabled"
         );
-        GenerateUI.SnapSlider(sec.Body, "Caption Shadow X", "combo_caption_shadow_x",
+        UISlider captionShadow0 = GenerateUI.SnapSlider(sec.Body, "Caption Shadow X", "combo_caption_shadow_x",
             def.CaptionShadowX, -10f, 10f, conf.CaptionShadowX, "0.0 px", 0.1f,
             v => conf.CaptionShadowX = v, ApplyCaptionShadow, Save);
-        GenerateUI.SnapSlider(sec.Body, "Caption Shadow Y", "combo_caption_shadow_y",
+        UISlider captionShadow1 = GenerateUI.SnapSlider(sec.Body, "Caption Shadow Y", "combo_caption_shadow_y",
             def.CaptionShadowY, -10f, 10f, conf.CaptionShadowY, "0.0 px", 0.1f,
             v => conf.CaptionShadowY = v, ApplyCaptionShadow, Save);
-        GenerateUI.SnapSlider(sec.Body, "Caption Shadow Softness", "combo_caption_shadow_softness",
+        UISlider captionShadow2 = GenerateUI.SnapSlider(sec.Body, "Caption Shadow Softness", "combo_caption_shadow_softness",
             def.CaptionShadowSoftness, 0f, 20f, conf.CaptionShadowSoftness, "0.0 px", 0.1f,
             v => conf.CaptionShadowSoftness = v, ApplyCaptionShadow, Save);
-        GenerateUI.ColorPicker(
+        UIColorPicker captionShadow3 = GenerateUI.ColorPicker(
             GenerateUI.Row(sec.Body),
             def.GetCaptionShadowColor(),
             conf.GetCaptionShadowColor(),
@@ -97,11 +111,12 @@ internal static class PageCombo {
             "Caption Shadow Color",
             "combo_caption_shadow_color"
         );
+        captionShadow.Dims(captionShadow0, captionShadow1, captionShadow2, captionShadow3);
         GenerateUI.Localize(GenerateUI.AddTextH1(GenerateUI.Row(sec.Body)), "HEADING_COUNT", "Count");
         GenerateUI.SnapSlider(sec.Body, "Thickness", "combo_count_thickness",
             def.CountThickness, -0.5f, 0.5f, conf.CountThickness, "0.00", 0.01f,
             v => conf.CountThickness = v, Apply, Save);
-        GenerateUI.Toggle(
+        UIToggle countShadow = GenerateUI.Toggle(
             GenerateUI.Row(sec.Body),
             def.CountShadowEnabled,
             conf.CountShadowEnabled,
@@ -109,16 +124,16 @@ internal static class PageCombo {
             "Count Shadow",
             "combo_count_shadow_enabled"
         );
-        GenerateUI.SnapSlider(sec.Body, "Count Shadow X", "combo_count_shadow_x",
+        UISlider countShadow0 = GenerateUI.SnapSlider(sec.Body, "Count Shadow X", "combo_count_shadow_x",
             def.CountShadowX, -10f, 10f, conf.CountShadowX, "0.0 px", 0.1f,
             v => conf.CountShadowX = v, ApplyCountShadow, Save);
-        GenerateUI.SnapSlider(sec.Body, "Count Shadow Y", "combo_count_shadow_y",
+        UISlider countShadow1 = GenerateUI.SnapSlider(sec.Body, "Count Shadow Y", "combo_count_shadow_y",
             def.CountShadowY, -10f, 10f, conf.CountShadowY, "0.0 px", 0.1f,
             v => conf.CountShadowY = v, ApplyCountShadow, Save);
-        GenerateUI.SnapSlider(sec.Body, "Count Shadow Softness", "combo_count_shadow_softness",
+        UISlider countShadow2 = GenerateUI.SnapSlider(sec.Body, "Count Shadow Softness", "combo_count_shadow_softness",
             def.CountShadowSoftness, 0f, 20f, conf.CountShadowSoftness, "0.0 px", 0.1f,
             v => conf.CountShadowSoftness = v, ApplyCountShadow, Save);
-        GenerateUI.ColorPicker(
+        UIColorPicker countShadow3 = GenerateUI.ColorPicker(
             GenerateUI.Row(sec.Body),
             def.GetCountShadowColor(),
             conf.GetCountShadowColor(),
@@ -127,6 +142,7 @@ internal static class PageCombo {
             "Count Shadow Color",
             "combo_count_shadow_color"
         );
+        countShadow.Dims(countShadow0, countShadow1, countShadow2, countShadow3);
         GenerateUI.Localize(GenerateUI.AddTextH1(GenerateUI.Row(sec.Body)), "HEADING_ANIMATION", "Animation");
         GenerateUI.Toggle(
             GenerateUI.Row(sec.Body),
@@ -139,9 +155,23 @@ internal static class PageCombo {
         GenerateUI.SnapSlider(sec.Body, "Pulse Duration", "combo_pulse_duration",
             def.PulseDuration, 0f, 1f, conf.PulseDuration, "0.00 s", 0.01f,
             v => conf.PulseDuration = v, null, Save);
+        GenerateUI.DropDown(GenerateUI.Row(sec.Body), def.PulseOrigin, conf.PulseOrigin, PulseOrigins, PulseOriginName,
+            v => { conf.PulseOrigin = v; Save(); }, "combo_pulse_origin", 260f, "Pulse From");
+        GenerateUI.SnapSlider(sec.Body, "Pop Share", "combo_pop_share",
+            def.PopShare, 0f, 1f, conf.PopShare, "0.00", 0.01f,
+            v => conf.PopShare = v, null, Save).Rect.AddToolTip(
+            "DESC_COMBO_POP_SHARE",
+            "Part of Pulse Duration spent growing; the rest settles back. 0 = jump to full size instantly.");
+        GenerateUI.DropDown(GenerateUI.Row(sec.Body), def.PopEase, conf.PopEase, ComboEase.Names, n => n,
+            v => { conf.PopEase = v; Save(); }, "combo_pop_ease", 260f, "Pop Ease");
+        GenerateUI.DropDown(GenerateUI.Row(sec.Body), def.SettleEase, conf.SettleEase, ComboEase.Names, n => n,
+            v => { conf.SettleEase = v; Save(); }, "combo_settle_ease", 260f, "Settle Ease");
         GenerateUI.SnapSlider(sec.Body, "Count Pulse Scale", "combo_pulse_count_scale",
             def.CountPulseScale, 0f, 1f, conf.CountPulseScale, "0.00 x", 0.01f,
             v => conf.CountPulseScale = v, null, Save);
+        GenerateUI.SnapSlider(sec.Body, "Label Pulse Scale", "combo_pulse_label_scale",
+            def.LabelPulseScale, 0f, 1f, conf.LabelPulseScale, "0.00 x", 0.01f,
+            v => conf.LabelPulseScale = v, null, Save);
         GenerateUI.SnapSlider(sec.Body, "Label Pulse Offset Y", "combo_pulse_label_offset",
             def.LabelPulseOffsetY, 0f, 60f, conf.LabelPulseOffsetY, "0 px", 1f,
             v => conf.LabelPulseOffsetY = v, null, Save);
@@ -201,6 +231,18 @@ internal static class PageCombo {
             "combo_resetpos"
         ).SetSecondary();
     }
+    private static string BreakConditionName(ComboBreakCondition mode) => mode switch {
+        ComboBreakCondition.EarlyLate => MainCore.Tr.Get("COMBO_BREAK_EARLYLATE", "Early / Late or worse"),
+        ComboBreakCondition.TooEarlyLate => MainCore.Tr.Get("COMBO_BREAK_TOOEARLYLATE", "Too Early / Too Late or worse"),
+        ComboBreakCondition.MissOrDeath => MainCore.Tr.Get("COMBO_BREAK_MISSORDEATH", "Miss / Death"),
+        _ => MainCore.Tr.Get("COMBO_BREAK_NONPERFECT", "Non-Perfect"),
+    };
     public static void Create(RectTransform parent) =>
         AppendTo(Quartz.UI.Factory.PageFactory.CreateScrollablePage(parent));
+    private static readonly int[] PulseOrigins = [0, 1, 2];
+    private static string PulseOriginName(int origin) => origin switch {
+        1 => MainCore.Tr.Get("COMBO_ORIGIN_CENTER", "Center"),
+        2 => MainCore.Tr.Get("COMBO_ORIGIN_BOTTOM", "Bottom"),
+        _ => MainCore.Tr.Get("COMBO_ORIGIN_TOP", "Top"),
+    };
 }

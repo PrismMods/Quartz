@@ -52,7 +52,7 @@ public sealed class CalibrationModule : QuartzFeature {
 #if QUARTZ_CLASSIC_UI
         UICore.OnReorganizeChanged -= dragHandler;
 #endif
-        CalibrationTimingLogger.FlushIfDirty();
+        CalibrationTimingLogger.FlushSync();
         CalibrationPopupUI.Dispose();
     }
 }

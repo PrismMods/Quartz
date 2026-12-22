@@ -1,13 +1,11 @@
 using Quartz.Core;
 using Quartz.Compat.Game;
 using Quartz.Resource;
+using Quartz.UI.Utility;
 using UnityEngine;
 using UnityEngine.UI;
 using Object = UnityEngine.Object;
 using GTweens.Tweens;
-using GTweens.Extensions;
-using GTweens.Builders;
-using GTweens.Easings;
 using TMPro;
 namespace Quartz.UI;
 public class Tooltip {
@@ -17,6 +15,8 @@ public class Tooltip {
     private static TextMeshProUGUI text;
     private static Vector2 velocity;
     private static bool visible = false;
+    private const float ShowDelay = 0.14f;
+    private static float showTimer;
     public static void Initialize(Transform parent) {
         obj = new GameObject("Tooltip");
         obj.transform.SetParent(parent, false);
@@ -56,16 +56,23 @@ public class Tooltip {
     }
     public static void Tick() {
         if(!MainCore.Conf.Tooltip || !visible || obj == null) return;
-        float scale = MainCore.Conf.UIScale;
-        Vector2 mouse = Input.mousePosition;
-        Vector2 offset = new Vector2(24f, -28f) * scale;
-        Vector2 target = mouse + offset;
-        Vector2 size = rect.sizeDelta * scale;
-        float maxX = Screen.width - size.x;
-        float maxY = Screen.height - size.y;
-        target.x = Mathf.Clamp(target.x, 0f, maxX);
-        target.y = Mathf.Clamp(target.y, 0f, maxY);
-        rect.position = Vector2.SmoothDamp(rect.position, target, ref velocity, 0.02f);
+        if(showTimer > 0f) {
+            showTimer -= Time.unscaledDeltaTime;
+            if(showTimer > 0f) return;
+            seq?.Kill();
+            seq = UITween.Float(() => canvas == null ? 1f : canvas.alpha, x => { if(canvas != null) canvas.alpha = x; }, 1f, 0.16f);
+            return;
+        }
+        Vector2 target = ClampToScreen((Vector2)Input.mousePosition + (new Vector2(24f, -28f) * MainCore.Conf.UIScale));
+        rect.position = Vector2.SmoothDamp(
+            rect.position, target, ref velocity, 0.02f, float.PositiveInfinity, Time.unscaledDeltaTime);
+    }
+    // Keeps the whole box on screen; an overlay canvas maps world units to pixels.
+    private static Vector2 ClampToScreen(Vector2 topLeft) {
+        Vector2 size = rect.sizeDelta * rect.lossyScale.x;
+        topLeft.x = Mathf.Clamp(topLeft.x, 0f, Mathf.Max(0f, Screen.width - size.x));
+        topLeft.y = Mathf.Clamp(topLeft.y, Mathf.Min(size.y, Screen.height), Screen.height);
+        return topLeft;
     }
     private static GTween seq;
     private const float TooltipMaxWidth = 560f;
@@ -78,25 +85,20 @@ public class Tooltip {
         Vector2 size = text.GetPreferredValues(tip, TooltipMaxWidth, 0f);
         size.x = Mathf.Min(size.x, TooltipMaxWidth);
         rect.sizeDelta = new(size.x + 32f, size.y + 32f);
-        rect.position = Input.mousePosition + new Vector3(20f, -20f, 0f);
+        rect.position = ClampToScreen((Vector2)Input.mousePosition + new Vector2(20f, -20f));
         canvas.alpha = 0f;
         visible = true;
-        seq = GTweenSequenceBuilder.New()
-            .AppendTime(0.14f)
-            .Append(GTweenExtensions.Tween(() => canvas == null ? 1f : canvas.alpha, x => { if(canvas != null) canvas.alpha = x; }, 1f, 0.16f).SetEasing(Easing.OutSine))
-            .Build();
-        MainCore.TC.Play(seq);
+        showTimer = ShowDelay;
     }
     public static void Hide() {
         if(!MainCore.Conf.Tooltip || obj == null) return;
         seq?.Kill();
-        seq = GTweenSequenceBuilder.New()
-            .Append(GTweenExtensions.Tween(() => canvas == null ? 0f : canvas.alpha, x => { if(canvas != null) canvas.alpha = x; }, 0f, 0.16f).SetEasing(Easing.OutSine))
-            .AppendCallback(() => {
+        showTimer = 0f;
+        seq = UITween.Float(() => canvas == null ? 0f : canvas.alpha, x => { if(canvas != null) canvas.alpha = x; }, 0f, 0.16f,
+            onComplete: () => {
                 visible = false;
                 if(obj != null) obj.SetActive(false);
-            }).Build();
-        MainCore.TC.Play(seq);
+            });
     }
     public static void Dispose() {
         visible = false;

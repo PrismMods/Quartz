@@ -43,7 +43,6 @@ internal sealed class QuartzSuite : SuiteAdapter {
         if(pg == null) return;
         if(QuartzShell.PoweredOff && pg.Key != CorePages.SettingsPageKey) QuartzShell.Inactive(panel);
         else if(QuartzShell.BuilderFor(pg) is { } build) build(panel);
-        else if(FeaturePages.IsStub(pg)) QuartzShell.Stub(panel, pg);
         else QuartzShell.Undrawable(panel, pg);
         ClassicSkin.Polish(panel);
     }

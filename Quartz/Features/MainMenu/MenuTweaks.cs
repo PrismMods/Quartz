@@ -36,6 +36,7 @@ public static partial class MenuTweaks {
     // Turning Quartz off drops the patches that keep these up, so put the menu back the way the game had it.
     internal static void Restore() {
         try {
+            ReleaseMenuMusic();
             scrConductor muted = lastMuteConductor;
             if(muted != null && lastMuteTarget) {
                 if(muted.song != null) muted.song.mute = false;
@@ -83,7 +84,11 @@ public static partial class MenuTweaks {
     internal static void ApplyMenuMusicMute(scrConductor conductor) {
         if(conductor == null) return;
         bool target;
-        try { target = ShouldDisableMenuMusic && ADOBase.isLevelSelect; }
+        try {
+            bool inMenu = (ShouldDisableMenuMusic || ShouldCustomMenuMusic || musicSource != null) && ADOBase.isLevelSelect;
+            bool replaced = TickCustomMenuMusic(conductor, inMenu);
+            target = inMenu && (ShouldDisableMenuMusic || replaced);
+        }
         catch(Exception e) { Diag.Ignore(e); return; }
         if(!target && !lastMuteTarget && ReferenceEquals(conductor, lastMuteConductor)) return;
         try {

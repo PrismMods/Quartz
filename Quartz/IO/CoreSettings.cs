@@ -3,11 +3,16 @@ using Quartz.Core;
 using Quartz.IO.Interface;
 using UnityEngine;
 namespace Quartz.IO;
+// Saved as a number.
+public enum SidebarMode { Hover = 0, Show = 1, Hide = 2 }
 public sealed class CoreSettings : ISettingsFile {
     public bool Active = true;
     public string Language = "en-US";
     public bool LanguageAutoDetected = false;
     public bool IsFirstRun = true;
+    public bool TourDone = false;
+    public HashSet<string> TourSeen = new(StringComparer.Ordinal);
+    public bool PageTips = true;
     public bool ShowOnStartup = false;
     public bool Tooltip = true;
     public bool MiddleClickToDefault = true;
@@ -24,8 +29,11 @@ public sealed class CoreSettings : ISettingsFile {
     // Facet window key to its saved state string (position, size); opaque to Quartz.
     public Dictionary<string, string> FacetWindows = [];
     public float ScrollSpeed = 80f;
+    public float ScrollSensitivity = 1f;
+    public bool ScrollEasing = true;
     public float FpsRefreshInterval = 0f;
     public float PanelOpacity = 1.0f;
+    public SidebarMode Sidebar = SidebarMode.Hover;
     public float PanelWidth = 0f;
     public float PanelHeight = 0f;
     public bool ColorPickerHorizontal = false;
@@ -87,6 +95,9 @@ public sealed class CoreSettings : ISettingsFile {
             [nameof(Language)] = Language,
             [nameof(LanguageAutoDetected)] = LanguageAutoDetected,
             [nameof(IsFirstRun)] = IsFirstRun,
+            [Quartz.UI.Tour.TourProgress.Key] = TourDone,
+            [Quartz.UI.Tour.TourProgress.SeenKey] = Quartz.UI.Tour.TourProgress.WriteSeen(TourSeen),
+            [Quartz.UI.Tour.TourProgress.TipsKey] = PageTips,
             [nameof(ShowOnStartup)] = ShowOnStartup,
             [nameof(Tooltip)] = Tooltip,
             [nameof(MiddleClickToDefault)] = MiddleClickToDefault,
@@ -100,8 +111,11 @@ public sealed class CoreSettings : ISettingsFile {
             [nameof(OverlayFonts)] = overlayFonts,
             [nameof(FacetWindows)] = facetWindows,
             [nameof(ScrollSpeed)] = ScrollSpeed,
+            [nameof(ScrollSensitivity)] = ScrollSensitivity,
+            [nameof(ScrollEasing)] = ScrollEasing,
             [nameof(FpsRefreshInterval)] = FpsRefreshInterval,
             [nameof(PanelOpacity)] = PanelOpacity,
+            [nameof(Sidebar)] = (int)Sidebar,
             [nameof(PanelWidth)] = PanelWidth,
             [nameof(PanelHeight)] = PanelHeight,
             [nameof(ColorPickerHorizontal)] = ColorPickerHorizontal,
@@ -152,6 +166,9 @@ public sealed class CoreSettings : ISettingsFile {
         // Configs from before auto-detect already have a language; don't override it.
         LanguageAutoDetected = IOUtils.Read(token, nameof(LanguageAutoDetected), true);
         IsFirstRun = IOUtils.Read(token, nameof(IsFirstRun), IsFirstRun);
+        TourDone = Quartz.UI.Tour.TourProgress.Read(token);
+        TourSeen = Quartz.UI.Tour.TourProgress.ReadSeen(token);
+        PageTips = Quartz.UI.Tour.TourProgress.ReadTips(token);
         ShowOnStartup = IOUtils.Read(token, nameof(ShowOnStartup), ShowOnStartup);
         Tooltip = IOUtils.Read(token, nameof(Tooltip), Tooltip);
         MiddleClickToDefault = IOUtils.Read(token, nameof(MiddleClickToDefault), MiddleClickToDefault);
@@ -162,8 +179,12 @@ public sealed class CoreSettings : ISettingsFile {
         FontJudgementSize = IOUtils.Read(token, nameof(FontJudgementSize), FontJudgementSize);
         SettingsFontName = IOUtils.Read(token, nameof(SettingsFontName), SettingsFontName);
         ScrollSpeed = IOUtils.Read(token, nameof(ScrollSpeed), ScrollSpeed);
+        ScrollSensitivity = IOUtils.Read(token, nameof(ScrollSensitivity), ScrollSensitivity);
+        ScrollEasing = IOUtils.Read(token, nameof(ScrollEasing), ScrollEasing);
         FpsRefreshInterval = IOUtils.Read(token, nameof(FpsRefreshInterval), FpsRefreshInterval);
         PanelOpacity = IOUtils.Read(token, nameof(PanelOpacity), PanelOpacity);
+        int sidebar = IOUtils.Read(token, nameof(Sidebar), (int)Sidebar);
+        if(Enum.IsDefined(typeof(SidebarMode), sidebar)) Sidebar = (SidebarMode)sidebar;
         PanelWidth = IOUtils.Read(token, nameof(PanelWidth), PanelWidth);
         PanelHeight = IOUtils.Read(token, nameof(PanelHeight), PanelHeight);
         ColorPickerHorizontal = IOUtils.Read(token, nameof(ColorPickerHorizontal), ColorPickerHorizontal);

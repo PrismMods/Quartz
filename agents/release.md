@@ -81,6 +81,13 @@ So `git log <prev-tag>..HEAD` — what `--dry-run` shows as `range:` — will re
 9. **Commit the bump.** The build-number bump leaves `build.json` dirty. Commit it per [`agents/commits.md`](commits.md): `build: bump <chan> to <next>`. **Push only if asked.**
 10. **Update the docs site.** Every release ends with a docs pass: follow [`agents/docs.md`](docs.md) to fold the changelog you just published into <https://quartzz.xyz/docs/> (the `PrismMods/QuartzWebsite` repo, checked out at `../Quartz-Website`). A release isn't done until the docs describe it. **Always run this step as part of `release` — it's not optional and doesn't need a separate ask, including the final commit+push to the website repo described in `docs.md`.**
 
+11. **Update the website demo.** The landing page at <https://quartzz.xyz/#demo> is a clickable copy of the settings menu (`src/public/demo.js`, `demo.css` and `assets/demo/` in `../Quartz-Website`). After the docs pass:
+    - Set `VERSION` near the top of `demo.js` to the tag you just published (without the leading `v`).
+    - If the release added, renamed or removed a setting, page, tab, default or label, mirror it in the demo so it still matches the game.
+    - Re-run `node tools/build-demo-lang.mjs` in the website repo so the demo's en/ko/zh strings match the mod's Lang files.
+    - Check it renders: `npm run build && npm test`, then open `?qz=<category>/<tab>` for the pages you changed.
+    - Commit it with the docs pass (`docs:` or `feat:` per [`agents/commits.md`](commits.md)) and push.
+
 ## Don'ts
 
 - Don't hand-edit `build.json` / `Info.cs`, or pass a hand-made tag — identity is derived.

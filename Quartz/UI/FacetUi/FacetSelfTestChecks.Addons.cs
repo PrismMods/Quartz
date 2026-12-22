@@ -56,14 +56,10 @@ internal static partial class FacetSelfTestChecks {
                         "addons.enable:" + handles[i].UnitId + ":" + !handles[i].Enabled);
                 }
                 AddonService.Handle h = handles[0];
-                var first = new List<string>();
-                var second = new List<string>();
-                yield return Recording(first, () => PressRow("ADDONS_REMOVE#1"));
-                string armed = PageContent().Q<Button>("ADDONS_REMOVE#1-input")?.text;
-                yield return Recording(second, () => PressRow("ADDONS_REMOVE#1"));
-                check($"{key} ADDONS_REMOVE#n: the first click arms, only the second reaches Remove",
-                    first.Count == 0 && armed == QuartzHost.Host.Translate("ADDONS_REMOVE_CONFIRM") && second.SequenceEqual(["addons.remove:" + h.UnitId]),
-                    $"first={string.Join(",", first)} armed='{armed}' second={string.Join(",", second)}");
+                Button remove = PageContent().Q<Button>("ADDONS_REMOVE#1-input");
+                check($"{key} ADDONS_REMOVE#n: is held to confirm", remove is { userData: Action, clickable: null }, $"button={remove != null}");
+                yield return Recorded(check, $"{key} ADDONS_REMOVE#n: a full hold acts only through Do", () => PressRow("ADDONS_REMOVE#1"),
+                    "addons.remove:" + h.UnitId);
             } else info($"{key}: no addon is installed, so the toggle and Remove have no row to check");
 
             string[] want = [.. handles.Where(h => h.Loaded).Select(h => "addons.updatecheck:" + h.UnitId)];

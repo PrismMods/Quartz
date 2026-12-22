@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json.Linq;
+﻿using System.Text;
 namespace Quartz.Localization;
 public enum TranslationFailState {
     Success,
@@ -11,11 +11,10 @@ public enum TranslationFailState {
 public class Translator {
     private readonly string KTLKey;
     private readonly string ExpectedKTLValue;
-    private volatile Dictionary<string, Dictionary<string, string>> translations = [];
-    // Load() rebuilds from disk and drops feature blocks; keep them and re-apply after each load.
-    private readonly Dictionary<string, string> mergedSources = new(StringComparer.Ordinal);
+    private volatile Dictionary<string, Dictionary<string, string>> translations = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, List<ParsedLangBlock>> mergedSources = new(StringComparer.Ordinal);
     private readonly object mergedLock = new();
-    private volatile Dictionary<string, Dictionary<string, string[]>> translationsArr = [];
+    private volatile Dictionary<string, Dictionary<string, string[]>> translationsArr = new(StringComparer.Ordinal);
     public const string FALLBACK_LANGUAGE = "DEFAULT";
     public string Language {
         get;
@@ -26,7 +25,11 @@ public class Translator {
             Post(() => OnLanguageChanged.Invoke(lang));
         }
     } = FALLBACK_LANGUAGE;
-    public TranslationFailState FailState { get; private set; } = TranslationFailState.Success;
+    private volatile TranslationFailState failState = TranslationFailState.Success;
+    public TranslationFailState FailState {
+        get => failState;
+        private set => failState = value;
+    }
     private Action<string> logAction;
     public void SetLog(Action<string> action) => logAction = action;
     private Action<Action> dispatcher;
@@ -41,7 +44,11 @@ public class Translator {
     public const string LOG_PREFIX_WARNING = "[Translator Warning] ";
     public const string LOG_PREFIX_ERROR = "[Translator Error] ";
     public const string LOG_PREFIX_EXCEPTION = "[Translator Exception] ";
-    public bool IsLoading { get; private set; } = false;
+    private volatile bool isLoading;
+    public bool IsLoading {
+        get => isLoading;
+        private set => isLoading = value;
+    }
     public bool IsFail => FailState != TranslationFailState.Success;
     public bool IsSomeFail => FailState == TranslationFailState.SomeFailure;
     public bool IsDefault => (IsFail && FailState != TranslationFailState.SomeFailure) || IsLoading || Language == FALLBACK_LANGUAGE;
@@ -54,142 +61,134 @@ public class Translator {
         KTLKey = ktlKey;
         ExpectedKTLValue = expectedKtlValue;
     }
-    public async Task Load(string baseLangFolderPath) {
-        if(IsLoading) return;
+    public Task Load(string baseLangFolderPath) {
+        if(isLoading) return Task.CompletedTask;
         OnLoadStart.Invoke();
-        IsLoading = true;
-        Log($"{LOG_PREFIX}Starting to load translations from: {baseLangFolderPath}");
-        Dictionary<string, Dictionary<string, string>> newTranslations = [];
-        Dictionary<string, Dictionary<string, string[]>> newTranslationsArr = [];
-        string[] files;
+        isLoading = true;
+        return Task.Run(() => LoadCore(baseLangFolderPath));
+    }
+    private void LoadCore(string baseLangFolderPath) {
+        Dictionary<string, Dictionary<string, string>> newTranslations = new(StringComparer.Ordinal);
+        Dictionary<string, Dictionary<string, string[]>> newTranslationsArr = new(StringComparer.Ordinal);
+        TranslationFailState state = TranslationFailState.Success;
         try {
-            files = Directory.GetFiles(baseLangFolderPath, "*.json");
-        } catch(Exception e) {
-            FailState = TranslationFailState.ErrorReadingDirectory;
-            Log($"{LOG_PREFIX_ERROR}Error reading directory: {baseLangFolderPath}");
-            Log($"[Translator Exception] {e.GetType().Name}: {e.Message}");
-            translations = newTranslations;
-            translationsArr = newTranslationsArr;
-            ReapplyMerged();
-            Finish();
-            return;
-        }
-        Log($"{LOG_PREFIX}Found {files.Length} translation files.");
-        if(files.Length == 0) {
-            FailState = TranslationFailState.FileDoesNotExist;
-            Log($"{LOG_PREFIX_WARNING}No translation files found");
-            translations = newTranslations;
-            translationsArr = newTranslationsArr;
-            ReapplyMerged();
-            Finish();
-            return;
-        }
-        foreach(var file in files) {
+            Log($"{LOG_PREFIX}Starting to load translations from: {baseLangFolderPath}");
+            string[] files;
             try {
-                using StreamReader reader = new(file);
-                string jsonString = await reader.ReadToEndAsync();
-                JObject jsonObject = JObject.Parse(jsonString);
-                foreach(var property in jsonObject.Properties()) {
-                    if(property.Value is not JObject block) {
-                        FailState = TranslationFailState.SomeFailure;
-                        Log($"{LOG_PREFIX_ERROR}Block is not an object in file: {file}, block: {property.Name}");
-                        continue;
-                    }
-                    if(!block.TryGetValue(KTLKey, out var ktToken) || ktToken.ToString() != ExpectedKTLValue) {
-                        Log($"{LOG_PREFIX}Invalid or missing {KTLKey} in file: {file}, block: {property.Name}, passing");
-                        continue;
-                    }
-                    block.Remove(KTLKey);
-                    var stringDict = new Dictionary<string, string>();
-                    var arrayDict = new Dictionary<string, string[]>();
-                    foreach(var kv in block) {
-                        if(kv.Value is JArray arr) {
-                            arrayDict[kv.Key] = arr.Select(v => v.ToString()).ToArray();
-                        } else {
-                            stringDict[kv.Key] = kv.Value?.ToString() ?? "";
-                        }
-                    }
-                    if(stringDict.Count > 0) {
-                        if(!newTranslations.TryGetValue(property.Name, out var existing))
-                            newTranslations[property.Name] = existing = new Dictionary<string, string>();
-                        foreach(var kv in stringDict) existing[kv.Key] = kv.Value;
-                    }
-                    if(arrayDict.Count > 0) {
-                        if(!newTranslationsArr.TryGetValue(property.Name, out var existingArr))
-                            newTranslationsArr[property.Name] = existingArr = new Dictionary<string, string[]>();
-                        foreach(var kv in arrayDict) existingArr[kv.Key] = kv.Value;
-                    }
-                }
+                files = Directory.GetFiles(baseLangFolderPath, "*.json");
             } catch(Exception e) {
-                FailState = TranslationFailState.SomeFailure;
-                Log($"{LOG_PREFIX_ERROR}Error processing file: {file}");
-                Log($"{LOG_PREFIX_EXCEPTION}{e.GetType().Name}: {e.Message}");
+                state = TranslationFailState.ErrorReadingDirectory;
+                Log($"{LOG_PREFIX_ERROR}Error reading directory: {baseLangFolderPath}");
+                Log($"[Translator Exception] {e.GetType().Name}: {e.Message}");
+                Publish(newTranslations, newTranslationsArr, state);
+                return;
             }
+            Log($"{LOG_PREFIX}Found {files.Length} translation files.");
+            if(files.Length == 0) {
+                state = TranslationFailState.FileDoesNotExist;
+                Log($"{LOG_PREFIX_WARNING}No translation files found");
+                Publish(newTranslations, newTranslationsArr, state);
+                return;
+            }
+            Array.Sort(files, StringComparer.OrdinalIgnoreCase);
+            foreach(string file in files) {
+                try {
+                    using StreamReader sr = new(file, Encoding.UTF8, true);
+                    List<ParsedLangBlock> blocks = LangJsonParser.Parse(
+                        sr,
+                        KTLKey,
+                        ExpectedKTLValue,
+                        blockName => {
+                            state = TranslationFailState.SomeFailure;
+                            Log($"{LOG_PREFIX_ERROR}Block is not an object in file: {file}, block: {blockName}");
+                        },
+                        blockName => Log($"{LOG_PREFIX}Invalid or missing {KTLKey} in file: {file}, block: {blockName}, passing")
+                    );
+                    ApplyBlocks(newTranslations, newTranslationsArr, blocks);
+                } catch(Exception e) {
+                    state = TranslationFailState.SomeFailure;
+                    Log($"{LOG_PREFIX_ERROR}Error processing file: {file}");
+                    Log($"{LOG_PREFIX_EXCEPTION}{e.GetType().Name}: {e.Message}");
+                }
+            }
+            if(newTranslations.Count == 0 && newTranslationsArr.Count == 0) {
+                state = TranslationFailState.NoValidTranslationFound;
+                Log($"{LOG_PREFIX_WARNING}No valid translations were found in any files.");
+            }
+            Publish(newTranslations, newTranslationsArr, state);
+        } finally {
+            Finish();
         }
-        if(newTranslations.Count == 0 && newTranslationsArr.Count == 0) {
-            FailState = TranslationFailState.NoValidTranslationFound;
-            Log($"{LOG_PREFIX_WARNING}No valid translations were found in any files.");
-        } else if(FailState != TranslationFailState.SomeFailure) {
-            FailState = TranslationFailState.Success;
-        }
-        translations = newTranslations
-            .OrderBy(kv => kv.Key, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(kv => kv.Key, kv => kv.Value);
-        translationsArr = newTranslationsArr
-            .OrderBy(kv => kv.Key, StringComparer.OrdinalIgnoreCase)
-            .ToDictionary(kv => kv.Key, kv => kv.Value);
-        ReapplyMerged();
-        Finish();
     }
-    public bool Merge(string json, string source) => Merge(json, source, remember: true);
-    private void ReapplyMerged() {
-        KeyValuePair<string, string>[] blocks;
+    private void Publish(
+        Dictionary<string, Dictionary<string, string>> newTranslations,
+        Dictionary<string, Dictionary<string, string[]>> newTranslationsArr,
+        TranslationFailState state
+    ) {
         lock(mergedLock) {
-            if(mergedSources.Count == 0) return;
-            blocks = [.. mergedSources];
+            foreach(List<ParsedLangBlock> blocks in mergedSources.Values)
+                ApplyBlocks(newTranslations, newTranslationsArr, blocks);
+            FailState = state;
+            translations = newTranslations;
+            translationsArr = newTranslationsArr;
         }
-        foreach(KeyValuePair<string, string> entry in blocks) Merge(entry.Value, entry.Key, remember: false);
     }
-    private bool Merge(string json, string source, bool remember) {
+    public bool Merge(string json, string source) {
         if(string.IsNullOrWhiteSpace(json)) return false;
+        using StringReader reader = new(json);
+        return MergeReader(reader, source);
+    }
+    public bool Merge(Stream stream, string source) {
+        if(stream == null) return false;
+        using StreamReader reader = new(stream, Encoding.UTF8, true, 1024, true);
+        return MergeReader(reader, source);
+    }
+    private bool MergeReader(TextReader reader, string source) {
+        List<ParsedLangBlock> blocks;
         try {
-            JObject root = JObject.Parse(json);
-            int blocks = 0;
-            foreach(var property in root.Properties()) {
-                if(property.Value is not JObject block) continue;
-                if(!block.TryGetValue(KTLKey, out var ktToken) || ktToken.ToString() != ExpectedKTLValue) {
-                    Log($"{LOG_PREFIX_WARNING}Invalid or missing {KTLKey} in {source}, block: {property.Name}, passing");
-                    continue;
-                }
-                if(!translations.TryGetValue(property.Name, out var strings))
-                    translations[property.Name] = strings = [];
-                if(!translationsArr.TryGetValue(property.Name, out var arrays))
-                    translationsArr[property.Name] = arrays = [];
-                foreach(var kv in block) {
-                    if(kv.Key == KTLKey) continue;
-                    if(kv.Value is JArray arr) arrays[kv.Key] = arr.Select(v => v.ToString()).ToArray();
-                    else strings[kv.Key] = kv.Value?.ToString() ?? "";
-                }
-                blocks++;
-            }
-            if(blocks > 0) {
-                if(remember) {
-                    lock(mergedLock) mergedSources[source] = json;
-                    Log($"{LOG_PREFIX}Merged {blocks} language block(s) from {source}.");
-                }
-                return true;
-            }
-            return false;
+            blocks = LangJsonParser.Parse(
+                reader,
+                KTLKey,
+                ExpectedKTLValue,
+                null,
+                blockName => Log($"{LOG_PREFIX_WARNING}Invalid or missing {KTLKey} in {source}, block: {blockName}, passing")
+            );
         } catch(Exception e) {
             Log($"{LOG_PREFIX_ERROR}Could not merge translations from {source}");
             Log($"{LOG_PREFIX_EXCEPTION}{e.GetType().Name}: {e.Message}");
             return false;
         }
+        if(blocks.Count == 0) return false;
+        lock(mergedLock) {
+            ApplyBlocks(translations, translationsArr, blocks);
+            mergedSources[source] = blocks;
+        }
+        Log($"{LOG_PREFIX}Merged {blocks.Count} language block(s) from {source}.");
+        return true;
+    }
+    private static void ApplyBlocks(
+        Dictionary<string, Dictionary<string, string>> target,
+        Dictionary<string, Dictionary<string, string[]>> targetArr,
+        List<ParsedLangBlock> blocks
+    ) {
+        for(int i = 0; i < blocks.Count; i++) {
+            ParsedLangBlock block = blocks[i];
+            if(block.Strings.Count > 0) {
+                if(!target.TryGetValue(block.Language, out Dictionary<string, string> strings))
+                    target[block.Language] = strings = new Dictionary<string, string>(block.Strings.Count, StringComparer.Ordinal);
+                foreach(KeyValuePair<string, string> kv in block.Strings) strings[kv.Key] = kv.Value;
+            }
+            if(block.Arrays is { Count: > 0 }) {
+                if(!targetArr.TryGetValue(block.Language, out Dictionary<string, string[]> arrays))
+                    targetArr[block.Language] = arrays = new Dictionary<string, string[]>(block.Arrays.Count, StringComparer.Ordinal);
+                foreach(KeyValuePair<string, string[]> kv in block.Arrays) arrays[kv.Key] = kv.Value;
+            }
+        }
     }
     private void Finish() {
         Log($"{LOG_PREFIX}Finished loading translations.");
-        IsLoading = false;
         TranslationFailState state = FailState;
+        isLoading = false;
         Post(() => {
             try {
                 OnLoadEnd.Invoke(state);

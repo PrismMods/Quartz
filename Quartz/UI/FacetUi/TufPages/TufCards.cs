@@ -20,18 +20,13 @@ internal sealed class TufCardOptions {
 /// <summary>
 /// One TUF level's card in the new menu, part for part as the classic browser's: the difficulty rail, id, difficulty, update
 /// badge, song, meta line, action, delete and rollback, and the chart rows under a level that asks which chart to load.
-/// Every button that acts goes through QuartzShell.Do. A delete arms on its first click and lapses after 4 s.
+/// Every button that acts goes through QuartzShell.Do. A delete is held to confirm.
 /// </summary>
 internal static class TufCards {
-    internal const float ArmSeconds = 4f;
-    /// <summary>The level whose delete is armed (0: none), and when the arm lapses (unscaled time).</summary>
-    internal static int Armed;
-    internal static float ArmedUntil;
     /// <summary>Raised when a card found its level's state stale (a rollback list gone from disk): the page redraws.</summary>
     internal static event Action Stale;
-    // The last drawn action and delete button per level id: a Changed relabels the actions and an arm repaints the deletes.
+    // The last drawn action button per level id: a Changed relabels it.
     internal static readonly Dictionary<int, Button> Actions = [];
-    private static readonly Dictionary<int, Button> deletes = [];
     // Card keys by id, made once: ImageCards reads every card's key on each refresh pass.
     private static readonly Dictionary<int, string> keys = [];
 
@@ -137,7 +132,6 @@ internal static class TufCards {
         if(installed && o.Rollback && s.SnapshotCount(l.Id) > 0) {
             Button back = null;
             back = Ui.IconButton(buttons, Background.FromSprite(MainCore.Spr.Get(UISprite.ClockRewind128)), "DESC_TUF_ROLLBACK", () => {
-                Disarm();
                 Rollback(back, l, s);
             });
             back.name = "tuf-rollback";
@@ -214,17 +208,9 @@ internal static class TufCards {
         }
     }
 
-    internal static void Disarm() {
-        if(Armed == 0) return;
-        Armed = 0;
-        PaintDeletes();
-    }
-
-    /// <summary>Forgets the drawn buttons and the arm: the page left the panel.</summary>
+    /// <summary>Forgets the drawn buttons: the page left the panel.</summary>
     internal static void Forget() {
-        Armed = 0;
         Actions.Clear();
-        deletes.Clear();
         keys.Clear();
     }
 
@@ -265,26 +251,10 @@ internal static class TufCards {
     }
 
     private static void Delete(VisualElement row, TufLevel l, TufService s) {
-        Button b = Ui.IconButton(row, Background.FromSprite(MainCore.Spr.Get(UISprite.Trash128)), "DESC_TUF_DELETE", () => {
-            if(Armed == l.Id) {
-                Disarm();
-                QuartzShell.Do("tuf.delete:" + l.Id, () => s.DeleteInstalled(l));
-                return;
-            }
-            Armed = l.Id;
-            ArmedUntil = Time.unscaledTime + ArmSeconds;
-            PaintDeletes();
-        });
+        Button b = Ui.IconButton(row, Background.FromSprite(MainCore.Spr.Get(UISprite.Trash128)), "DESC_TUF_DELETE", null);
         b.name = "tuf-delete";
-        Paint.Look(b, Theme.For(b).Looks.DangerButton);
+        ShellRows.Hold(b, () => QuartzShell.Do("tuf.delete:" + l.Id, () => s.DeleteInstalled(l)));
         Paint.Enable(b, !s.IsBusy);
-        Paint.Select(b, Armed == l.Id);
-        deletes[l.Id] = b;
-    }
-
-    private static void PaintDeletes() {
-        foreach(KeyValuePair<int, Button> d in deletes)
-            if(d.Value.panel != null) Paint.Select(d.Value, d.Key == Armed);
     }
 
     private static string Meta(TufLevel l) {

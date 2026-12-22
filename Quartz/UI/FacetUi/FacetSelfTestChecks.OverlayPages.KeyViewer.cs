@@ -28,22 +28,17 @@ internal static partial class FacetSelfTestChecks {
         "KEYVIEWER_TABUB", "KEYVIEWER_TABUB_PERCENT", "KEYVIEWER_TABUB_SCALE", "KEYVIEWER_TABUB_IMAGE_STATUS", "KEYVIEWER_TABUB_IMAGE",
         "KEYVIEWER_TABUB_IMAGE_CLEAR", "KEYVIEWER_TABUB_RESETPOS",
         "KEYVIEWER_DM_CSS_STATUS", "KEYVIEWER_DM_CSS_ENABLED", "KEYVIEWER_DM_CSS_IMPORT", "KEYVIEWER_DM_CSS_CLEAR",
-        "KEYVIEWER_JS_STATUS", "KEYVIEWER_JS_ENABLED", "KEYVIEWER_JS_IMPORT", "KEYVIEWER_JS_RELOAD", "KEYVIEWER_JS_CLEAR",
         "KEYVIEWER_ANCHOR_LABEL", "KEYVIEWER_RESETPOS", "KEYVIEWER_RESETCOUNTS",
-    }.Where(k => k != "KEYVIEWER_SYNCLIMITER" || KvKeyLimiterBridge.Available), .. KvConf.JsPlugins.Select(p => Quartz.Localization.LocaleKeys.FromId("keyviewer_js_plugin_" + p.PluginId))];
+    }.Where(k => k != "KEYVIEWER_SYNCLIMITER" || KvKeyLimiterBridge.Available)];
 
     private static IEnumerator OverlayKeyViewer(Action<string, bool, string> check, Action<string> info) {
         KeyViewerOverlay.EnsureConf();
         KeyViewerSettings c = KvConf;
         (bool tabub, bool dotted, float scale) = (c.TabubEnabled, c.GhostRainDotted, c.DmScale);
-        // A plugin whose id has a "-", off and never loaded: its switch must carry the classic toggle's key, where it is "_".
-        var plugin = new Quartz.Features.KeyViewer.Js.KvJsPluginRecord { Name = "Self Test Plugin", Enabled = false };
         yield return OnPage("keyviewer", KeyViewerPage, () => {
             (c.TabubEnabled, c.GhostRainDotted) = (true, true);   // the rows they hide show for the parity check
-            c.JsPlugins.Add(plugin);
             KeyViewerOverlay.Apply();
         }, () => {
-            c.JsPlugins.Remove(plugin);
             (c.TabubEnabled, c.GhostRainDotted, c.DmScale) = (tabub, dotted, scale);
             KeyViewerOverlay.Apply();
             KeyViewerOverlay.Save();

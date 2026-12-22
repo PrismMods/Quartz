@@ -1,5 +1,6 @@
 using Quartz.Core;
 using Quartz.UI.Generator;
+using Quartz.UI.Objects.Impl;
 using UnityEngine;
 namespace Quartz.Features.VisualTweaks;
 public static class PageVisualTweaks {
@@ -46,7 +47,7 @@ public static class PageVisualTweaks {
             "tw_pglow",
             "Hides the glow sprite drawn around the planets."
         );
-        GenerateUI.ToggleTip(
+        UIToggle speedBpm = GenerateUI.ToggleTip(
             sec.Body,
             def.ShowSpeedChangeBpm,
             conf.ShowSpeedChangeBpm,
@@ -55,7 +56,7 @@ public static class PageVisualTweaks {
             "tw_sbpm",
             "Labels every tile that changes speed with its new BPM and/or speed multiplier, placed above or below the tile so the tile icon stays visible."
         );
-        GenerateUI.DropDown(
+        UIDropDown<int> speedShows = GenerateUI.DropDown(
             GenerateUI.Row(sec.Body),
             def.SpeedBpmDisplay,
             conf.SpeedBpmDisplay,
@@ -70,7 +71,7 @@ public static class PageVisualTweaks {
             260f,
             "Speed Label Shows"
         );
-        GenerateUI.DropDown(
+        UIDropDown<int> speedPosition = GenerateUI.DropDown(
             GenerateUI.Row(sec.Body),
             def.SpeedBpmPosition,
             conf.SpeedBpmPosition,
@@ -83,5 +84,6 @@ public static class PageVisualTweaks {
             260f,
             "Speed Label Position"
         );
+        speedBpm.Dims(speedShows, speedPosition);
     }
 }

@@ -128,13 +128,6 @@ internal static partial class PageSettings {
     private static void DeleteCurrentFont() {
         string cur = FontManager.CurrentName;
         if(!FontManager.IsCustomFont(cur)) return;
-        if(!fontDeleteArmed) {
-            fontDeleteArmed = true;
-            fontDeleteBtn.Label.text = GenerateUI.Tr("FONT_DELETE_CONFIRM", "Sure?");
-            fontDeleteBtn.RestColor = static () => UIColors.SoftRed;
-            fontDeleteBtn.Background.color = UIColors.SoftRed;
-            return;
-        }
         if(FontManager.DeleteFont(cur)) {
             fontDropdown.SetValues(BuildFontValues());
             fontDropdown.Set(FontManager.CurrentName, false);
@@ -149,14 +142,6 @@ internal static partial class PageSettings {
         if(fontManageRow == null) return;
         bool custom = FontManager.IsCustomFont(FontManager.CurrentName);
         fontManageRow.SetActive(custom);
-        fontDeleteArmed = false;
-        if(fontDeleteBtn != null) {
-            fontDeleteBtn.Label.text = GenerateUI.Tr("FONT_DELETE", "Delete");
-            if(fontDeleteRestColor != null) {
-                fontDeleteBtn.RestColor = fontDeleteRestColor;
-                fontDeleteBtn.Background.color = fontDeleteRestColor();
-            }
-        }
         if(custom) {
             pendingFontName = FontManager.CurrentName;
             fontRenameInput?.Set(FontManager.CurrentName, false);
@@ -198,10 +183,10 @@ internal static partial class PageSettings {
             ),
             UpdateStatus.Failed => UpdateService.Failure switch {
                 UpdateFailure.Network => GenerateUI.Tr("UPDATE_FAILED_NETWORK", "Couldn't reach GitHub — check your connection."),
-                UpdateFailure.NotFound => GenerateUI.Tr("UPDATE_FAILED_NOT_FOUND", "Update check failed — release feed not found."),
+                UpdateFailure.NotFound => GenerateUI.Tr("UPDATE_FAILED_NOT_FOUND", "Couldn't find Quartz's releases on GitHub. Try again later."),
                 UpdateFailure.RateLimited => GenerateUI.Tr("UPDATE_FAILED_RATE_LIMIT", "GitHub rate limit reached — try again later."),
-                UpdateFailure.InstallError => GenerateUI.Tr("UPDATE_FAILED_INSTALL", "Install failed."),
-                _ => GenerateUI.Tr("UPDATE_FAILED_CHECK", "Update check failed."),
+                UpdateFailure.InstallError => GenerateUI.Tr("UPDATE_FAILED_INSTALL", "Couldn't install the update. Press Check for Updates to try again."),
+                _ => GenerateUI.Tr("UPDATE_FAILED_CHECK", "Couldn't check for updates. Try again in a bit."),
             },
             _ => "",
         };
@@ -220,7 +205,6 @@ internal static partial class PageSettings {
         updateInstallButton?.Rect.gameObject.SetActive(available);
         updateUndoButton?.Rect.gameObject.SetActive(skipped);
         updateRestartButton?.Rect.gameObject.SetActive(canRestart);
-        if(!canRestart) DisarmRestart();
         if(available && info != null) {
             string arrow = HasGlyph('→') ? "→" : ">";
             string simulated = UpdateService.DevSimulate
@@ -237,24 +221,13 @@ internal static partial class PageSettings {
     }
     private static void RestartGame() {
         if(updateRestartButton == null) return;
-        if(!updateRestartArmed) {
-            updateRestartArmed = true;
-            updateRestartButton.Label.text = GenerateUI.Tr("UPDATE_RESTART_CONFIRM", "Restart now?");
-            return;
-        }
         updateRestartError = null;
         if(GameRestarter.Restart()) return;
-        DisarmRestart();
         updateRestartError = GenerateUI.Tr(
             "UPDATE_RESTART_FAILED",
             "Couldn't restart automatically — close and reopen the game."
         );
         RefreshUpdates();
-    }
-    private static void DisarmRestart() {
-        updateRestartArmed = false;
-        if(updateRestartButton != null)
-            updateRestartButton.Label.text = GenerateUI.Tr("UPDATE_RESTART", "Restart Game");
     }
     private static bool HasGlyph(char c) {
         try {

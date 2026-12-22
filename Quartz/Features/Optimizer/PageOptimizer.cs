@@ -120,12 +120,93 @@ public static class PageOptimizer {
         );
         GenerateUI.ToggleTip(
             optimizerSec.Body,
+            optDef.SkipIdleDecoShaders,
+            opt.SkipIdleDecoShaders,
+            v => { opt.SkipIdleDecoShaders = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Skip Idle Decoration Shader Updates",
+            "opt_skipidledecoshaders",
+            "Every image decoration rewrites its material color, opacity, tile scale, mesh scale, and texture every frame even when nothing changed or it is hidden. This skips those redundant Unity writes while no filter or alpha mask is active and all values stay the same."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
+            optDef.SkipIdleDecoTransforms,
+            opt.SkipIdleDecoTransforms,
+            v => { opt.SkipIdleDecoTransforms = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Skip Idle Decoration Transform Updates",
+            "opt_skipidledecotransforms",
+            "Every visible decoration rewrites its position, parallax, rotation, and scale into Unity every frame (and floor object decorations rebuild their polygon collider) even when nothing moved. This skips those writes while inputs and relevant camera state stay unchanged."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
+            optDef.SkipIdleHoldRenderers,
+            opt.SkipIdleHoldRenderers,
+            v => { opt.SkipIdleHoldRenderers = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Skip Idle Hold Updates",
+            "opt_skipidleholds",
+            "Every hold tile in the level redraws its mesh bounds and rewrites about ten shader values every frame, even far off screen and long after it was played. This skips that work while the hold's tiles, colors, opacity, and progress stay the same, and runs it normally the moment any of them change. Off by default."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
+            optDef.SkipEmptyTrackSequences,
+            opt.SkipEmptyTrackSequences,
+            v => { opt.SkipEmptyTrackSequences = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Skip Empty Track Tweens",
+            "opt_skipemptytracktweens",
+            "Tiles with the Volume track color and no pulse start a new, empty tween every frame that does nothing and is thrown away. This stops creating it. The tiles look exactly the same, with less CPU and garbage on levels that use Volume coloring."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
+            optDef.IdlePauseCamera,
+            opt.IdlePauseCamera,
+            v => { opt.IdlePauseCamera = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Stop Idle Pause Camera",
+            "opt_idlepausecamera",
+            "The first time you pause, the game turns on a camera that draws the pause-menu planets into a full-screen texture, and it never turns it off again, so it keeps rendering every frame of every run after that. This switches that camera off while the pause menu is closed and back on the moment it opens. The pause menu looks the same."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
+            optDef.CullTransparentTiles,
+            opt.CullTransparentTiles,
+            v => { opt.CullTransparentTiles = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Skip Drawing Invisible Tiles",
+            "opt_culltransparenttiles",
+            "Tiles faded to fully transparent (opacity 0, common on charts that hide the track) are still drawn by the game: each one is its own draw call and blends over the whole tile area, adding nothing to the image. This skips drawing a tile while the value its shader actually uses is exactly 0, and brings it back the moment its opacity changes, before that frame is drawn. Should look identical; off by default until it has been checked in-game."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
+            optDef.LowLatencyFrameQueue,
+            opt.LowLatencyFrameQueue,
+            v => { opt.LowLatencyFrameQueue = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Low-Latency Frame Queue",
+            "opt_lowlatencyqueue",
+            "Lets the CPU prepare at most one frame ahead of the GPU instead of the default two or more. What you see on screen lags your key presses less, which some players feel in hit timing, but when the GPU is the bottleneck your FPS can drop. This changes display latency only, not the game's timing or judgement, and does not change how anything looks. Some graphics APIs ignore it. Off by default."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
             optDef.PauseOffscreenParticles,
             opt.PauseOffscreenParticles,
             v => { opt.PauseOffscreenParticles = v; Optimizer.Apply(); Optimizer.Save(); },
             "Pause Off-Screen Particles",
             "opt_pauseoffscreenparticles",
             "Forces particle decorations to stop simulating on the CPU while they are off camera, instead of the game's default of deciding per system. Saves real CPU on particle-heavy levels, but a system that scrolls back into view resumes where it paused rather than catching up, so its timing can differ. Off by default."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
+            optDef.CacheFloorMeshKeys,
+            opt.CacheFloorMeshKeys,
+            v => { opt.CacheFloorMeshKeys = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Cache Floor Mesh Keys",
+            "opt_cachefloormeshkeys",
+            "Replaces per-tile string formatting in floor mesh lookups with a zero-allocation key cache. Cuts GC pressure and speeds up level loads and editor path rebuilds on large charts."
+        );
+        GenerateUI.ToggleTip(
+            optimizerSec.Body,
+            optDef.IndexDecorationLookup,
+            opt.IndexDecorationLookup,
+            v => { opt.IndexDecorationLookup = v; Optimizer.Apply(); Optimizer.Save(); },
+            "Index Decoration Lookups",
+            "opt_indexdecolookup",
+            "Replaces linear decoration list scans in GetDecoration and GetDecorationIndex with an O(1) self-validating index, and skips empty editor border passes. Speeds up editor selection, reordering, and decoration lists on decoration-heavy charts."
         );
         GenerateUI.ToggleTip(
             optimizerSec.Body,

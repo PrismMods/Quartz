@@ -68,17 +68,22 @@ internal static partial class QuartzShell {
     internal static string Label(string localeKey, string title) =>
         MainCore.Tr.HasKeyForLanguage(localeKey, "en-US") ? localeKey : title;
 
+    /// <summary>A Features tile: off unloads the feature and takes its tab away.</summary>
     internal static Bind<bool> FeatureSwitch(string featureId) =>
-        Bind.To(() => FeatureService.IsEnabled(featureId), v => FeatureService.SetEnabled(featureId, v));
+        Bind.To(() => FeatureService.Find(featureId)?.Enabled == true, v => FeatureService.SetEnabled(featureId, v));
+
+    /// <summary>A feature page's own switch: it pauses the feature and keeps its tab, as the classic "Use this feature" row.</summary>
+    internal static Bind<bool> ActiveSwitch(string featureId) =>
+        Bind.To(() => FeatureService.IsActive(featureId), v => FeatureService.SetActive(featureId, v));
 
     /// <summary>A category's icon as the classic sidebar picks it: an addon's registered asset wins over the built-in sprite.</summary>
     internal static Sprite CategoryIcon(NavCategory c) => c.IconAsset != null ? SpriteRegistry.Get(c.IconAsset) : MainCore.Spr.Get(c.Icon);
 
     internal static bool IsClassic(NavPage page) =>
-        !Moved.ContainsKey(page.Key) && !AddonSettingsTabs.TryGet(page.Key, out _) && !FeaturePages.IsStub(page);
+        !Moved.ContainsKey(page.Key) && !AddonSettingsTabs.TryGet(page.Key, out _);
 
-    /// <summary>The page's new-menu builder: its Moved builder, an addon settings tab's form under its header, or null (a stub or
-    /// a classic card).</summary>
+    /// <summary>The page's new-menu builder: its Moved builder, an addon settings tab's form under its header, or null (an
+    /// addon page the menu cannot draw).</summary>
     internal static Action<VisualElement> BuilderFor(NavPage page) {
         if(page == null) return null;
         if(Moved.TryGetValue(page.Key, out Action<VisualElement> build)) return build;
@@ -103,27 +108,10 @@ internal static partial class QuartzShell {
             }
     }
 
-    internal static void Stub(VisualElement p, NavPage page) {
-        string id = FeaturePages.FeatureOf(page);
-        FeatureService.Handle handle = FeatureService.Find(id);
-        Header(p, Label(page.LocaleKey, page.Title), FeatureSwitch(id), () => OffText(handle));
-        if(handle?.Error == null) return;
-        string error = handle.Error.Length > 900 ? handle.Error[..900] + "…" : handle.Error;
-        Controls.Info(Controls.Card(p, null), "", () => error);
-    }
-
-    private static string OffText(FeatureService.Handle handle) {
-        FeatureService.Handle blocker = handle == null ? null : FeaturePages.Blocker(handle);
-        return blocker == null
-            ? QuartzHost.Text("FEATURE_OFF_HINT", "This feature is off. Turn it on to see its settings.")
-            : string.Format(QuartzHost.Text("FEATURE_OFF_NEEDS", "This feature needs {0}. Turning it on turns that on too."),
-                QuartzHost.Text(blocker.Info.NameKey, blocker.Name));
-    }
-
     // A custom addon page (RegisterTab, RegisterTopLevelTab): its addon draws it with uGUI, which this menu cannot host.
     internal static void Undrawable(VisualElement p, NavPage page) {
         string feature = FeaturePages.FeatureOf(page);
-        Header(p, Label(page.LocaleKey, page.Title), feature == null ? null : FeatureSwitch(feature));
+        Header(p, Label(page.LocaleKey, page.Title), feature == null ? null : ActiveSwitch(feature));
         Controls.Info(Controls.Card(p, null), "", () => QuartzHost.Text("MENU_ADDON_PAGE_UNDRAWABLE",
             "This addon draws its page with the old menu, which this version no longer has. Its author can move it to a settings tab."),
             o => o.Id = "menu-undrawable");

@@ -49,6 +49,7 @@ public static partial class GenerateUI {
         Image preview = previewObject.AddComponent<Image>();
         preview.sprite = MainCore.Spr.Get(UISliceSprite.Circle256P2048);
         preview.type = Image.Type.Sliced;
+        preview.raycastTarget = false;
         TextMeshProUGUI previewLabel = AddText(previewRect, true);
         previewLabel.name = "ColorLabel";
         previewLabel.text = text;
@@ -93,8 +94,44 @@ public static partial class GenerateUI {
         hexInput.InputField.characterLimit = 9;
         Transform hexHover = hexRect.Find("Hover");
         if(hexHover != null) hexHover.gameObject.SetActive(false);
+        Image sharedOutline = AddOutlineHover(header.gameObject, header.gameObject.AddComponent<EventTrigger>());
+        picker = new UIColorPicker(
+            id, root, preview, previewLabel, label, hexInput, sharedOutline,
+            defaultValue, value, onChanged, onComplete,
+            horizontal ? PickerHorizontalWidth : PickerVerticalWidth,
+            horizontal ? PickerHorizontalHeight : PickerVerticalHeight,
+            owner => BuildColorPickerPopup(owner, horizontal, channelCount, id, defaultValue, value, onComplete)
+        );
+        GameObject toggleArea = new("ToggleArea");
+        toggleArea.transform.SetParent(header, false);
+        RectTransform toggleRect = toggleArea.AddComponent<RectTransform>();
+        toggleRect.anchorMin = Vector2.zero;
+        toggleRect.anchorMax = new(0.6f, 1f);
+        toggleRect.offsetMin = Vector2.zero;
+        toggleRect.offsetMax = Vector2.zero;
+        toggleArea.AddComponent<EmptyGraphic>().raycastTarget = true;
+        AddPress(toggleArea, button => {
+            switch(button) {
+                case InputButton.Left:
+                    picker.ToggleExpanded();
+                    break;
+                case InputButton.Middle:
+                    if(MainCore.Conf.MiddleClickToDefault) picker.Reset();
+                    break;
+            }
+        }, false);
+        return picker;
+    }
+    private static UIColorPicker.PopupParts BuildColorPickerPopup(
+        UIColorPicker picker,
+        bool horizontal,
+        int channelCount,
+        string id,
+        Color defaultValue,
+        Color value,
+        Action<Color> onComplete
+    ) {
         GameObject bodyObject = new("Body");
-        bodyObject.transform.SetParent(root, false);
         RectTransform body = bodyObject.AddComponent<RectTransform>();
         body.anchorMin = Vector2.zero;
         body.anchorMax = Vector2.one;
@@ -167,8 +204,9 @@ public static partial class GenerateUI {
         modeLayout.childControlHeight = true;
         modeLayout.childForceExpandWidth = true;
         modeLayout.childForceExpandHeight = true;
-        var (rgbModeBackground, rgbModeLabel) = CreateModeButton(modeRow, "RGB", () => picker?.SetMode(false));
-        var (hsvModeBackground, hsvModeLabel) = CreateModeButton(modeRow, "HSV", () => picker?.SetMode(true));
+        var (rgbModeBackground, rgbModeLabel) = CreateModeButton(modeRow, "RGB", () => picker.SetMode(UIColorMode.Rgb));
+        var (hsvModeBackground, hsvModeLabel) = CreateModeButton(modeRow, "HSV", () => picker.SetMode(UIColorMode.Hsv));
+        var (oklchModeBackground, oklchModeLabel) = CreateModeButton(modeRow, "OKLCH", () => picker.SetMode(UIColorMode.Oklch));
         UISlider[] sliders = new UISlider[channelCount];
         string[] names = ["R", "G", "B", "A"];
         Color[] colors = [
@@ -182,52 +220,27 @@ public static partial class GenerateUI {
             RectTransform row = Row(controlParent, 36f);
             sliders[i] = Slider(
                 row, defaultValue[i], 0f, 1f, value[i], null,
-                next => picker?.SetChannel(channel, next),
-                _ => { if(picker != null) onComplete?.Invoke(picker.Value); },
+                next => picker.SetChannel(channel, next),
+                _ => onComplete?.Invoke(picker.Value),
                 names[i], id + "_" + names[i].ToLowerInvariant(), 0f
             );
             sliders[i].Format = "F2";
             sliders[i].Rect.offsetMax = Vector2.zero;
-            // Channel colours are fixed: keep them through expression commits and accent repaints.
             sliders[i].SetAccent(colors[i]);
             sliders[i].FillImage.gameObject.AddComponent<ThemeExempt>();
             sliders[i].Label.fontSize = 18f;
             sliders[i].Label.fontSizeMax = 18f;
         }
-        Image sharedOutline = AddOutlineHover(header.gameObject, header.gameObject.AddComponent<EventTrigger>());
-        picker = new UIColorPicker(
-            id, root, bodyObject, bodyCanvas, preview, previewLabel, label,
-            wheel, hueHandle, colorHandle, hexInput, sharedOutline, sliders,
-            rgbModeBackground, rgbModeLabel, hsvModeBackground, hsvModeLabel,
-            defaultValue, value, onChanged, onComplete,
-            horizontal ? PickerHorizontalWidth : PickerVerticalWidth,
-            horizontal ? PickerHorizontalHeight : PickerVerticalHeight
-        );
         EventTrigger wheelTrigger = wheelObject.AddComponent<EventTrigger>();
         UnityUtils.AddEvent(EventTriggerType.PointerDown, picker.BeginPointer, wheelTrigger);
         UnityUtils.AddEvent(EventTriggerType.Drag, picker.DragPointer, wheelTrigger);
         UnityUtils.AddEvent(EventTriggerType.PointerUp, picker.EndPointer, wheelTrigger);
         UnityUtils.AddEvent(EventTriggerType.EndDrag, picker.EndPointer, wheelTrigger);
-        GameObject toggleArea = new("ToggleArea");
-        toggleArea.transform.SetParent(header, false);
-        RectTransform toggleRect = toggleArea.AddComponent<RectTransform>();
-        toggleRect.anchorMin = Vector2.zero;
-        toggleRect.anchorMax = new(0.6f, 1f);
-        toggleRect.offsetMin = Vector2.zero;
-        toggleRect.offsetMax = Vector2.zero;
-        Image toggleTarget = toggleArea.AddComponent<Image>();
-        toggleTarget.color = Color.clear;
-        AddButton(toggleArea, button => {
-            switch(button) {
-                case InputButton.Left:
-                    picker.ToggleExpanded();
-                    break;
-                case InputButton.Middle:
-                    if(MainCore.Conf.MiddleClickToDefault) picker.Reset();
-                    break;
-            }
-        }, false);
-        return picker;
+        return new UIColorPicker.PopupParts(
+            bodyObject, bodyCanvas, wheel, hueHandle, colorHandle, sliders,
+            rgbModeBackground, rgbModeLabel, hsvModeBackground, hsvModeLabel,
+            oklchModeBackground, oklchModeLabel
+        );
     }
     private static (Image Background, TextMeshProUGUI Label) CreateModeButton(
         Transform parent,
@@ -245,9 +258,9 @@ public static partial class GenerateUI {
         label.fontSize = 15f;
         label.alignment = TextAlignmentOptions.Center;
         label.raycastTarget = false;
-        AddButton(buttonObject, button => {
+        AddPress(buttonObject, button => {
             if(button == InputButton.Left) onClick();
-        });
+        }, false);
         return (background, label);
     }
     private static RectTransform CreateHandle(RectTransform parent, string name, Vector2 size) {

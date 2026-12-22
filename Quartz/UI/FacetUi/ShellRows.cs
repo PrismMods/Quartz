@@ -182,7 +182,7 @@ internal static partial class ShellRows {
         internal Action<ControlOptions> More { get; } = more;
     }
 
-    /// <summary>A card's unlabeled buttons on one row, in order. Each is built as Facet's own unlabeled Action (or Danger) row,
+    /// <summary>A card's unlabeled buttons on one row, in order. Each is built as Facet's own unlabeled Action row (a Danger one is held to confirm),
     /// so it keeps its row Id, tooltip and search entry; the later rows then move into the first row's control, where a
     /// search hit still finds, scrolls to and flashes each. The first row shows while any of its buttons does.</summary>
     // Facet workaround: Facet gives each unlabeled button a whole row of its own.
@@ -199,7 +199,8 @@ internal static partial class ShellRows {
                 if(!first) o.EnabledWhen = x.Enabled;
                 x.More?.Invoke(o);
             };
-            Button b = made[i] = x.Danger ? Controls.Danger(card, "", x.Key, x.Click, opts) : Controls.Action(card, "", x.Key, x.Click, opts);
+            Button b = made[i] = Controls.Action(card, "", x.Key, x.Danger ? null : x.Click, opts);
+            if(x.Danger) Hold(b, x.Click);
             if(!first) {
                 Inline(made[0], b);
                 continue;

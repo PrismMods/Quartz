@@ -48,7 +48,7 @@ internal static partial class FacetSelfTestChecks {
         yield return Frames(3);
     }
 
-    // Overlay Core switched off from General's own header: its tab turns to the off page, and Combo's tab says Combo needs it.
+    // Overlay Core paused from General's own header: its page stays.
     private static IEnumerator OverlayCoreOff(Action<string, bool, string> check) {
         // Every feature is read before any is flipped, and put back in reverse: "overlay" is the others' dependency.
         var saved = FeatureService.Features.Select(h => (id: h.Id, was: h.Enabled, had: FeatureService.State.Features.TryGetValue(h.Id, out bool v), value: v)).ToList();
@@ -57,18 +57,12 @@ internal static partial class FacetSelfTestChecks {
             yield return Frames(2);
             VisualElement head = Body.Q(name: "MODULE_OVERLAY_CORE-input");
             if(head != null) Click(head);
-            int frames = 0;
-            for(; frames < 3 && !FeaturePages.IsStub(NavRegistry.ByKey(QuartzShell.CurrentPage)); frames++) yield return null;
-            NavPage off = NavRegistry.ByKey(QuartzShell.CurrentPage);
-            bool offPage = !FeatureService.IsEnabled("overlay") && FeaturePages.IsStub(off) && FeaturePages.FeatureOf(off) == "overlay";
-            string combo = NavRegistry.KeyFor(FeaturePages.StateFor("combo"));
-            QuartzShell.Go(combo);
-            yield return Frames(2);
-            List<Label> labels = Body.Q(name: "menu-header")?.Query<Label>().ToList() ?? [];
-            string line = labels.Count > 1 ? labels[1].text : null, core = QuartzHost.Host.Translate("MODULE_OVERLAY_CORE");
-            check("Overlay Core switched off from General's header: within 3 frames General's tab is its off page, and Combo's says it needs Overlay Core",
-                head != null && offPage && FeaturePages.IsStub(NavRegistry.ByKey(combo)) && QuartzShell.CurrentPage == combo && line?.Contains(core) == true,
-                $"switch={head != null} offPage={offPage} page={off?.Key} frames={frames} combo={combo} line={line} want={core}");
+            yield return Frames(3);
+            bool paused = !FeatureService.IsActive("overlay") && FeatureService.Find("overlay") is { Enabled: true };
+            VisualElement after = Body.Q(name: "MODULE_OVERLAY_CORE-input");
+            check("Overlay Core paused from General's header: the page and its switch stay",
+                head != null && paused && QuartzShell.CurrentPage == GeneralPage && after != null && Shows(after, false),
+                $"switch={head != null} paused={paused} page={QuartzShell.CurrentPage}");
         } finally {
             for(int i = saved.Count - 1; i >= 0; i--) RestoreFeature(saved[i].id, saved[i].was, saved[i].had, saved[i].value);
         }

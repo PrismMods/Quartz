@@ -57,5 +57,6 @@ public sealed class CalibrationSettings : ISettingsFile {
                 } catch(Exception e) { Diag.Ignore(e); }
             }
         }
+        if(ReferenceEquals(Calibration.Conf, this)) Calibration.InvalidateOffsetCache();
     }
 }

@@ -159,15 +159,47 @@ public static partial class UiHider {
             }
         }
     }
+    private static readonly object MissingValueSentinel = new();
     private static readonly Dictionary<(Type, string), MemberInfo> memberCache = [];
-    private static readonly Dictionary<(int, string), UnityEngine.Object> memberValueCache = [];
-    internal static void ClearMemberValueCache() => memberValueCache.Clear();
+    private static readonly Dictionary<(int, string), object> memberValueCache = [];
+    private static readonly Dictionary<Type, PropertyInfo> enabledPropertyCache = [];
+    private static scrController lastErrorMeterCtrl;
+    private static GameObject cachedErrorMeter;
+    private static bool hasCachedErrorMeter;
+    internal static void ClearMemberValueCache() {
+        memberValueCache.Clear();
+        lastErrorMeterCtrl = null;
+        cachedErrorMeter = null;
+        hasCachedErrorMeter = false;
+    }
+    internal static GameObject GetErrorMeter(scrController controller) {
+        if(controller == null) return null;
+        if(ReferenceEquals(controller, lastErrorMeterCtrl) && hasCachedErrorMeter) {
+            if(cachedErrorMeter != null) return cachedErrorMeter;
+            if(ReferenceEquals(cachedErrorMeter, null)) return null;
+        }
+        lastErrorMeterCtrl = controller;
+        cachedErrorMeter = GetGameObject(GetMemberValueCached(controller, "errorMeter"));
+        hasCachedErrorMeter = true;
+        return cachedErrorMeter;
+    }
     internal static object GetMemberValueCached(object owner, string memberName) {
         if(owner is not UnityEngine.Object unityOwner) return GetMemberValue(owner, memberName);
         (int, string) key = (unityOwner.GetInstanceID(), memberName);
-        if(memberValueCache.TryGetValue(key, out UnityEngine.Object cached) && cached != null) return cached;
+        if(memberValueCache.TryGetValue(key, out object cached)) {
+            if(ReferenceEquals(cached, MissingValueSentinel)) return null;
+            if(cached is UnityEngine.Object unityCached) {
+                if(unityCached != null) return unityCached;
+            } else if(cached != null) {
+                return cached;
+            }
+        }
         object value = GetMemberValue(owner, memberName);
-        if(value is UnityEngine.Object unityValue && unityValue != null) memberValueCache[key] = unityValue;
+        if(value == null || (value is UnityEngine.Object unityValue && unityValue == null)) {
+            memberValueCache[key] = MissingValueSentinel;
+            return null;
+        }
+        memberValueCache[key] = value;
         return value;
     }
     internal static object GetMemberValue(object owner, string memberName) {
@@ -197,8 +229,13 @@ public static partial class UiHider {
             if(behaviour.enabled != enabled) behaviour.enabled = enabled;
             return;
         }
-        PropertyInfo property = AccessTools.Property(value.GetType(), "enabled");
-        if(property == null || !property.CanWrite) return;
+        Type type = value.GetType();
+        if(!enabledPropertyCache.TryGetValue(type, out PropertyInfo property)) {
+            property = AccessTools.Property(type, "enabled");
+            if(property != null && !property.CanWrite) property = null;
+            enabledPropertyCache[type] = property;
+        }
+        if(property == null) return;
         try { property.SetValue(value, enabled, null); } catch(Exception e) { Diag.Ignore(e); }
     }
     private static void SetMemberGameObjectActiveIfMatches(object owner, string memberName, bool hide)
@@ -210,7 +247,7 @@ public static partial class UiHider {
     private static void ReconcileHitErrorMeter(bool hide) {
         scrController controller = scrController.instance;
         if(controller == null || !controller.gameworld) return;
-        GameObject errorMeter = GetGameObject(GetMemberValueCached(controller, "errorMeter"));
+        GameObject errorMeter = GetErrorMeter(controller);
         if(errorMeter == null) return;
         if(hide) {
             if(errorMeter.activeSelf) errorMeter.SetActive(false);

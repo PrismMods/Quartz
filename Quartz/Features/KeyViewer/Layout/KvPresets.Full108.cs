@@ -81,6 +81,6 @@ internal static partial class KvPresets {
         KvElement el = Add(doc, tab, KvElementKind.Stat, x, y, 3f * Col108 - Gap108, StatH108, look, z++);
         el.StatType = type;
         el.DisplayText = caption;
-        ApplyStatCounter(el, 2, Stock.StatsTogether);
+        ApplyStatCounter(el, 2);
     }
 }

@@ -72,6 +72,7 @@ public static partial class KeyViewerOverlay {
         rt.SetAsFirstSibling();
         box.FillGrad = ri;
         ApplySurfaceGradient(ri, g, spec.W, spec.H);
+        box.LastFillGrad = g;
     }
     private static void BuildBorderGradient(Box box, DmNoteSpec spec) {
         CssAnimGradient g = spec.BorderGradient ?? spec.ActiveBorderGradient;
@@ -98,8 +99,9 @@ public static partial class KeyViewerOverlay {
         box.BorderGradMask = maskObj;
         box.BorderGrad = ri;
         ApplySurfaceGradient(ri, g, spec.W, spec.H);
+        box.LastBorderGrad = g;
     }
-    private static void ApplySurfaceGradient(RawImage image, CssAnimGradient gradient, float width, float height) {
+    internal static void ApplySurfaceGradient(RawImage image, CssAnimGradient gradient, float width, float height) {
         if(image == null || gradient == null) return;
         RectTransform rt = image.rectTransform;
         rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(0.5f, 0.5f);

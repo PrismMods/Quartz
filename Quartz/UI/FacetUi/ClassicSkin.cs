@@ -16,19 +16,24 @@ internal static class ClassicSkin {
         Shape(t);
         return t;
     }
+    // A plain walk: the CI stubs cannot declare UQueryBuilder (stubs/README.md).
+    private static void Each(VisualElement e, Action<VisualElement> visit) {
+        visit(e);
+        for(int i = 0; i < e.childCount; i++) Each(e[i], visit);
+    }
     /// <summary>Touches the classic skin needs on parts other assemblies build: a gap before a page header's switch,
     /// and a filled Hand/Foot strip in the key viewer editor so it reads as a tab rail.</summary>
     internal static void Polish(VisualElement page) {
         var sz = Theme.For(page).Sizes;
-        page.Query("menu-header").ForEach(h => {
-            if(h.childCount > 1) h[h.childCount - 1].style.marginLeft = sz.Pad;
+        Each(page, h => {
+            if(h.name == "menu-header" && h.childCount > 1) h[h.childCount - 1].style.marginLeft = sz.Pad;
         });
         // A run of filled rows reads as one container: round its first row's top corners and its last row's bottom ones.
         // Rows are found by their fill and height, the two things the skin sets on every row.
         Theme t = Theme.For(page);
         Color fill = t[Role.Row];
         var runs = new Dictionary<VisualElement, List<VisualElement>>();
-        page.Query<VisualElement>().ForEach(e => {
+        Each(page, e => {
             if(e.parent == null || e.style.minHeight.value.value != sz.RowHeight) return;
             if(e.style.backgroundColor.keyword != StyleKeyword.Undefined || e.style.backgroundColor.value != fill) return;
             if(!runs.TryGetValue(e.parent, out var list)) runs[e.parent] = list = [];

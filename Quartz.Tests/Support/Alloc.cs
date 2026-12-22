@@ -1,8 +1,31 @@
+using System.Diagnostics;
 using System.Runtime.CompilerServices;
 static class Alloc {
     private static class Sink<T> { internal static T Value; }
     public static long BytesPerOp(Action body, int iterations = 4096) =>
         BytesFor(body, iterations) / iterations;
+    public static double NsPerOp(Action body, int iterations = 4096) {
+        if(body == null) throw new ArgumentNullException(nameof(body));
+        if(iterations < 1) throw new ArgumentOutOfRangeException(nameof(iterations));
+        for(int i = 0; i < Math.Min(64, iterations); i++) body();
+        long start = Stopwatch.GetTimestamp();
+        for(int i = 0; i < iterations; i++) body();
+        long elapsed = Stopwatch.GetTimestamp() - start;
+        return elapsed * 1_000_000_000.0 / Stopwatch.Frequency / iterations;
+    }
+    public static double NanosecondsPerOp(Action body, int iterations = 16384) => NsPerOp(body, iterations);
+    public static (long BytesPerOp, double NsPerOp) Measure(Action body, int iterations = 256, int warmup = 16) {
+        if(body == null) throw new ArgumentNullException(nameof(body));
+        if(iterations < 1) throw new ArgumentOutOfRangeException(nameof(iterations));
+        for(int i = 0; i < warmup; i++) body();
+        long beforeBytes = GC.GetAllocatedBytesForCurrentThread();
+        long beforeTicks = Stopwatch.GetTimestamp();
+        for(int i = 0; i < iterations; i++) body();
+        long afterTicks = Stopwatch.GetTimestamp();
+        long afterBytes = GC.GetAllocatedBytesForCurrentThread();
+        double ns = (afterTicks - beforeTicks) * 1_000_000_000.0 / Stopwatch.Frequency / iterations;
+        return ((afterBytes - beforeBytes) / iterations, ns);
+    }
     public static long BytesFor(Action body, int iterations = 4096) {
         if(body == null) throw new ArgumentNullException(nameof(body));
         if(iterations < 1) throw new ArgumentOutOfRangeException(nameof(iterations));

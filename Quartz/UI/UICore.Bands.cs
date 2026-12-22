@@ -75,7 +75,7 @@ public static partial class UICore {
         BottomBand.anchorMax = new(1, 0);
         BottomBand.pivot = new(0.5f, 0f);
         // SnapShellLayout fixes this on first layout; seeding avoids a one-frame indent.
-        BottomBand.offsetMin = new(ShellNavHidden ? 0f : RAIL_WIDTH, 0f);
+        BottomBand.offsetMin = new(ShellNavHidden ? 0f : RailInset, 0f);
         BottomBand.offsetMax = new(0f, bandHeight);
         var image = band.AddComponent<Image>();
         image.color = UIColors.TopBar;
@@ -111,7 +111,7 @@ public static partial class UICore {
         var livePreviewLayout = livePreview.AddComponent<LayoutElement>();
         livePreviewLayout.minHeight = 0f;
         livePreviewLayout.preferredHeight = 140f;
-        livePreviewLayout.flexibleHeight = 0f;
+        livePreviewLayout.flexibleHeight = 1f;
         GameObject liveCard = new("Card");
         liveCard.transform.SetParent(livePreview.transform, false);
         RectTransform liveCardRect = liveCard.AddComponent<RectTransform>();
@@ -201,15 +201,27 @@ public static partial class UICore {
             bandCanvasGroup.alpha = Mathf.Clamp01(h / full);
         }
     }
-    private static float ClampBand(float h) =>
-        Mathf.Clamp(h, BandMinHeight, Mathf.Min(BandMaxHeight, Panel.sizeDelta.y - 2f - TOP_BAR_HEIGHT - MinPageHeight));
+    private static float ClampBand(float h) => Panel == null
+        ? Mathf.Clamp(h, BandMinHeight, BandMaxHeight)
+        : Mathf.Clamp(h, BandMinHeight, Mathf.Min(BandMaxHeight, Panel.sizeDelta.y - 2f - TOP_BAR_HEIGHT - MinPageHeight));
     private static GTween shellSeq;
     private static float subTabShown;
     private static float railShown;
     private static GTween railSeq;
     private const float RailHoverDelay = 0.1f;
+    // Show: the rail is always wide and the page starts beside it. Hover: it widens over the page. Hide: icons only.
+    private static bool RailDocked => MainCore.Conf.Sidebar == IO.SidebarMode.Show;
+    private static float RailRest => RailDocked ? 1f : 0f;
+    private static float RailInset => RailDocked ? MENU_WIDTH : RAIL_WIDTH;
+    internal static void ApplySidebarMode() {
+        if(Menu == null || ShellNavHidden) return;
+        railSeq?.Kill();
+        railSeq = GTweenExtensions.Tween(() => railShown, ApplyRail, RailRest, 0.3f).SetEasing(Easing.OutExpo);
+        MainCore.TC.Play(railSeq);
+        ApplyShellLayout(true, 0.3f);
+    }
     private static void SetRailExpanded(bool expanded) {
-        if(Menu == null) return;
+        if(Menu == null || MainCore.Conf.Sidebar != IO.SidebarMode.Hover) return;
         railSeq?.Kill();
         // Expanding waits for a short dwell so passing over the rail doesn't pop it open.
         railSeq = GTweenSequenceBuilder.New()
@@ -235,6 +247,7 @@ public static partial class UICore {
         Page.offsetMax = new Vector2(Page.offsetMax.x, -TOP_BAR_HEIGHT - h);
     }
     private static void ApplyShellLayout(bool animate, float duration = 0f) {
+        if(Menu == null || Page == null || SubMenu == null || BottomBand == null) return;
         shellSeq?.Kill();
         if(!animate) {
             SnapShellLayout();
@@ -242,21 +255,21 @@ public static partial class UICore {
         }
         Vector2 menuTarget = isMenuOpen ? MenuOpenPosition : MenuClosedPosition;
         bool subVisible = isMenuOpen && subMenuHasChildren;
-        float leftInset = isMenuOpen ? RAIL_WIDTH : 0f;
+        float leftInset = isMenuOpen ? RailInset : 0f;
         float menuAlpha = isMenuOpen ? 1f : 0f;
         float subMenuAlpha = subVisible ? 1f : 0f;
         menuCanvasGroup.interactable = isMenuOpen;
         menuCanvasGroup.blocksRaycasts = isMenuOpen;
         subMenuCanvasGroup.interactable = subVisible;
         subMenuCanvasGroup.blocksRaycasts = subVisible;
-        float pageBaseX = PrepareSlide(Page, leftInset, bandShown);
-        float bandBaseX = PrepareSlide(BottomBand, leftInset, 0f);
-        float subMenuBaseX = PrepareSlide(SubMenu, leftInset, SubMenu.offsetMin.y);
         shellSeq = GTweenSequenceBuilder.New()
             .Join(Menu.GTAnchorPos(menuTarget, duration).SetEasing(Easing.OutExpo))
-            .Join(SubMenu.GTAnchorPosX(subMenuBaseX, duration).SetEasing(Easing.OutExpo))
-            .Join(Page.GTAnchorPosX(pageBaseX, duration).SetEasing(Easing.OutExpo))
-            .Join(BottomBand.GTAnchorPosX(bandBaseX, duration).SetEasing(Easing.OutExpo))
+            .Join(GTweenExtensions.Tween(
+                static () => Page == null ? 0f : Page.offsetMin.x,
+                ApplyInset,
+                leftInset,
+                duration
+            ).SetEasing(Easing.OutExpo))
             .Join(GTweenExtensions.Tween(
                 () => subTabShown,
                 ApplySubTabHeight,
@@ -269,26 +282,24 @@ public static partial class UICore {
             .Build();
         MainCore.TC.Play(shellSeq);
     }
-    private static float PrepareSlide(RectTransform rect, float targetLeft, float minY) {
-        float shift = rect.offsetMin.x - targetLeft;
-        rect.offsetMin = new Vector2(targetLeft, minY);
-        rect.offsetMax = new Vector2(Mathf.Max(0f, -shift), rect.offsetMax.y);
-        float baseX = rect.anchoredPosition.x;
-        rect.anchoredPosition = new Vector2(baseX + shift, rect.anchoredPosition.y);
-        return baseX;
+    // What sits beside the rail, from its edge to the window's. The page really narrows and widens along the way.
+    private static void ApplyInset(float left) {
+        if(Page == null) return;
+        SubMenu.offsetMin = new Vector2(left, SubMenu.offsetMin.y);
+        SubMenu.offsetMax = new Vector2(0f, SubMenu.offsetMax.y);
+        Page.offsetMin = new Vector2(left, bandShown);
+        Page.offsetMax = new Vector2(0f, Page.offsetMax.y);
+        BottomBand.offsetMin = new Vector2(left, 0f);
+        BottomBand.offsetMax = new Vector2(0f, BottomBand.offsetMax.y);
     }
     private static void SnapShellLayout() {
+        if(Menu == null || Page == null || SubMenu == null || BottomBand == null) return;
         Vector2 menuTarget = isMenuOpen ? MenuOpenPosition : MenuClosedPosition;
         bool subVisible = isMenuOpen && subMenuHasChildren;
-        float leftInset = isMenuOpen ? RAIL_WIDTH : 0f;
+        float leftInset = isMenuOpen ? RailInset : 0f;
         Menu.anchoredPosition = menuTarget;
-        SubMenu.offsetMin = new Vector2(leftInset, SubMenu.offsetMin.y);
-        SubMenu.offsetMax = new Vector2(0f, SubMenu.offsetMax.y);
-        Page.offsetMin = new Vector2(leftInset, bandShown);
-        Page.offsetMax = new Vector2(0f, Page.offsetMax.y);
+        ApplyInset(leftInset);
         ApplySubTabHeight(subVisible ? SUBTAB_HEIGHT : 0f);
-        BottomBand.offsetMin = new Vector2(leftInset, 0f);
-        BottomBand.offsetMax = new Vector2(0f, BottomBand.offsetMax.y);
         menuCanvasGroup.alpha = isMenuOpen ? 1f : 0f;
         subMenuCanvasGroup.alpha = subVisible ? 1f : 0f;
         menuCanvasGroup.interactable = isMenuOpen;

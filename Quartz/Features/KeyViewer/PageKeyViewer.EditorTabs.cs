@@ -136,12 +136,7 @@ internal static partial class PageKeyViewer {
             "DESC_KEYVIEWER_EDITOR_TAB_DELETE",
             "Remove the hand tab you are editing, and every element on it."
         );
-        delete.OnClick = () => KvPopup.Show(
-            host, delete.Rect,
-            [("KEYVIEWER_EDITOR_TAB_DELETE_CONFIRM", "Delete this tab")],
-            _ => Delete(KvStore.Current.SelectedTab),
-            danger: 0
-        );
+        HoldToConfirm.Attach(delete, () => Delete(KvStore.Current.SelectedTab));
         Danger(delete);
         UIButton footAdd = KvToolbar.Icon(
             footStrip.Pill, UISprite.Plus128, "keyviewer_editor_foot", null,

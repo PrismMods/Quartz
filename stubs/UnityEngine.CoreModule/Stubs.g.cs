@@ -30,6 +30,21 @@ namespace UnityEngine {
     public unsafe partial class AsyncOperation : global::UnityEngine.YieldInstruction {
         public AsyncOperation() { }
     }
+    public enum AudioType : int {
+        UNKNOWN = 0,
+        ACC = 1,
+        AIFF = 2,
+        IT = 10,
+        MOD = 12,
+        MPEG = 13,
+        OGGVORBIS = 14,
+        S3M = 17,
+        WAV = 20,
+        XM = 21,
+        XMA = 22,
+        VAG = 23,
+        AUDIOQUEUE = 24,
+    }
     public unsafe partial class Behaviour : global::UnityEngine.Component {
         public bool enabled { get => throw null; set { } }
         public bool isActiveAndEnabled { get => throw null; }
@@ -53,6 +68,7 @@ namespace UnityEngine {
         public const int kMaxBladeCount = 1;
         public const float kMinAperture = 2f;
         public const int kMinBladeCount = 3;
+        public static global::UnityEngine.Camera.CameraCallback onPreCull;
         public static global::UnityEngine.Camera[] allCameras { get => throw null; }
         public bool allowHDR { get => throw null; set { } }
         public bool allowMSAA { get => throw null; set { } }
@@ -93,6 +109,7 @@ namespace UnityEngine {
             Off = 0,
             ShowFiltered = 1,
         }
+        public unsafe delegate void CameraCallback(global::UnityEngine.Camera cam);
     }
     public enum CameraClearFlags : int {
         Skybox = 1,
@@ -117,12 +134,11 @@ namespace UnityEngine {
         public Color(float r, float g, float b, float a) => throw null;
         public static global::UnityEngine.Color HSVToRGB(float H, float S, float V) => throw null;
         public static global::UnityEngine.Color Lerp(global::UnityEngine.Color a, global::UnityEngine.Color b, float t) => throw null;
+        public static global::UnityEngine.Color LerpUnclamped(global::UnityEngine.Color a, global::UnityEngine.Color b, float t) => throw null;
         public static void RGBToHSV(global::UnityEngine.Color rgbColor, out float H, out float S, out float V) => throw null;
-        public static global::UnityEngine.Color operator +(global::UnityEngine.Color a, global::UnityEngine.Color b) => throw null;
         public static bool operator ==(global::UnityEngine.Color lhs, global::UnityEngine.Color rhs) => throw null;
         public static bool operator !=(global::UnityEngine.Color lhs, global::UnityEngine.Color rhs) => throw null;
         public static global::UnityEngine.Color operator *(global::UnityEngine.Color a, global::UnityEngine.Color b) => throw null;
-        public static global::UnityEngine.Color operator *(global::UnityEngine.Color a, float b) => throw null;
         public override bool Equals(object obj) => throw null;
         public override int GetHashCode() => throw null;
         bool global::System.IEquatable<global::UnityEngine.Color>.Equals(global::UnityEngine.Color other) => throw null;
@@ -153,6 +169,7 @@ namespace UnityEngine {
         public T GetComponentInParent<T>() => throw null;
         public T GetComponentInParent<T>(bool includeInactive) => throw null;
         public T[] GetComponents<T>() => throw null;
+        public T[] GetComponentsInChildren<T>() => throw null;
         public T[] GetComponentsInChildren<T>(bool includeInactive) => throw null;
         public void GetComponentsInChildren<T>(bool includeInactive, global::System.Collections.Generic.List<T> result) => throw null;
         public T[] GetComponentsInParent<T>(bool includeInactive) => throw null;
@@ -176,6 +193,10 @@ namespace UnityEngine {
     public enum CursorMode : int {
         Auto = 0,
         ForceSoftware = 1,
+    }
+    public unsafe partial class Debug {
+        public static void Log(object message) => throw null;
+        public Debug() { }
     }
     public unsafe partial struct EntityId : global::System.IEquatable<global::UnityEngine.EntityId>, global::System.IComparable<global::UnityEngine.EntityId> {
         private int m_Data;
@@ -580,6 +601,7 @@ namespace UnityEngine {
         public Material(global::UnityEngine.Material source) => throw null;
         public void DisableKeyword(string keyword) => throw null;
         public void EnableKeyword(string keyword) => throw null;
+        public float GetFloat(int nameID) => throw null;
         public void SetColor(string name, global::UnityEngine.Color value) => throw null;
         public void SetColor(int nameID, global::UnityEngine.Color value) => throw null;
         public void SetFloat(string name, float value) => throw null;
@@ -614,15 +636,21 @@ namespace UnityEngine {
         public static int Max(int a, int b) => throw null;
         public static float Min(float a, float b) => throw null;
         public static int Min(int a, int b) => throw null;
+        public static float MoveTowards(float current, float target, float maxDelta) => throw null;
         public static float Pow(float f, float p) => throw null;
         public static float Repeat(float t, float length) => throw null;
         public static float Round(float f) => throw null;
         public static int RoundToInt(float f) => throw null;
+        public static float Sign(float f) => throw null;
         public static float Sin(float f) => throw null;
         public static float Sqrt(float f) => throw null;
     }
     public sealed unsafe partial class Mesh : global::UnityEngine.Object {
         public Mesh() { }
+    }
+    public sealed unsafe partial class MeshFilter : global::UnityEngine.Component {
+        public global::UnityEngine.Mesh sharedMesh { get => throw null; set { } }
+        public MeshFilter() { }
     }
     public unsafe partial class MeshRenderer : global::UnityEngine.Renderer {
         public MeshRenderer() { }
@@ -649,17 +677,23 @@ namespace UnityEngine {
         public override int GetHashCode() => throw null;
         public Object() { }
     }
+    public sealed unsafe partial class QualitySettings : global::UnityEngine.Object {
+        public static int maxQueuedFrames { get => throw null; set { } }
+        private QualitySettings() { }
+    }
     public unsafe partial struct Quaternion : global::System.IEquatable<global::UnityEngine.Quaternion> {
         public const float kEpsilon = 9f;
         public float w;
         public float x;
         public float y;
         public float z;
+        public global::UnityEngine.Vector3 eulerAngles { get => throw null; set { } }
         public static global::UnityEngine.Quaternion identity { get => throw null; }
         public Quaternion(float x, float y, float z, float w) => throw null;
         public bool Equals(global::UnityEngine.Quaternion other) => throw null;
         public static global::UnityEngine.Quaternion Euler(global::UnityEngine.Vector3 euler) => throw null;
         public static global::UnityEngine.Quaternion Euler(float x, float y, float z) => throw null;
+        public static global::UnityEngine.Vector3 operator *(global::UnityEngine.Quaternion rotation, global::UnityEngine.Vector3 point) => throw null;
         bool global::System.IEquatable<global::UnityEngine.Quaternion>.Equals(global::UnityEngine.Quaternion other) => throw null;
     }
     public static unsafe partial class Random {
@@ -685,6 +719,7 @@ namespace UnityEngine {
         public float yMin { get => throw null; set { } }
         public Rect(float x, float y, float width, float height) => throw null;
         public bool Contains(global::UnityEngine.Vector3 point) => throw null;
+        public static global::UnityEngine.Rect MinMaxRect(float xmin, float ymin, float xmax, float ymax) => throw null;
         public static global::UnityEngine.Vector2 NormalizedToPoint(global::UnityEngine.Rect rectangle, global::UnityEngine.Vector2 normalizedRectCoordinates) => throw null;
         public static global::UnityEngine.Vector2 PointToNormalized(global::UnityEngine.Rect rectangle, global::UnityEngine.Vector2 point) => throw null;
         bool global::System.IEquatable<global::UnityEngine.Rect>.Equals(global::UnityEngine.Rect other) => throw null;
@@ -756,7 +791,10 @@ namespace UnityEngine {
     }
     public unsafe partial class Renderer : global::UnityEngine.Component {
         public bool enabled { get => throw null; set { } }
+        public bool forceRenderingOff { get => throw null; set { } }
+        public bool isVisible { get => throw null; }
         public global::UnityEngine.Material sharedMaterial { get => throw null; set { } }
+        public global::UnityEngine.Material[] sharedMaterials { get => throw null; set { } }
         public int sortingLayerID { get => throw null; set { } }
         public int sortingOrder { get => throw null; set { } }
         public Renderer() { }
@@ -1045,17 +1083,23 @@ namespace UnityEngine {
         public const float kEpsilonNormalSqrt = 12f;
         public float x;
         public float y;
+        public static global::UnityEngine.Vector2 down { get => throw null; }
+        public static global::UnityEngine.Vector2 left { get => throw null; }
         public float magnitude { get => throw null; }
         public static global::UnityEngine.Vector2 one { get => throw null; }
+        public static global::UnityEngine.Vector2 right { get => throw null; }
         public float sqrMagnitude { get => throw null; }
+        public static global::UnityEngine.Vector2 up { get => throw null; }
         public static global::UnityEngine.Vector2 zero { get => throw null; }
         public Vector2(float x, float y) => throw null;
+        public static global::UnityEngine.Vector2 ClampMagnitude(global::UnityEngine.Vector2 vector, float maxLength) => throw null;
         public static float Distance(global::UnityEngine.Vector2 a, global::UnityEngine.Vector2 b) => throw null;
         public static float Dot(global::UnityEngine.Vector2 lhs, global::UnityEngine.Vector2 rhs) => throw null;
+        public static global::UnityEngine.Vector2 Lerp(global::UnityEngine.Vector2 a, global::UnityEngine.Vector2 b, float t) => throw null;
         public static global::UnityEngine.Vector2 LerpUnclamped(global::UnityEngine.Vector2 a, global::UnityEngine.Vector2 b, float t) => throw null;
         public static global::UnityEngine.Vector2 Max(global::UnityEngine.Vector2 lhs, global::UnityEngine.Vector2 rhs) => throw null;
         public static global::UnityEngine.Vector2 Min(global::UnityEngine.Vector2 lhs, global::UnityEngine.Vector2 rhs) => throw null;
-        public static global::UnityEngine.Vector2 SmoothDamp(global::UnityEngine.Vector2 current, global::UnityEngine.Vector2 target, ref global::UnityEngine.Vector2 currentVelocity, float smoothTime) => throw null;
+        public static global::UnityEngine.Vector2 SmoothDamp(global::UnityEngine.Vector2 current, global::UnityEngine.Vector2 target, ref global::UnityEngine.Vector2 currentVelocity, float smoothTime, float maxSpeed, float deltaTime) => throw null;
         public static global::UnityEngine.Vector2 operator +(global::UnityEngine.Vector2 a, global::UnityEngine.Vector2 b) => throw null;
         public static global::UnityEngine.Vector2 operator /(global::UnityEngine.Vector2 a, float d) => throw null;
         public static bool operator ==(global::UnityEngine.Vector2 lhs, global::UnityEngine.Vector2 rhs) => throw null;
@@ -1065,6 +1109,7 @@ namespace UnityEngine {
         public static global::UnityEngine.Vector2 operator *(global::UnityEngine.Vector2 a, float d) => throw null;
         public static global::UnityEngine.Vector2 operator *(global::UnityEngine.Vector2 a, global::UnityEngine.Vector2 b) => throw null;
         public static global::UnityEngine.Vector2 operator -(global::UnityEngine.Vector2 a, global::UnityEngine.Vector2 b) => throw null;
+        public static global::UnityEngine.Vector2 operator -(global::UnityEngine.Vector2 a) => throw null;
         public override bool Equals(object obj) => throw null;
         public override int GetHashCode() => throw null;
         bool global::System.IEquatable<global::UnityEngine.Vector2>.Equals(global::UnityEngine.Vector2 other) => throw null;
@@ -1080,6 +1125,7 @@ namespace UnityEngine {
         public Vector3(float x, float y) => throw null;
         public Vector3(float x, float y, float z) => throw null;
         public static float Distance(global::UnityEngine.Vector3 a, global::UnityEngine.Vector3 b) => throw null;
+        public static global::UnityEngine.Vector3 Lerp(global::UnityEngine.Vector3 a, global::UnityEngine.Vector3 b, float t) => throw null;
         public static global::UnityEngine.Vector3 LerpUnclamped(global::UnityEngine.Vector3 a, global::UnityEngine.Vector3 b, float t) => throw null;
         public static global::UnityEngine.Vector3 Max(global::UnityEngine.Vector3 lhs, global::UnityEngine.Vector3 rhs) => throw null;
         public static global::UnityEngine.Vector3 Min(global::UnityEngine.Vector3 lhs, global::UnityEngine.Vector3 rhs) => throw null;
@@ -1099,6 +1145,7 @@ namespace UnityEngine {
         public float y;
         public float z;
         public Vector4(float x, float y, float z, float w) => throw null;
+        public static global::UnityEngine.Vector4 Lerp(global::UnityEngine.Vector4 a, global::UnityEngine.Vector4 b, float t) => throw null;
         public static bool operator ==(global::UnityEngine.Vector4 lhs, global::UnityEngine.Vector4 rhs) => throw null;
         public static implicit operator global::UnityEngine.Vector4(global::UnityEngine.Vector2 v) => throw null;
         public static bool operator !=(global::UnityEngine.Vector4 lhs, global::UnityEngine.Vector4 rhs) => throw null;

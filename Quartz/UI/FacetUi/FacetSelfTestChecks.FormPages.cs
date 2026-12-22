@@ -250,11 +250,11 @@ internal static partial class FacetSelfTestChecks {
         return null;
     }
 
-    /// <summary>The header switch binds feature_featureId from its right-click menu: the key captured turns the feature off
-    /// (the page is its off page) and on again (the moved page is back), and Clear removes the bind. The player's bind and the
+    /// <summary>The header switch binds feature_active_featureId from its right-click menu: the key captured pauses the
+    /// feature and resumes it with its page open, and Clear removes the bind. The player's bind and the
     /// feature are put back.</summary>
     private static IEnumerator HeaderHotkeyCheck(Action<string, bool, string> check, string pageKey, string headerId, string featureId) {
-        string id = "feature_" + featureId, tag = $"{pageKey}: the header switch's hotkey is feature_{featureId}'s, set and cleared from its right-click menu";
+        string id = "feature_active_" + featureId, tag = $"{pageKey}: the header switch's hotkey is feature_active_{featureId}'s, set and cleared from its right-click menu";
         KeyCode key = new[] { KeyCode.F13, KeyCode.F14, KeyCode.F15 }.FirstOrDefault(k => (int)k != MainCore.Conf.ToggleKey
             && !MainCore.Conf.ToggleKeybinds.Any(b => b.Key != id && b.Value.Key == (int)k));
         VisualElement head = Body.Q(name: headerId);
@@ -280,20 +280,13 @@ internal static partial class FacetSelfTestChecks {
             PressNextFrame(key);
             for(float t0 = Time.realtimeSinceStartup; !off && Time.realtimeSinceStartup - t0 < 1f;) {
                 yield return null;
-                // Off, the feature's pages are its off page, registered under a key of its own.
-                NavPage now = NavRegistry.ByKey(QuartzShell.CurrentPage);
-                off = !FeatureService.IsEnabled(featureId) && FeaturePages.IsStub(now) && FeaturePages.FeatureOf(now) == featureId
-                    && Body.Q(name: headerId) == null && Body.Q(name: "menu-header") != null;
+                off = !FeatureService.IsActive(featureId) && QuartzShell.CurrentPage == pageKey && Body.Q(name: headerId) != null;
             }
             string offPage = QuartzShell.CurrentPage;
             PressNextFrame(key);
             for(float t0 = Time.realtimeSinceStartup; !on && Time.realtimeSinceStartup - t0 < 1f;) {
                 yield return null;
-                // Back on, the shell shows the feature's first page: pageKey itself unless the feature has several. A moved
-                // first page shows its header; a classic one (TUF's level browser) the classic card.
-                NavPage now = NavRegistry.ByKey(QuartzShell.CurrentPage);
-                on = FeatureService.IsEnabled(featureId) && !FeaturePages.IsStub(now) && FeaturePages.FeatureOf(now) == featureId
-                    && Body.Q(name: QuartzShell.Moved.ContainsKey(now.Key) ? now.LocaleKey : "menu-classic") != null;
+                on = FeatureService.IsActive(featureId) && QuartzShell.CurrentPage == pageKey && Body.Q(name: headerId) != null;
             }
             string onPage = QuartzShell.CurrentPage;
             if(on && onPage != pageKey) {
@@ -317,7 +310,7 @@ internal static partial class FacetSelfTestChecks {
             Popup.CloseAll();
             if(had) ShellRows.SetHotkey(id, hadMod, hadKey);
             else if(ToggleBinds.TryGet(id, out _, out _)) ShellRows.ClearHotkey(id);
-            if(FeatureService.IsEnabled(featureId) != wasOn) FeatureService.SetEnabled(featureId, wasOn);
+            if(FeatureService.IsActive(featureId) != wasOn) FeatureService.SetActive(featureId, wasOn);
         }
         yield return Frames(2);
     }

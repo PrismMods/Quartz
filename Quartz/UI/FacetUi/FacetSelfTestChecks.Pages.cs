@@ -308,7 +308,7 @@ internal static partial class FacetSelfTestChecks {
             List<Canvas> overlays = OverlayCanvases();
             check("every Quartz overlay canvas sorts under Facet's window bands (below 29000)", overlays.Count > 0 && overlays.All(c => c.sortingOrder < 29000),
                 OverlayOrders(overlays));
-            yield return OffNameKorean(check);
+            yield return ReloadedNameKorean(check);
         } finally {
             QuartzShell.Nav?.Filter("");
             QuartzShell.Hide();
@@ -342,23 +342,21 @@ internal static partial class FacetSelfTestChecks {
         yield return Frames(1);
     }
 
-    // A switched-off feature keeps its name in the player's language: after a language change and a reload of the
-    // language files, the Overlay tab row's Combo tab and the Combo stub's header read the Korean name.
-    // Combo goes off for the run only: Features.json keeps its bytes.
-    private static IEnumerator OffNameKorean(Action<string, bool, string> check) {
+    // After a language change and a reload of the language files, the Overlay tab row's Combo tab and the page's header read
+    // the Korean name.
+    private static IEnumerator ReloadedNameKorean(Action<string, bool, string> check) {
         const string id = "combo", key = "SECTION_COMBO";
         bool was = FeatureService.IsEnabled(id);
         string lang = MainCore.Tr.Language, english = MainCore.Tr.GetForLanguage(key, "en-US", key);
-        string korean = MainCore.Tr.GetForLanguage(key, "ko-KR", english), stub = null, name = null, tab = null, head = null;
-        bool isStub = false, loaded = false;
+        string korean = MainCore.Tr.GetForLanguage(key, "ko-KR", english), page = null, name = null, tab = null, head = null;
+        bool loaded = false;
         int frames = 0;
         try {
             MainCore.Tr.Language = "en-US";   // on a rig already in Korean, the switch below would change nothing
-            FeatureService.SetEnabledForRun(id, false);
+            if(!was) FeatureService.SetEnabledForRun(id, true);
             yield return Frames(3);
-            stub = NavRegistry.KeyFor(FeaturePages.StateFor(id));
-            isStub = FeaturePages.IsStub(NavRegistry.ByKey(stub));
-            QuartzShell.Go(stub);
+            page = NavRegistry.KeyFor(FeaturePages.StateFor(id));
+            QuartzShell.Go(page);
             yield return Frames(2);
             MainCore.Tr.Language = "ko-KR";
             Quartz.Localization.LanguageActions.Reload(() => loaded = true);
@@ -368,7 +366,7 @@ internal static partial class FacetSelfTestChecks {
                 List<Button> tabs = row?.Element.Query<Button>().ToList() ?? [];
                 name = row?.SelectedName;
                 tab = row != null && row.Selected >= 0 && row.Selected < tabs.Count ? tabs[row.Selected].text : null;
-                head = Body.Q(name: "menu-header")?.Q<Label>()?.text;
+                head = Body.Q(name: key)?.Q<Label>()?.text;
                 if(tab == korean && head == korean) break;
                 yield return null;
             }
@@ -376,9 +374,9 @@ internal static partial class FacetSelfTestChecks {
             MainCore.Tr.Language = lang;
             if(FeatureService.IsEnabled(id) != was) FeatureService.SetEnabledForRun(id, was);
         }
-        check("a switched-off feature's tab and stub header read its Korean name within 3 frames of a language change and reload",
-            isStub && loaded && korean != english && name == key && tab == korean && head == korean,
-            $"stub={stub} isStub={isStub} loaded={loaded} name={name} tab={tab} head={head} want={korean} frames={frames}");
+        check("a feature's tab and page header read its Korean name within 3 frames of a language change and reload",
+            loaded && korean != english && name == key && tab == korean && head == korean,
+            $"page={page} loaded={loaded} name={name} tab={tab} head={head} want={korean} frames={frames}");
         yield return Frames(3);
     }
 

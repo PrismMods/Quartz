@@ -97,6 +97,7 @@ public static class ComboOverlay {
         text.font = FontManager.For(FontKey);
         text.color = Color.white;
         text.raycastTarget = false;
+        text.overflowMode = TextOverflowModes.Overflow;
         text.text = "";
         return text;
     }
@@ -113,18 +114,20 @@ public static class ComboOverlay {
     }
     private static OverlayAnchor Anchor => OverlayAnchors.Parse(Conf.Anchor);
     private static bool relayout = true;
+    private static void ApplyLabelAnchor(TextMeshProUGUI label, Vector2 labelAnchor, OverlayAnchor anchor) {
+        if(label == null) return;
+        RectTransform rt = label.rectTransform;
+        rt.anchorMin = labelAnchor;
+        rt.anchorMax = labelAnchor;
+        rt.pivot = labelAnchor;
+        label.alignment = OverlayAnchors.HorizontalAlign(anchor);
+    }
     private static void ApplyAnchor() {
         OverlayAnchor anchor = Anchor;
         Vector2 a = OverlayAnchors.Vector(anchor);
         Vector2 labelAnchor = new(a.x, 1f);
-        foreach(TextMeshProUGUI label in new[] { valueText, captionText }) {
-            if(label == null) continue;
-            RectTransform rt = label.rectTransform;
-            rt.anchorMin = labelAnchor;
-            rt.anchorMax = labelAnchor;
-            rt.pivot = labelAnchor;
-            label.alignment = OverlayAnchors.HorizontalAlign(anchor);
-        }
+        ApplyLabelAnchor(valueText, labelAnchor, anchor);
+        ApplyLabelAnchor(captionText, labelAnchor, anchor);
         root.anchorMin = a;
         root.anchorMax = a;
         root.pivot = a;
@@ -229,18 +232,47 @@ public static class ComboOverlay {
         thicknessMat = text.fontSharedMaterial;
         lastThicknessDilate = clamped;
     }
+    private static readonly string[] DigitSamples = [
+        "0", "00", "000", "0000", "00000", "000000",
+        "0000000", "00000000", "000000000", "0000000000",
+    ];
+    private static int DigitCount(int n) {
+        if(n < 0) n = n == int.MinValue ? int.MaxValue : -n;
+        if(n < 10) return 1;
+        if(n < 100) return 2;
+        if(n < 1000) return 3;
+        if(n < 10000) return 4;
+        if(n < 100000) return 5;
+        if(n < 1000000) return 6;
+        if(n < 10000000) return 7;
+        if(n < 100000000) return 8;
+        return n < 1000000000 ? 9 : 10;
+    }
+    private static string DigitSample(int digits) =>
+        DigitSamples[Mathf.Clamp(digits, 1, DigitSamples.Length) - 1];
     private sealed class Updater : MonoBehaviour {
         private int cachedCount = -1;
-        private float lastValueSize = float.NaN;
+        private int lastValueDigits = -1;
+        private float lastBaseValueSize = float.NaN;
         private Color lastColor;
         private bool lastCaptionShown;
-        private float lastCaptionSize = float.NaN;
+        private float lastBaseCaptionSize = float.NaN;
+        private float lastCaptionOffsetY = float.NaN;
         private float lastCaptionPosY = float.NaN;
+        private float lastValuePosY = float.NaN;
+        private float lastPulse = float.NaN;
+        private float lastCapPulse = float.NaN;
         private float lastBlockH = float.NaN;
         private float lastOverhang = float.NaN;
-        private Vector2 prefPerPoint;
-        private Vector2 captionPrefPerPoint;
+        private float cachedFontMetricTop;
+        private float cachedBaseCapTop;
+        private float cachedOverhang;
+        private float cachedValueH;
         private string lastCaptionText;
+        private bool lastCountShadowEnabled = true;
+        private bool lastCaptionShadowEnabled = true;
+        private bool lastUseUnderlay = TMPTextShadow.UseMaterialUnderlay;
+        private float lastUnderlayScale = TMPTextShadow.UnderlayOffsetScale;
         private void Update() {
             updaterRan = true;
             if(root == null || valueText == null) return;
@@ -253,104 +285,155 @@ public static class ComboOverlay {
             if(!show) return;
             // Arranging copies the RectTransform into Conf every frame: a shared-editor SetBox must move the RectTransform (or this capture skip shared sessions), or it is overwritten.
             if(arranging) CapturePosition();
+            bool useUnderlay = TMPTextShadow.UseMaterialUnderlay;
+            float underlayScale = TMPTextShadow.UnderlayOffsetScale;
+            bool shadowModeChanged = useUnderlay != lastUseUnderlay || underlayScale != lastUnderlayScale;
+            if(shadowModeChanged) {
+                lastUseUnderlay = useUnderlay;
+                lastUnderlayScale = underlayScale;
+            }
             TMP_FontAsset font = FontManager.For(FontKey);
             bool fontChanged = false;
             if(valueText.font != font) {
                 valueText.font = font;
-                ApplyValueMaterial();
                 fontChanged = true;
             }
             bool captionFontChanged = false;
             if(captionText != null && captionText.font != font) {
                 captionText.font = font;
-                ApplyCaptionMaterial();
                 captionFontChanged = true;
             }
             int count = (arranging || (OverlayPreview.Is(FontKey) && !GameStats.InLevel)) && Combo.Count <= 0 ? 42 : Combo.Count;
-            (float pulse, float pulseIntensity) = Combo.EvaluatePulse(Conf.CountPulseScale, Conf.PulseDuration);
-            float valueSize = Conf.FontSize * pulse;
+            (float pulseUnit, float pulseIntensity) = Combo.EvaluatePulse(1f, Conf.PulseDuration);
+            float pulse = 1f + (pulseUnit - 1f) * Mathf.Max(0f, Conf.CountPulseScale);
+            float capPulse = 1f + (pulseUnit - 1f) * Mathf.Max(0f, Conf.LabelPulseScale);
+            float baseValueSize = Conf.FontSize;
             Color color = Conf.GetComboColor(count);
-            bool valueChanged = fontChanged
-                || count != cachedCount
-                || valueSize != lastValueSize
-                || color != lastColor;
-            if(valueChanged) {
-                bool textChanged = count != cachedCount;
-                if(textChanged) {
-                    cachedCount = count;
-                    UnityUtils.SetCount(valueText, count);
-                }
-                valueText.fontSize = valueSize;
+            bool textChanged = count != cachedCount;
+            bool valueSizeChanged = baseValueSize != lastBaseValueSize;
+            int digits = DigitCount(count);
+            bool valueDigitsChanged = digits != lastValueDigits;
+            if(valueSizeChanged) {
+                valueText.fontSize = baseValueSize;
+                lastBaseValueSize = baseValueSize;
+            }
+            if(color != lastColor) {
                 valueText.color = color;
-                if(textChanged || prefPerPoint == Vector2.zero) {
-                    Vector2 pref = valueText.GetPreferredValues(valueText.text);
-                    prefPerPoint = valueSize > 0f ? pref / valueSize : Vector2.zero;
-                }
-                Vector2 scaled = prefPerPoint * valueSize;
-                valueText.rectTransform.sizeDelta = new Vector2(Mathf.Max(scaled.x, 200f), scaled.y);
-                ApplyValueMaterial();
-                lastValueSize = valueSize;
                 lastColor = color;
             }
+            bool measured = fontChanged || valueSizeChanged || valueDigitsChanged;
+            if(measured) {
+                Vector2 pref = valueText.GetPreferredValues(DigitSample(digits));
+                valueText.rectTransform.sizeDelta = new Vector2(Mathf.Max(pref.x, 200f), pref.y);
+                lastValueDigits = digits;
+                relayout = true;
+            }
+            if(textChanged || measured) {
+                cachedCount = count;
+                UnityUtils.SetCount(valueText, count);
+            }
             bool captionShown = captionText != null && Conf.ShowCaption;
-            float captionSize = valueSize * Conf.CaptionScale;
+            float baseCaptionSize = baseValueSize * Conf.CaptionScale;
             float labelKick = pulseIntensity * Conf.LabelPulseOffsetY;
+            bool capSizeChanged = false;
+            bool capTextChanged = false;
+            bool capBecameShown = false;
             if(captionText != null) {
                 if(captionShown) {
-                    bool captionChanged = captionFontChanged
-                        || !lastCaptionShown
-                        || captionSize != lastCaptionSize
-                        || captionPrefPerPoint == Vector2.zero
-                        || captionText.text != lastCaptionText;
-                    if(captionChanged) {
-                        captionText.fontSize = captionSize;
-                        captionText.color = Color.white;
-                        if(captionFontChanged
-                            || captionText.text != lastCaptionText
-                            || captionPrefPerPoint == Vector2.zero
-                        ) {
-                            Vector2 capMeasured = captionText.GetPreferredValues(captionText.text);
-                            captionPrefPerPoint = captionSize > 0f ? capMeasured / captionSize : Vector2.zero;
-                            lastCaptionText = captionText.text;
-                        }
-                        Vector2 capPref = captionPrefPerPoint * captionSize;
-                        captionText.rectTransform.sizeDelta = new Vector2(Mathf.Max(capPref.x, 200f), capPref.y);
-                        ApplyCaptionMaterial();
-                        lastCaptionSize = captionSize;
+                    capSizeChanged = baseCaptionSize != lastBaseCaptionSize;
+                    capTextChanged = captionText.text != lastCaptionText;
+                    capBecameShown = !lastCaptionShown;
+                    if(capSizeChanged) {
+                        captionText.fontSize = baseCaptionSize;
+                        lastBaseCaptionSize = baseCaptionSize;
                     }
-                } else if(lastCaptionShown || captionFontChanged) {
-                    ApplyCaptionMaterial();
+                    if(capBecameShown || capSizeChanged || captionFontChanged) captionText.color = Color.white;
+                    if(captionFontChanged || capSizeChanged || capTextChanged || capBecameShown) {
+                        Vector2 capPref = captionText.GetPreferredValues(captionText.text);
+                        captionText.rectTransform.sizeDelta = new Vector2(Mathf.Max(capPref.x, 200f), capPref.y);
+                        lastCaptionText = captionText.text;
+                        relayout = true;
+                    }
+                } else if(lastCaptionShown) {
+                    relayout = true;
                 }
-                lastCaptionShown = captionShown;
             }
-            float valueH = valueText.rectTransform.sizeDelta.y;
-            float capTop = 0f;
-            float capBottom = 0f;
-            if(captionShown && captionText != null) {
-                TMP_FontAsset vf = valueText.font, cf = captionText.font;
-                float valueBaseline = valueSize * PerEm(vf, vf != null ? vf.faceInfo.ascentLine : 0f);
-                float capGap = captionSize * PerEm(cf, cf != null ? cf.faceInfo.ascentLine - cf.faceInfo.capLine : 0f);
-                capTop = valueBaseline + valueSize * RefDescent + CaptionGap + Conf.CaptionOffsetY
-                    + captionSize * RefCapGap - capGap;
-                capBottom = capTop + captionText.rectTransform.sizeDelta.y;
+            bool pulseChanged = pulse != lastPulse || capPulse != lastCapPulse;
+            if(pulseChanged) {
+                valueText.rectTransform.localScale = new Vector3(pulse, pulse, 1f);
+                if(captionText != null) captionText.rectTransform.localScale = new Vector3(capPulse, capPulse, 1f);
+                lastPulse = pulse;
+                lastCapPulse = capPulse;
             }
-            float overhang = Mathf.Max(0f, -capTop);
-            float blockH = Mathf.Max(1f, Mathf.Max(valueH, capBottom) + overhang);
-            if(relayout || blockH != lastBlockH || overhang != lastOverhang) {
+            bool layoutUpdated = false;
+            if(relayout || Conf.CaptionOffsetY != lastCaptionOffsetY) {
                 relayout = false;
-                Vector2 a = OverlayAnchors.Vector(Anchor);
-                root.sizeDelta = new Vector2(768f, blockH);
-                root.pivot = new Vector2(a.x, a.y == 1f ? 1f - overhang / blockH : a.y);
-                valueText.rectTransform.anchoredPosition = new Vector2(0f, -overhang);
-                lastBlockH = blockH;
-                lastOverhang = overhang;
+                lastCaptionOffsetY = Conf.CaptionOffsetY;
+                float valueH = valueText.rectTransform.sizeDelta.y;
+                float fontMetricTop = 0f;
+                float baseCapTop = 0f;
+                float baseCapBottom = 0f;
+                if(captionShown && captionText != null) {
+                    TMP_FontAsset vf = valueText.font, cf = captionText.font;
+                    float valueBaseline = baseValueSize * PerEm(vf, vf != null ? vf.faceInfo.ascentLine : 0f);
+                    float capGap = baseCaptionSize * PerEm(cf, cf != null ? cf.faceInfo.ascentLine - cf.faceInfo.capLine : 0f);
+                    fontMetricTop = valueBaseline + baseValueSize * RefDescent + baseCaptionSize * RefCapGap - capGap;
+                    baseCapTop = fontMetricTop + CaptionGap + Conf.CaptionOffsetY;
+                    baseCapBottom = baseCapTop + captionText.rectTransform.sizeDelta.y;
+                }
+                float overhang = Mathf.Max(0f, -baseCapTop);
+                float blockH = Mathf.Max(1f, Mathf.Max(valueH, baseCapBottom) + overhang);
+                cachedFontMetricTop = fontMetricTop;
+                cachedBaseCapTop = baseCapTop;
+                cachedOverhang = overhang;
+                cachedValueH = valueH;
+                if(blockH != lastBlockH || overhang != lastOverhang) {
+                    Vector2 a = OverlayAnchors.Vector(Anchor);
+                    root.sizeDelta = new Vector2(768f, blockH);
+                    root.pivot = new Vector2(a.x, a.y == 1f ? 1f - overhang / blockH : a.y);
+                    lastBlockH = blockH;
+                    lastOverhang = overhang;
+                    layoutUpdated = true;
+                }
+                lastCaptionPosY = float.NaN;
+                lastValuePosY = float.NaN;
             }
+            float originDepth = cachedFontMetricTop > 0f ? cachedFontMetricTop : cachedValueH;
+            float origin = Mathf.Clamp(Conf.PulseOrigin, 0, 2) * 0.5f;
+            float valuePosY = -cachedOverhang + origin * originDepth * (pulse - 1f);
+            if(valuePosY != lastValuePosY) {
+                valueText.rectTransform.anchoredPosition = new Vector2(0f, valuePosY);
+                lastValuePosY = valuePosY;
+            }
+            bool capPosChanged = false;
             if(captionShown && captionText != null) {
-                float capPosY = -(overhang + capTop) + labelKick;
+                float capPosY = -(cachedOverhang + cachedBaseCapTop + cachedFontMetricTop * (pulse - 1f) * (1f - origin)) + labelKick;
                 if(capPosY != lastCaptionPosY) {
                     captionText.rectTransform.anchoredPosition = new Vector2(0f, capPosY);
                     lastCaptionPosY = capPosY;
+                    capPosChanged = true;
                 }
+            }
+            bool countShadowOn = Conf.CountShadowEnabled;
+            bool countShadowChanged = countShadowOn != lastCountShadowEnabled;
+            lastCountShadowEnabled = countShadowOn;
+            if(fontChanged || shadowModeChanged || valueSizeChanged || countShadowChanged
+                || (!useUnderlay && countShadowOn && (textChanged || valueDigitsChanged || pulseChanged || layoutUpdated))) {
+                ApplyValueMaterial();
+            }
+            if(captionText != null) {
+                bool captionShadowOn = Conf.CaptionShadowEnabled;
+                bool captionShadowChanged = captionShadowOn != lastCaptionShadowEnabled;
+                lastCaptionShadowEnabled = captionShadowOn;
+                if(captionShown) {
+                    if(captionFontChanged || shadowModeChanged || capSizeChanged || capBecameShown || captionShadowChanged
+                        || (!useUnderlay && captionShadowOn && (capTextChanged || pulseChanged || capPosChanged || layoutUpdated))) {
+                        ApplyCaptionMaterial();
+                    }
+                } else if(lastCaptionShown || captionFontChanged || shadowModeChanged || captionShadowChanged) {
+                    ApplyCaptionMaterial();
+                }
+                lastCaptionShown = captionShown;
             }
         }
     }

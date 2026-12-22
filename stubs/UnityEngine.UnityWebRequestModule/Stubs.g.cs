@@ -23,6 +23,7 @@ namespace UnityEngine.Networking {
         public const string kHttpVerbHEAD = "kHttpVerbHEAD";
         public const string kHttpVerbPOST = "kHttpVerbPOST";
         public const string kHttpVerbPUT = "kHttpVerbPUT";
+        public string error { get => throw null; }
         public bool isDone { get => throw null; }
         public global::UnityEngine.Networking.UnityWebRequest.Result result { get => throw null; }
         public void Abort() => throw null;

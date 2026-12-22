@@ -26,29 +26,41 @@ public static class StringUtils {
     }
     public static string Normalize(string input) {
         if(string.IsNullOrEmpty(input)) return string.Empty;
-        char[] chars = [.. input.Where(char.IsLetterOrDigit).Select(char.ToLowerInvariant)];
-        return new string(chars);
+        Span<char> buffer = input.Length <= 256 ? stackalloc char[input.Length] : new char[input.Length];
+        int count = 0;
+        bool changed = false;
+        for(int i = 0; i < input.Length; i++) {
+            char c = input[i];
+            if(char.IsLetterOrDigit(c)) {
+                char lower = char.ToLowerInvariant(c);
+                if(lower != c) changed = true;
+                buffer[count++] = lower;
+            } else {
+                changed = true;
+            }
+        }
+        if(count == 0) return string.Empty;
+        return changed ? new string(buffer[..count]) : input;
     }
     /// <summary>Normalize, and in Korean the initial consonants, so a query typed in either form matches.</summary>
     public static string ForQuery(string text, string language) {
         string normalized = Normalize(text);
         return language == "ko-KR" && normalized.Length > 0 ? NormalizeToHangulChosung(normalized) : normalized;
     }
-    private static readonly string[] ChosungTable = [
-        "ㄱ", "ㄲ", "ㄴ", "ㄷ", "ㄸ", "ㄹ", "ㅁ", "ㅂ", "ㅃ", "ㅅ",
-        "ㅆ", "ㅇ", "ㅈ", "ㅉ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ"
-    ];
+    private const string ChosungTable = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
     public static string NormalizeToHangulChosung(string input) {
         if(string.IsNullOrEmpty(input)) return input;
-        var result = new System.Text.StringBuilder();
-        foreach(char c in input) {
+        Span<char> buffer = input.Length <= 256 ? stackalloc char[input.Length] : new char[input.Length];
+        bool changed = false;
+        for(int i = 0; i < input.Length; i++) {
+            char c = input[i];
             if(c >= 0xAC00 && c <= 0xD7A3) {
-                int index = (c - 0xAC00) / 588;
-                result.Append(ChosungTable[index]);
+                buffer[i] = ChosungTable[(c - 0xAC00) / 588];
+                changed = true;
             } else {
-                result.Append(c);
+                buffer[i] = c;
             }
         }
-        return result.ToString();
+        return changed ? new string(buffer) : input;
     }
 }

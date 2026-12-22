@@ -70,9 +70,9 @@
         "zh-CN": "它稳定吗？"
       },
       "answer": {
-        "en-US": "It's v2.0.0 in alpha, so expect occasional bugs and changes. New builds are announced through the built-in updater and the Discord.",
-        "ko-KR": "현재 v2.0.0 알파 단계라서 가끔 버그나 변경이 있을 수 있습니다. 새 빌드는 내장 업데이터와 디스코드에서 알려드립니다.",
-        "zh-CN": "目前是v2.0.0 alpha版本，可能会有偶尔的bug和变更。新版本会通过内置更新器和Discord发布。"
+        "en-US": "Yes. Version 3 is the stable release. New builds also come out early as alpha and beta, and you can pick which ones you get under Updates in Settings.",
+        "ko-KR": "네. 버전 3이 안정판입니다. 새 빌드는 알파와 베타로도 먼저 나오며, 설정의 업데이트 항목에서 어떤 빌드를 받을지 고를 수 있습니다.",
+        "zh-CN": "是的，版本3是稳定版。新版本也会先以alpha和beta发布，可在设置的更新部分选择接收哪种版本。"
       }
     },
     {
@@ -87,9 +87,9 @@
         "zh-CN": "我在哪里下载Quartz？"
       },
       "answer": {
-        "en-US": "From GitHub releases: github.com/PrismMods/Quartz/releases/latest. Each release ships <b>Quartz.zip</b> for MelonLoader and <b>QuartzUmm.zip</b> for UMM.",
-        "ko-KR": "GitHub 릴리스에서 받습니다: github.com/PrismMods/Quartz/releases/latest. 각 릴리스에는 MelonLoader용 <b>Quartz.zip</b>과 UMM용 <b>QuartzUmm.zip</b>이 함께 올라갑니다.",
-        "zh-CN": "从GitHub发布页面下载：github.com/PrismMods/Quartz/releases/latest。每个发布版本包含适用于MelonLoader的 <b>Quartz.zip</b> 和适用于UMM的 <b>QuartzUmm.zip</b>。"
+        "en-US": "From GitHub releases: github.com/PrismMods/Quartz/releases/latest. Each release ships <b>Quartz.zip</b> for MelonLoader and <b>QuartzUmm.zip</b> for UMM and NeoUMM.",
+        "ko-KR": "GitHub 릴리스에서 받습니다: github.com/PrismMods/Quartz/releases/latest. 각 릴리스에는 MelonLoader용 <b>Quartz.zip</b>과 UMM과 NeoUMM용 <b>QuartzUmm.zip</b>이 함께 올라갑니다.",
+        "zh-CN": "从GitHub发布页面下载：github.com/PrismMods/Quartz/releases/latest。每个发布版本包含适用于MelonLoader的 <b>Quartz.zip</b> 和适用于UMM和NeoUMM的 <b>QuartzUmm.zip</b>。"
       }
     },
     {
@@ -116,14 +116,14 @@
         "zh-CN": "入门指南"
       },
       "question": {
-        "en-US": "Do I need MelonLoader or Unity Mod Manager?",
-        "ko-KR": "MelonLoader와 Unity Mod Manager 중 뭐가 필요한가요?",
-        "zh-CN": "我需要安装MelonLoader还是Unity Mod Manager？"
+        "en-US": "Which mod loader do I need?",
+        "ko-KR": "어떤 모드 로더가 필요한가요?",
+        "zh-CN": "我需要安装哪个模组加载器？"
       },
       "answer": {
-        "en-US": "Either one. Releases ship <b>Quartz.zip</b> for MelonLoader (recommended) and <b>QuartzUmm.zip</b> for UMM. Both are the same mod with the same menu — the UMM build does not use UMM's own settings panel. Install only one of them.",
-        "ko-KR": "둘 중 하나면 됩니다. 릴리스에는 MelonLoader용 <b>Quartz.zip</b>(권장)과 UMM용 <b>QuartzUmm.zip</b>이 함께 올라갑니다. 같은 모드에 같은 메뉴이며, UMM 빌드도 UMM 자체 설정 패널을 쓰지 않습니다. 둘 중 하나만 설치하세요.",
-        "zh-CN": "两者任选其一即可。发布版本包含适用于MelonLoader的 <b>Quartz.zip</b>（推荐）和适用于UMM的 <b>QuartzUmm.zip</b>。两者是同一个模组，菜单完全相同——UMM版本不会使用UMM自带的设置面板。请只安装其中一个。"
+        "en-US": "On Windows, NeoUMM is the easiest: it installs Quartz for you. On Mac and Linux, use Celestine Client, which sets up MelonLoader. If you already have MelonLoader or Unity Mod Manager, you can keep it: <b>Quartz.zip</b> is for MelonLoader and <b>QuartzUmm.zip</b> is for UMM. Both are the same mod with the same menu. Install only one of them.",
+        "ko-KR": "윈도우에서는 NeoUMM이 가장 쉽습니다. Quartz까지 설치해 줍니다. 맥과 리눅스에서는 MelonLoader를 설치해 주는 Celestine Client를 쓰세요. 이미 MelonLoader나 Unity Mod Manager를 쓰고 있다면 그대로 써도 됩니다. <b>Quartz.zip</b>은 MelonLoader용, <b>QuartzUmm.zip</b>은 UMM용입니다. 같은 모드에 같은 메뉴이니 둘 중 하나만 설치하세요.",
+        "zh-CN": "在Windows上，NeoUMM最简单：它会为你安装Quartz。在Mac和Linux上，请使用Celestine Client，它会安装MelonLoader。如果你已经在用MelonLoader或Unity Mod Manager，可以继续使用：<b>Quartz.zip</b> 适用于MelonLoader，<b>QuartzUmm.zip</b> 适用于UMM。两者是同一个模组，菜单完全相同。请只安装其中一个。"
       }
     },
     {
@@ -133,14 +133,14 @@
         "zh-CN": "安装与设置"
       },
       "question": {
-        "en-US": "How do I install the MelonLoader build?",
-        "ko-KR": "MelonLoader 빌드는 어떻게 설치하나요?",
-        "zh-CN": "如何安装MelonLoader版本？"
+        "en-US": "How do I install on Windows?",
+        "ko-KR": "윈도우에서는 어떻게 설치하나요?",
+        "zh-CN": "如何在Windows上安装？"
       },
       "answer": {
-        "en-US": "1) Get the modlist.org app and <b>Quartz.zip</b>. 2) If you don't have MelonLoader yet, install it from the modlist.org app. 3) In the app press 'Install Mod From File' and pick Quartz.zip. As a manual alternative, drop Quartz.zip's contents into your ADOFAI folder.",
-        "ko-KR": "1) modlist.org 앱과 <b>Quartz.zip</b>을 받습니다. 2) MelonLoader가 없다면 modlist.org 앱에서 설치합니다. 3) 앱에서 'Install Mod From File'을 눌러 Quartz.zip을 고릅니다. 직접 설치하려면 Quartz.zip 내용을 ADOFAI 폴더에 넣으면 됩니다.",
-        "zh-CN": "1) 获取modlist.org应用和 <b>Quartz.zip</b>。2) 如果还没有MelonLoader，通过modlist.org应用安装。3) 在应用中点击「从文件安装模组」并选择Quartz.zip。作为手动替代方案，将Quartz.zip的内容放入你的ADOFAI文件夹。"
+        "en-US": "Use NeoUMM (neoumm.modlist.org). 1) Close the game, then download NeoUMM and run it. 2) Next to A Dance of Fire and Ice, press Use this. 3) Tick the box to agree and press Move to NeoUMM. 4) Press Go to my mods, open Explore, search for Quartz and press Install. 5) Start the game from Steam. To use MelonLoader instead, follow the steps at quartzz.xyz/docs/install.",
+        "ko-KR": "NeoUMM(neoumm.modlist.org)을 쓰세요. 1) 게임을 종료하고 NeoUMM을 받아 실행합니다. 2) A Dance of Fire and Ice 옆의 '이 게임'을 누릅니다. 3) 동의란에 체크하고 'NeoUMM으로 옮기기'를 누릅니다. 4) '모드 관리로'를 누르고 '탐색'에서 Quartz를 검색해 '설치'를 누릅니다. 5) 스팀에서 게임을 실행합니다. MelonLoader를 쓰고 싶다면 quartzz.xyz/docs/install의 설명을 따라 하세요.",
+        "zh-CN": "使用NeoUMM（neoumm.modlist.org）。1) 关闭游戏，下载并运行NeoUMM。2) 在A Dance of Fire and Ice旁边按「使用这个」。3) 勾选同意，然后按「迁移到 NeoUMM」。4) 按「前往我的模组」，打开「浏览」，搜索Quartz并按「安装」。5) 从Steam启动游戏。如果想使用MelonLoader，请按照quartzz.xyz/docs/install的步骤操作。"
       }
     },
     {
@@ -172,9 +172,9 @@
         "zh-CN": "如何在Mac上安装？"
       },
       "answer": {
-        "en-US": "There's an auto installer (UMMInstall) for convenience, or use the modlist app. With the modlist app, press 'Copy Native Launch Options' on the Installed tab and paste it into your Steam launch arguments. If you install by hand, drag the files in — don't click Replace, which swaps the whole folder instead of merging.",
-        "ko-KR": "편의를 위한 자동 설치기(UMMInstall)가 있고, modlist 앱을 써도 됩니다. modlist 앱을 쓸 때는 Installed 탭의 'Copy Native Launch Options'를 눌러 Steam 실행 인자에 붙여넣으세요. 직접 설치할 때는 파일을 끌어다 넣으세요. 바꾸기(Replace)를 누르면 폴더 병합이 아니라 폴더 전체가 교체됩니다.",
-        "zh-CN": "为方便起见有自动安装器（UMMInstall），或使用modlist应用。使用modlist应用时，在已安装标签页点击「复制原生启动选项」并粘贴到Steam启动参数中。手动安装时，直接拖入文件——不要点击替换，否则会替换整个文件夹而非合并。"
+        "en-US": "Use Celestine Client (github.com/PrismMods/CelestineClient). macOS blocks it the first time: press Done, then Open Anyway in System Settings > Privacy & Security. In the app press MelonLoader, then Browse Mods, and install Quartz. Start the game from Steam. It works on Linux too. Don't drag the folders in by hand: Replace swaps the whole folder, so your other mods are gone.",
+        "ko-KR": "Celestine Client(github.com/PrismMods/CelestineClient)를 사용하세요. 처음 열 때 macOS가 차단하면 완료를 누른 뒤 시스템 설정 > 개인정보 보호 및 보안에서 그래도 열기를 누르세요. 앱에서 MelonLoader를 누르고, Browse Mods에서 Quartz를 설치한 다음 스팀에서 게임을 실행하세요. 리눅스에서도 쓸 수 있습니다. 폴더를 직접 끌어다 놓지 마세요. 대치를 누르면 폴더 전체가 교체되어 다른 모드가 사라집니다.",
+        "zh-CN": "使用Celestine Client（github.com/PrismMods/CelestineClient）。首次打开会被macOS阻止：点击「完成」，然后在「系统设置 > 隐私与安全性」中点击「仍要打开」。在应用中点击MelonLoader，再点击Browse Mods安装Quartz，最后从Steam启动游戏。Linux也可以使用。不要手动拖入文件夹：点击「替换」会替换整个文件夹，其他模组会丢失。"
       }
     },
     {
@@ -257,9 +257,9 @@
         "zh-CN": "Quartz会自动更新吗？"
       },
       "answer": {
-        "en-US": "It has a built-in updater — Check for Updates, read the notes, then Install, Skip, or Undo from the Updates section. Updates can occasionally break, so check the Discord if one doesn't go smoothly.",
-        "ko-KR": "내장 업데이터가 있습니다. Updates 항목에서 업데이트 확인 후 설명을 보고 설치·건너뛰기·되돌리기를 할 수 있습니다. 업데이트가 가끔 문제가 될 수 있으니 잘 안 되면 디스코드를 확인하세요.",
-        "zh-CN": "它有内置更新器——检查更新、阅读说明，然后在更新部分选择安装、跳过或撤销。更新偶尔可能出问题，如果更新不顺利请查看Discord。"
+        "en-US": "Yes. It looks for a new release each time the game starts and loads it right away. Check for Updates in the Updates section looks immediately, and you can pick the stable, beta or alpha channel there.",
+        "ko-KR": "네. 게임을 켤 때마다 새 릴리스를 확인하고 바로 불러옵니다. 업데이트 항목의 업데이트 확인을 누르면 즉시 확인하며, 안정판·베타·알파 채널도 거기서 고를 수 있습니다.",
+        "zh-CN": "会。每次启动游戏时都会检查新版本并立即加载。在更新部分点击检查更新可立即检查，也可以在那里选择稳定版、beta或alpha频道。"
       }
     },
     {
@@ -665,9 +665,9 @@
         "zh-CN": "出问题了——我应该先看哪里？"
       },
       "answer": {
-        "en-US": "The log. MelonLoader writes <b>MelonLoader/Latest.log</b> in your game folder; UMM writes <b>Player.log</b>. Errors from Quartz are tagged, and they usually name the exact feature that failed.",
-        "ko-KR": "로그부터 보세요. MelonLoader는 게임 폴더의 <b>MelonLoader/Latest.log</b>에, UMM은 <b>Player.log</b>에 기록합니다. Quartz의 오류에는 태그가 붙어 있어서 어떤 기능이 실패했는지 바로 알 수 있습니다.",
-        "zh-CN": "日志文件。MelonLoader会在游戏文件夹中写入 <b>MelonLoader/Latest.log</b>；UMM会写入 <b>Player.log</b>。Quartz的错误会带有标签，通常会指明具体是哪个功能失败了。"
+        "en-US": "The log. In Steam, right-click the game and choose Manage > Browse local files, then open the MelonLoader folder: the log is <b>Latest.log</b> (Windows may show just Latest). With NeoUMM, it is <b>Log.txt</b> in the UnityModManager folder. UMM keeps the same file in the game's Managed folder. Get it before you start the game again, because each start replaces it. To ask for help, drag the file into a message in the Discord.",
+        "ko-KR": "로그입니다. 스팀에서 게임을 우클릭하고 관리 > 로컬 파일 보기를 누른 다음 MelonLoader 폴더를 여세요. <b>Latest.log</b>가 로그입니다(윈도우에서는 Latest로만 보일 수 있습니다). NeoUMM은 게임 폴더의 UnityModManager 폴더 안 <b>Log.txt</b>에, UMM은 게임의 Managed 폴더 안 <b>UnityModManager/Log.txt</b>에 남깁니다. 게임을 켤 때마다 새로 만들어지니 다시 켜기 전에 챙기세요. 도움을 받으려면 그 파일을 디스코드 메시지에 끌어다 놓으세요.",
+        "zh-CN": "查看日志。在Steam中右键点击游戏，选择「管理 > 浏览本地文件」，然后打开MelonLoader文件夹：日志是 <b>Latest.log</b>（Windows可能只显示Latest）。NeoUMM的日志是游戏文件夹内UnityModManager文件夹中的 <b>Log.txt</b>，UMM的日志在游戏Managed文件夹内的 <b>UnityModManager/Log.txt</b>。每次启动游戏都会覆盖日志，请在再次启动前取出。需要帮助时，把该文件拖入Discord消息中。"
       }
     },
     {
@@ -682,9 +682,9 @@
         "zh-CN": "在Mac上模组替换了我的整个文件夹/文件丢失了。"
       },
       "answer": {
-        "en-US": "That's a known Mac install quirk — it can replace the folder instead of merging. Reinstall and drag the mod files in by hand.",
-        "ko-KR": "알려진 Mac 설치 문제입니다. 병합 대신 폴더가 교체될 수 있습니다. 다시 설치하되 모드 파일을 직접 끌어다 넣으세요.",
-        "zh-CN": "这是已知的Mac安装问题——它可能替换文件夹而非合并。请重新安装并手动拖入模组文件。"
+        "en-US": "Finder does that: pressing Replace swaps the whole folder instead of merging it. Install Quartz and your other mods again with Celestine Client, which only adds files.",
+        "ko-KR": "Finder에서 대치를 누르면 폴더가 병합되지 않고 전체가 교체됩니다. 파일만 추가하는 Celestine Client로 Quartz와 다른 모드를 다시 설치하세요.",
+        "zh-CN": "这是Finder的行为：点击「替换」会替换整个文件夹而不是合并。请使用只添加文件的Celestine Client重新安装Quartz和其他模组。"
       }
     },
     {
@@ -716,9 +716,9 @@
         "zh-CN": "我无法重新定位覆盖层。"
       },
       "answer": {
-        "en-US": "Repositioning lives in Reorganize mode — open it from the Overlay tab at the top, then drag the overlay where you want it.",
-        "ko-KR": "위치 이동은 재배치 모드에서 합니다. 위쪽 오버레이 탭에서 재배치 모드를 켠 뒤 원하는 곳으로 끌어 옮기세요.",
-        "zh-CN": "定位在重组模式中——从顶部的覆盖层标签打开它，然后将覆盖层拖动到你想要的位置。"
+        "en-US": "Press Alt + K (Option + K on Mac). That opens the Reorganize hub, where you drag overlays into place.",
+        "ko-KR": "Alt + K(Mac은 Option + K)를 누르세요. 재배치 화면이 열리며, 거기서 오버레이를 끌어 옮길 수 있습니다.",
+        "zh-CN": "按 Alt + K（Mac上为 Option + K）。这会打开布局调整界面，可在其中拖动覆盖层。"
       }
     },
     {

@@ -24,6 +24,7 @@
     "DESC_CALIBRATION_SONG_USE_MINIMUM": "Fixes calibration values coming out too small after the planet goes around a full loop.",
     "HEADING_CALIBRATION_SONG": "Calibration Song",
     "SECTION_CALIBRATION": "Calibration",
-    "SECTION_CALIBRATION_TIMING_HISTORY": "Timing History"
+    "SECTION_CALIBRATION_TIMING_HISTORY": "Timing History",
+    "CALIBRATION_SONG_REPEAT_FORMAT": "0 'times'"
   }
 }

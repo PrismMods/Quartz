@@ -7,7 +7,11 @@ internal static class CountdownPatches {
     internal static class StartRewindPatch {
         private static void Postfix() {
             CountdownHaywire.PendingCheckpoint = -1;
-            if(GCS.checkpointNum == 0) return;
+            if(GCS.checkpointNum == 0) {
+                CountdownHaywire.RestoreSpeeds();
+                CountdownHaywire.AttemptPending = false;
+                return;
+            }
             CountdownHaywire.AttemptPending = CountdownFeature.Active;
             CountdownHaywire.ApplyStretch(GCS.checkpointNum);
         }
@@ -29,7 +33,11 @@ internal static class CountdownPatches {
     [HarmonyPatch(typeof(scrController), "WaitForStartCo")]
     internal static class HaywireWaitForStartPatch {
         private static void Prefix() {
-            if(GCS.checkpointNum == 0) return;
+            if(GCS.checkpointNum == 0) {
+                CountdownHaywire.RestoreSpeeds();
+                CountdownHaywire.AttemptPending = false;
+                return;
+            }
             CountdownHaywire.AttemptPending = CountdownFeature.Active;
             CountdownHaywire.ApplyStretch();
         }
@@ -57,5 +65,42 @@ internal static class CountdownPatches {
             CountdownHaywire.AttemptPending = false;
             CountdownHaywire.PendingCheckpoint = -1;
         }
+    }
+    [HarmonyPatch(typeof(scrPlanet), nameof(scrPlanet.SwitchChosen))]
+    internal static class HaywireSwitchChosenPatch {
+        private static void Prefix(scrPlanet __instance, out bool __state) =>
+            __state = CountdownHaywire.BeginJudging(__instance);
+        private static void Finalizer(bool __state) {
+            if(__state) CountdownHaywire.EndJudging();
+        }
+    }
+    [HarmonyPatch(typeof(scrMisc), nameof(scrMisc.GetHitMarginInSec))]
+    internal static class HaywireHitMarginSecPatch {
+        // Priority.First (800): literal avoids referencing a compile-time const missing from IL-derived stubs.
+        [HarmonyPriority(800)]
+        private static void Prefix(ref float floorBpm) => CountdownHaywire.UnstretchFloorBpm(ref floorBpm);
+    }
+    [HarmonyPatch(typeof(scrMisc), nameof(scrMisc.GetHitMarginInDeg))]
+    internal static class HaywireHitMarginDegPatch {
+        [HarmonyPriority(800)]
+        private static void Prefix(ref float hitAngle, float refAngle, ref float floorBpm) =>
+            CountdownHaywire.UnstretchHitAngleAndBpm(ref hitAngle, refAngle, ref floorBpm);
+    }
+    [HarmonyPatch(typeof(scrHitErrorMeter), nameof(scrHitErrorMeter.AddHit))]
+    internal static class HaywireHitErrorMeterPatch {
+        private static void Prefix(ref float angleDiff, scrPlanet planet, scrFloor hitFloor, out (scrFloor floor, float speed) __state) =>
+            __state = CountdownHaywire.BeginErrorMeter(ref angleDiff, planet, hitFloor);
+        private static void Finalizer((scrFloor floor, float speed) __state) =>
+            CountdownHaywire.EndErrorMeter(__state);
+    }
+    [HarmonyPatch(typeof(scrPlayer), "CheckPostHoldFail")]
+    internal static class HaywirePostHoldFailPatch {
+        private static bool Prefix(scrPlayer __instance, long? targetTick) =>
+            !CountdownHaywire.TryCheckStretchedPostHoldFail(__instance, targetTick);
+    }
+    [HarmonyPatch(typeof(scrController), "Checkpoint_Update")]
+    internal static class HaywireCheckpointUpdatePatch {
+        private static bool Prefix(scrController __instance, double ___startTime) =>
+            !CountdownHaywire.TryRunStretchedCheckpointUpdate(__instance, ___startTime);
     }
 }

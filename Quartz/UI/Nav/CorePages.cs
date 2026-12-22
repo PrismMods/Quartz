@@ -12,6 +12,8 @@ internal static class CorePages {
     internal const string AddonsPageKey = "addons.main";
     internal const string FeaturesPageKey = "features.main";
     internal const string SettingsPageKey = "settings.main";
+    internal const string TutorialCategoryKey = "tutorial";
+    internal const string TutorialPageKey = "tutorial.main";
     private static bool registered;
     internal static void EnsureRegistered() {
         if(registered) return;
@@ -41,6 +43,7 @@ internal static class CorePages {
             visible: static () => CoreNav && Quartz.Features.FeatureCategories.IsEnabled("others"));
         Category("profiles", "Profiles", "PROFILES", UISprite.Users128, 90, visible: static () => CoreNav);
         Category("import", "Import", "IMPORT", UISprite.Book128, 100, visible: static () => CoreNav);
+        Category(TutorialCategoryKey, "Tutorial", "TUTORIAL", UISprite.QuestionMarkCircle128, 110);
         Category("settings", "Settings", "SETTINGS", UISprite.Gear128, 120, visible: static () => CoreNav);
         Category("credits", "Credits", "CREDITS", UISprite.Star128, 140, visible: static () => CoreNav);
         Category("developer", "Developer", "DEVELOPER", UISprite.Code128, 150, visible: static () => CoreNav && Info.IsDev);
@@ -59,6 +62,7 @@ internal static class CorePages {
             visible: static () => CoreNav);
         Page(AddonsPageKey, AddonsCategoryKey, 90, "Addons", "ADDONS", separatorBefore: true,
             visible: static () => CoreNav);
+        Page(TutorialPageKey, TutorialCategoryKey, 10, "Tutorial", "TUTORIAL");
         Page(SettingsPageKey, "settings", 10, "Settings", "SETTINGS");
         Page("credits.main", "credits", 10, "Credits", "CREDITS");
         Page("developer.main", "developer", 10, "Developer", "DEVELOPER",
@@ -72,6 +76,7 @@ internal static class CorePages {
         "import.main" => PageImport.Create,
         FeaturesPageKey => PageFeatures.Create,
         AddonsPageKey => PageAddons.Create,
+        TutorialPageKey => PageTutorial.Create,
         SettingsPageKey => PageSettings.Create,
         "credits.main" => PageCredits.Create,
         "developer.main" => PageDeveloper.Create,

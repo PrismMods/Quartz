@@ -81,4 +81,54 @@ internal static class KvProps {
         if(o == null || !IsGradient(o, key)) return;
         o[key] = SolidHex(o, key, fallbackHex);
     }
+    internal static bool HasDmGradient(JObject o, string gradKey) =>
+        o != null && Layout.DmGradientSpec.TryParse(o[gradKey], out _);
+    internal static Color DmGradientStopColor(
+        JObject o, string gradKey, bool endStop, string solidKey, string fallbackCss, float fallbackAlpha
+    ) {
+        if(o != null && Layout.DmGradientSpec.TryParse(o[gradKey], out Layout.DmGradientSpec spec)) {
+            string hex = endStop ? spec.Stops[^1].Color : spec.Stops[0].Color;
+            return KeyViewerOverlay.HexToColor(hex, 1f);
+        }
+        return Color(o, solidKey, fallbackCss, fallbackAlpha);
+    }
+    internal static float DmGradientAngle(JObject o, string gradKey) =>
+        o != null && Layout.DmGradientSpec.TryParse(o[gradKey], out Layout.DmGradientSpec spec)
+            ? spec.Angle : 90f;
+    internal static void EnableDmGradient(
+        JObject o, string gradKey, string solidKey, string fallbackCss, float fallbackAlpha
+    ) {
+        if(o == null || HasDmGradient(o, gradKey)) return;
+        Color baseColor = Color(o, solidKey, fallbackCss, fallbackAlpha);
+        Color endColor = UnityEngine.Color.Lerp(baseColor, new Color(1f, 1f, 1f, baseColor.a), 0.35f);
+        o[gradKey] = Layout.DmGradientSpec.Create(
+            90f,
+            new Layout.DmGradientStop(ToCss(baseColor), 0f),
+            new Layout.DmGradientStop(ToCss(endColor), 1f)
+        ).ToJObject();
+    }
+    internal static void DisableDmGradient(JObject o, string gradKey) => o?.Remove(gradKey);
+    internal static void SetDmGradientStop(
+        JObject o, string gradKey, bool endStop, Color c,
+        string solidKey, string fallbackCss, float fallbackAlpha
+    ) {
+        if(o == null) return;
+        if(!Layout.DmGradientSpec.TryParse(o[gradKey], out Layout.DmGradientSpec spec)) {
+            EnableDmGradient(o, gradKey, solidKey, fallbackCss, fallbackAlpha);
+            if(!Layout.DmGradientSpec.TryParse(o[gradKey], out spec)) return;
+        }
+        int idx = endStop ? spec.Stops.Length - 1 : 0;
+        o[gradKey] = spec.WithStopColor(idx, ToCss(c)).ToJObject();
+    }
+    internal static void SetDmGradientAngle(
+        JObject o, string gradKey, float angle,
+        string solidKey, string fallbackCss, float fallbackAlpha
+    ) {
+        if(o == null) return;
+        if(!Layout.DmGradientSpec.TryParse(o[gradKey], out Layout.DmGradientSpec spec)) {
+            EnableDmGradient(o, gradKey, solidKey, fallbackCss, fallbackAlpha);
+            if(!Layout.DmGradientSpec.TryParse(o[gradKey], out spec)) return;
+        }
+        o[gradKey] = spec.WithAngle(angle).ToJObject();
+    }
 }

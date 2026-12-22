@@ -31,7 +31,14 @@ public static partial class VisualTweaks {
     private static readonly Dictionary<int, bool> lightUpDisableGlowStates = [];
     private static readonly Dictionary<int, bool> planetGlowEnabledStates = [];
     private static readonly Dictionary<int, bool> floorGlowActiveStates = [];
+    private sealed class PlanetParticleEntry {
+        public PlanetRenderer Renderer;
+        public GameObject CoreObj;
+        public GameObject SparksObj;
+        public bool Applied;
+    }
     private static readonly Dictionary<int, (ParticleSystem, ParticleSystem)> planetParticleCache = [];
+    private static readonly List<PlanetParticleEntry> planetParticleEntries = [];
     private static readonly HashSet<int> suppressNextRandomColorFloorIds = [];
     private static readonly ffxCheckpoint[] EmptyCheckpoints = [];
     private static readonly PlanetRenderer[] EmptyRenderers = [];
@@ -49,6 +56,7 @@ public static partial class VisualTweaks {
         bpmLabels.Clear();
         suppressNextRandomColorFloorIds.Clear();
         planetParticleCache.Clear();
+        planetParticleEntries.Clear();
         particleActiveStates.Clear();
         particleRendererEnabledStates.Clear();
         particleEmissionEnabledStates.Clear();
@@ -145,17 +153,60 @@ public static partial class VisualTweaks {
     }
     public static void RefreshBallCoreParticlesTweak() => RefreshBallCoreParticlesTweak(false);
     private static void RefreshBallCoreParticlesTweak(bool forceRestore) {
+        if(forceRestore) planetParticleEntries.Clear();
         PlanetRenderer[] renderers = GetPlanetRenderers();
         for(int i = 0; i < renderers.Length; i++) {
             ApplyBallCoreParticlesTweak(renderers[i], forceRestore);
         }
     }
+    private static void FastCheckBallCoreParticles(PlanetRenderer renderer) {
+        if(!MainCore.IsModEnabled) return;
+        VisualTweaksSettings conf = ConfMgr?.Data;
+        if(conf == null || !conf.RemoveBallCoreParticles || renderer == null) return;
+        for(int i = 0; i < planetParticleEntries.Count; i++) {
+            PlanetParticleEntry entry = planetParticleEntries[i];
+            if(!ReferenceEquals(entry.Renderer, renderer)) continue;
+            if(entry.Applied
+                && (entry.CoreObj == null || !entry.CoreObj.activeSelf)
+                && (entry.SparksObj == null || !entry.SparksObj.activeSelf))
+                return;
+            ApplyBallCoreParticlesTweak(renderer);
+            return;
+        }
+        ApplyBallCoreParticlesTweak(renderer);
+    }
     private static void ApplyBallCoreParticlesTweak(PlanetRenderer renderer, bool forceRestore = false) {
         if(renderer == null) return;
-        if(!forceRestore && !ShouldRemoveBallCoreParticles && !HasParticleTweakState) return;
+        bool remove = !forceRestore && ShouldRemoveBallCoreParticles;
+        if(!remove && !forceRestore && !HasParticleTweakState) return;
         (ParticleSystem core, ParticleSystem sparks) = GetPlanetParticles(renderer);
         ApplyPlanetParticleTweak(core, forceRestore);
         ApplyPlanetParticleTweak(sparks, forceRestore);
+        RecordPlanetParticleEntry(renderer, core, sparks, remove);
+    }
+    private static void RecordPlanetParticleEntry(
+        PlanetRenderer renderer, ParticleSystem core, ParticleSystem sparks, bool applied
+    ) {
+        GameObject coreObj = core != null ? core.gameObject : null;
+        GameObject sparksObj = sparks != null ? sparks.gameObject : null;
+        for(int i = planetParticleEntries.Count - 1; i >= 0; i--) {
+            PlanetParticleEntry e = planetParticleEntries[i];
+            if(ReferenceEquals(e.Renderer, renderer)) {
+                e.CoreObj = coreObj;
+                e.SparksObj = sparksObj;
+                e.Applied = applied;
+                return;
+            }
+            if(e.Renderer == null) planetParticleEntries.RemoveAt(i);
+        }
+        if(applied) {
+            planetParticleEntries.Add(new PlanetParticleEntry {
+                Renderer = renderer,
+                CoreObj = coreObj,
+                SparksObj = sparksObj,
+                Applied = true,
+            });
+        }
     }
     private static bool HasParticleTweakState => particleActiveStates.Count != 0 || particleRendererEnabledStates.Count != 0
         || particleEmissionEnabledStates.Count != 0 || particleEmissionRateStates.Count != 0 || particleMaxParticleStates.Count != 0;

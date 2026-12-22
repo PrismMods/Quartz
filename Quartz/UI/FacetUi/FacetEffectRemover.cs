@@ -19,7 +19,7 @@ internal static class FacetEffectRemover {
     internal static void Page(VisualElement page) {
         EffectRemover.EnsureConf();
         // The switch is the page's own: the classic menu gets its "Use this feature" row from the page factory.
-        Controls.PageHeader(page, "SECTION_EFFECT_REMOVER", QuartzShell.FeatureSwitch("effectremover"), o => {
+        Controls.PageHeader(page, "SECTION_EFFECT_REMOVER", QuartzShell.ActiveSwitch("effectremover"), o => {
             o.Id = "FXRM_HEADER";
             o.Description = "FXRM_DESC";
         });

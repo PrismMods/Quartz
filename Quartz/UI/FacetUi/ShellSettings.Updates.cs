@@ -49,21 +49,19 @@ internal static partial class ShellSettings {
         ShellRows.Info(card, "UPDATE_PROGRESS", () => Mathf.RoundToInt(Mathf.Clamp01(UpdateService.Progress) * 100f), n => $"{n}%",
             () => UpdateService.Status == UpdateStatus.Installing && UpdateService.Progress >= 0f);
         ShellRows.Info(card, "UPDATE_VERSION", () => UpdateService.Available, VersionText, () => UpdateReady);
-        Button restart = null;
-        restart = ShellRows.Buttons(card, new ShellRows.Btn("UPDATE_NOTES", () => {
+        ShellRows.Buttons(card, new ShellRows.Btn("UPDATE_NOTES", () => {
             string url = UpdateService.Available?.Url;
             if(!string.IsNullOrEmpty(url)) Application.OpenURL(url);
         }, "DESC_UPDATE_NOTES", () => UpdateReady),
             new ShellRows.Btn("UPDATE_SKIP", () => UpdateService.Skip(UpdateService.Available), "DESC_UPDATE_SKIP", () => UpdateReady),
             new ShellRows.Btn("UPDATE_INSTALL", () => UpdateService.Install(UpdateService.Available), visible: () => UpdateReady),
             new ShellRows.Btn("UPDATE_UNDO", UpdateService.UndoSkip, visible: () => UpdateService.Status == UpdateStatus.Skipped),
-            new ShellRows.Btn("UPDATE_RESTART", () => Popup.Confirm(restart, "UPDATE_RESTART", "UPDATE_RESTART_CONFIRM", yes => {
-                if(!yes) return;
+            new ShellRows.Btn("UPDATE_RESTART", () => {
                 restartError = null;
                 if(GameRestarter.Restart()) return;
                 restartError = QuartzHost.Translate("UPDATE_RESTART_FAILED");
                 QuartzShell.Surface?.Refresh();
-            }), "DESC_UPDATE_RESTART", () => UpdateService.Status == UpdateStatus.Installed && GameRestarter.Available))[4];
+            }, "DESC_UPDATE_RESTART", () => UpdateService.Status == UpdateStatus.Installed && GameRestarter.Available, danger: true));
         // Only while shown: the search index builds this page detached, and must not subscribe. With no shell there is no card,
         // and nothing to refresh.
         Action changed = () => QuartzShell.Surface?.Refresh();

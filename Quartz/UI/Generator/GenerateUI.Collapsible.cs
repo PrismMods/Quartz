@@ -159,12 +159,18 @@ public static partial class GenerateUI {
                 on = !on;
                 onToggle(on);
                 dotSeq?.Kill();
-                dotSeq = GTweenSequenceBuilder.New()
-                    .Append(dotImg.GTColor(on ? UIColors.ObjectActive : OffColor(), 0.15f)
-                        .SetEasing(Easing.OutSine))
-                    .Build();
+                dotSeq = dotImg.GTColor(on ? UIColors.ObjectActive : OffColor(), 0.15f)
+                    .SetEasing(Easing.OutSine);
                 MainCore.TC.Play(dotSeq);
             });
+            GTween dotSize = null;
+            void SizeDot(float size) {
+                dotSize?.Kill();
+                dotSize = dotRect.GTSizeDelta(new Vector2(size, size), 0.12f).SetEasing(Easing.OutQuad);
+                MainCore.TC.Play(dotSize);
+            }
+            UnityUtils.AddEvent(EventTriggerType.PointerEnter, _ => SizeDot(32f), zoneTrigger);
+            UnityUtils.AddEvent(EventTriggerType.PointerExit, _ => SizeDot(26f), zoneTrigger);
         }
         GameObject labelObj = new("Label");
         labelObj.transform.SetParent(barObj.transform, false);
@@ -206,7 +212,7 @@ public static partial class GenerateUI {
         Sections.Add(c);
         GTween openSeq = null;
         GTween arrowSeq = null;
-        void Apply(bool animate) {
+        void Apply(bool animate, bool rebuild = true) {
             bool exp = c.Expanded;
             Vector3 targetRot = exp ? new Vector3(0f, 0f, 180f) : Vector3.zero;
             Color targetCol = exp ? UIColors.ObjectActive : UIColors.ObjectInactive;
@@ -222,7 +228,7 @@ public static partial class GenerateUI {
                 bodyCg.alpha = exp ? 1f : 0f;
                 arrowRect.localRotation = Quaternion.Euler(targetRot);
                 arrowImg.color = targetCol;
-                LayoutRebuilder.ForceRebuildLayoutImmediate(sectionRect);
+                if(rebuild) LayoutRebuilder.MarkLayoutForRebuild(sectionRect);
                 return;
             }
             bodyObj.SetActive(true);
@@ -241,7 +247,7 @@ public static partial class GenerateUI {
                     x => {
                         if(bodyLE == null) return;
                         bodyLE.preferredHeight = Mathf.Max(0f, x);
-                        if(sectionRect != null) LayoutRebuilder.ForceRebuildLayoutImmediate(sectionRect);
+                        if(sectionRect != null) LayoutRebuilder.MarkLayoutForRebuild(sectionRect);
                     },
                     to,
                     0.16f
@@ -258,7 +264,7 @@ public static partial class GenerateUI {
                         if(bodyLayout != null) bodyLayout.enabled = true;
                         if(bodyFitter != null) bodyFitter.enabled = true;
                         bodyLE.preferredHeight = -1f;
-                        if(sectionRect != null) LayoutRebuilder.ForceRebuildLayoutImmediate(sectionRect);
+                        if(sectionRect != null) LayoutRebuilder.MarkLayoutForRebuild(sectionRect);
                     }
                     else {
                         bodyObj.SetActive(false);
@@ -275,7 +281,7 @@ public static partial class GenerateUI {
         }
         c.applyState = () => Apply(true);
         c.applyInstant = () => Apply(false);
-        Apply(false);
+        Apply(false, false);
         AddButton(barObj, btn => {
             if(btn == InputButton.Left) c.SetExpanded(!c.Expanded, true, true);
         });

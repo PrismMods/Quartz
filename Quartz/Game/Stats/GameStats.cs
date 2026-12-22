@@ -1,4 +1,5 @@
 using System.Globalization;
+using Quartz.Compat.Game;
 using Quartz.Core;
 using UnityEngine;
 namespace Quartz.Game.Stats;
@@ -19,6 +20,7 @@ public static class GameStats {
     private static FrameCached<float> accuracyCache;
     private static FrameCached<float> xAccuracyCache;
     private static FrameCached<float> maxXAccuracyCache;
+    private static FrameCached<string> xScoreTextCache;
     private static FrameCached<int> checkpointCache;
     private static FrameCached<float> pitchCache;
     private static FrameCached<float> musicRatioCache;
@@ -57,19 +59,20 @@ public static class GameStats {
         catch(Exception e) { Diag.Ignore(e); return 1f; }
     });
     public static float XAccuracy => xAccuracyCache.Get(static () => {
-        try { return MistakesAccess.PercentXAcc(MistakesAccess.Get()); }
-        catch(Exception e) { Diag.Ignore(e); return 1f; }
+        try {
+            object tracker = MistakesAccess.Tracker(0);
+            if(tracker != null && GameApi.HitMarginTotal(tracker) == 0 && GameApi.DeadTiles(tracker) == 0) return 1f;
+            return MistakesAccess.PercentXAcc(MistakesAccess.Get());
+        } catch(Exception e) { Diag.Ignore(e); return 1f; }
     });
     public static float MaxXAccuracy => maxXAccuracyCache.Get(static () => {
         try { return XAccuracyCalc.MaxRatio(); }
         catch(Exception e) { Diag.Ignore(e); return 1f; }
     });
-    public static string XScoreText {
-        get {
-            try { return XAccuracyCalc.XScoreText(); }
-            catch(Exception e) { Diag.Ignore(e); return null; }
-        }
-    }
+    public static string XScoreText => xScoreTextCache.Get(static () => {
+        try { return XAccuracyCalc.XScoreText(); }
+        catch(Exception e) { Diag.Ignore(e); return null; }
+    });
     public static int CheckpointCount => checkpointCache.Get(static () => {
         try { return scnGame.instance != null ? scnGame.instance.checkpointsUsed : 0; }
         catch(Exception e) { Diag.Ignore(e); return 0; }
@@ -136,6 +139,16 @@ public static class GameStats {
             } catch(Exception e) { Diag.Ignore(e); return "0:00 / 0:00"; }
         }
     }
+    public static bool HasMusic {
+        get {
+            try {
+                AudioSource song = scrConductor.instance != null ? scrConductor.instance.song : null;
+                return song != null && song.clip != null && song.clip.length > 0f;
+            } catch(Exception e) { Diag.Ignore(e); return false; }
+        }
+    }
+    public static string MusicOrMapTimeText => HasMusic ? MusicTimeText : MapTimeText;
+    public static float MusicOrMapTimeRatio => HasMusic ? MusicTimeRatio : MapTimeRatio;
     public static float MusicTimeRatio => musicRatioCache.Get(static () => {
         try {
             AudioSource song = scrConductor.instance != null ? scrConductor.instance.song : null;

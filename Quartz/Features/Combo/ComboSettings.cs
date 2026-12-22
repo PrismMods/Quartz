@@ -8,6 +8,7 @@ public sealed class ComboSettings : ISettingsFile {
     public bool Enabled = true;
     public bool CountAuto = true;
     public bool XPerfectComboEnabled = false;
+    public ComboBreakCondition BreakCondition = ComboBreakCondition.NonPerfect;
     public bool ShowCounter = true;
     // Custom break: of the judgements a player can choose (Very Early to Very Late, X/+/− Perfect at 12-14 when XPerfect grades
     // the Perfects, Multipress), those in KeepMask keep the combo; the rest break it. Too Early/Late, misses and overloads always
@@ -46,7 +47,12 @@ public sealed class ComboSettings : ISettingsFile {
     public float PerfectR = 0.886f, PerfectG = 0.404f, PerfectB = 0.427f, PerfectA = 1f;
     public bool NoPopAnim = false;
     public float CountPulseScale = 0.149999991f;
+    public float LabelPulseScale = 0.149999991f;
     public float PulseDuration = 0.099999994f;
+    public float PopShare = 0.3f;
+    public int PulseOrigin = 0;
+    public string PopEase = "OutExpo";
+    public string SettleEase = "Linear";
     public float LabelPulseOffsetY = 7f;
     public Color GetColorLow() => IOUtils.Rgba(ColorLowR, ColorLowG, ColorLowB, ColorLowA);
     public void SetColorLow(Color c) => IOUtils.SetRgba(c, ref ColorLowR, ref ColorLowG, ref ColorLowB, ref ColorLowA);
@@ -70,6 +76,7 @@ public sealed class ComboSettings : ISettingsFile {
             [nameof(Enabled)] = Enabled,
             [nameof(CountAuto)] = CountAuto,
             [nameof(XPerfectComboEnabled)] = XPerfectComboEnabled,
+            [nameof(BreakCondition)] = ComboRule.SerializeBreakCondition(BreakCondition),
             [nameof(ShowCounter)] = ShowCounter,
             [nameof(CustomBreak)] = CustomBreak,
             [nameof(KeepMask)] = KeepMask,
@@ -118,7 +125,12 @@ public sealed class ComboSettings : ISettingsFile {
             [nameof(PerfectA)] = PerfectA,
             [nameof(NoPopAnim)] = NoPopAnim,
             [nameof(CountPulseScale)] = CountPulseScale,
+            [nameof(LabelPulseScale)] = LabelPulseScale,
             [nameof(PulseDuration)] = PulseDuration,
+            [nameof(PopShare)] = PopShare,
+            [nameof(PulseOrigin)] = PulseOrigin,
+            [nameof(PopEase)] = PopEase,
+            [nameof(SettleEase)] = SettleEase,
             [nameof(LabelPulseOffsetY)] = LabelPulseOffsetY,
         };
     }
@@ -126,6 +138,7 @@ public sealed class ComboSettings : ISettingsFile {
         Enabled = IOUtils.Read(token, nameof(Enabled), Enabled);
         CountAuto = IOUtils.Read(token, nameof(CountAuto), CountAuto);
         XPerfectComboEnabled = IOUtils.Read(token, nameof(XPerfectComboEnabled), XPerfectComboEnabled);
+        BreakCondition = ComboRule.ParseBreakCondition(token, nameof(BreakCondition), BreakCondition);
         ShowCounter = IOUtils.Read(token, nameof(ShowCounter), ShowCounter);
         CustomBreak = IOUtils.Read(token, nameof(CustomBreak), CustomBreak);
         KeepMask = IOUtils.Read(token, nameof(KeepMask), KeepMask);
@@ -163,7 +176,12 @@ public sealed class ComboSettings : ISettingsFile {
         IOUtils.ReadRgba(token, "Perfect", ref PerfectR, ref PerfectG, ref PerfectB, ref PerfectA);
         NoPopAnim = IOUtils.Read(token, nameof(NoPopAnim), NoPopAnim);
         CountPulseScale = IOUtils.Read(token, nameof(CountPulseScale), CountPulseScale);
+        LabelPulseScale = IOUtils.Read(token, nameof(LabelPulseScale), CountPulseScale);
         PulseDuration = IOUtils.Read(token, nameof(PulseDuration), PulseDuration);
+        PopShare = IOUtils.Read(token, nameof(PopShare), PopShare);
+        PulseOrigin = IOUtils.Read(token, nameof(PulseOrigin), PulseOrigin);
+        PopEase = IOUtils.Read(token, nameof(PopEase), PopEase);
+        SettleEase = IOUtils.Read(token, nameof(SettleEase), SettleEase);
         LabelPulseOffsetY = IOUtils.Read(token, nameof(LabelPulseOffsetY), LabelPulseOffsetY);
         CountAuto = IOUtils.Read(token, "ComboCountAuto", CountAuto);
         Enabled = IOUtils.Read(token, "ShowCombo", Enabled);

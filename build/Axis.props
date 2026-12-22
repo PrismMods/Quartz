@@ -45,6 +45,10 @@
 		<QuartzZipDataRel Condition="'$(QuartzIsUmm)' == 'true'">$(QuartzModName)/UserData</QuartzZipDataRel>
 		<QuartzZipRuntimeRel Condition="'$(QuartzIsUmm)' != 'true'">UserData/$(QuartzModName)/Runtime</QuartzZipRuntimeRel>
 		<QuartzZipRuntimeRel Condition="'$(QuartzIsUmm)' == 'true'">$(QuartzModName)/Runtime</QuartzZipRuntimeRel>
+
+		<!-- Skip git/SourceLink queries; InformationalVersion already comes from Version.targets. -->
+		<EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
 	</PropertyGroup>
 
 </Project>

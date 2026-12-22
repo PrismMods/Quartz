@@ -21,21 +21,28 @@ public static partial class KeyViewerOverlay {
             DmNoteSpec spec = box.Dm;
             box.Border.color = dmPressed ? spec.ActiveOutline : spec.Outline;
             box.Fill.color = dmPressed ? spec.ActiveBg : spec.Bg;
-            if(box.Label != null && spec.PressedDisplayText.Length > 0 && !spec.InlineStatCounter) {
+            if(box.Label != null && spec.PressedDisplayText.Length > 0) {
                 box.Label.text = dmPressed ? spec.PressedDisplayText : spec.DisplayText;
                 box.GradLabelText = null;
             }
             if(box.Value != null && !spec.CounterShowWhilePressed && box.Value.gameObject.activeSelf == dmPressed) {
                 box.Value.gameObject.SetActive(!dmPressed);
-                if(box.Label != null) LayoutDmText(box.Label.rectTransform, spec, false, counterHidden: dmPressed);
             }
-            if(box.Label != null && (dmPressed ? spec.ActiveLabelGradient : spec.LabelGradient) == null) {
-                box.Label.color = dmPressed ? spec.ActiveText : spec.Text;
-                box.GradLabelText = null;
+            if(box.Label != null) {
+                if((dmPressed ? spec.ActiveLabelGradient : spec.LabelGradient) == null) {
+                    box.Label.color = dmPressed ? spec.ActiveText : spec.Text;
+                    box.GradLabelText = null;
+                } else {
+                    box.Label.color = Color.white;
+                }
             }
-            if(box.Value != null && (dmPressed ? spec.ActiveCounterGradient : spec.CounterGradient) == null) {
-                box.Value.color = dmPressed ? spec.ActiveCounterText : spec.CounterText;
-                box.GradValueText = null;
+            if(box.Value != null) {
+                if((dmPressed ? spec.ActiveCounterGradient : spec.CounterGradient) == null) {
+                    box.Value.color = dmPressed ? spec.ActiveCounterText : spec.CounterText;
+                    box.GradValueText = null;
+                } else {
+                    box.Value.color = Color.white;
+                }
             }
             if(spec.NeedsCssState) ApplyCssState(box, dmPressed);
             return;

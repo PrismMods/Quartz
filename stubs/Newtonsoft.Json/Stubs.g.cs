@@ -60,6 +60,10 @@ namespace Newtonsoft.Json {
         public JsonTextReader(global::System.IO.TextReader reader) => throw null;
         protected JsonTextReader() { }
     }
+    public unsafe partial class JsonTextWriter : global::Newtonsoft.Json.JsonWriter {
+        public JsonTextWriter(global::System.IO.TextWriter textWriter) => throw null;
+        protected JsonTextWriter() { }
+    }
     public enum JsonToken : int {
         None = 0,
         StartObject = 1,
@@ -81,10 +85,12 @@ namespace Newtonsoft.Json {
         Bytes = 17,
     }
     public abstract unsafe partial class JsonWriter : global::System.IDisposable {
+        public global::Newtonsoft.Json.Formatting Formatting { get => throw null; set { } }
         public virtual void WriteEndObject() => throw null;
         public virtual void WritePropertyName(string name) => throw null;
         public virtual void WriteStartObject() => throw null;
         public virtual void WriteValue(float value) => throw null;
+        public virtual void WriteValue(int value) => throw null;
         protected JsonWriter() { }
         void global::System.IDisposable.Dispose() => throw null;
     }
@@ -146,7 +152,6 @@ namespace Newtonsoft.Json.Linq {
         public global::System.Collections.Generic.IEnumerable<global::Newtonsoft.Json.Linq.JProperty> Properties() => throw null;
         public global::Newtonsoft.Json.Linq.JProperty Property(string name) => throw null;
         public virtual bool Remove(string propertyName) => throw null;
-        public virtual bool TryGetValue(string propertyName, out global::Newtonsoft.Json.Linq.JToken value) => throw null;
         public bool TryGetValue(string propertyName, global::System.StringComparison comparison, out global::Newtonsoft.Json.Linq.JToken value) => throw null;
         void global::System.Collections.Generic.ICollection<global::System.Collections.Generic.KeyValuePair<string, global::Newtonsoft.Json.Linq.JToken>>.Add(global::System.Collections.Generic.KeyValuePair<string, global::Newtonsoft.Json.Linq.JToken> item) => throw null;
         void global::System.Collections.Generic.ICollection<global::System.Collections.Generic.KeyValuePair<string, global::Newtonsoft.Json.Linq.JToken>>.Clear() => throw null;
@@ -176,6 +181,7 @@ namespace Newtonsoft.Json.Linq {
         public global::Newtonsoft.Json.Linq.JContainer Parent { get => throw null; }
         public virtual global::Newtonsoft.Json.Linq.JTokenType Type { get => throw null; }
         public global::Newtonsoft.Json.Linq.JToken DeepClone() => throw null;
+        public static global::Newtonsoft.Json.Linq.JToken FromObject(object o) => throw null;
         public static global::Newtonsoft.Json.Linq.JToken Parse(string json) => throw null;
         public static global::Newtonsoft.Json.Linq.JToken ReadFrom(global::Newtonsoft.Json.JsonReader reader) => throw null;
         public void Remove() => throw null;
@@ -193,6 +199,7 @@ namespace Newtonsoft.Json.Linq {
         public static implicit operator global::Newtonsoft.Json.Linq.JToken(float value) => throw null;
         public static implicit operator global::Newtonsoft.Json.Linq.JToken(int value) => throw null;
         public static implicit operator global::Newtonsoft.Json.Linq.JToken(long value) => throw null;
+        public static implicit operator global::Newtonsoft.Json.Linq.JToken(double value) => throw null;
         protected JToken() { }
         global::System.Collections.Generic.IEnumerator<global::Newtonsoft.Json.Linq.JToken> global::System.Collections.Generic.IEnumerable<global::Newtonsoft.Json.Linq.JToken>.GetEnumerator() => throw null;
         global::System.Collections.IEnumerator global::System.Collections.IEnumerable.GetEnumerator() => throw null;

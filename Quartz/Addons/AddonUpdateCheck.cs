@@ -12,11 +12,13 @@ internal static class AddonUpdateCheck {
     private static readonly Dictionary<string, Result> cache = new(StringComparer.OrdinalIgnoreCase);
     // Each repo in flight, with every caller waiting on it: a second page's check while the first's fetch runs still hears back.
     private static readonly Dictionary<string, List<(string Version, Action<Result> OnNewer)>> pending = new(StringComparer.OrdinalIgnoreCase);
+    internal static bool Busy => pending.Count > 0;
     private static HttpClient http;
     private static HttpClient Http {
         get {
             if(http == null) {
-                http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
+                http = Quartz.Net.QuartzHttp.CreateClient();
+                http.Timeout = TimeSpan.FromSeconds(10);
                 http.DefaultRequestHeaders.UserAgent.ParseAdd("Quartz-AddonUpdateCheck");
                 http.DefaultRequestHeaders.Accept.ParseAdd("application/vnd.github+json");
             }

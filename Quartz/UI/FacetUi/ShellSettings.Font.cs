@@ -39,7 +39,6 @@ internal static partial class ShellSettings {
             o.Undoable = false;
             o.VisibleWhen = custom;
         });
-        // Danger is the classic two-click "Sure?" already.
         ShellRows.Buttons(card, new ShellRows.Btn("FONT_RENAME", () => Rename(status), visible: custom),
             new ShellRows.Btn("FONT_DELETE", () => Delete(status), visible: custom, danger: true));
         status = Controls.Status(card);

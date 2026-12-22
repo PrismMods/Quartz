@@ -198,7 +198,7 @@ internal static partial class FacetSelfTestChecks {
         if(Q("PANEL_DELETE") is Button delete) Submit(delete);
         yield return Frames(2);
         bool gone = !list.Contains(created) && list.SequenceEqual(players);
-        check($"{page} PANEL_DELETE#n: deletes the panel the test created, no confirm, as classic", gone,
+        check($"{page} PANEL_DELETE#n: a full hold deletes the panel the test created", gone,
             $"panels={list.Count}/{players.Count} created left={list.Contains(created)}");
         if(!gone) yield break;
         check($"{page}: a deleted panel's fold state stays behind with it, not on the next panel at its place", (Fold(created, n) ?? "1") == "1",

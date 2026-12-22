@@ -186,11 +186,58 @@ def check_patch_targets(files):
     return bad, f"all {len(data['targets'])} Harmony patch targets resolve"
 
 
+HTTP_CLIENT = re.compile(r"\bnew\s+HttpClient(?:Handler)?\b|\bHttpClient\s+\w+\s*=\s*new\s*\(|\bnew\s+WebClient\b|\bWebRequest\.Create")
+HTTP_FACTORY = Path("Quartz/Net/ProxyRoute.cs")
+
+
+def check_http_clients(files):
+    """Every HTTP client must come from QuartzHttp / ProxyRoute.
+
+    A client built anywhere else ignores the user's proxy setting and connects
+    directly, which nobody notices until it matters.
+    """
+    bad = []
+    for path, _, masked in files:
+        relative = path.relative_to(ROOT)
+        if relative == HTTP_FACTORY or relative.parts[0] in ("Quartz.Tests", "sdk"):
+            continue
+        for match in HTTP_CLIENT.finditer(masked):
+            line = masked.count("\n", 0, match.start()) + 1
+            bad.append(f"{relative}:{line}")
+    return bad, "every HTTP client honours the proxy setting"
+
+
+BUNDLED = re.compile(r"\bSixLabors\b")
+# Files allowed to name a bundled library's types. Each is reached only after KvBundle has loaded the
+# bundle: images through DecodeTex, KvImageSafety from there.
+BUNDLED_USERS = ("Quartz/Features/KeyViewer/KvImageSafety.cs", "Quartz/Features/KeyViewer/KeyViewerOverlay.Image.cs")
+
+
+def check_bundled_libraries(files):
+    """Code using a library Quartz bundles must not run before the bundle is loaded.
+
+    ImageSharp ships inside the DLL and is loaded by KvBundle. Code that reaches it earlier - or reuses another
+    mod's copy - resolves through other mods' AssemblyResolve handlers, and one failing handler once took the whole
+    Key Viewer down. So only the files above may name the bundled types; adding one means routing it through the
+    same loader first.
+    """
+    bad = []
+    for path, _, masked in files:
+        relative = path.relative_to(ROOT)
+        if relative.parts[0] in ("Quartz.Tests", "sdk"):
+            continue
+        if BUNDLED.search(masked) and not relative.as_posix().startswith(BUNDLED_USERS):
+            bad.append(f"{relative}: uses a bundled library outside the files that load it first")
+    return bad, "bundled libraries are reached only after they are loaded"
+
+
 CHECKS = [
     ("file size", check_file_size),
     ("silent catch", check_no_silent_catch),
     ("silent swallow", check_no_silent_swallow),
     ("patch targets", check_patch_targets),
+    ("http clients", check_http_clients),
+    ("bundled libraries", check_bundled_libraries),
 ]
 
 

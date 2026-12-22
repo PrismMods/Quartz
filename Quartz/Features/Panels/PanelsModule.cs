@@ -6,6 +6,7 @@ public sealed class PanelsModule : QuartzFeature {
         foreach(string lang in new[] { "en-US", "ko-KR", "zh-CN" })
             Context.RegisterTranslations(typeof(PanelsModule), $"Quartz.Features.Panels.Lang.{lang}.json");
         PanelsOverlay.EnsureConf();
+        Quartz.Features.Overlay.SavedPositions.Register(static () => PanelsOverlay.Conf?.Panels.ConvertAll(PanelsOverlay.PositionSource));
         Context.RegisterRescalable("panels", PanelsOverlay.Rescale);
         Context.AddPage(new NavPage {
             Key = "overlay.panels", CategoryKey = "overlay", Order = 70,

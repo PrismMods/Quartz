@@ -15,25 +15,40 @@
 </div>
 
 > [!NOTE]
-> Releases ship two zips. **`Quartz.zip`** is the MelonLoader build (recommended). **`QuartzUmm.zip`** is the UnityModManager build — only grab this one if you already run UMM. Both share the same in-game uGUI menu; the UMM build does **not** use UMM's IMGUI settings panel.
+> Releases ship two zips. **`Quartz.zip`** is the MelonLoader build. **`QuartzUmm.zip`** is the UnityModManager build, which NeoUMM uses too. Both share the same in-game uGUI menu; the UMM build does **not** use UMM's IMGUI settings panel.
 
-## Install — MelonLoader (Recommended)
-> [!NOTE]
-> If on Mac, there is an [auto installer](https://github.com/sbrothers7/UMMInstall/releases/latest) for your convenience.
-
-1. Download [modlist.org app](https://github.com/modlist-org/modlist_org_app/releases/latest) and [Quartz](https://github.com/PrismMods/Quartz/releases/latest)
-2. If not installed MelonLoader yet, install it using the modlist.org app.
-3. Press "Install Mod From File" then select the zip (Quartz.zip).
-4. Done!
+## Install
 
 > [!NOTE]
-> If on Mac, In the modlist.org app, press "Copy Native Launch Options" in the "Installed" tab and paste it into your Steam launch arguments.
+> Stuck on a step? The [install guide](https://quartzz.xyz/docs/install/) explains each one, including how to find your game folder.
 
-## Install — MelonLoader (manual)
-0. First make sure you have MelonLoader, (if not follow [Recommended](https://github.com/PrismMods/Quartz#install--melonloader-recommended))
-1. Download `Quartz.zip` from [releases](https://github.com/PrismMods/Quartz/releases/latest).
-2. Shove it in ur ADOFAI folder. (Mac users: see the warning below)
-3. Done!
+### Windows
+
+1. Close the game. Download [NeoUMM](https://github.com/modlist-org/NeoUMM/releases/latest/download/NeoUMM-Setup-windows-x64.exe) and run it. If Windows says it protected your PC, press **More info**, then **Run anyway**.
+2. Open NeoUMM. Next to A Dance of Fire and Ice, press **Use this**.
+3. Read what it will change, tick the box to agree and press **Move to NeoUMM**.
+4. Press **Go to my mods**, open **Explore**, search for Quartz and press **Install**.
+5. Start the game from Steam and press `Alt+K`.
+
+### Windows, with MelonLoader
+
+Use this if you want MelonLoader. NeoUMM is easier.
+
+1. Run the [MelonLoader installer](https://github.com/LavaGang/MelonLoader.Installer/releases/latest), click A Dance of Fire and Ice and press **Install**.
+2. Download [`Quartz.zip`](https://github.com/PrismMods/Quartz/releases/download/latest-stable/Quartz.zip) and open it.
+3. In Steam, right-click the game and choose **Manage → Browse local files**. This opens the game folder.
+4. Drag the `Mods` and `UserData` folders from the zip into the game folder.
+5. Start the game from Steam and press `Alt+K`.
+
+### macOS and Linux
+
+1. Download [Celestine Client](https://github.com/PrismMods/CelestineClient/releases/latest) and open it. macOS blocks it the first time: press **Done**, then **Open Anyway** in **System Settings → Privacy & Security**.
+2. Press **MelonLoader**. It also sets the Steam launch options.
+3. Press **Browse Mods**, find Quartz and press **Install**.
+4. Start the game from Steam and press `Alt+K` (`Option+K` on a Mac).
+
+> [!WARNING]
+> Don't drag the folders in by hand on a Mac. Pressing **Replace** in Finder swaps the whole folder, so your other mods are gone. The [install guide](https://quartzz.xyz/docs/install/#add-the-zip-by-hand-on-macos-or-linux) has a command that only adds Quartz.
 
 ## Install — UnityModManager
 0. First make sure you have UnityModManager set up for ADOFAI.
@@ -45,7 +60,13 @@
 > Settings, languages, fonts, presets and downloaded levels live in `Quartz/UserData/`, so the mod folder itself only holds `QuartzUmm.dll` and `Info.json`. Updating from an older build moves your existing data into `UserData/` automatically on the next launch — nothing to do by hand.
 
 > [!WARNING]
-> On Mac, this replaces the entire folder instead of just adding the files. drag the files in manually.
+> On a Mac, copying a folder over one with the same name replaces all of it instead of adding the files. Move the files inside it by hand.
+
+## Notes
+
+- **Unofficial.** Quartz isn't made by or affiliated with 7th Beat Games.
+- **Stability.** Mods and mod loaders can crash the game or make it unstable. After the game updates, uninstall your mod loader, then install it again once your mods support the new version.
+- **Major AI use.** AI tools wrote much of this project's code and documentation. People direct, review and test the work.
 
 ## Special Donors
 <table>

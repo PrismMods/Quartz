@@ -124,6 +124,7 @@ namespace TMPro {
         public global::TMPro.TMP_InputField.ContentType contentType { get => throw null; set { } }
         public bool customCaretColor { get => throw null; set { } }
         public bool isFocused { get => throw null; }
+        public int lineLimit { get => throw null; set { } }
         public global::TMPro.TMP_InputField.LineType lineType { get => throw null; set { } }
         public global::TMPro.TMP_InputField.SelectionEvent onDeselect { get => throw null; set { } }
         public global::TMPro.TMP_InputField.SubmitEvent onEndEdit { get => throw null; set { } }
@@ -261,6 +262,7 @@ namespace TMPro {
         public float alpha { get => throw null; set { } }
         public float characterSpacing { get => throw null; set { } }
         public bool enableAutoSizing { get => throw null; set { } }
+        public bool extraPadding { get => throw null; set { } }
         public global::TMPro.TMP_FontAsset font { get => throw null; set { } }
         public global::UnityEngine.Material fontMaterial { get => throw null; set { } }
         public virtual global::UnityEngine.Material fontSharedMaterial { get => throw null; set { } }
@@ -288,6 +290,7 @@ namespace TMPro {
         public global::UnityEngine.Vector2 GetPreferredValues() => throw null;
         public global::UnityEngine.Vector2 GetPreferredValues(string text) => throw null;
         public global::UnityEngine.Vector2 GetPreferredValues(string text, float width, float height) => throw null;
+        public void SetText(string sourceText) => throw null;
         public void SetText(char[] sourceText, int start, int length) => throw null;
         public virtual void UpdateMeshPadding() => throw null;
         public virtual void UpdateVertexData(global::TMPro.TMP_VertexDataUpdateFlags flags) => throw null;

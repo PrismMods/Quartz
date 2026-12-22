@@ -12,7 +12,6 @@ using Object = UnityEngine.Object;
 using TMPro;
 using Quartz.Compat.Game;
 using Quartz.Utility;
-using Quartz.Features.KeyViewer.Js;
 using Quartz.Features.Overlay;
 using Quartz.UI;
 namespace Quartz.Features.KeyViewer;
@@ -20,6 +19,7 @@ public static partial class KeyViewerOverlay {
     public static void Initialize(GameObject rootObject) {
         if(canvasObj != null) return;
         EnsureConf();
+        Layout.KvMigration.RunOnce(Conf);
         canvasObj = new GameObject("QuartzKeyViewerCanvas");
         canvasObj.transform.SetParent(rootObject.transform, false);
         Canvas canvas = canvasObj.AddComponent<Canvas>();
@@ -34,10 +34,13 @@ public static partial class KeyViewerOverlay {
         raycaster.enabled = false;
         GameObject gridObj = new("KeyViewerGrid");
         gridObj.transform.SetParent(canvasObj.transform, false);
+        rootObj = gridObj;
         root = gridObj.AddComponent<RectTransform>();
         GameObject footObj = new("KeyViewerFootGrid");
         footObj.transform.SetParent(canvasObj.transform, false);
+        footRootObj = footObj;
         footRoot = footObj.AddComponent<RectTransform>();
+        visStateValid = false;
         rainManager = canvasObj.AddComponent<RainManager>();
         footRainManager = canvasObj.AddComponent<RainManager>();
         canvasObj.AddComponent<Updater>();
@@ -78,8 +81,12 @@ public static partial class KeyViewerOverlay {
         ClearChildren(root);
         if(footRoot != null) ClearChildren(footRoot);
         boxes.Clear();
+        statBoxes.Clear();
+        activeBoxes.Clear();
         counterBounces.Clear();
+        visStateValid = false;
         cssFx.Clear();
+        cachedGradOwners.Clear();
         cssGlowLayer = null;
         dragObj = null;
         dragRect = null;
@@ -97,7 +104,6 @@ public static partial class KeyViewerOverlay {
         tabubActive = false;
         layoutRebuildPending = false;
         BuildDmNote();
-        KvJsRuntime.Attach(root);
         SyncKeysToKeyLimiter();
     }
     public static void RequestLayoutRebuild() {
@@ -177,30 +183,24 @@ public static partial class KeyViewerOverlay {
             footRoot.localEulerAngles = new Vector3(0f, 0f, Conf.DmFootRotation);
         }
         handAnchoredPrev = root.anchoredPosition;
-        ApplyBorderScale(dmScale);
+        ApplyBorderScale();
         ApplyTabub();
         if(!Conf.DmNoteEffect) {
             rainManager?.Clear();
             footRainManager?.Clear();
         }
     }
-    private const float MinBorderScreenUnits = 1.4f;
-    internal static float ScaledBorderStroke(float radiusUnits, float strokeUnits, float scale) {
-        if(strokeUnits <= 0.01f || scale >= 1f) return strokeUnits;
-        float floor = MinBorderScreenUnits / Mathf.Max(0.05f, scale);
-        if(floor <= strokeUnits) return strokeUnits;
-        return Mathf.Min(floor, Mathf.Max(strokeUnits, radiusUnits * 0.85f));
-    }
-    private static void ApplyBorderScale(float scale) {
+    private static void ApplyBorderScale() {
         foreach(Box box in boxes) {
-            if(box?.Border == null || box.Dm is { IsGraph: true }) continue;
+            if(box?.Fill == null || box.Dm is { IsGraph: true }) continue;
+            if(box.AppliedBorderScale > 0f) continue;
+            box.AppliedBorderScale = 1f;
             float stroke = box.Dm?.BoxBorderWidth ?? BorderWidth;
-            if(stroke <= 0.01f) continue;
-            float radius = box.Dm?.BorderRadius ?? KeyRadius;
-            float eff = Mathf.Round(ScaledBorderStroke(radius, stroke, scale) * 4f) / 4f;
-            if(Mathf.Approximately(eff, box.AppliedBorderStroke)) continue;
-            box.AppliedBorderStroke = eff;
-            box.Border.sprite = MainCore.Spr.GetRing(Mathf.Max(0.5f, radius), Mathf.Max(0.1f, eff));
+            float radius = Mathf.Max(0.5f, box.Dm?.BorderRadius ?? KeyRadius);
+            bool bordered = stroke > 0.01f && box.Border != null;
+            box.Fill.sprite = MainCore.Spr.GetKeyShape(radius, bordered ? stroke : 0f, true);
+            box.Fill.pixelsPerUnitMultiplier = 1f;
+            if(bordered && box.Border != null) box.Border.sprite = MainCore.Spr.GetKeyShape(radius, stroke, false);
         }
     }
     internal static OverlayAnchor Anchor => OverlayAnchors.Parse(Conf.DmAnchor);
@@ -308,6 +308,7 @@ public static partial class KeyViewerOverlay {
         foreach(Box box in boxes) {
             box.Count = 0;
             box.LastShown = int.MinValue;
+            if(!box.IsStat) ActivateBox(box);
             if(box.Source != null && box.Source.Count != 0) {
                 box.Source.Count = 0;
                 layout = true;
@@ -323,6 +324,7 @@ public static partial class KeyViewerOverlay {
     private static void TryFlushCounts(float now, bool inGame) {
         if(KeyViewerPersistence.ShouldFlushCounts(countsDirty, inGame, now, nextCountsSave)) FlushCounts();
     }
+    internal static void CaptureLiveCounts() => CaptureCounts();
     private static void CaptureCounts() {
         if(!countsDirty) return;
         foreach(Box box in boxes) {
@@ -345,10 +347,11 @@ public static partial class KeyViewerOverlay {
     public static void Dispose() {
         if(canvasObj == null) return;
         OverlayPreview.Unregister(FontKey);   // first: a borrowed canvas goes back before it is destroyed
-        KvJsRuntime.Detach();
         KvInputQueue.Shutdown();
-        keyMap.Clear();
+        ClearKeyTable();
+        keyMapOverflow.Clear();
         pollBoxes.Clear();
+        uncoveredBoxes.Clear();
         drainBuffer.Clear();
         uncoveredBindings = 0;
         hookWasActive = false;
@@ -359,7 +362,10 @@ public static partial class KeyViewerOverlay {
         canvasObj = null;
         raycaster = null;
         root = null;
+        rootObj = null;
         footRoot = null;
+        footRootObj = null;
+        visStateValid = false;
         dragObj = null;
         dragRect = null;
         rainLayerRef = null;
@@ -370,6 +376,8 @@ public static partial class KeyViewerOverlay {
         footRainManager = null;
         footBuilt = false;
         boxes.Clear();
+        statBoxes.Clear();
+        activeBoxes.Clear();
         pressLog.Clear();
         kpsMax = 0;
         kpsSum = 0;

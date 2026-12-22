@@ -24,6 +24,7 @@
     "DESC_CALIBRATION_SONG_USE_MINIMUM": "보정 행성이 한 바퀴 돈 뒤 값이 실제보다 작게 나오는 문제를 고칩니다.",
     "HEADING_CALIBRATION_SONG": "보정 음악",
     "SECTION_CALIBRATION": "보정",
-    "SECTION_CALIBRATION_TIMING_HISTORY": "타이밍 기록"
+    "SECTION_CALIBRATION_TIMING_HISTORY": "타이밍 기록",
+    "CALIBRATION_SONG_REPEAT_FORMAT": "0'회'"
   }
 }

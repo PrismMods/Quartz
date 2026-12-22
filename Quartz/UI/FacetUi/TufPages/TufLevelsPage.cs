@@ -115,29 +115,26 @@ internal static class TufLevelsPage {
             TufPreviewCache.Changed -= images;
             TufCards.Forget();
         });
-        // An armed delete lapses after 4 s; a list that ends inside the view asks for the next page.
-        Ui.Every(results, 250, () => {
-            if(TufCards.Armed != 0 && Time.unscaledTime >= TufCards.ArmedUntil) TufCards.Disarm();
-            nearEnd();
-        });
+        // A list that ends inside the view asks for the next page.
+        Ui.Every(results, 250, nearEnd);
     }
 
     // The sidebar opening or closing animates the page's width, and every card relaid out on every frame of it lagged. The cards
     // keep their width while the page's keeps changing, then take the new one once it has been still for 150 ms.
     private static void HoldWidthWhileResizing(VisualElement page, VisualElement cards) {
+        float last = float.NaN, still = 0f;
         bool held = false;
-        IVisualElementScheduledItem release = null;
-        page.RegisterCallback<GeometryChangedEvent>(e => {
-            if(e.oldRect.width <= 0f || Mathf.Approximately(e.oldRect.width, e.newRect.width)) return;
-            if(!held) {
-                cards.style.width = cards.layout.width;
+        Ui.Every(page, 0, () => {   // polled: the CI stubs cannot declare a UI Toolkit event
+            float now = page.layout.width;
+            if(last > 0f && !Mathf.Approximately(now, last)) {
+                still = Time.unscaledTime + 0.15f;
+                if(!held) cards.style.width = cards.layout.width;
                 held = true;
-            }
-            release ??= cards.schedule.Execute(() => {
+            } else if(held && Time.unscaledTime >= still) {
                 cards.style.width = StyleKeyword.Null;
                 held = false;
-            });
-            release.ExecuteLater(150);
+            }
+            last = now;
         });
     }
 
@@ -159,7 +156,6 @@ internal static class TufLevelsPage {
         if(!s.OfflineError || s.ShowInstalled) return;
         int installed = s.InstalledCount;
         Button go = Ui.Btn(box, "", () => QuartzShell.Do("tuf.offline", () => {
-            TufCards.Disarm();
             s.ShowInstalledLevels();
         }));
         go.name = "tuf-offline-switch";

@@ -16,6 +16,7 @@ internal sealed partial class KvDocument {
         ("statPositions", KvElementKind.Stat),
         ("graphPositions", KvElementKind.Graph),
         ("knobPositions", KvElementKind.Knob),
+        ("quartzImagePositions", KvElementKind.Image),
     ];
     private static readonly string[] EmbeddedImageFields = ["inactiveImage", "activeImage"];
     // Caps growth across repeated imports; never drops existing records.
@@ -261,8 +262,10 @@ internal sealed partial class KvDocument {
         warnings = rejectedImages.AsReadOnly();
         return firstAdded;
     }
+    internal bool Migrated { get; private set; }
     internal static KvDocument Empty() {
         KvDocument doc = new([]);
+        KvCounterMigration.Stamp(doc.Root);
         doc.EnsureTab(DefaultTabId, DefaultTabName);
         doc.SelectedTab = DefaultTabId;
         return doc;
@@ -276,7 +279,8 @@ internal sealed partial class KvDocument {
         }
         if(root["keys"] is not JObject && root["keyPositions"] is not JObject)
             throw new FormatException("Not a DM Note preset: no keys or keyPositions object.");
-        KvDocument doc = new(root);
+        bool migrated = KvCounterMigration.Run(root);
+        KvDocument doc = new(root) { Migrated = migrated };
         doc.Load();
         if(doc.tabs.Count == 0) doc.EnsureTab(DefaultTabId, DefaultTabName);
         doc.SplitFootTabs();
@@ -406,7 +410,7 @@ internal sealed partial class KvDocument {
             JObject byTab = Root[table] as JObject;
             bool any = false;
             foreach(string tab in tabs.Keys) if(Bucket(tab, kind).Count > 0) any = true;
-            if(!any && byTab == null && kind == KvElementKind.Knob) continue;
+            if(!any && byTab == null && kind is KvElementKind.Knob or KvElementKind.Image) continue;
             if(byTab == null) Root[table] = byTab = [];
             foreach(string tab in tabs.Keys) {
                 List<KvElement> list = Bucket(tab, kind);
@@ -427,6 +431,10 @@ internal sealed partial class KvDocument {
             ? outer
             : el.Raw;
         return parent;
+    }
+    internal JObject CloneRoot() {
+        Flush();
+        return (JObject)Root.DeepClone();
     }
     internal string ToJson(bool pretty = false) {
         Flush();

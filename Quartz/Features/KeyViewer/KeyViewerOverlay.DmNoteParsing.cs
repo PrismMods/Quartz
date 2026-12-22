@@ -18,11 +18,12 @@ public static partial class KeyViewerOverlay {
         dmCanvasHeight = Mathf.Max(60f, maxY - minY) + padding * 2f + track;
         float offsetX = dmCanvasWidth * 0.5f - anchorCx;
         float offsetY = topOffset - anchorMinY;
+        float keysTop = minY + offsetY;
         for(int i = 0; i < specs.Count; i++) {
             DmNoteSpec spec = specs[i];
             spec.X += offsetX;
             spec.Y += offsetY;
-            ResolveDmTrackGeometry(spec, topOffset);
+            ResolveDmTrackGeometry(spec, keysTop);
         }
     }
     private static void ApplyDmRuntimeSettings() {
@@ -42,7 +43,7 @@ public static partial class KeyViewerOverlay {
         minY = Mathf.Min(minY, spec.Y);
         maxX = Mathf.Max(maxX, spec.X + spec.W);
         maxY = Mathf.Max(maxY, spec.Y + spec.H);
-        if(spec.IsStat) return;
+        if(spec.IsStat || spec.IsGraph || spec.IsImage) return;
         float noteW = spec.NoteW > 0.5f ? spec.NoteW : spec.W;
         float align = DmNoteAlignOffset(spec.W, noteW, spec.NoteAlignment);
         minX = Mathf.Min(minX, spec.X + align + spec.NoteOffsetX);
@@ -54,7 +55,7 @@ public static partial class KeyViewerOverlay {
         }
     }
     private static void ResolveDmTrackGeometry(DmNoteSpec spec, float topMostY) {
-        if(spec.IsStat) return;
+        if(spec.IsStat || spec.IsGraph || spec.IsImage) return;
         spec.NoteW = spec.NoteW > 0.5f ? spec.NoteW : spec.W;
         float align = DmNoteAlignOffset(spec.W, spec.NoteW, spec.NoteAlignment);
         spec.TrackX = spec.X + align + spec.NoteOffsetX;
@@ -83,7 +84,7 @@ public static partial class KeyViewerOverlay {
         top = HexToColor(solid, opacityTop);
         bottom = HexToColor(solid, opacityBottom);
     }
-    private static CssAnimGradient ParseDmGradient(JToken token, float opacityMultiplier = 1f) {
+    internal static CssAnimGradient ParseDmGradient(JToken token, float opacityMultiplier = 1f) {
         if(!DmGradientSpec.TryParse(token, out DmGradientSpec parsed)) return null;
         Color[] colors = new Color[parsed.Stops.Length];
         float[] positions = new float[parsed.Stops.Length];
@@ -139,6 +140,8 @@ public static partial class KeyViewerOverlay {
             ActiveImage = JOptionalString(p, "activeImage") ?? "",
             IdleImageFit = JStr(p, "idleImageFit", ""),
             ImageFitDefault = JStr(p, "imageFit", ""),
+            FillGradient = ParseDmGradient(p["backgroundGradient"]),
+            BorderGradient = ParseDmGradient(p["borderGradient"]),
         };
         spec.CountKey = "graph";
         spec.DisplayText = "";
@@ -262,8 +265,7 @@ public static partial class KeyViewerOverlay {
             ? JInt(counter, "fontSize", 16)
             : 16;
         spec.CounterAlign = counter != null ? JStr(counter, "align", "top") : "top";
-        spec.CounterAlignMode = counter != null ? JStr(counter, "alignMode", "center") : "center";
-        spec.CounterGap = counter != null ? JFloat(counter, "gap", 6f) : 6f;
+        spec.CounterGap = counter != null ? JFloat(counter, Layout.KvCounterMigration.EdgeSpacing, 6f) : 6f;
         spec.CounterOutside = counter != null && string.Equals(JStr(counter, "placement", "inside"), "outside", StringComparison.OrdinalIgnoreCase);
         string counterIdle = counterFill != null ? JStr(counterFill, "idle", fontHex) : fontHex;
         string counterActive = counterFill != null ? JStr(counterFill, "active", activeFontHex) : activeFontHex;
@@ -283,11 +285,6 @@ public static partial class KeyViewerOverlay {
         spec.IsKpsAvg = stat && spec.KeyName.Equals("kpsAvg", StringComparison.OrdinalIgnoreCase);
         spec.IsKpsMax = stat && spec.KeyName.Equals("kpsMax", StringComparison.OrdinalIgnoreCase);
         spec.IsTotal = stat && spec.KeyName.Equals("total", StringComparison.OrdinalIgnoreCase);
-        spec.InlineStatCounter = stat && spec.CounterEnabled
-            && !spec.CounterOutside
-            && string.Equals(spec.CounterAlignMode, "center", StringComparison.OrdinalIgnoreCase)
-            && !string.Equals(spec.CounterAlign, "top", StringComparison.OrdinalIgnoreCase)
-            && !string.Equals(spec.CounterAlign, "bottom", StringComparison.OrdinalIgnoreCase);
         string display = JOptionalString(p, "displayText");
         spec.DisplayText = !string.IsNullOrEmpty(display)
             ? display
@@ -297,7 +294,6 @@ public static partial class KeyViewerOverlay {
         if(!spec.LabelEnabled) {
             spec.DisplayText = "";
             spec.PressedDisplayText = "";
-            spec.InlineStatCounter = false;
         }
         return spec;
     }

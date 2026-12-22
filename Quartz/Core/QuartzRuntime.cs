@@ -185,6 +185,7 @@ public sealed class QuartzRuntime {
         RootObject.AddComponent<MainThread>();
         SaveGate.DeferWrites = static () => Game.Stats.GameStats.InGame && !UI.UICore.MenuShowing;
         Config.Load();
+        Quartz.Net.NetworkConfig.Initialize();
         AprilFools.SetDevForced(Config.Data.AprilFoolsForced);
         ProfileManager.Initialize();
         Logger.Msg($"[Startup] paths + config took {sw.ElapsedMilliseconds} ms");
@@ -285,7 +286,7 @@ public sealed class QuartzRuntime {
     internal void SetModEnabled(bool enabled, bool isDispose, bool save) {
         if(State.IsEnabled == enabled) return;
         State.IsEnabled = enabled;
-        if(save) {
+        if(save && Config.Data.Active != enabled) {
             Config.Data.Active = enabled;
             Config.RequestSave();
         }

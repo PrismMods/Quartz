@@ -73,7 +73,7 @@ internal static partial class PageEditor {
         EditorSettings conf = EditorFeature.Conf;
         EditorSettings def = new();
         RectTransform content = Quartz.UI.Factory.PageFactory.CreateScrollablePage(parent);
-        void Toggle(Transform body, bool dft, bool val, Action<bool> set, string label, string id, string desc) =>
+        UIToggle Toggle(Transform body, bool dft, bool val, Action<bool> set, string label, string id, string desc) =>
             GenerateUI.ToggleTip(body, dft, val, v => { set(v); EditorFeature.Save(); }, label, id, desc);
         var sec = GenerateUI.FlatSection(content.transform, "Flip & Rotate Tiles");
         Toggle(sec.Body, def.AdjustOnFlip, conf.AdjustOnFlip,
@@ -84,7 +84,7 @@ internal static partial class PageEditor {
             v => conf.AdjustOnRotate = v,
             "Adjust Position Track when rotating", "editor_rotate_adjust",
             "When you rotate the selected tiles, also rotate the coordinates stored in each tile's Position Track events by the same angle, so anything positioned by those events turns along with the tiles.");
-        Toggle(sec.Body, def.CustomAngleRotation, conf.CustomAngleRotation,
+        UIToggle customAngle = Toggle(sec.Body, def.CustomAngleRotation, conf.CustomAngleRotation,
             v => conf.CustomAngleRotation = v,
             "Use a custom rotation angle", "editor_custom_angle",
             "Rotate the selected tiles by the angle below instead of the default 90° when you use the rotate shortcut. The 180° rotate shortcut always stays 180°.");
@@ -98,6 +98,7 @@ internal static partial class PageEditor {
         angle.Format = "0.###°";
         angle.OnChanged = v => conf.CustomAngle = v;
         angle.OnComplete = v => { conf.CustomAngle = v; EditorFeature.Save(); };
+        customAngle.Dims(angle);
         GenerateUI.Localize(GenerateUI.AddTextH1(GenerateUI.Row(sec.Body)), "HEADING_SHORTCUTS", "Shortcuts");
         void Help(string key, string text) =>
             GenerateUI.Localize(GenerateUI.AddMutedText(GenerateUI.Row(sec.Body)), key, text);

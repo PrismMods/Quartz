@@ -1,6 +1,7 @@
 using Quartz.Core;
 using Quartz.Features.KeyViewer.Layout;
 using Quartz.Resource;
+using Quartz.UI;
 using Quartz.UI.Generator;
 using Quartz.UI.Objects;
 using Quartz.UI.Objects.Impl;
@@ -28,6 +29,9 @@ internal sealed partial class KvInspector {
     private bool listening;
     private bool ghostListening;
     private string streaming;
+    private List<KvElement> bindQueue;
+    private int bindIndex;
+    private bool bindAdvancing;
     private KeyCaptureRunner capture;
     private RectTransform host;
     private RectTransform tabsHost;
@@ -53,8 +57,13 @@ internal sealed partial class KvInspector {
             else insp.BindKey(key);
         };
         insp.capture.OnCancelled = () => {
+            if(Input.GetKeyDown(KeyCode.Escape)) UICore.ConsumeEscape();
             insp.listening = false;
             insp.ghostListening = false;
+            if(insp.bindQueue != null) {
+                insp.FinishBindQueue();
+                return;
+            }
             insp.Push();
         };
         return insp;
@@ -76,6 +85,7 @@ internal sealed partial class KvInspector {
         Push();
     }
     internal void Dispose() {
+        FlushStreaming();
         listening = false;
         ghostListening = false;
         capture?.EndCapture();
@@ -83,6 +93,7 @@ internal sealed partial class KvInspector {
         canvas.Changed -= SyncToolbar;
         KvCanvas.StyleClipboardChanged -= SyncToolbar;
         canvas.InputSuppressed = null;
+        canvas.AddFirstKey = null;
         DisposeTracked();
         host = null;
         tabsHost = null;
@@ -91,9 +102,12 @@ internal sealed partial class KvInspector {
         scroll = null;
     }
     private void OnSelectionChanged() {
-        listening = false;
-        ghostListening = false;
-        capture?.EndCapture();
+        if(!bindAdvancing) {
+            bindQueue = null;
+            listening = false;
+            ghostListening = false;
+            capture?.EndCapture();
+        }
         SyncToolbar();
         Push();
         if(tab != InspTab.Settings) scroll?.ScrollTo(0f);
@@ -103,7 +117,7 @@ internal sealed partial class KvInspector {
         tracked.Clear();
     }
     internal void Push() {
-        streaming = null;
+        FlushStreaming();
         DisposeTracked();
         if(host == null) return;
         GenerateUI.ClearChildren(host);
@@ -171,6 +185,11 @@ internal sealed partial class KvInspector {
         }
     }
     private string TitleFor(KvElement el) {
+        if(listening && bindQueue != null)
+            return string.Format(
+                MainCore.Tr.Get("KVI_BIND_ORDER_STEP", "Press the key for {0} of {1}... (Esc stops)"),
+                bindIndex + 1, bindQueue.Count
+            );
         if(listening) return MainCore.Tr.Get("KVI_LISTENING", "Press a key... (Esc cancels)");
         if(ghostListening) return MainCore.Tr.Get("KVI_GHOST_LISTENING", "Press the ghost key... (Esc cancels)");
         return string.Format(MainCore.Tr.Get("KVI_TITLE", "Editing {0}"), KindName(el));
@@ -179,6 +198,7 @@ internal sealed partial class KvInspector {
         KvElementKind.Key => MainCore.Tr.Get("KVI_KIND_KEY", "key"),
         KvElementKind.Stat => MainCore.Tr.Get("KVI_KIND_STAT", "stat"),
         KvElementKind.Graph => MainCore.Tr.Get("KVI_KIND_GRAPH", "graph"),
+        KvElementKind.Image => MainCore.Tr.Get("KVI_KIND_IMAGE", "image"),
         _ => MainCore.Tr.Get("KVI_KIND_KNOB", "knob"),
     };
     private static InspTab[] TabsFor(KvElementKind kind) => kind switch {
@@ -207,6 +227,11 @@ internal sealed partial class KvInspector {
         canvas.Refresh();
         canvas.Mutated();
     }
+    private void FlushStreaming() {
+        if(streaming == null) return;
+        streaming = null;
+        canvas.Mutated();
+    }
     private void Stream(string owner, Action apply) {
         if(streaming != owner) {
             streaming = owner;
@@ -214,6 +239,7 @@ internal sealed partial class KvInspector {
         }
         apply();
         canvas.Refresh();
+        KeyViewerOverlay.RequestLayoutRebuild();
     }
     private void Commit(string owner, Action apply) {
         if(streaming != owner) {

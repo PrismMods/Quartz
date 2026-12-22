@@ -28,6 +28,7 @@
 		<StubProject Include="$(MSBuildThisFileDirectory)UnityEngine.UI/UnityEngine.UI.csproj" />
 		<StubProject Include="$(MSBuildThisFileDirectory)UnityEngine.UIElementsModule/UnityEngine.UIElementsModule.csproj" />
 		<StubProject Include="$(MSBuildThisFileDirectory)UnityEngine.UIModule/UnityEngine.UIModule.csproj" />
+		<StubProject Include="$(MSBuildThisFileDirectory)UnityEngine.UnityWebRequestAudioModule/UnityEngine.UnityWebRequestAudioModule.csproj" />
 		<StubProject Include="$(MSBuildThisFileDirectory)UnityEngine.UnityWebRequestModule/UnityEngine.UnityWebRequestModule.csproj" />
 		<StubProject Include="$(MSBuildThisFileDirectory)UnityEngine.UnityWebRequestTextureModule/UnityEngine.UnityWebRequestTextureModule.csproj" />
 		<StubProject Include="$(MSBuildThisFileDirectory)UnityModManager/UnityModManager.csproj" />
@@ -36,9 +37,9 @@
 		<MSBuild Projects="@(StubProject)" Targets="Build" Properties="Configuration=$(Configuration)" BuildInParallel="true" />
 	</Target>
 	<Target Name="Restore">
-		<MSBuild Projects="@(StubProject)" Targets="Restore" Properties="Configuration=$(Configuration)" />
+		<MSBuild Projects="@(StubProject)" Targets="Restore" Properties="Configuration=$(Configuration)" BuildInParallel="true" />
 	</Target>
 	<Target Name="Clean">
-		<MSBuild Projects="@(StubProject)" Targets="Clean" Properties="Configuration=$(Configuration)" />
+		<MSBuild Projects="@(StubProject)" Targets="Clean" Properties="Configuration=$(Configuration)" BuildInParallel="true" />
 	</Target>
 </Project>

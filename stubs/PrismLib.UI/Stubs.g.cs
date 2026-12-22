@@ -273,9 +273,6 @@ namespace PrismLib.UI.Toolkit {
         private SettingsPanel() { }
         void global::System.IDisposable.Dispose() => throw null;
     }
-    public static unsafe partial class Suite {
-        public static global::Facet.Theme Wear(global::Facet.Theme t) => throw null;
-    }
     public abstract unsafe partial class SuiteAdapter {
         public virtual bool BlockInput { get => throw null; }
         public virtual bool CanEditLayout { get => throw null; }

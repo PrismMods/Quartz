@@ -120,16 +120,8 @@ internal static partial class FacetSelfTestChecks {
             && Part("tuf-rollback") != null, $"badge={Part("tuf-badge") != null} delete={Part("tuf-delete") != null} rollback={Part("tuf-rollback") != null}");
 
         Button del = Part("tuf-delete");
-        if(del != null) Submit(del);
-        yield return Frames(1);
-        bool armed = TufCards.Armed == one.Id;
-        float t0 = Time.realtimeSinceStartup;
-        yield return TufUntil(() => TufCards.Armed == 0 || Time.realtimeSinceStartup - t0 > 5f, 600);
-        float lapse = Time.realtimeSinceStartup - t0;
-        check($"{TufLevelsKey}: delete arms for 4 s, then lapses", del != null && armed && TufCards.Armed == 0 && lapse >= 3.7f && lapse <= 4.6f,
-            $"armed={armed} lapsed after {lapse:0.00} s");
-        yield return Recorded(check, $"{TufLevelsKey}: the second click of delete reaches Delete", () => {
-            Submit(Part("tuf-delete"));
+        check($"{TufLevelsKey}: delete is held to confirm", del is { userData: Action, clickable: null }, $"button={del != null}");
+        yield return Recorded(check, $"{TufLevelsKey}: a full hold of delete reaches Delete", () => {
             Submit(Part("tuf-delete"));
         }, "tuf.delete:" + one.Id);
 

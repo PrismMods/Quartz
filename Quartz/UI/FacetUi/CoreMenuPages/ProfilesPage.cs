@@ -23,13 +23,12 @@ internal static class ProfilesPage {
         ShellPage.Described(p, "menu-header", "PROFILE_HINT");
         Item[] profiles = [];
         ProfileManager.PresetInfo[] presets = [];
-        string pending = "", armed = null;
+        string pending = "";
         StatusLine status = null;
         void Read() {
             string active = ProfileManager.Active;
             profiles = [.. ProfileManager.List().Select((name, i) => new Item { Name = name, N = i + 1, Active = name == active, Key = $"{i}|{name}|{name == active}" })];
             presets = [.. ProfileManager.ListPresets()];
-            armed = null;   // a list refresh disarms
         }
         void Reread() {
             Read();
@@ -143,30 +142,11 @@ internal static class ProfilesPage {
                 }), o => o.Id = "PROFILE_SELECT#" + item.N);
                 first = select;
                 Extra(select, "PROFILE_EXPORT", item.N, () => Export(name, Say));
-                Button delete = null;
-                bool shownArmed = false;
-                delete = Extra(select, "PROFILE_DELETE", item.N, () => {
-                    if(armed != name) {
-                        armed = name;
-                        return;
-                    }
-                    QuartzShell.Do("profiles.delete:" + name, () => {
-                        if(!ProfileManager.Delete(name)) return;   // stays armed, as the classic page does: one more click retries
-                        status!.Clear();
-                        Reread();
-                    });
-                });
-                Paint.Look(delete, Theme.For(delete).Looks.DangerButton);
-                // The armed face follows the page's armed name on every pass, so a list refresh disarms it too.
-                Controls.Hook(delete, o => o.VisibleWhen = () => {
-                    bool on = armed == name;
-                    if(on != shownArmed) {
-                        shownArmed = on;
-                        Words.Label(delete, on ? "PROFILE_DELETE_CONFIRM" : "PROFILE_DELETE");
-                        Paint.Select(delete, on);
-                    }
-                    return true;
-                });
+                ShellRows.Hold(Extra(select, "PROFILE_DELETE", item.N, null), () => QuartzShell.Do("profiles.delete:" + name, () => {
+                    if(!ProfileManager.Delete(name)) return;
+                    status!.Clear();
+                    Reread();
+                }));
             }
             if(first.parent?.parent?.Q<Label>() is Label label) {
                 // The player's own text, not a Lang key: shown as typed, and a relabel leaves it alone.
@@ -184,7 +164,7 @@ internal static class ProfilesPage {
     // A second button in a row's control cell, Id key#n, beside the row's own.
     private static Button Extra(Button beside, string key, int n, Action click) {
         Button b = Ui.Btn(beside.parent, key, () => {
-            click();
+            click?.Invoke();
             QuartzShell.Surface?.Refresh();
         });
         b.name = key + "#" + n + "-input";

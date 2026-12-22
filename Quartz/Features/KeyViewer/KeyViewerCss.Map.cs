@@ -24,6 +24,7 @@ public sealed partial class KeyViewerStylesheet {
                 case "background":
                 case "background-image":
                     if(ParseGradient(val) is { } g) { bgGradient = g; }
+                    else if(prop == "background" && TryParseColor(val, out CssColor bgShort)) { s.Bg = bgShort; }
                     break;
                 case "--key-border":
                 case "border":

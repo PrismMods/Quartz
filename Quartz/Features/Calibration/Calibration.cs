@@ -6,7 +6,10 @@ public static class Calibration {
     public static SettingsFile<CalibrationSettings> ConfMgr { get; private set; }
     public static CalibrationSettings Conf => ConfMgr?.Data;
     public static void EnsureConf() => ConfMgr ??= SettingsFile<CalibrationSettings>.Loaded("Calibration.json");
-    public static void Save() => ConfMgr?.RequestSave();
+    public static void Save() {
+        InvalidateOffsetCache();
+        ConfMgr?.RequestSave();
+    }
     public static bool Enabled {
         get {
             EnsureConf();
@@ -17,19 +20,53 @@ public static class Calibration {
     public static bool ShouldShowPopupOnDeath => Enabled && Conf.ShowPopupOnDeath;
     public static bool ShouldShowDetail => Enabled && Conf.DetailedDisplay;
     public static bool FloatOffsetEnabled => Enabled && Conf.FloatOffsetEnabled;
-    public static float GetOffsetMs() {
-        EnsureConf();
-        int preset = scrConductor.currentPreset.inputOffset;
-        if(!Conf.FloatOffsetEnabled) return preset;
-        string device = scrConductor.currentPreset.outputName;
+    private static bool offsetCacheValid;
+    private static int lastPresetInputOffset;
+    private static string lastDeviceRef;
+    private static float cachedOffsetMs;
+    private static float cachedOffsetSec;
+    internal static void InvalidateOffsetCache() => offsetCacheValid = false;
+    private static float ResolveFloatOffsetMs(int preset, string device) {
         if(!Conf.FloatOffsetByDevice.TryGetValue(device, out float f)) return preset;
         if(Mathf.RoundToInt(f) == preset) return f;
         Conf.FloatOffsetByDevice[device] = preset;
-        Save();
+        ConfMgr?.RequestSave();
         return preset;
+    }
+    internal static float GetOffsetSeconds() {
+        EnsureConf();
+        var current = scrConductor.currentPreset;
+        int preset = current.inputOffset;
+        string device = current.outputName;
+        if(offsetCacheValid && preset == lastPresetInputOffset && ReferenceEquals(device, lastDeviceRef))
+            return cachedOffsetSec;
+        float ms = ResolveFloatOffsetMs(preset, device);
+        lastPresetInputOffset = preset;
+        lastDeviceRef = device;
+        cachedOffsetMs = ms;
+        cachedOffsetSec = ms / 1000f;
+        offsetCacheValid = true;
+        return cachedOffsetSec;
+    }
+    public static float GetOffsetMs() {
+        EnsureConf();
+        var current = scrConductor.currentPreset;
+        int preset = current.inputOffset;
+        if(!Conf.FloatOffsetEnabled) return preset;
+        string device = current.outputName;
+        if(offsetCacheValid && preset == lastPresetInputOffset && ReferenceEquals(device, lastDeviceRef))
+            return cachedOffsetMs;
+        float ms = ResolveFloatOffsetMs(preset, device);
+        lastPresetInputOffset = preset;
+        lastDeviceRef = device;
+        cachedOffsetMs = ms;
+        cachedOffsetSec = ms / 1000f;
+        offsetCacheValid = true;
+        return ms;
     }
     public static void SetOffsetMs(float value) {
         EnsureConf();
+        InvalidateOffsetCache();
         int rounded = Mathf.RoundToInt(value);
         if(scrConductor.currentPreset.inputOffset != rounded) {
             scrConductor.currentPreset.inputOffset = rounded;

@@ -7,8 +7,7 @@ using UnityEngine;
 namespace Quartz.Features.KeyViewer.Editor;
 internal sealed partial class KvInspector {
     private static readonly string[] Placements = ["inside", "outside"];
-    private static readonly string[] CounterAligns = ["top", "bottom", "left", "right"];
-    private static readonly string[] AlignModes = ["center", "between"];
+    private static readonly string[] CounterAligns = ["top", "bottom", "left", "right", "center"];
     private void BuildCounterTab(RectTransform root, List<UIObject> tracked, KvElement[] batch) {
         if(batch.Length == 0) return;
         Header(root, "KVI_SEC_COUNTER", "Counter");
@@ -37,15 +36,9 @@ internal sealed partial class KvInspector {
         Header(root, "KVI_SEC_COUNTER_PLACE", "Placement");
         CounterSegments(root, batch, Placements, PlaceName, PlaceKey, "placement", "inside");
         CounterSegments(root, batch, CounterAligns, CounterAlignName, CounterAlignKey, "align", "top");
-        CounterSegments(root, batch, AlignModes, ModeName, ModeKey, "alignMode", "center");
-        GenerateUI.WrapGrow(GenerateUI.AddLocalizedMutedText(
-            GenerateUI.Row(root, 44f), "KVI_COUNTER_MODE_HINT",
-            "Center draws the label and count as one line; Between pushes them to opposite edges.",
-            15f, 0.45f
-        ));
-        Num(root, tracked, "Counter Gap", "kvi_counter_gap", 6f, 0f, 100f, "0 px", 1f,
-            batch, el => KvProps.Float(Read(el), "gap", 6f),
-            (el, v) => KvProps.SetInt(Counter(el), "gap", v));
+        Num(root, tracked, "Edge Spacing", "kvi_counter_gap", 6f, 0f, 128f, "0 px", 1f,
+            batch, el => KvProps.Float(Read(el), KvCounterMigration.EdgeSpacing, 6f),
+            (el, v) => KvProps.SetInt(Counter(el), KvCounterMigration.EdgeSpacing, v));
         Num(root, tracked, "Counter Font Size", "kvi_counter_font", 16f, 1f, 200f, "0 px", 1f,
             batch, el => KvProps.Int(Read(el), "fontSize", 16),
             (el, v) => KvProps.SetInt(Counter(el), "fontSize", v));
@@ -61,10 +54,18 @@ internal sealed partial class KvInspector {
             batch, el => KvProps.Float(AnimOrNull(el), "durationMs", 300f),
             (el, v) => KvProps.SetInt(Anim(el), "durationMs", v));
         Header(root, "KVI_SEC_COUNTER_COLORS", "Counter Colors");
-        CounterColor(root, tracked, batch, "Counter Text", "kvi_counter_fill", "fill", "idle",
-            el => KvProps.Str(el.Raw, "fontColor", DefFont), 1f);
-        CounterColor(root, tracked, batch, "Counter Text (Pressed)", "kvi_counter_fill_active", "fill", "active",
-            el => KvProps.Str(el.Raw, "activeFontColor", DefFontActive), 1f);
+        ColorOrGradient(
+            root, tracked, batch, "Counter Text", "kvi_counter_fill",
+            el => KvProps.ChildOrNull(Read(el), "fill"), el => KvProps.Child(Counter(el), "fill"),
+            Read, Counter, "idle", "fillIdleGradient",
+            el => KvProps.Str(el.Raw, "fontColor", DefFont), 1f
+        );
+        ColorOrGradient(
+            root, tracked, batch, "Counter Text (Pressed)", "kvi_counter_fill_active",
+            el => KvProps.ChildOrNull(Read(el), "fill"), el => KvProps.Child(Counter(el), "fill"),
+            Read, Counter, "active", "fillActiveGradient",
+            el => KvProps.Str(el.Raw, "activeFontColor", DefFontActive), 1f
+        );
         CounterColor(root, tracked, batch, "Counter Outline", "kvi_counter_stroke", "stroke", "idle",
             _ => "transparent", 0f);
         CounterColor(root, tracked, batch, "Counter Outline (Pressed)", "kvi_counter_stroke_active", "stroke", "active",
@@ -104,16 +105,14 @@ internal sealed partial class KvInspector {
         "bottom" => MainCore.Tr.Get("KVI_CALIGN_BOTTOM", "Bottom"),
         "left" => MainCore.Tr.Get("KVI_CALIGN_LEFT", "Left"),
         "right" => MainCore.Tr.Get("KVI_CALIGN_RIGHT", "Right"),
+        "center" => MainCore.Tr.Get("KVI_CALIGN_CENTER", "Center"),
         _ => MainCore.Tr.Get("KVI_CALIGN_TOP", "Top"),
     };
     private static string CounterAlignKey(string s) => s switch {
         "bottom" => "KVI_CALIGN_BOTTOM",
         "left" => "KVI_CALIGN_LEFT",
         "right" => "KVI_CALIGN_RIGHT",
+        "center" => "KVI_CALIGN_CENTER",
         _ => "KVI_CALIGN_TOP",
     };
-    private static string ModeName(string s) => s == "between"
-        ? MainCore.Tr.Get("KVI_CMODE_BETWEEN", "Between")
-        : MainCore.Tr.Get("KVI_CMODE_CENTER", "Center");
-    private static string ModeKey(string s) => s == "between" ? "KVI_CMODE_BETWEEN" : "KVI_CMODE_CENTER";
 }

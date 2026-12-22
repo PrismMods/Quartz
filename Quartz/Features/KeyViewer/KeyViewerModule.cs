@@ -1,21 +1,23 @@
-using Quartz.Features.KeyViewer.Js;
 using Quartz.UI.Nav;
 namespace Quartz.Features.KeyViewer;
 [Feature("keyviewer", "overlay", 20, "Key Viewer", "SECTION_KEY_VIEWER", Deps = new[] { "overlay" })]
 public sealed class KeyViewerModule : QuartzFeature {
     private Action<UnityEngine.KeyCode, bool> hookHandler;
-    private Action<UnityEngine.KeyCode, bool> jsHookHandler;
     public override void OnLoad() {
         foreach(string lang in new[] { "en-US", "ko-KR", "zh-CN" })
             Context.RegisterTranslations(typeof(KeyViewerModule), $"Quartz.Features.KeyViewer.Lang.{lang}.json");
         KeyViewerOverlay.EnsureConf();
+        Quartz.Features.Overlay.SavedPositions.Register(new Quartz.Features.Overlay.PositionSource {
+            Id = "keyviewer",
+            Name = static () => Quartz.Core.MainCore.Tr.Get("SECTION_KEY_VIEWER", "Key Viewer"),
+            Target = static () => KeyViewerOverlay.Conf,
+            Fields = [nameof(KeyViewerSettings.DmAnchor), nameof(KeyViewerSettings.DmAnchorClosest), nameof(KeyViewerSettings.DmOffsetX), nameof(KeyViewerSettings.DmOffsetY), nameof(KeyViewerSettings.DmScale), nameof(KeyViewerSettings.DmFootOffsetX), nameof(KeyViewerSettings.DmFootOffsetY), nameof(KeyViewerSettings.DmFootScale), nameof(KeyViewerSettings.DmFootRotation), nameof(KeyViewerSettings.DmFootPlaced), nameof(KeyViewerSettings.DmFootRelative)],
+            Applied = static () => { KeyViewerOverlay.Save(); KeyViewerOverlay.Rebuild(); },
+        });
         FeatureMasters.Claim(KeyViewerOverlay.ConfMgr, KeyViewerOverlay.Conf.Enabled, static c => c.Enabled = true);
-        if(KvJsAssemblies.EnsureLoaded()) KvJsRuntime.Reload(KeyViewerOverlay.Conf);
         Layout.KvStore.RegisterHandle();
         hookHandler = KvInputQueue.Push;
         Quartz.Game.HookKeys.KeyEvent += hookHandler;
-        jsHookHandler = KvJsRuntime.OnKeyEvent;
-        Quartz.Game.HookKeys.KeyEvent += jsHookHandler;
         Context.RegisterRescalable("keyviewer", KeyViewerOverlay.Rescale);
         Context.AddPage(new NavPage {
             Key = "overlay.keyviewer",
@@ -51,6 +53,9 @@ public sealed class KeyViewerModule : QuartzFeature {
                 ];
             },
         });
+#if QUARTZ_CLASSIC_UI
+        KvQuickTour.Register();
+#endif
         Context.RegisterImportHandler(new KeyViewerImport());
         Context.PatchAll();
         Context.OnModEnable("KeyViewerOverlay", () => KeyViewerOverlay.Initialize(Quartz.Core.MainCore.Root));
@@ -61,12 +66,7 @@ public sealed class KeyViewerModule : QuartzFeature {
             Quartz.Game.HookKeys.KeyEvent -= hookHandler;
             hookHandler = null;
         }
-        if(jsHookHandler != null) {
-            Quartz.Game.HookKeys.KeyEvent -= jsHookHandler;
-            jsHookHandler = null;
-        }
         Layout.KvStore.UnregisterHandle();
-        KvJsRuntime.Shutdown();
         KeyViewerOverlay.Dispose();
     }
 }

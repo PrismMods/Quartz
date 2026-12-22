@@ -29,7 +29,6 @@ internal static class TufFilters {
             () => (s.ShowInstalled ? 1 << Installed : 0) | (s.GridView ? 1 << Grid : 0) | (s.QuantumEnabled ? 1 << Quantum : 0),
             v => {
                 if(((v >> Installed & 1) != 0) != s.ShowInstalled) QuartzShell.Do("tuf.installed", () => {
-                    TufCards.Disarm();
                     s.ToggleInstalled();
                 });
                 if(((v >> Grid & 1) != 0) != s.GridView) s.SetGridView(!s.GridView);
@@ -48,7 +47,6 @@ internal static class TufFilters {
         VisualElement grid = views.Tiles[0].Root.parent;
 
         Button updates = Controls.Action(card, "", "TUF_CHECK_UPDATES", () => {
-            TufCards.Disarm();
             if(s.UpdatesAvailable > 0) QuartzShell.Do("tuf.updateall", s.UpdateAll);
             else QuartzShell.Do("tuf.checkupdates", s.CheckUpdates);
         }, o => {

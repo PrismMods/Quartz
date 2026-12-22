@@ -16,35 +16,36 @@ resources, and no types the mod never touches.
 
 | Assembly | Types | Members |
 |---|---:|---:|
-| `0Harmony` | 16 | 75 |
-| `Assembly-CSharp` | 131 | 1094 |
+| `0Harmony` | 17 | 78 |
+| `Assembly-CSharp` | 138 | 1201 |
 | `Assembly-CSharp-firstpass` | 2 | 12 |
-| `DOTween` | 0 | 0 |
-| `Facet.0.2` | 69 | 486 |
+| `DOTween` | 4 | 2 |
+| `Facet.0.2` | 68 | 534 |
 | `MelonLoader` | 8 | 23 |
-| `Newtonsoft.Json` | 21 | 131 |
+| `Newtonsoft.Json` | 22 | 136 |
 | `PrismLib` | 17 | 119 |
-| `PrismLib.UI` | 30 | 349 |
+| `PrismLib.UI` | 29 | 348 |
 | `RDTools` | 2 | 0 |
 | `SkyHook.Unity` | 4 | 130 |
-| `Unity.TextMeshPro` | 39 | 382 |
+| `Unity.TextMeshPro` | 39 | 390 |
 | `UnityEngine` | 0 | 0 |
-| `UnityEngine.AudioModule` | 18 | 70 |
-| `UnityEngine.CoreModule` | 80 | 1096 |
+| `UnityEngine.AudioModule` | 18 | 75 |
+| `UnityEngine.CoreModule` | 85 | 1148 |
 | `UnityEngine.ImageConversionModule` | 1 | 1 |
-| `UnityEngine.InputLegacyModule` | 1 | 11 |
+| `UnityEngine.InputLegacyModule` | 2 | 16 |
 | `UnityEngine.ParticleSystemModule` | 9 | 53 |
 | `UnityEngine.TextCoreFontEngineModule` | 4 | 56 |
 | `UnityEngine.TextCoreTextEngineModule` | 2 | 1 |
 | `UnityEngine.TextRenderingModule` | 4 | 25 |
-| `UnityEngine.UI` | 94 | 354 |
-| `UnityEngine.UIElementsModule` | 104 | 379 |
-| `UnityEngine.UIModule` | 6 | 35 |
-| `UnityEngine.UnityWebRequestModule` | 4 | 19 |
+| `UnityEngine.UI` | 100 | 397 |
+| `UnityEngine.UIElementsModule` | 102 | 380 |
+| `UnityEngine.UIModule` | 7 | 43 |
+| `UnityEngine.UnityWebRequestAudioModule` | 2 | 2 |
+| `UnityEngine.UnityWebRequestModule` | 4 | 21 |
 | `UnityEngine.UnityWebRequestTextureModule` | 4 | 9 |
 | `UnityModManager` | 4 | 12 |
 
-**674 types, 4922 members.**
+**698 types, 5212 members.**
 
 ## How it is used
 

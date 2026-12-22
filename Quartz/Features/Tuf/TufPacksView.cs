@@ -29,18 +29,26 @@ internal sealed partial class TufPacksView : MonoBehaviour {
     private TufPreviewGroup previews;
     private static bool ShowPreviews => TufService.Instance?.ShowPreviews ?? true;
     private string expandedPackId;
-    private GTween chartChooserSeq;
+    private VirtualList list;
     private GTween viewSwitchSeq;
     private CanvasGroup contentCg;
     private bool lastDetailView;
     private float listScrollY;
-    private string listSignature;
     private bool built;
     private bool pendingRebuild;
-    private void OnEnable() {
-        if(!pendingRebuild) return;
-        pendingRebuild = false;
-        Rebuild();
+    private readonly StringBuilder sigBuilder = new(64);
+    private readonly Dictionary<IReadOnlyList<TufPackItem>, IReadOnlyList<TufPackItem>> sortedItemsCache = [];
+    private TufPack cachedSortPack;
+    private TufPackLevelSort cachedSort;
+    private bool cachedSortAsc;
+    private int cachedSortCount = -1;
+    // One refill per frame, however many changes land in it; none while the page is hidden.
+    private void OnChanged() => pendingRebuild = true;
+    private void OnProgressChanged(TufLevel level) {
+        if(!built || pendingRebuild || level == null) return;
+        if(!cardLabels.TryGetValue(level.Id, out TMP_Text label) || label == null) return;
+        string text = ActionLabel(level);
+        if(label.text != text) label.text = text;
     }
     public void Build(RectTransform parent) {
         service = TufPackService.Instance;
@@ -53,12 +61,14 @@ internal sealed partial class TufPacksView : MonoBehaviour {
         content = Rect("Pack Cards", viewport, new(0f, 1f), new(1f, 1f), Vector2.zero, Vector2.zero);
         content.pivot = new(0.5f, 1f);
         contentCg = content.gameObject.AddComponent<CanvasGroup>();
-        GenerateUI.FitVertical(content.gameObject, 8f);
+        list = VirtualList.Attach(content, viewport, 8f);
         scroll = pad.gameObject.AddComponent<UIScrollController>();
         scroll.SetContent(content, viewport);
+        scroll.gutter = -pad.offsetMax.x;
         built = true;
         previews = new TufPreviewGroup();
-        service.Changed += Rebuild;
+        service.Changed += OnChanged;
+        service.ProgressChanged += OnProgressChanged;
         service.EnsureLoaded();
         Rebuild();
     }
@@ -92,7 +102,6 @@ internal sealed partial class TufPacksView : MonoBehaviour {
         image.color = UIColors.ObjectBG;
         image.sprite = MainCore.Spr.Get(UISliceSprite.Circle256P2048);
         image.type = Image.Type.Sliced;
-        search = bg.gameObject.AddComponent<TMP_InputField>();
         RectTransform textArea = Rect("Text Area", bg, Vector2.zero, Vector2.one, new(16f, 0f), new(-40f, 0f));
         textArea.gameObject.AddComponent<RectMask2D>();
         TMP_Text value = Text(textArea, "", 17f, TextAlignmentOptions.Left);
@@ -110,11 +119,7 @@ internal sealed partial class TufPacksView : MonoBehaviour {
         Image icon = iconObj.AddComponent<Image>();
         icon.sprite = MainCore.Spr.Get(UISprite.MagnifyingGlass128);
         icon.color = new(1f, 1f, 1f, 0.25f);
-        search.textViewport = textArea;
-        search.textComponent = value as TextMeshProUGUI;
-        search.placeholder = placeholder as TextMeshProUGUI;
-        search.lineType = TMP_InputField.LineType.SingleLine;
-        search.richText = false;
+        search = GenerateUI.AddField(bg.gameObject, textArea, value, placeholder);
         search.characterLimit = 128;
         search.SetTextWithoutNotify(service.Query);
         search.onValueChanged.AddListener(text => {
@@ -126,6 +131,7 @@ internal sealed partial class TufPacksView : MonoBehaviour {
     private void Update() {
         if(!built || service == null || content == null || viewport == null) return;
         previews?.Tick();
+        if(pendingRebuild) Rebuild();
         if(service.SelectedPack != null) return;
         if(!service.HasMore || service.LoadingMore || service.ListState != TufPackListState.Ready) return;
         float max = content.rect.height - viewport.rect.height;
@@ -143,8 +149,10 @@ internal sealed partial class TufPacksView : MonoBehaviour {
     }
     private void OnDestroy() {
         viewSwitchSeq?.Kill();
-        chartChooserSeq?.Kill();
         previews?.Dispose();
-        if(service != null) service.Changed -= Rebuild;
+        if(service != null) {
+            service.Changed -= OnChanged;
+            service.ProgressChanged -= OnProgressChanged;
+        }
     }
 }

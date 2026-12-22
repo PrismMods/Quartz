@@ -14,7 +14,17 @@ public static partial class KeyViewerOverlay {
             ? new Color(spec.GraphBorder.r, spec.GraphBorder.g, spec.GraphBorder.b, 0f)
             : spec.GraphBorder;
         Mask mask = fill.GetComponent<Mask>() ?? fill.gameObject.AddComponent<Mask>();
-        mask.showMaskGraphic = true;
+        mask.showMaskGraphic = spec.FillGradient == null && spec.GraphBg.a > 0.002f;
+        if(!mask.showMaskGraphic) fill.color = Color.white;
+        if(spec.FillGradient != null) {
+            GameObject gradObj = new("GraphFillGrad");
+            gradObj.transform.SetParent(fill.transform, false);
+            gradObj.AddComponent<RectTransform>();
+            RawImage ri = gradObj.AddComponent<RawImage>();
+            ri.raycastTarget = false;
+            gradObj.transform.SetAsFirstSibling();
+            ApplySurfaceGradient(ri, spec.FillGradient, spec.W, spec.H);
+        }
         GameObject obj = new("GraphPlot");
         obj.transform.SetParent(fill.transform, false);
         RectTransform rt = obj.AddComponent<RectTransform>();
@@ -28,6 +38,28 @@ public static partial class KeyViewerOverlay {
         plot.raycastTarget = false;
         plot.Init(spec);
         BuildGraphImage(fill.rectTransform, spec);
+        if(spec.GraphBorderWidth > 0.01f && spec.BorderGradient != null) {
+            border.enabled = false;
+            GameObject maskObj = new("GraphBorderGradientMask");
+            maskObj.transform.SetParent(fill.transform, false);
+            RectTransform maskRt = maskObj.AddComponent<RectTransform>();
+            maskRt.anchorMin = Vector2.zero;
+            maskRt.anchorMax = Vector2.one;
+            maskRt.offsetMin = Vector2.zero;
+            maskRt.offsetMax = Vector2.zero;
+            Image maskImg = maskObj.AddComponent<Image>();
+            maskImg.sprite = MainCore.Spr.GetRing(
+                Mathf.Max(0.5f, spec.GraphBorderRadius), Mathf.Max(0.1f, spec.GraphBorderWidth));
+            maskImg.type = Image.Type.Sliced;
+            maskImg.raycastTarget = false;
+            maskObj.AddComponent<Mask>().showMaskGraphic = false;
+            GameObject gradObj = new("GraphBorderGradient");
+            gradObj.transform.SetParent(maskObj.transform, false);
+            gradObj.AddComponent<RectTransform>();
+            RawImage ri = gradObj.AddComponent<RawImage>();
+            ri.raycastTarget = false;
+            ApplySurfaceGradient(ri, spec.BorderGradient, spec.W, spec.H);
+        }
     }
     private static void ApplyGraphCss(DmNoteSpec spec, CssGraphStyle g) {
         if(g.Bg.Has) spec.GraphBg = ToColor(g.Bg);
@@ -37,12 +69,13 @@ public static partial class KeyViewerOverlay {
         if(g.Color.Has) spec.GraphColor = ToColor(g.Color);
     }
     private sealed class KpsGraphGraphic : MaskableGraphic {
-        private string _stat = "kps";
+        private byte _statKind;
         private bool _bar;
         private float _speedMs = 1000f;
         private bool _showAvg = true;
         private bool _anim = true;
         private Color _color = Color.white;
+        private Color32 _color32 = new(255, 255, 255, 255);
         private float[] _history = new float[10];
         private float[] _animFrom = new float[10];
         private float[] _animTo = new float[10];
@@ -54,12 +87,13 @@ public static partial class KeyViewerOverlay {
         private float _lastSample = -1f;
         private float _animStart = -1f;
         public void Init(DmNoteSpec spec) {
-            _stat = spec.GraphStat;
+            _statKind = ParseGraphStatKind(spec.GraphStat);
             _bar = string.Equals(spec.GraphType, "bar", StringComparison.OrdinalIgnoreCase);
             _speedMs = Mathf.Clamp(spec.GraphSpeed, 500f, 5000f);
             _showAvg = spec.GraphShowAvg;
             _anim = spec.GraphAnim;
             _color = spec.GraphColor;
+            _color32 = spec.GraphColor;
             color = Color.white;
             int size = Mathf.Max(1, Mathf.CeilToInt(_speedMs / GraphUpdateMs));
             _history = new float[size];
@@ -78,7 +112,7 @@ public static partial class KeyViewerOverlay {
                     shift = Mathf.Clamp(Mathf.FloorToInt((now - _lastSample) / step), 1, _animTo.Length);
                 }
                 _lastSample = now;
-                Sample(shift);
+                Sample(shift, now);
                 _nextSample = now + step;
             }
             if(_anim && _animStart >= 0f) {
@@ -94,8 +128,8 @@ public static partial class KeyViewerOverlay {
                 if(t >= 1f) _animStart = -1f;
             }
         }
-        private void Sample(int shift) {
-            int value = Mathf.Max(0, GraphStatValue(_stat));
+        private void Sample(int shift, float now) {
+            int value = Mathf.Max(0, GraphStatValue(_statKind));
             if(value > _max) _max = value;
             if(value > 0) {
                 _sum += value;
@@ -112,7 +146,7 @@ public static partial class KeyViewerOverlay {
             }
             if(_anim) {
                 Array.Copy(_history, _animFrom, _history.Length);
-                _animStart = KvClock.Now;
+                _animStart = now;
             } else {
                 Array.Copy(_animTo, _history, _history.Length);
                 SetVerticesDirty();
@@ -140,27 +174,29 @@ public static partial class KeyViewerOverlay {
             float denom = Mathf.Max(n - 1, 1);
             Span<float> px = n <= 256 ? stackalloc float[n] : new float[n];
             Span<float> py = n <= 256 ? stackalloc float[n] : new float[n];
+            float invDenom = 1f / denom;
+            float invSafeMax = 1f / safeMax;
             for(int i = 0; i < n; i++) {
-                px[i] = ox + (i / denom) * w;
+                px[i] = ox + (i * invDenom) * w;
                 float v = h[i];
-                py[i] = v <= 0f ? oy : oy + Mathf.Min(v / safeMax, 1f) * ht;
+                py[i] = v <= 0f ? oy : oy + Mathf.Min(v * invSafeMax, 1f) * ht;
             }
             for(int i = 0; i < n - 1; i++) {
                 if(py[i] <= oy && py[i + 1] <= oy) continue;
-                float a0 = Mathf.Lerp(0.05f, 0.15f, i / denom);
-                float a1 = Mathf.Lerp(0.05f, 0.15f, (i + 1) / denom);
-                Color cb0 = Fade(a0), cb1 = Fade(a1);
+                float a0 = Mathf.Lerp(0.05f, 0.15f, i * invDenom);
+                float a1 = Mathf.Lerp(0.05f, 0.15f, (i + 1) * invDenom);
+                Color32 cb0 = Fade32(a0), cb1 = Fade32(a1);
                 AddQuad(vh,
                     new Vector2(px[i], oy), new Vector2(px[i + 1], oy),
                     new Vector2(px[i + 1], py[i + 1]), new Vector2(px[i], py[i]),
                     cb0, cb1, cb1, cb0);
             }
             if(_showAvg) {
-                float ay = oy + Mathf.Min(_avg / safeMax, 1f) * ht;
-                Color ac = Fade(0.5f);
-                float dash = 4f, gap = 4f, x = ox;
-                while(x < ox + w) {
-                    float x2 = Mathf.Min(x + dash, ox + w);
+                float ay = oy + Mathf.Min(_avg * invSafeMax, 1f) * ht;
+                Color32 ac = Fade32(0.5f);
+                float dash = 4f, gap = 4f, x = ox, endX = ox + w;
+                while(x < endX) {
+                    float x2 = Mathf.Min(x + dash, endX);
                     AddQuad(vh,
                         new Vector2(x, ay - 0.5f), new Vector2(x2, ay - 0.5f),
                         new Vector2(x2, ay + 0.5f), new Vector2(x, ay + 0.5f),
@@ -171,36 +207,38 @@ public static partial class KeyViewerOverlay {
             for(int i = 0; i < n - 1; i++) {
                 Vector2 a = new(px[i], py[i]);
                 Vector2 b = new(px[i + 1], py[i + 1]);
-                Vector2 dir = (b - a);
+                Vector2 dir = b - a;
                 float len = dir.magnitude;
                 if(len < 0.0001f) continue;
                 Vector2 nrm = new Vector2(-dir.y, dir.x) / len;
-                Color ca = Fade(Mathf.Lerp(0.3f, 1f, i / denom));
-                Color cb = Fade(Mathf.Lerp(0.3f, 1f, (i + 1) / denom));
+                Color32 ca = Fade32(Mathf.Lerp(0.3f, 1f, i * invDenom));
+                Color32 cb = Fade32(Mathf.Lerp(0.3f, 1f, (i + 1) * invDenom));
                 AddQuad(vh, a - nrm, b - nrm, b + nrm, a + nrm, ca, cb, cb, ca);
             }
         }
         private void BuildBars(VertexHelper vh, float[] h, float w, float ht, float ox, float oy, float safeMax) {
             int n = h.Length;
-            float denom = Mathf.Max(n - 1, 1);
+            float invDenom = 1f / Mathf.Max(n - 1, 1);
+            float invSafeMax = 1f / safeMax;
             float gap = 1f;
             float barW = Mathf.Max((w - gap * (n - 1)) / n, 0f);
             for(int i = 0; i < n; i++) {
                 float v = h[i];
-                float norm = Mathf.Min(v / safeMax, 1f);
+                float norm = Mathf.Min(v * invSafeMax, 1f);
                 if(norm <= 0f) continue;
                 float barH = norm * ht;
                 float x = ox + i * (barW + gap);
-                Color c = Fade(Mathf.Lerp(0.3f, 1f, i / denom));
+                Color32 c = Fade32(Mathf.Lerp(0.3f, 1f, i * invDenom));
                 AddQuad(vh,
                     new Vector2(x, oy), new Vector2(x + barW, oy),
                     new Vector2(x + barW, oy + barH), new Vector2(x, oy + barH),
                     c, c, c, c);
             }
         }
-        private Color Fade(float a) => new(_color.r, _color.g, _color.b, _color.a * a);
+        private Color32 Fade32(float a) =>
+            new(_color32.r, _color32.g, _color32.b, (byte)Mathf.Clamp(Mathf.RoundToInt(_color.a * a * 255f), 0, 255));
         private static void AddQuad(VertexHelper vh, Vector2 bl, Vector2 br, Vector2 tr, Vector2 tl,
-            Color cbl, Color cbr, Color ctr, Color ctl) {
+            Color32 cbl, Color32 cbr, Color32 ctr, Color32 ctl) {
             int i = vh.currentVertCount;
             vh.AddVert(bl, cbl, Vector2.zero);
             vh.AddVert(br, cbr, Vector2.zero);

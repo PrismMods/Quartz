@@ -6,12 +6,37 @@ using Quartz.UI.Objects.Impl;
 using UnityEngine;
 namespace Quartz.Features.Panels;
 internal static partial class PagePanels {
+    private static void BuildLabelInput(
+        Transform parent, string key, string fallback, string value, string defaultStatId, Action<string> set
+    ) {
+        GenerateUI.AddLocalizedMutedText(GenerateUI.Row(parent, 32f), key, fallback);
+        UIInput input = GenerateUI.Input(
+            GenerateUI.Row(parent), "", value,
+            v => set(v ?? ""),
+            PanelsOverlay.FindStat(defaultStatId) is { } stat ? PanelsOverlay.LocalizedStatLabel(stat) : defaultStatId,
+            null, null, 0f
+        );
+        input.InputField.characterLimit = 32;
+        input.Rect.AddToolTip(
+            "DESC_PANEL_CUSTOM_LABEL",
+            "Text shown before this stat's value. Leave empty to use the default name."
+        );
+    }
     private static void BuildStatColorSettings(
         Transform parent, StatEntry entry, Action save, Action rebuild, string idp, Action refreshRow
     ) {
         StatColor color = entry.EnsureColor();
         bool hasRatio = StatColor.HasRatio(entry.Id);
         if(entry.Id == "image") BuildImageSettings(parent, entry, save, idp, refreshRow);
+        if(entry.Id == "musicmaptime") {
+            BuildLabelInput(parent, "PANEL_MUSIC_LABEL", "Music Label", entry.Label, "musictime",
+                v => { entry.Label = v; save(); });
+            BuildLabelInput(parent, "PANEL_MAP_LABEL", "Map Label", entry.MapLabel, "maptime",
+                v => { entry.MapLabel = v; save(); });
+        } else if(entry.Id is not ("text" or "image")) {
+            BuildLabelInput(parent, "PANEL_CUSTOM_LABEL", "Label", entry.Label, entry.Id,
+                v => { entry.Label = v; save(); });
+        }
         if(entry.Id == "fps") {
             GenerateUI.SnapSlider(
                 parent, "FPS Update Interval", "overlay_fps_smooth",
@@ -42,7 +67,7 @@ internal static partial class PagePanels {
                 v => Mathf.Clamp(Mathf.Round(v), 1f, 9999f), null, null,
                 "Color Max BPM", idp + "_statcolor_maxbpm"
             );
-            maxBpm.Format = "0";
+            maxBpm.Format = "0 BPM";
             maxBpm.OnChanged = v => color.MaxBpm = v;
             maxBpm.OnComplete = v => { color.MaxBpm = v; save(); };
             maxBpm.Rect.AddToolTip(
@@ -157,8 +182,8 @@ internal static partial class PagePanels {
         GenerateUI.SnapSlider(
             parent, "Image Size", idp + "_image_size",
             1f, PanelsOverlay.MinImageScale, PanelsOverlay.MaxImageScale, entry.ImageScale,
-            "0.00'x'", 0.05f,
-            v => entry.ImageScale = v, null, save
+            "0.00 x", 0.05f,
+            v => { entry.ImageScale = v; PanelsOverlay.MarkImagesDirty(); }, null, save
         ).Rect.AddToolTip(
             "DESC_PANEL_IMAGE_SIZE",
             "Image height as a multiple of this panel's font size."

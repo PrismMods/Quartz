@@ -1,11 +1,12 @@
 #!/usr/bin/env bash
 # Regenerate stubs/ — the compile-only stand-ins CI builds the mod against.
 #
-# Usage: tools/gen-stubs.sh [--check]
-#   --check  compare against the committed stubs and exit 1 on any difference,
-#            writing nothing. This is the drift gate: the stubs are what CI
-#            compiles against, so if they disagree with the installed game then
-#            CI is proving something about an API that no longer exists.
+# Usage: tools/gen-stubs.sh [--check] [--no-build]
+#   --check     compare against the committed stubs and exit 1 on any difference,
+#               writing nothing. This is the drift gate: the stubs are what CI
+#               compiles against, so if they disagree with the installed game then
+#               CI is proving something about an API that no longer exists.
+#   --no-build  skip building ML/UMM Release DLLs and read the already-built outputs.
 #
 # Needs a real game install (located exactly like build.sh does) plus a local
 # build of the mod, since the generator derives the stub set
@@ -14,7 +15,15 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-MODE="${1:-}"
+MODE=""
+NO_BUILD=0
+for arg in "$@"; do
+    case "$arg" in
+        --check)    MODE="--check" ;;
+        --no-build) NO_BUILD=1 ;;
+        *) echo "ERROR: unknown arg '$arg' (usage: tools/gen-stubs.sh [--check] [--no-build])" >&2; exit 2 ;;
+    esac
+done
 
 # --- Locate the game (same probe order as build.sh) ---
 detect_gamepath() {
@@ -36,8 +45,13 @@ detect_gamepath() {
 
 resolve_managed() {
     local gp="$1"
+    if [[ -f Directory.Build.props ]]; then
+        local fromprops
+        fromprops="$(grep -oE '<GameData>[^<]+' Directory.Build.props | sed 's/<GameData>//' || true)"
+        [[ -n "$fromprops" && -f "$gp/$fromprops/Managed/Assembly-CSharp.dll" ]] && { echo "$gp/$fromprops/Managed"; return; }
+    fi
     for d in "ADanceOfFireAndIce.app/Contents/Resources/Data" "A Dance of Fire and Ice_Data" "ADanceOfFireAndIce_Data"; do
-        [[ -d "$gp/$d/Managed" ]] && { echo "$gp/$d/Managed"; return; }
+        [[ -f "$gp/$d/Managed/Assembly-CSharp.dll" ]] && { echo "$gp/$d/Managed"; return; }
     done
     return 1
 }
@@ -49,12 +63,25 @@ MANAGED="$(resolve_managed "$GP")" || { echo "ERROR: Managed/ not found under $G
 # BOTH loader targets: LoaderUmm.cs only compiles under QUARTZ_UMM, so a stub set
 # derived from the MelonLoader build alone has no UnityModManager surface in it and
 # the UMM build then fails against the stubs.
-# The Key Viewer flavour too: it alone keeps the classic uGUI menu (QUARTZ_CLASSIC_UI), whose UnityEngine.UI and TMP
-# surface the full builds no longer reference.
-echo ">> building mod (ML + UMM + Key Viewer) (Release) to derive the stub set from..."
-dotnet build Quartz/Quartz.csproj -c Release -v quiet --nologo >/dev/null
-dotnet build Quartz/Quartz.csproj -c Release -p:LoaderTarget=UMM -v quiet --nologo >/dev/null
-dotnet build Quartz/Quartz.csproj -c Release -p:Flavor=KeyViewer -p:AutoInstall=false -v quiet --nologo >/dev/null
+if [[ "$NO_BUILD" -eq 0 ]]; then
+    echo ">> building mod (ML + UMM) (Release) to derive the stub set from..."
+    dotnet restore Quartz/Quartz.csproj -v quiet --nologo >/dev/null
+    dotnet build Quartz/Quartz.csproj --no-restore -c Release -p:QuartzSkipPackaging=true -v quiet --nologo >/dev/null &
+    pid_ml=$!
+    dotnet build Quartz/Quartz.csproj --no-restore -c Release -p:LoaderTarget=UMM -p:QuartzSkipPackaging=true -v quiet --nologo >/dev/null &
+    pid_umm=$!
+    rc=0
+    wait "$pid_ml"  || rc=$?
+    wait "$pid_umm" || rc=$?
+    (( rc == 0 )) || exit "$rc"
+    # The Key Viewer flavour alone keeps the classic uGUI menu (QUARTZ_CLASSIC_UI), whose UnityEngine.UI and TMP surface
+    # the full builds no longer reference.
+    dotnet build Quartz/Quartz.csproj -c Release -p:Flavor=KeyViewer -p:AutoInstall=false -p:QuartzSkipPackaging=true -v quiet --nologo >/dev/null
+else
+    for req in "Quartz/bin/Release/netstandard2.1/Quartz.dll" "Quartz/bin/umm/Release/netstandard2.1/QuartzUmm.dll"; do
+        [[ -f "$req" ]] || { echo "ERROR: --no-build requires $req to exist" >&2; exit 1; }
+    done
+fi
 
 INPUTS=(--input "Quartz/bin/Release/netstandard2.1/Quartz.dll")
 [[ -f Quartz/bin/umm/Release/netstandard2.1/QuartzUmm.dll ]] \

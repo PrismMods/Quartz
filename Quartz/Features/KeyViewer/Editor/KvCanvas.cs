@@ -12,13 +12,19 @@ internal sealed partial class KvCanvas {
         internal KvElement El;
         internal RectTransform Rect;
         internal Image Fill;
+        internal Mask FillMask;
+        internal RawImage FillGrad;
         internal Image Border;
+        internal GameObject BorderGradMask;
+        internal Image BorderGradMaskImage;
+        internal RawImage BorderGrad;
         internal Image Outline;
         internal RawImage KeyImage;
         internal TextMeshProUGUI Label;
         internal TextMeshProUGUI Counter;
         internal float Radius = float.NaN;
         internal float BorderWidth = float.NaN;
+        internal float ShapeZoom = float.NaN;
     }
     private const float DimAlpha = 0.35f;
     private const float GhostAlpha = 0.18f;
@@ -92,6 +98,7 @@ internal sealed partial class KvCanvas {
         c.BuildGuides();
         c.BuildHandles();
         c.BuildZoomLabel();
+        c.BuildEmptyState();
         c.driver = viewObj.AddComponent<KvCanvasDriver>();
         c.driver.Owner = c;
         UIScrollController.AddInputCapture(c.viewport);
@@ -187,8 +194,11 @@ internal sealed partial class KvCanvas {
         SyncOverlay();
     }
     private void SyncOverlay() {
+        foreach(Visual v in visuals) ApplyShape(v, v.El);
+        foreach(Visual v in ghosts) ApplyShape(v, v.El);
         SyncHandles();
         SyncZoomLabel();
+        SyncEmptyState();
         grid?.Sync(zoom, content.anchoredPosition);
     }
     internal void SetSelection(IEnumerable<KvElement> elements) {

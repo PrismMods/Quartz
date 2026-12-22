@@ -32,7 +32,7 @@ internal static partial class FacetSelfTestChecks {
                 bool tab = AddonSettingsTabs.TryGet(page.Key, out _);
                 bool addon = page.OwnerId != null && FeaturePages.FeatureOf(page) == null;   // a feature's pages are owned too
                 string reason = PageRules.StaysClassic(page.Key, addon, tab);
-                string route = QuartzShell.Moved.ContainsKey(page.Key) ? "Moved" : tab ? "settings tab" : FeaturePages.IsStub(page) ? "stub" : null;
+                string route = QuartzShell.Moved.ContainsKey(page.Key) ? "Moved" : tab ? "settings tab" : null;
                 if(QuartzShell.IsClassic(page) && reason == null) bare.Add(page.Key);
                 routes.Add($"{page.Key}={route ?? reason ?? "none"}");
             }

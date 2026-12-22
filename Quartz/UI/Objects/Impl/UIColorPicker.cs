@@ -1,7 +1,7 @@
 using Quartz.Core;
 using Quartz.Tween;
 using Quartz.UI.Generator;
-using Quartz.Utility.Math;
+using Quartz.UI.Utility;
 using GTweens.Builders;
 using GTweens.Easings;
 using GTweens.Tweens;
@@ -22,33 +22,54 @@ public sealed partial class UIColorPicker : UIObject {
     public Color Value { get; private set; }
     public bool Expanded { get; private set; }
     public Action<bool> OnExpandedChanged { get; set; }
+    private static readonly string[] RgbLabels = ["R", "G", "B", "A"];
+    private static readonly string[] HsvLabels = ["H", "S", "V", "A"];
+    private static readonly string[] OklchLabels = ["L", "C", "H", "A"];
+    private static readonly float[] UnitMaxs = [1f, 1f, 1f, 1f];
+    private static readonly float[] OklchMaxs = [1f, OklchMaxChroma, 360f, 1f];
+    private static readonly string[] StandardFormats = ["F2", "F2", "F2", "F2"];
+    private static readonly string[] OklchFormats = ["F2", "F3", "F0", "F2"];
+    private static readonly Color AlphaChannelColor = new(0.45f, 0.45f, 0.45f, 1f);
+    private static readonly Color[] RgbChannelColors = [
+        new(1f, 0.42f, 0.44f, 1f),
+        new(0.48f, 0.82f, 0.48f, 1f),
+        new(0.56f, 0.56f, 0.9f, 1f),
+        AlphaChannelColor
+    ];
+    private static readonly float[] channelScratch = new float[4];
+    private static readonly Color[] colorScratch = new Color[4];
     private readonly RectTransform canvasRect;
-    private readonly RectTransform popupRect;
-    private readonly GameObject popup;
-    private readonly GameObject popupBlocker;
-    private readonly CanvasGroup popupCanvas;
-    private readonly GameObject body;
-    private readonly RectTransform bodyRect;
-    private readonly CanvasGroup bodyCanvas;
+    private readonly Func<UIColorPicker, PopupParts> buildPopup;
+    private bool popupBuilt;
+    private bool tickRegistered;
+    private RectTransform popupRect;
+    private GameObject popup;
+    private GameObject popupBlocker;
+    private CanvasGroup popupCanvas;
+    private GameObject body;
+    private RectTransform bodyRect;
+    private CanvasGroup bodyCanvas;
     public Image Preview => preview;
     public TextMeshProUGUI PreviewLabel => previewLabel;
     private readonly Image preview;
     private readonly TextMeshProUGUI previewLabel;
-    private readonly RectTransform wheelRect;
-    private readonly RectTransform hueHandle;
-    private readonly RectTransform colorHandle;
+    private RectTransform wheelRect;
+    private RectTransform hueHandle;
+    private RectTransform colorHandle;
     private readonly UIInput hexInput;
     private readonly Image hexOutline;
-    private readonly UISlider[] sliders;
-    private readonly Image rgbModeBackground;
-    private readonly Image hsvModeBackground;
-    private readonly TextMeshProUGUI rgbModeLabel;
-    private readonly TextMeshProUGUI hsvModeLabel;
+    private UISlider[] sliders;
+    private Image rgbModeBackground;
+    private Image hsvModeBackground;
+    private TextMeshProUGUI rgbModeLabel;
+    private TextMeshProUGUI hsvModeLabel;
+    private Image oklchModeBackground;
+    private TextMeshProUGUI oklchModeLabel;
     private readonly Action<Color> onChanged;
     private readonly Action<Color> onComplete;
-    private readonly Texture2D texture;
-    private readonly Sprite textureSprite;
-    private readonly Color32[] texturePixels;
+    private static readonly Color32[] sharedPixels = new Color32[TextureSize * TextureSize];
+    private Texture2D texture;
+    private Sprite textureSprite;
     private readonly float popupWidth;
     private readonly float popupHeight;
     private float hue;
@@ -57,196 +78,48 @@ public sealed partial class UIColorPicker : UIObject {
     private float renderedHue = -1f;
     private bool suppressHex;
     private Color? pendingHexColor;
-    private bool hsvMode;
-    public bool HsvMode => hsvMode;
+    private UIColorMode mode;
+    public UIColorMode Mode => mode;
+    public bool HsvMode => mode == UIColorMode.Hsv;
     private float handleLayoutSize = -1f;
     private DragTarget dragTarget;
     private GTween popupTween, validationTween;
     private enum DragTarget { None, Hue, Triangle }
-    public UIColorPicker(
+    internal UIColorPicker(
         string id,
         RectTransform rect,
-        GameObject body,
-        CanvasGroup bodyCanvas,
         Image preview,
         TextMeshProUGUI previewLabel,
         TextMeshProUGUI label,
-        RectTransform wheelRect,
-        RectTransform hueHandle,
-        RectTransform colorHandle,
         UIInput hexInput,
         Image sharedOutline,
-        UISlider[] sliders,
-        Image rgbModeBackground,
-        TextMeshProUGUI rgbModeLabel,
-        Image hsvModeBackground,
-        TextMeshProUGUI hsvModeLabel,
         Color defaultValue,
         Color value,
         Action<Color> onChanged,
         Action<Color> onComplete,
         float popupWidth,
-        float popupHeight
+        float popupHeight,
+        Func<UIColorPicker, PopupParts> buildPopup
     ) : base(id, rect) {
         canvasRect = UICore.CanvasRect;
-        this.body = body;
-        this.bodyCanvas = bodyCanvas;
         this.preview = preview;
         this.previewLabel = previewLabel;
         Label = label;
-        this.wheelRect = wheelRect;
-        this.hueHandle = hueHandle;
-        this.colorHandle = colorHandle;
-        this.sliders = sliders;
-        this.rgbModeBackground = rgbModeBackground;
-        this.rgbModeLabel = rgbModeLabel;
-        this.hsvModeBackground = hsvModeBackground;
-        this.hsvModeLabel = hsvModeLabel;
         this.hexInput = hexInput;
         hexOutline = sharedOutline;
+        hexInput.FlashOnExternalChange = false;
         this.onChanged = onChanged;
         this.onComplete = onComplete;
         this.popupWidth = popupWidth;
         this.popupHeight = popupHeight;
+        this.buildPopup = buildPopup;
         DefaultValue = defaultValue;
-        popup = new GameObject("ColorPickerPopup");
-        popup.transform.SetParent(canvasRect, false);
-        popupRect = popup.AddComponent<RectTransform>();
-        popupRect.anchorMin = new Vector2(0.5f, 0.5f);
-        popupRect.anchorMax = new Vector2(0.5f, 0.5f);
-        popupRect.pivot = new Vector2(0f, 1f);
-        popupRect.sizeDelta = new Vector2(popupWidth, popupHeight);
-        popupCanvas = popup.AddComponent<CanvasGroup>();
-        RectTransform bodyTransform = body.GetComponent<RectTransform>();
-        bodyTransform.SetParent(popupRect, false);
-        bodyRect = bodyTransform;
-        bodyRect.anchorMin = Vector2.zero;
-        bodyRect.anchorMax = Vector2.one;
-        bodyRect.pivot = new Vector2(0.5f, 0.5f);
-        bodyRect.offsetMin = new Vector2(12f, 12f);
-        bodyRect.offsetMax = new Vector2(-12f, -12f);
-        popupBlocker = CreatePopupBlocker(canvasRect);
-        popupBlocker.SetActive(false);
-        GenerateUI.AddButton(popupBlocker, button => {
-            if(button == PointerEventData.InputButton.Left) SetExpanded(false);
-        }, false);
-        texture = new Texture2D(TextureSize, TextureSize, TextureFormat.RGBA32, false) {
-            name = $"ColorPicker_{id}",
-            filterMode = FilterMode.Bilinear,
-            wrapMode = TextureWrapMode.Clamp
-        };
-        texturePixels = new Color32[TextureSize * TextureSize];
-        textureSprite = Sprite.Create(texture, new Rect(0f, 0f, TextureSize, TextureSize), new Vector2(0.5f, 0.5f), 100f);
-        wheelRect.GetComponent<Image>().sprite = textureSprite;
+        mode = UIColorMode.Rgb;
         Set(value, false);
-        SetMode(false);
-        SetExpanded(false, true);
-        RegisterTick();
         OnDisposed += () => {
             if(popup != null) UnityEngine.Object.Destroy(popup);
             if(popupBlocker != null) UnityEngine.Object.Destroy(popupBlocker);
         };
-    }
-    public void ToggleExpanded() => SetExpanded(!Expanded);
-    public override void Tick() {
-        if(IsDisposed || !Expanded) return;
-        PositionPopup();
-        // A picker reopened right after a rebuild expands before layout; re-place once the wheel has its size.
-        float size = Mathf.Min(wheelRect.rect.width, wheelRect.rect.height);
-        if(!Mathf.Approximately(size, handleLayoutSize)) {
-            handleLayoutSize = size;
-            UpdateHandles();
-        }
-    }
-    public void SetExpanded(bool expanded, bool noAnimate = false) {
-        if(IsDisposed) return;
-        popupTween?.Kill();
-        bool changed = Expanded != expanded;
-        Expanded = expanded;
-        if(changed) OnExpandedChanged?.Invoke(expanded);
-        if(expanded) {
-            PositionPopup();
-            popup.SetActive(true);
-            popupBlocker.SetActive(true);
-            popupBlocker.transform.SetAsLastSibling();
-            popup.transform.SetAsLastSibling();
-            popupRect.localScale = new Vector3(PopupScale * 0.96f, PopupScale * 0.96f, 1f);
-            popupCanvas.alpha = 0f;
-            popupCanvas.interactable = true;
-            popupCanvas.blocksRaycasts = true;
-            body.SetActive(true);
-            Canvas.ForceUpdateCanvases();
-            LayoutRebuilder.ForceRebuildLayoutImmediate(bodyRect);
-            UpdateHandles();
-            bodyCanvas.alpha = 1f;
-            if(noAnimate) {
-                popupRect.localScale = new Vector3(PopupScale, PopupScale, 1f);
-                popupCanvas.alpha = 1f;
-            } else {
-                popupTween = PlayPopupAnimation(true);
-            }
-        } else {
-            bodyCanvas.interactable = false;
-            bodyCanvas.blocksRaycasts = false;
-            popupCanvas.interactable = false;
-            popupCanvas.blocksRaycasts = false;
-            if(noAnimate) {
-                popup.SetActive(false);
-                popupBlocker.SetActive(false);
-                body.SetActive(false);
-                bodyCanvas.alpha = 0f;
-                popupCanvas.alpha = 0f;
-                return;
-            }
-            popupTween = PlayPopupAnimation(false).OnComplete(() => {
-                if(Expanded || IsDisposed) return;
-                popup.SetActive(false);
-                popupBlocker.SetActive(false);
-                body.SetActive(false);
-                bodyCanvas.alpha = 0f;
-            });
-        }
-        bodyCanvas.interactable = expanded;
-        bodyCanvas.blocksRaycasts = expanded;
-    }
-    private GTween PlayPopupAnimation(bool opening) {
-        GTween sequence = GTweenSequenceBuilder.New()
-            .Join(popupRect.GTScale(
-                opening ? new Vector3(PopupScale, PopupScale, 1f) : new Vector3(PopupScale * 0.96f, PopupScale * 0.96f, 1f),
-                0.2f
-            ).SetEasing(Easing.OutBack))
-            .Join(popupCanvas.GTFade(opening ? 1f : 0f, 0.16f).SetEasing(Easing.OutSine))
-            .Build();
-        MainCore.TC.Play(sequence);
-        return sequence;
-    }
-    private static GameObject CreatePopupBlocker(RectTransform parent) {
-        GameObject blockerObject = new("ColorPickerPopupBlocker");
-        blockerObject.transform.SetParent(parent, false);
-        RectTransform blocker = blockerObject.AddComponent<RectTransform>();
-        blocker.anchorMin = Vector2.zero;
-        blocker.anchorMax = Vector2.one;
-        blocker.offsetMin = Vector2.zero;
-        blocker.offsetMax = Vector2.zero;
-        Image image = blockerObject.AddComponent<Image>();
-        image.color = Color.clear;
-        return blockerObject;
-    }
-    private void PositionPopup() {
-        if(canvasRect == null || Rect == null) return;
-        Vector3 bottomWorld = Rect.TransformPoint(new Vector3(Rect.rect.xMin, Rect.rect.yMin, 0f));
-        Vector2 bottomScreen = RectTransformUtility.WorldToScreenPoint(null, bottomWorld);
-        RectTransformUtility.ScreenPointToLocalPointInRectangle(canvasRect, bottomScreen, null, out Vector2 bottomPosition);
-        float scaledWidth = popupWidth * PopupScale;
-        float scaledHeight = popupHeight * PopupScale;
-        float minX = canvasRect.rect.xMin + 8f;
-        float maxX = canvasRect.rect.xMax - scaledWidth - 8f;
-        bottomPosition.x = maxX >= minX ? Mathf.Clamp(bottomPosition.x, minX, maxX) : minX;
-        float minY = canvasRect.rect.yMin + scaledHeight + 8f;
-        float maxY = canvasRect.rect.yMax - 8f;
-        bottomPosition.y = maxY >= minY ? Mathf.Clamp(bottomPosition.y, minY, maxY) : maxY;
-        popupRect.pivot = new Vector2(0f, 1f);
-        popupRect.anchoredPosition = bottomPosition;
     }
     public void Reset() {
         Set(DefaultValue);
@@ -258,48 +131,105 @@ public sealed partial class UIColorPicker : UIObject {
         value.g = Mathf.Clamp01(value.g);
         value.b = Mathf.Clamp01(value.b);
         value.a = Mathf.Clamp01(value.a);
+        bool changed = Value != value;
         Value = value;
         Color.RGBToHSV(value, out float h, out saturation, out brightness);
         if(saturation > 0.0001f && brightness > 0.0001f) hue = h;
+        SyncOklch();
         UpdateVisuals();
         if(invoke) onChanged?.Invoke(Value);
+        FlashIfExternal(changed, invoke);
     }
-    public void SetMode(bool useHsv) {
+    public void SetMode(bool useHsv) => SetMode(useHsv ? UIColorMode.Hsv : UIColorMode.Rgb);
+    public void SetMode(UIColorMode to) {
         if(IsDisposed) return;
-        hsvMode = useHsv;
-        rgbModeBackground.color = useHsv ? Color.clear : UIColors.ObjectActive;
-        hsvModeBackground.color = useHsv ? UIColors.ObjectActive : Color.clear;
-        rgbModeLabel.color = useHsv ? new Color(1f, 1f, 1f, 0.55f) : Color.white;
-        hsvModeLabel.color = useHsv ? Color.white : new Color(1f, 1f, 1f, 0.55f);
-        string[] labels = useHsv ? ["H", "S", "V", "A"] : ["R", "G", "B", "A"];
-        Color.RGBToHSV(DefaultValue, out float defaultHue, out float defaultSaturation, out float defaultBrightness);
-        float[] defaults = useHsv
-            ? [defaultHue, defaultSaturation, defaultBrightness, DefaultValue.a]
-            : [DefaultValue.r, DefaultValue.g, DefaultValue.b, DefaultValue.a];
-        Color[] colors = useHsv
-            ? [
-                Color.HSVToRGB(hue, 1f, 1f),
-                new Color(0.38f, 0.78f, 1f, 1f),
-                new Color(1f, 0.82f, 0.35f, 1f),
-                new Color(0.45f, 0.45f, 0.45f, 1f)
-            ]
-            : [
-                new Color(1f, 0.42f, 0.44f, 1f),
-                new Color(0.48f, 0.82f, 0.48f, 1f),
-                new Color(0.56f, 0.56f, 0.9f, 1f),
-                new Color(0.45f, 0.45f, 0.45f, 1f)
-            ];
+        mode = to;
+        if(!popupBuilt) return;
+        ApplyModeToPopup();
+    }
+    private void ApplyModeToPopup() {
+        TintTab(rgbModeBackground, rgbModeLabel, UIColorMode.Rgb);
+        TintTab(hsvModeBackground, hsvModeLabel, UIColorMode.Hsv);
+        TintTab(oklchModeBackground, oklchModeLabel, UIColorMode.Oklch);
+        string[] labels = mode switch {
+            UIColorMode.Hsv => HsvLabels,
+            UIColorMode.Oklch => OklchLabels,
+            _ => RgbLabels,
+        };
+        float[] maxs = mode == UIColorMode.Oklch ? OklchMaxs : UnitMaxs;
+        string[] formats = mode == UIColorMode.Oklch ? OklchFormats : StandardFormats;
+        FillChannelsOf(DefaultValue, channelScratch);
+        FillModeColors(colorScratch);
         for(int i = 0; i < sliders.Length; i++) {
             sliders[i].Label.text = labels[i];
-            sliders[i].SetAccent(colors[i]);
-            sliders[i].SetDefaultValue(defaults[i], true);
+            sliders[i].Max = maxs[i];
+            sliders[i].Format = formats[i];
+            sliders[i].SetAccent(colorScratch[i]);
+            sliders[i].SetDefaultValue(channelScratch[i], true);
         }
         UpdateSliderValues();
+        UpdateTexture();
+        UpdateHandles();
+    }
+    private void TintTab(Image background, TextMeshProUGUI label, UIColorMode tab) {
+        background.color = mode == tab ? UIColors.ObjectActive : Color.clear;
+        label.color = mode == tab ? Color.white : new Color(1f, 1f, 1f, 0.6f);
+    }
+    private void FillChannelsOf(Color color, float[] dst) {
+        switch(mode) {
+            case UIColorMode.Hsv:
+                Color.RGBToHSV(color, out float h, out float s, out float v);
+                dst[0] = h;
+                dst[1] = s;
+                dst[2] = v;
+                dst[3] = color.a;
+                break;
+            case UIColorMode.Oklch:
+                Oklch.FromRgb(color, out float ol, out float oc, out float oh);
+                dst[0] = ol;
+                dst[1] = Mathf.Min(oc, OklchMaxChroma);
+                dst[2] = oh * 360f;
+                dst[3] = color.a;
+                break;
+            default:
+                dst[0] = color.r;
+                dst[1] = color.g;
+                dst[2] = color.b;
+                dst[3] = color.a;
+                break;
+        }
+    }
+    private void FillModeColors(Color[] dst) {
+        switch(mode) {
+            case UIColorMode.Hsv:
+                dst[0] = Color.HSVToRGB(hue, 1f, 1f);
+                dst[1] = new Color(0.38f, 0.78f, 1f, 1f);
+                dst[2] = new Color(1f, 0.82f, 0.35f, 1f);
+                dst[3] = AlphaChannelColor;
+                break;
+            case UIColorMode.Oklch:
+                Color previewColor = Oklch.ToRgb(0.7f, 0.18f, oklchH);
+                dst[0] = new Color(0.85f, 0.85f, 0.85f, 1f);
+                dst[1] = previewColor;
+                dst[2] = previewColor;
+                dst[3] = AlphaChannelColor;
+                break;
+            default:
+                dst[0] = RgbChannelColors[0];
+                dst[1] = RgbChannelColors[1];
+                dst[2] = RgbChannelColors[2];
+                dst[3] = RgbChannelColors[3];
+                break;
+        }
     }
     public void SetChannel(int channel, float value) {
         if(IsDisposed) return;
+        if(mode == UIColorMode.Oklch && channel < 3) {
+            SetOklchChannel(channel, value);
+            return;
+        }
         value = Mathf.Clamp01(value);
-        if(!hsvMode) {
+        if(mode == UIColorMode.Rgb) {
             Color color = Value;
             color[channel] = value;
             Set(color);
@@ -318,11 +248,16 @@ public sealed partial class UIColorPicker : UIObject {
         Color rgb = Color.HSVToRGB(hue, saturation, brightness);
         rgb.a = Value.a;
         Value = rgb;
+        SyncOklch();
         UpdateVisuals();
         onChanged?.Invoke(Value);
     }
     public void BeginPointer(PointerEventData data) {
         if(IsDisposed || !TryGetPointerPosition(data, out Vector2 normalized)) return;
+        if(mode == UIColorMode.Oklch) {
+            if(BeginOklch(normalized)) ApplyPointer(normalized);
+            return;
+        }
         float distance = normalized.magnitude;
         if(distance > 0.56f) return;
         dragTarget = distance >= RingInner - 0.03f ? DragTarget.Hue : DragTarget.Triangle;
@@ -349,11 +284,16 @@ public sealed partial class UIColorPicker : UIObject {
         return true;
     }
     private void ApplyPointer(Vector2 normalized) {
+        if(mode == UIColorMode.Oklch) {
+            ApplyOklchPointer(normalized);
+            return;
+        }
         if(dragTarget == DragTarget.Hue) {
             hue = Mathf.Repeat(Mathf.Atan2(normalized.y, normalized.x) / (Mathf.PI * 2f), 1f);
             Color rgb = Color.HSVToRGB(hue, saturation, brightness);
             rgb.a = Value.a;
             Value = rgb;
+            SyncOklch();
             UpdateVisuals();
             onChanged?.Invoke(Value);
             return;
@@ -368,108 +308,53 @@ public sealed partial class UIColorPicker : UIObject {
         Color picked = Color.HSVToRGB(hue, saturation, brightness);
         picked.a = Value.a;
         Value = picked;
+        SyncOklch();
         UpdateVisuals();
         onChanged?.Invoke(Value);
-    }
-    public void ValidateHex(string text) {
-        if(IsDisposed || suppressHex) return;
-        string candidate = text.StartsWith("#") ? text : "#" + text;
-        bool validLength = candidate.Length is 4 or 5 or 7 or 9;
-        Color parsed = default;
-        bool valid = validLength && ColorUtility.TryParseHtmlString(candidate, out parsed);
-        pendingHexColor = valid ? parsed : null;
-        preview.color = valid ? parsed : Value;
-        UpdateLabelColor(preview.color);
-        Color stateColor = valid
-            ? UIColors.ObjectActiveMathOk
-            : IsPartialHex(text)
-                ? UIColors.ObjectActiveMathWarn
-                : UIColors.ObjectActiveMathErr;
-        SetHexValidationColor(stateColor);
-    }
-    public void CompleteHex(string text) {
-        if(IsDisposed) return;
-        ValidateHex(text);
-        if(pendingHexColor.HasValue) {
-            Set(pendingHexColor.Value);
-            onComplete?.Invoke(Value);
-        } else {
-            SetHexText();
-        }
-        pendingHexColor = null;
-        SetHexValidationColor(UIColors.ObjectActive, true);
     }
     private void UpdateVisuals() {
         preview.color = Value;
         UpdateLabelColor(Value);
-        UpdateSliderValues();
         SetHexText();
+        if(!popupBuilt) return;
+        UpdateSliderValues();
         UpdateTexture();
         UpdateHandles();
     }
-    private void UpdateLabelColor(Color background) {
-        if(previewLabel == null) return;
-        Color composite = Color.Lerp(UIColors.PanelBG, background, background.a);
-        float luminance = RelativeLuminance(composite);
-        float blackContrast = (luminance + 0.05f) / 0.05f;
-        float whiteContrast = 1.05f / (luminance + 0.05f);
-        previewLabel.color = whiteContrast >= blackContrast ? Color.white : Color.black;
-    }
-    private static float RelativeLuminance(Color color) {
-        static float Linearize(float channel) => channel <= 0.03928f
-            ? channel / 12.92f
-            : Mathf.Pow((channel + 0.055f) / 1.055f, 2.4f);
-        return 0.2126f * Linearize(color.r)
-            + 0.7152f * Linearize(color.g)
-            + 0.0722f * Linearize(color.b);
-    }
     private void UpdateSliderValues() {
-        float[] values = hsvMode
-            ? [hue, saturation, brightness, Value.a]
-            : [Value.r, Value.g, Value.b, Value.a];
-        for(int i = 0; i < sliders.Length; i++) sliders[i].Set(values[i], false);
-        if(hsvMode && sliders.Length > 0) sliders[0].SetAccent(Color.HSVToRGB(hue, 1f, 1f));
-    }
-    private void SetHexText() {
-        suppressHex = true;
-        hexInput.Set(CanonicalHex(Value), false);
-        suppressHex = false;
-    }
-    private static string CanonicalHex(Color value) => value.a >= 0.999f
-        ? "#" + ColorUtility.ToHtmlStringRGB(value)
-        : "#" + ColorUtility.ToHtmlStringRGBA(value);
-    private void SetHexValidationColor(Color color, bool resetText = false) {
-        if(hexOutline != null) {
-            validationTween?.Kill();
-            float alpha = 1f;
-            if(resetText) {
-                RectTransform header = hexOutline.rectTransform.parent as RectTransform;
-                Camera camera = UICore.Canvas != null ? UICore.Canvas.worldCamera : null;
-                alpha = header != null && RectTransformUtility.RectangleContainsScreenPoint(
-                    header, Input.mousePosition, camera
-                ) ? 1f : 0f;
-            }
-            validationTween = hexOutline
-                .GTColor(new Color(color.r, color.g, color.b, alpha), 0.2f)
-                .SetEasing(Easing.OutSine);
-            MainCore.TC.Play(validationTween);
+        if(sliders == null) return;
+        switch(mode) {
+            case UIColorMode.Hsv:
+                channelScratch[0] = hue;
+                channelScratch[1] = saturation;
+                channelScratch[2] = brightness;
+                channelScratch[3] = Value.a;
+                break;
+            case UIColorMode.Oklch:
+                channelScratch[0] = oklchL;
+                channelScratch[1] = oklchC;
+                channelScratch[2] = oklchH * 360f;
+                channelScratch[3] = Value.a;
+                break;
+            default:
+                channelScratch[0] = Value.r;
+                channelScratch[1] = Value.g;
+                channelScratch[2] = Value.b;
+                channelScratch[3] = Value.a;
+                break;
         }
-        if(hexInput.InputField != null && hexInput.InputField.textComponent != null)
-            hexInput.InputField.textComponent.color = Color.white;
-    }
-    private static bool IsPartialHex(string text) {
-        if(string.IsNullOrEmpty(text)) return true;
-        int start = text[0] == '#' ? 1 : 0;
-        if(text.Length - start > 8) return false;
-        for(int i = start; i < text.Length; i++) {
-            char c = text[i];
-            bool isHex = c is (>= '0' and <= '9') or (>= 'a' and <= 'f') or (>= 'A' and <= 'F');
-            if(!isHex) return false;
-        }
-        return true;
+        for(int i = 0; i < sliders.Length; i++) sliders[i].Set(channelScratch[i], false);
+        if(mode == UIColorMode.Rgb) return;
+        FillModeColors(colorScratch);
+        for(int i = 0; i < 3; i++) sliders[i].SetAccent(colorScratch[i]);
     }
     private void UpdateHandles() {
+        if(!popupBuilt) return;
         float size = Mathf.Min(wheelRect.rect.width, wheelRect.rect.height);
+        if(mode == UIColorMode.Oklch) {
+            PlaceOklchHandles(size);
+            return;
+        }
         hueHandle.anchoredPosition = Direction(hue) * (size * 0.43f);
         float hueWeight = saturation * brightness;
         float whiteWeight = (1f - saturation) * brightness;
@@ -481,14 +366,22 @@ public sealed partial class UIColorPicker : UIObject {
     }
     public override void Dispose() {
         if(IsDisposed) return;
+        SetTickActive(false);
         validationTween?.Kill();
         popupTween?.Kill();
         validationTween = null;
         popupTween = null;
-        foreach(UISlider slider in sliders) slider?.Dispose();
+        if(sliders != null)
+            for(int i = 0; i < sliders.Length; i++) sliders[i]?.Dispose();
         hexInput?.Dispose();
-        if(textureSprite != null) UnityEngine.Object.Destroy(textureSprite);
-        if(texture != null) UnityEngine.Object.Destroy(texture);
+        if(textureSprite != null) {
+            UnityEngine.Object.Destroy(textureSprite);
+            textureSprite = null;
+        }
+        if(texture != null) {
+            UnityEngine.Object.Destroy(texture);
+            texture = null;
+        }
         base.Dispose();
     }
 }

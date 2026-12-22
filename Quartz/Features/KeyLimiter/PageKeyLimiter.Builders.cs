@@ -182,15 +182,7 @@ public static partial class PageKeyLimiter {
         ChatterBlocker.EnsureConf();
         ChatterBlockerSettings conf = ChatterBlocker.Conf;
         ChatterBlockerSettings def = new();
-        var sec = GenerateUI.FlatSection(
-            content, "Keyboard Chatter Blocker",
-            v => {
-                conf.Enabled = v;
-                ChatterBlocker.Save();
-            },
-            conf.Enabled,
-            "Enable Keyboard Chatter Blocker", "chatterblocker_enable", def.Enabled
-        );
+        var sec = GenerateUI.FlatSection(content, "Keyboard Chatter Blocker");
         UISlider threshold = GenerateUI.Slider(
             GenerateUI.Row(sec.Body),
             def.ThresholdMs, 0f, 100f, conf.ThresholdMs,

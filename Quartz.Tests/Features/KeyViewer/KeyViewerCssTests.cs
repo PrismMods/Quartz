@@ -141,6 +141,23 @@ static class KeyViewerCssTests {
         Assert(ColorEq(g.Color, 0x7d, 0xd3, 0xfc), "--graph-color drops !important");
         Assert(!gsheet.ResolveGraph("other").Any, "graph class is scoped");
     }
+    public static void TestCssBackgroundShorthandSolidColor() {
+        const string css = """
+            [data-state="inactive"] {
+              background: transparent;
+            }
+            [data-state="active"] {
+              background: rgba(0, 255, 255, 0.25);
+            }
+            """;
+        KeyViewerStylesheet sheet = KeyViewerStylesheet.Parse(css);
+        CssKeyStyleSet resolved = sheet.ResolveKey(null);
+        Assert(resolved.Idle.Bg.Has && resolved.Idle.Bg.A == 0f,
+            "CSS background: transparent parses to transparent idle Bg");
+        Assert(resolved.Active.Bg.Has && resolved.Active.Bg.G > 0.95f && resolved.Active.Bg.B > 0.95f
+            && Math.Abs(resolved.Active.Bg.A - 0.25f) < 0.02f,
+            "CSS background: rgba(...) parses to active Bg");
+    }
     public static void TestKeyViewerPersistence() {
         float firstDeadline = KeyViewerPersistence.CountSaveDeadline(10f);
         float secondDeadline = KeyViewerPersistence.CountSaveDeadline(11f);

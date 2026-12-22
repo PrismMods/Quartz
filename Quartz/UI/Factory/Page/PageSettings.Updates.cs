@@ -164,14 +164,15 @@ internal static partial class PageSettings {
         updateUndoButton.Label.gameObject.AddComponent<TextLocalization>().Init("UPDATE_UNDO", "Undo");
         updateRestartButton = GenerateUI.Button(
             updateButtonRect,
-            RestartGame,
+            null,
             "Restart Game",
             "update_restart"
         );
         GenerateUI.FixWidth(updateRestartButton, 170f);
+        HoldToConfirm.Attach(updateRestartButton, RestartGame);
         updateRestartButton.Rect.AddToolTip(
             "DESC_UPDATE_RESTART",
-            "Closes the game and starts it again — through Steam when the game was launched from Steam, otherwise by relaunching it directly."
+            "Closes the game and starts it again. Uses Steam if you launched from Steam, otherwise relaunches it directly. Hold to confirm."
         );
         if(!updateHooked) {
             UpdateService.OnChanged += RefreshUpdates;

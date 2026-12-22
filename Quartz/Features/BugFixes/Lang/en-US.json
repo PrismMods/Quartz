@@ -1,0 +1,10 @@
+{
+  "en-US": {
+    "0KTL": "DO_NOT_TRANSLATE_THIS_KEY!",
+    "SECTION_BUG_FIXES": "Bug Fixes",
+    "BUGFIX_WINDOWS_PATHS": "Fix Windows Image Paths",
+    "DESC_BUGFIX_WINDOWS_PATHS": "Levels made on Windows sometimes point to images with \\ in the path, which macOS and Linux can't find, so decorations and backgrounds go missing. This reads \\ as / so they load.",
+    "BUGFIX_EDITOR_PITCH": "Fix Editor Song Pitch",
+    "DESC_BUGFIX_EDITOR_PITCH": "When a playtest in the editor ends, for example when you die, the game resets the song pitch and drops everything after the hundreds, so 120% turns into 100% and 50% into 0%. This keeps your level's real pitch."
+  }
+}

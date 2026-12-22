@@ -25,49 +25,55 @@ public static partial class PanelsOverlay {
         public string Category;
         public Func<PanelConfig, string> Value;
     }
+    private static readonly PanelTextMemo progressText = new(), accuracyText = new(), xAccuracyText = new(),
+        maxAccuracyText = new(), checkpointText = new(), tbpmText = new(), cbpmText = new(), kpsText = new(),
+        autoKpsText = new(), timingText = new(), pitchText = new(), attemptText = new(), totalAttemptText = new(),
+        bestText = new(), fpsText = new();
+    private static string PctMemo(PanelTextMemo memo, float ratio, PanelConfig p) =>
+        memo.Pct(ratio, p?.Decimals ?? 0, p is { TrimZeros: true });
+    private static string PctRangeMemo(PanelTextMemo memo, float start, float end, PanelConfig p) =>
+        memo.PctRange(start, end, p?.Decimals ?? 0, p is { TrimZeros: true });
     public static readonly StatDef[] Catalog = [
         new() { Id = "progress", Category = "Accuracy", Label = "Progress", Value = p =>
             GameStats.RunHasStartProgress
-                ? Pct(GameStats.RunStartProgress, p) + " - " + Pct(GameStats.Progress, p)
-                : Pct(GameStats.Progress, p) },
-        new() { Id = "accuracy", Category = "Accuracy", Label = "Accuracy", Value = p => Pct(GameStats.Accuracy, p) },
-        new() { Id = "xaccuracy", Category = "Accuracy", Label = "X-Accuracy", Value = p => Pct(GameStats.XAccuracy, p) },
-        new() { Id = "maxaccuracy", Category = "Accuracy", Label = "Max X-Acc", Value = p => Pct(GameStats.MaxXAccuracy, p) },
+                ? PctRangeMemo(progressText, GameStats.RunStartProgress, GameStats.Progress, p)
+                : PctMemo(progressText, GameStats.Progress, p) },
+        new() { Id = "accuracy", Category = "Accuracy", Label = "Accuracy", Value = p => PctMemo(accuracyText, GameStats.Accuracy, p) },
+        new() { Id = "xaccuracy", Category = "Accuracy", Label = "X-Accuracy", Value = p => PctMemo(xAccuracyText, GameStats.XAccuracy, p) },
+        new() { Id = "maxaccuracy", Category = "Accuracy", Label = "Max X-Acc", Value = p => PctMemo(maxAccuracyText, GameStats.MaxXAccuracy, p) },
         new() { Id = "xscore", Category = "Accuracy", Label = "X-Score", Value = _ => GameStats.XScoreText },
         new() { Id = "musictime", Category = "Time", Label = "Music Time", Value = _ => GameStats.MusicTimeText },
         new() { Id = "maptime", Category = "Time", Label = "Map Time", Value = _ => GameStats.MapTimeText },
+        new() { Id = "musicmaptime", Category = "Time", Label = "Music/Map Time", Value = _ => GameStats.MusicOrMapTimeText },
         new() { Id = "checkpoints", Category = "Map Stats", Label = "Checkpoints", Value = _ =>
-            GameStats.CheckpointCount.ToString(CultureInfo.InvariantCulture) },
-        new() { Id = "tbpm", Category = "BPM", Label = "TBPM", Value = _ => Bpm(true) },
-        new() { Id = "cbpm", Category = "BPM", Label = "CBPM", Value = _ => Bpm(false) },
-        new() { Id = "kps", Category = "BPM", Label = "KPS", Value = _ => {
-            GameStats.GetBpm(out float tbpm, out float cbpm);
-            return (cbpm / 60f).ToString("0.##", CultureInfo.InvariantCulture);
-        } },
+            checkpointText.Int(GameStats.CheckpointCount) },
+        new() { Id = "tbpm", Category = "BPM", Label = "TBPM", Value = _ => tbpmText.Num(TileBpm()) },
+        new() { Id = "cbpm", Category = "BPM", Label = "CBPM", Value = _ => cbpmText.Num(CurrentBpm()) },
+        new() { Id = "kps", Category = "BPM", Label = "KPS", Value = _ => kpsText.Num(CurrentBpm() / 60f) },
         new() { Id = "autokps", Category = "BPM", Label = "Auto KPS", Value = _ =>
-            GameStats.AutoKps.ToString(CultureInfo.InvariantCulture) },
+            autoKpsText.Int(GameStats.AutoKps) },
         new() { Id = "hold", Category = "Other", Label = "Holds", Value = _ => {
             string hold = GameStats.HoldBehaviorLabel;
             return string.IsNullOrEmpty(hold) ? null : hold;
         } },
         new() { Id = "timingscale", Category = "Other", Label = "Timing Scale", Value = _ =>
-            (GameStats.MarginScale * 100f).ToString("0.##", CultureInfo.InvariantCulture) + "%" },
+            timingText.Num(GameStats.MarginScale * 100f, true) },
         new() { Id = "pitch", Category = "Other", Label = "Pitch", Value = _ =>
-            (GameStats.Pitch * 100f).ToString("0.##", CultureInfo.InvariantCulture) + "%" },
+            pitchText.Num(GameStats.Pitch * 100f, true) },
         new() { Id = "attempt", Category = "Map Stats", Label = "Attempt", Value = _ =>
-            GameStats.SessionAttempts.ToString(CultureInfo.InvariantCulture) },
+            attemptText.Int(GameStats.SessionAttempts) },
         new() { Id = "totalattempts", Category = "Map Stats", Label = "Total Attempts", Value = _ =>
-            GameStats.TotalAttempts.ToString(CultureInfo.InvariantCulture) },
+            totalAttemptText.Int(GameStats.TotalAttempts) },
         new() { Id = "best", Category = "Map Stats", Label = "Best", Value = p => {
             float start = GameStats.BestStart;
             return start > 0.0001f
-                ? Pct(start, p) + " - " + Pct(GameStats.Best, p)
-                : Pct(GameStats.Best, p);
+                ? PctRangeMemo(bestText, start, GameStats.Best, p)
+                : PctMemo(bestText, GameStats.Best, p);
         } },
         new() { Id = "combo", Category = "Accuracy", Label = "Combo", Value = _ =>
             Quartz.Features.Combo.Combo.Count.ToString(CultureInfo.InvariantCulture) },
         new() { Id = "fps", Category = "Other", Label = "FPS", Value = _ =>
-            GameStats.Fps.ToString(CultureInfo.InvariantCulture) },
+            fpsText.Int(GameStats.Fps) },
         new() { Id = "text", Category = "Other", Label = "Text", Value = _ => null },
         new() { Id = "image", Category = "Other", Label = "Image", Value = _ => null },
     ];
@@ -149,17 +155,13 @@ public static partial class PanelsOverlay {
         while(key.Length > prefix.Length && key[^1] == '_') key.Length--;
         return key.ToString();
     }
-    private static string Bpm(bool tile) {
-        GameStats.GetBpm(out float tbpm, out float cbpm);
-        return (tile ? tbpm : cbpm).ToString("0.##", CultureInfo.InvariantCulture);
+    private static float TileBpm() {
+        GameStats.GetBpm(out float tbpm, out _);
+        return tbpm;
     }
-    private static readonly string[] PctFormats = {
-        "0", "0.0", "0.00", "0.000", "0.0000", "0.00000", "0.000000"
-    };
-    private static string Pct(float ratio, PanelConfig p) {
-        if(float.IsNaN(ratio) || float.IsInfinity(ratio)) ratio = 0f;
-        int d = Mathf.Clamp(p.Decimals, 0, 6);
-        return (ratio * 100f).ToString(PctFormats[d], CultureInfo.InvariantCulture) + "%";
+    private static float CurrentBpm() {
+        GameStats.GetBpm(out _, out float cbpm);
+        return cbpm;
     }
     private const float PadX = 14f;
     private const float PadY = 10f;
@@ -195,7 +197,13 @@ public static partial class PanelsOverlay {
         Apply();
         Save();
     }
-    public static void Save() => ConfMgr?.RequestSave();
+    public static void Save() {
+        MarkImagesDirty();
+        ConfMgr?.RequestSave();
+    }
+    internal static void MarkImagesDirty() {
+        for(int i = 0; i < panels.Count; i++) panels[i].ImagesDirty = true;
+    }
     public static void Initialize(GameObject root) {
         if(canvasObj != null) return;
         EnsureConf();
@@ -332,6 +340,8 @@ public static partial class PanelsOverlay {
                 p.Config.GetTextShadowColor()
             );
             p.Dirty = true;
+            p.SizeStale = true;
+            p.ImagesDirty = true;
             if(p.Rect != null && !string.IsNullOrEmpty(p.Text.text)) Fit(p);
         }
         if(p.Background != null) {
@@ -345,6 +355,17 @@ public static partial class PanelsOverlay {
         Vector2 size = new(pref.x + PadX * 2f, pref.y + PadY * 2f);
         if(p.Rect.sizeDelta != size) p.Rect.sizeDelta = size;
     }
+    internal static string PositionScope(PanelConfig config) => "panel:" + Conf.Panels.IndexOf(config);
+    internal static Quartz.Features.Overlay.PositionSource PositionSource(PanelConfig config) => new() {
+        Id = PositionScope(config),
+        Name = () => config.Name,
+        Target = () => config,
+        Fields = [nameof(PanelConfig.Anchor), nameof(PanelConfig.AnchorClosest), nameof(PanelConfig.PosX), nameof(PanelConfig.PosY)],
+        Applied = () => {
+            Save();
+            Rebuild(config);
+        },
+    };
     public static void ResetPosition(PanelConfig config) {
         Vector2 def = PanelConfig.DefaultOffset((PanelAnchor)config.Anchor);
         config.PosX = def.x;
@@ -416,6 +437,7 @@ public static partial class PanelsOverlay {
         };
         text.color = Color.white;
         text.raycastTarget = false;
+        text.overflowMode = TextOverflowModes.Overflow;
         text.text = "";
         Quartz.Compat.Game.TextCompat.NoWrap(text);
         LivePanel panel = new() {

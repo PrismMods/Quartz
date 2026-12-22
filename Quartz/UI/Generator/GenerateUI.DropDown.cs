@@ -122,6 +122,7 @@ public static partial class GenerateUI {
             string labelKey = LocaleKeyFromId(id, "LABEL");
             dropdown.HeaderDisplay = v => $"{(labelKey != null ? Tr(labelKey, leftLabel) : leftLabel)}: {display(v)}";
         }
+        dropdown.Indicator = IndexIndicator.Create(rect);
         root.AddComponent<DropdownLanguageRefresh>().Init(dropdown.RefreshLanguage);
         GTween layoutSeq = null;
         RectTransform parentRect = parent as RectTransform ?? parent.GetComponent<RectTransform>();
@@ -137,12 +138,12 @@ public static partial class GenerateUI {
             )
                 layoutChain.Add(chainRect);
         }
-        void RebuildParentLayouts() {
-            if(rootRect != null) LayoutRebuilder.ForceRebuildLayoutImmediate(rootRect);
-            if(parentRect != null) LayoutRebuilder.ForceRebuildLayoutImmediate(parentRect);
+        void MarkParentLayouts() {
+            if(rootRect != null) LayoutRebuilder.MarkLayoutForRebuild(rootRect);
+            if(parentRect != null) LayoutRebuilder.MarkLayoutForRebuild(parentRect);
             for(int i = 0; i < layoutChain.Count; i++) {
                 RectTransform currentRect = layoutChain[i];
-                if(currentRect != null) LayoutRebuilder.ForceRebuildLayoutImmediate(currentRect);
+                if(currentRect != null) LayoutRebuilder.MarkLayoutForRebuild(currentRect);
             }
         }
         void UpdateHeight() {
@@ -153,11 +154,15 @@ public static partial class GenerateUI {
                 (Mathf.Max(0, valueCount - 1) * spacing);
             float targetHeight = dropdown.Expanded ? listTopOffset + listHeight : rowHeight;
             float targetAlpha = dropdown.Expanded ? 1f : 0f;
-            layoutSeq?.Kill();
             if(parentLayout != null) {
                 parentLayout.minHeight = rowHeight;
                 parentLayout.flexibleHeight = 0f;
+                if(Mathf.Approximately(parentLayout.preferredHeight, targetHeight)
+                    && Mathf.Approximately(listCg.alpha, targetAlpha)) {
+                    return;
+                }
             }
+            layoutSeq?.Kill();
             layoutSeq = GTweenSequenceBuilder.New()
                 .Join(
                     GTweenExtensions.Tween(
@@ -166,7 +171,7 @@ public static partial class GenerateUI {
                             if(parentLayout != null) {
                                 parentLayout.preferredHeight = Mathf.Max(rowHeight, x);
                             }
-                            RebuildParentLayouts();
+                            MarkParentLayouts();
                         },
                         targetHeight,
                         0.14f
@@ -183,16 +188,11 @@ public static partial class GenerateUI {
                 .Build();
             MainCore.TC.Play(layoutSeq);
         }
-        dropdown.OnLayoutChanged = () => {
-            UpdateHeight();
-            RebuildParentLayouts();
-        };
-        AddButton(rect.gameObject, btn => {
+        dropdown.OnLayoutChanged = UpdateHeight;
+        AddPress(rect.gameObject, btn => {
             switch(btn) {
                 case InputButton.Left:
                     dropdown.ToggleExpanded();
-                    UpdateHeight();
-                    RebuildParentLayouts();
                     break;
                 case InputButton.Middle:
                     if(
@@ -207,7 +207,11 @@ public static partial class GenerateUI {
                     break;
             }
         });
-        UpdateHeight();
+        if(parentLayout != null) {
+            parentLayout.minHeight = rowHeight;
+            parentLayout.preferredHeight = rowHeight;
+            parentLayout.flexibleHeight = 0f;
+        }
         return dropdown;
     }
 }

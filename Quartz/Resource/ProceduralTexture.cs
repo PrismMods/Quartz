@@ -2,9 +2,9 @@ using UnityEngine;
 namespace Quartz.Resource;
 public static class ProceduralTexture {
     public delegate float CoverageFn(float x, float y);
-    public static Texture2D Circle(int radius) {
+    public static Texture2D Circle(int radius, float inset = 0f) {
         float c = radius - 0.5f;
-        return Generate(radius * 2, (x, y) => CircleCoverage(x - c, y - c, radius));
+        return Generate(radius * 2, (x, y) => CircleCoverage(x - c, y - c, radius - inset));
     }
     public static Texture2D CircleHalfTop(int radius) {
         float c = radius - 0.5f;
@@ -17,6 +17,14 @@ public static class ProceduralTexture {
             float outer = Mathf.Clamp01(radius - d + 0.5f);
             float inner = Mathf.Clamp01(radius - stroke - d + 0.5f);
             return outer - inner;
+        });
+    }
+    // White fading out from the middle to nothing at the rim.
+    public static Texture2D Glow(int radius) {
+        float c = radius - 0.5f;
+        return Generate(radius * 2, (x, y) => {
+            float fade = 1f - Mathf.Clamp01(Mathf.Sqrt(((x - c) * (x - c)) + ((y - c) * (y - c))) / radius);
+            return fade * fade * (3f - (2f * fade));
         });
     }
     private static float CircleCoverage(float dx, float dy, float radius) {

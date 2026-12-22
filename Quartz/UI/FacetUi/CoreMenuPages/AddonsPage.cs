@@ -122,20 +122,11 @@ internal static class AddonsPage {
             }
         }
 
-        bool armed = false;
-        Button remove = null;
-        remove = Controls.Action(box, "", "ADDONS_REMOVE", () => {
-            if(!armed) {
-                armed = true;
-                Words.Label(remove, "ADDONS_REMOVE_CONFIRM");
-                Paint.Look(remove, Theme.For(remove).Looks.DangerButton);
-                return;
-            }
-            QuartzShell.Do("addons.remove:" + unit, () => AddonService.RemoveAddon(h));
-        }, o => {
+        Button remove = Controls.Action(box, "", "ADDONS_REMOVE", null, o => {
             o.Id = "ADDONS_REMOVE#" + item.N;
             o.Tooltip = "DESC_ADDONS_REMOVE";
         });
+        ShellRows.Hold(remove, () => QuartzShell.Do("addons.remove:" + unit, () => AddonService.RemoveAddon(h)));
     }
 
     // Classic's status line: the error, Disabled, or the version, author and file.

@@ -11,6 +11,7 @@ internal sealed class TufLevelActionRunner {
     private readonly List<(TufLevel Level, bool Force, TufItemState Prior)> pending = [];
     private CancellationTokenSource actionRequest;
     public Action<TufLevel, bool> Finished;
+    public Action<TufLevel> ProgressChanged;
     private TufLevel downloading;
     private int launchingId;
     private bool disposed;
@@ -48,10 +49,10 @@ internal sealed class TufLevelActionRunner {
             ExitChoose(level);
             return;
         }
-        if(downloads.TryGetCachedChart(level.Id, level.InstallFolder, out string cached)) {
-            IReadOnlyList<string> charts = downloads.ListCachedCharts(level.Id, level.InstallFolder);
+        IReadOnlyList<string> charts = downloads.ListCachedCharts(level.Id, level.InstallFolder);
+        if(charts.Count > 0) {
             if(charts.Count > 1) EnterChoose(level, charts);
-            else Launch(level, cached);
+            else Launch(level, charts[0]);
             return;
         }
         if(level.DownloadUri == null) {
@@ -158,10 +159,7 @@ internal sealed class TufLevelActionRunner {
             MainThread.Enqueue(() => FinishAction(level, TufItemState.Download, "", true));
         }
         catch(Exception e) {
-            // a cancel the user did not ask for is the download's own time cap
-            string message = e is OperationCanceledException
-                ? MainCore.Tr.Get("TUF_TIMEOUT", "The request to TUF timed out.")
-                : e.Message;
+            string message = TufErrors.DescribeInstall(e);
             MainThread.Enqueue(() => {
                 MainCore.Log.Wrn($"[TUF] level {level.Id} could not be downloaded or extracted: {e}");
                 FinishAction(level, TufItemState.Retry, message, true);
@@ -196,8 +194,10 @@ internal sealed class TufLevelActionRunner {
     }
     private void Update(TufLevel level, TufItemState state, float progress, string error) {
         if(disposed) return;
+        bool sameState = level.State == state && string.Equals(level.Error, error ?? "", StringComparison.Ordinal);
         Apply(level, state, progress, error);
-        notify();
+        if(sameState && ProgressChanged != null) ProgressChanged(level);
+        else notify();
     }
     private void Apply(TufLevel level, TufItemState state, float progress, string error) {
         level.State = state;

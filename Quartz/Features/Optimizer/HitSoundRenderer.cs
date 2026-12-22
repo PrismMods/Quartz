@@ -150,6 +150,12 @@ internal static class HitSoundRenderer {
             EnsureAudioFormat();
             if(HitSoundsDataField.GetValue(conductor) is not System.Collections.IList list) return;
             if(list.Count == 0) { StopAll("no hit sounds"); return; }
+            // PlayHitTimes just reset the cursor to 0; anything else means an earlier postfix (StutterFix's hit-sound batching) already took the list.
+            if((int)NextHitSoundField.GetValue(conductor) != 0) {
+                capturedConductor = null;
+                StopAll("taken by another mod");
+                return;
+            }
             bool fast = EnsureCaptureGetters();
             List<HitSoundEvent> events = new(list.Count);
             for(int i = 0; i < list.Count; i++) {

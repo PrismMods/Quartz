@@ -16,6 +16,11 @@ internal static partial class KvPresets {
     internal const int Style24 = 100;
     internal const int Style108 = 101;
     internal static readonly int[] Styles = [4, 0, 1, 5, 2, 3, Style24, Style108];
+    internal static readonly int[] StyleKeys = [8, 10, 12, 14, 16, 20, 24, 108];
+    internal static int StyleForKeys(int keys) {
+        int i = Array.IndexOf(StyleKeys, keys);
+        return i < 0 ? KvQuickSetup.NoStyle : Styles[i];
+    }
     internal static readonly KeyViewerSettings Stock = new();
     private static readonly int[] ThirdRowKeys = [
         (int)KeyCode.Z, (int)KeyCode.X, (int)KeyCode.C, (int)KeyCode.V,
@@ -72,7 +77,7 @@ internal static partial class KvPresets {
             KvElement el = Add(doc, tab, KvElementKind.Stat, slot.X, slot.Y, slot.W, slot.H, appearance, z++);
             el.StatType = slot.Total ? "total" : "kps";
             el.DisplayText = slot.Total ? "Total" : "KPS";
-            ApplyStatCounter(el, style, conf.StatsTogether);
+            ApplyStatCounter(el, style);
             onElement?.Invoke(el, StatSlot);
         }
         doc.ReindexZOrder(tab);
@@ -185,7 +190,7 @@ internal static partial class KvPresets {
         if(center < mid - 0.5f) el.Raw["noteAlignment"] = "right";
         else if(center > mid + 0.5f) el.Raw["noteAlignment"] = "left";
     }
-    private static void ApplyStatCounter(KvElement el, int style, bool statsTogether) {
+    private static void ApplyStatCounter(KvElement el, int style) {
         if(el.Raw["counter"] is not JObject counter) return;
         JToken font = el.Raw["fontColor"];
         JToken activeFont = el.Raw["activeFontColor"];
@@ -198,7 +203,6 @@ internal static partial class KvPresets {
             return;
         }
         counter["align"] = "right";
-        if(!statsTogether) counter["alignMode"] = "between";
     }
     private static KvElement Add(KvDocument doc, string tab, KvElementKind kind,
         float x, float y, float w, float h, in KvKeyStyle style, float z) {

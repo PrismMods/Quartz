@@ -22,7 +22,8 @@ public static class LangUpdateService {
         try {
             ServicePointManager.SecurityProtocol |= SecurityProtocolType.Tls12;
         } catch(Exception e) { Diag.Ignore(e); }
-        HttpClient client = new() { Timeout = System.TimeSpan.FromSeconds(20) };
+        HttpClient client = Quartz.Net.QuartzHttp.CreateClient();
+        client.Timeout = System.TimeSpan.FromSeconds(20);
         client.DefaultRequestHeaders.UserAgent.ParseAdd("Quartz-Translations");
         return client;
     }

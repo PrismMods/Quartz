@@ -8,6 +8,10 @@
     "TW_MENUHIGHBPM": "High BPM",
     "TW_MENUMUSIC": "Disable Menu Music",
     "TW_MENUSLOWBPM": "Slow BPM",
+    "TW_MENUMUSIC_FILE": "Custom Menu Music",
+    "DESC_TW_MENUMUSIC_FILE": "Pick an MP3 or WAV to loop on the title and island-select screens. Disable Menu Music silences this too.",
+    "TW_MENUMUSIC_CLEAR": "Use Default Music",
+    "TW_MENUMUSIC_DEFAULT": "Using the game's menu music",
     "MAINMENU_DESC": "Changes the title screen's music and tempo"
   }
 }

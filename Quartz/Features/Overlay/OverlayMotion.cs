@@ -44,13 +44,16 @@ public static class OverlayMotion {
     private sealed class Layer {
         internal Canvas Canvas;
         internal RectTransform Rect;
+        internal string Name;
         internal readonly List<Slot> Slots = [];
         internal bool Hid;
-        internal bool OutsideGame;
     }
     private static readonly List<Layer> layers = [];
+    private static readonly HashSet<string> outsideGame = new(StringComparer.Ordinal);
     private static readonly List<RectTransform> scratch = [];
     private static GameObject runnerObject;
+    private static OverlayMotionRunner runner;
+    private static bool disabledClean;
     private static int rootChildCount = -1;
     private static int generation;
     private static Phase phase = Phase.Shown;
@@ -59,25 +62,43 @@ public static class OverlayMotion {
     private static float startTime;
     private static States? lastState;
     private static bool hasLastState;
+    private static int wrappedCount;
+    private static int hiddenCount;
     private static Easing easeKind = Easing.OutCubic;
     private static EasingDelegate ease = PresetEasingDelegateFactory.GetEaseDelegate(Easing.OutCubic);
     public static void Attach() {
         if(runnerObject != null || MainCore.Root == null) return;
+        disabledClean = false;
         runnerObject = new GameObject("QuartzOverlayMotion");
         runnerObject.transform.SetParent(MainCore.Root.transform, false);
-        runnerObject.AddComponent<OverlayMotionRunner>();
+        runner = runnerObject.AddComponent<OverlayMotionRunner>();
     }
     public static void Detach() {
         UnwrapAll();
         ShowAll();
         layers.Clear();
+        outsideGame.Clear();
         rootChildCount = -1;
         phase = Phase.Shown;
         fraction = 0f;
         hasLastState = false;
         lastState = null;
+        wrappedCount = 0;
+        hiddenCount = 0;
+        disabledClean = false;
         if(runnerObject != null) Object.Destroy(runnerObject);
         runnerObject = null;
+        runner = null;
+    }
+    internal static void SyncEnabled() {
+        if(runner == null) return;
+        OverlaySettings conf = OverlaySwitch.Conf;
+        if(conf != null && conf.PopEnabled) {
+            disabledClean = false;
+            if(!runner.enabled) runner.enabled = true;
+        } else if(!disabledClean && !runner.enabled) {
+            runner.enabled = true;
+        }
     }
     internal static void UnwrapAll() {
         for(int i = 0; i < layers.Count; i++) {
@@ -100,11 +121,13 @@ public static class OverlayMotion {
         obj.AddComponent<OverlayPopLayer>().Content = slot.Rect;
         slot.Rect.SetParent(wrap, false);
         slot.Wrap = wrap;
+        wrappedCount++;
     }
     private static void Unwrap(Slot slot) {
         if(slot.Wrap == null) return;
         RectTransform wrap = slot.Wrap;
         slot.Wrap = null;
+        if(wrappedCount > 0) wrappedCount--;
         int index = wrap.GetSiblingIndex();
         if(slot.Rect != null && wrap.parent != null) {
             slot.Rect.SetParent(wrap.parent, false);
@@ -115,13 +138,18 @@ public static class OverlayMotion {
     internal static void Drive() {
         OverlaySettings conf = OverlaySwitch.Conf;
         if(conf == null || !conf.PopEnabled) {
-            UnwrapAll();
-            ShowAll();
-            phase = Phase.Shown;
-            fraction = 0f;
-            hasLastState = false;
+            if(!disabledClean) {
+                UnwrapAll();
+                ShowAll();
+                phase = Phase.Shown;
+                fraction = 0f;
+                hasLastState = false;
+                disabledClean = true;
+            }
+            if(runner != null && runner.enabled) runner.enabled = false;
             return;
         }
+        disabledClean = false;
         PollState(conf);
         Advance(conf);
         Apply(conf);
@@ -204,8 +232,9 @@ public static class OverlayMotion {
             : fromFraction + ((1f - fromFraction) * (1f - ease(0f, 1f, 1f - t)));
     }
     private static void Apply(OverlaySettings conf) {
-        EnsureLayers();
         bool inGame = GameStats.InGame;
+        if(inGame && phase == Phase.Shown && wrappedCount == 0 && hiddenCount == 0) return;
+        EnsureLayers();
         if(!inGame) MarkOutsideGame();
         if(!OverlaySwitch.Enabled || !inGame || UICore.MenuShowing || UICore.IsArranging) {
             UnwrapAll();
@@ -214,7 +243,7 @@ public static class OverlayMotion {
         }
         for(int i = 0; i < layers.Count; i++) {
             Layer layer = layers[i];
-            if(layer.OutsideGame) {
+            if(outsideGame.Contains(layer.Name)) {
                 UnwrapLayer(layer);
                 Show(layer);
                 continue;
@@ -236,13 +265,16 @@ public static class OverlayMotion {
             bool visible = false;
             for(int j = 0; j < layer.Rect.childCount && !visible; j++)
                 visible = layer.Rect.GetChild(j).gameObject.activeInHierarchy;
-            layer.OutsideGame = visible && layer.Canvas != null && layer.Canvas.enabled;
+            if(visible && layer.Canvas != null && layer.Canvas.enabled) outsideGame.Add(layer.Name);
+            else outsideGame.Remove(layer.Name);
         }
     }
     private static void EnsureLayers() {
         GameObject rootObject = MainCore.Root;
         if(rootObject == null) {
             layers.Clear();
+            wrappedCount = 0;
+            hiddenCount = 0;
             rootChildCount = -1;
             return;
         }
@@ -254,13 +286,15 @@ public static class OverlayMotion {
         UnwrapAll();
         ShowAll();
         layers.Clear();
+        wrappedCount = 0;
+        hiddenCount = 0;
         rootChildCount = root.childCount;
         for(int i = 0; i < root.childCount; i++) {
             Transform child = root.GetChild(i);
             if(child is not RectTransform rect) continue;
             if(Array.IndexOf(CanvasNames, child.name) < 0) continue;
             if(!child.TryGetComponent(out Canvas canvas)) continue;
-            layers.Add(new Layer { Canvas = canvas, Rect = rect });
+            layers.Add(new Layer { Canvas = canvas, Rect = rect, Name = child.name });
         }
     }
     private static void ApplyLayer(Layer layer, OverlayPopEdge edge) {
@@ -319,11 +353,13 @@ public static class OverlayMotion {
     private static void Hide(Layer layer) {
         if(layer.Canvas == null || !layer.Canvas.enabled) return;
         layer.Canvas.enabled = false;
+        if(!layer.Hid) hiddenCount++;
         layer.Hid = true;
     }
     private static void Show(Layer layer) {
         if(!layer.Hid) return;
         layer.Hid = false;
+        if(hiddenCount > 0) hiddenCount--;
         if(layer.Canvas != null) layer.Canvas.enabled = true;
     }
     private static void ShowAll() {

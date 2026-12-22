@@ -63,9 +63,6 @@ namespace Facet {
         public float StackBelow { get => throw null; set { } }
         public ColumnsOptions() { }
     }
-    public sealed unsafe partial class ConfirmOptions {
-        public ConfirmOptions() { }
-    }
     public unsafe partial class ControlOptions {
         public global::System.Collections.Generic.List<global::System.Collections.Generic.KeyValuePair<string, global::System.Action>> ContextMenu { get => throw null; set { } }
         public global::System.Func<bool> EnabledWhen { get => throw null; set { } }
@@ -101,8 +98,8 @@ namespace Facet {
         public static global::UnityEngine.UIElements.Label Header(global::UnityEngine.UIElements.VisualElement parent, string text) => throw null;
         public static void Hook(global::UnityEngine.UIElements.VisualElement e, global::System.Action<global::Facet.ControlOptions> configure) => throw null;
         public static global::Facet.ImageCards<T> ImageCards<T>(global::UnityEngine.UIElements.VisualElement parent, global::System.Action<global::Facet.ImageCardsOptions<T>> configure) where T : class => throw null;
-        public static global::Facet.Control<string> Info(global::UnityEngine.UIElements.VisualElement parent, string label, global::System.Func<string> value, global::System.Action<global::Facet.InfoOptions> configure = default) => throw null;
         public static global::Facet.Control<string> Info(global::UnityEngine.UIElements.VisualElement parent, string label, global::System.Func<string> value, global::System.Action<global::Facet.ControlOptions> configure) => throw null;
+        public static global::Facet.Control<string> Info(global::UnityEngine.UIElements.VisualElement parent, string label, global::System.Func<string> value, global::System.Action<global::Facet.InfoOptions> configure = default) => throw null;
         public static global::Facet.Control<int> IntSlider(global::UnityEngine.UIElements.VisualElement parent, string label, global::Facet.Bind<int> bind, global::System.Action<global::Facet.IntSliderOptions> configure = default) => throw null;
         public static global::Facet.Control<string> Key(global::UnityEngine.UIElements.VisualElement parent, string label, global::Facet.Bind<string> bind, global::System.Action<global::Facet.KeyOptions> configure = default) => throw null;
         public static global::UnityEngine.UIElements.VisualElement Live(global::UnityEngine.UIElements.VisualElement parent, global::System.Func<object> key, global::System.Action<global::UnityEngine.UIElements.VisualElement> build) => throw null;
@@ -273,9 +270,15 @@ namespace Facet {
         Ready = 4,
     }
     public sealed unsafe partial class Look {
+        public global::System.Nullable<global::Facet.Role> Bg;
         public global::System.Nullable<global::Facet.Role> Border;
         public global::System.Nullable<global::Facet.Role> FocusBorder;
+        public global::System.Nullable<global::Facet.Role> HoverBg;
         public global::System.Nullable<global::Facet.Role> HoverText;
+        public global::System.Nullable<global::Facet.Role> PressedBg;
+        public global::System.Nullable<global::Facet.Role> SelectedBg;
+        public global::System.Nullable<global::Facet.Role> SelectedBorder;
+        public global::System.Nullable<global::Facet.Role> SelectedText;
         public global::System.Nullable<global::Facet.Role> Text;
         public Look() => throw null;
         public global::Facet.Look Copy() => throw null;
@@ -283,10 +286,27 @@ namespace Facet {
     public sealed unsafe partial class Looks {
         public global::Facet.Look AccentButton;
         public global::Facet.Look Button;
+        public global::Facet.Look Caps;
         public global::Facet.Look Card;
+        public global::Facet.Look Chrome;
         public global::Facet.Look DangerButton;
+        public global::Facet.Look Field;
+        public global::Facet.Look Fill;
         public global::Facet.Look FlatButton;
+        public global::Facet.Look Group;
+        public global::Facet.Look Indicator;
+        public global::Facet.Look Knob;
+        public global::Facet.Look Link;
+        public global::Facet.Look RailItem;
+        public global::Facet.Look Ring;
         public global::Facet.Look Row;
+        public global::Facet.Look Rule;
+        public global::Facet.Look Stage;
+        public global::Facet.Look Switch;
+        public global::Facet.Look Tab;
+        public global::Facet.Look Thumb;
+        public global::Facet.Look Tile;
+        public global::Facet.Look Track;
         public Looks() { }
     }
     public sealed unsafe partial class MaskTile {
@@ -352,7 +372,6 @@ namespace Facet {
     }
     public sealed unsafe partial class Popup {
         public void Close() => throw null;
-        public static global::Facet.Popup Confirm(global::UnityEngine.UIElements.VisualElement owner, string title, string body, global::System.Action<bool> done, global::System.Action<global::Facet.ConfirmOptions> configure = default) => throw null;
         public static global::Facet.Popup Open(global::UnityEngine.UIElements.VisualElement anchor, global::System.Action<global::UnityEngine.UIElements.VisualElement> build, global::System.Action onClose = default) => throw null;
         private Popup() { }
     }
@@ -445,17 +464,43 @@ namespace Facet {
     }
     public sealed unsafe partial class Sizes {
         public float Body;
+        public float CanvasEdgeLong;
+        public float CanvasEdgeShort;
+        public float CanvasHandle;
+        public float CanvasHit;
+        public float CanvasOutline;
         public float Caps;
+        public float CapsSpacing;
+        public float CardWidth;
         public float ControlPad;
+        public float DialogMaxWidth;
+        public float DialogMinWidth;
+        public float DropdownWidth;
+        public float FieldPad;
         public float Gap;
         public float Icon;
+        public float Indicator;
+        public float ItemHeight;
+        public float KnobRadius;
         public float Line;
+        public float ListRowHeight;
+        public float NavRowHeight;
         public float NumberWidth;
         public float Pad;
         public float Radius;
         public float RowHeight;
+        public float RowPadY;
         public float SliderWidth;
         public float Small;
+        public float SwitchHeight;
+        public float SwitchRadius;
+        public float SwitchWidth;
+        public float TabGap;
+        public float ThumbHeight;
+        public float ThumbWidth;
+        public float Title;
+        public float TitleBarHeight;
+        public float Track;
         public Sizes() { }
     }
     public static unsafe partial class Skin {
@@ -506,8 +551,6 @@ namespace Facet {
         public global::Facet.Sizes Sizes { get => throw null; }
         public Theme() => throw null;
         public static global::Facet.Theme For(global::UnityEngine.UIElements.VisualElement e) => throw null;
-        public static global::Facet.Theme FromAccent(global::UnityEngine.Color accent, float tint = default) => throw null;
-        public void Recolour(global::UnityEngine.Color accent, float tint = default) => throw null;
         public static void Set(global::UnityEngine.UIElements.VisualElement e, global::Facet.Theme t) => throw null;
         public void SetAccent(global::UnityEngine.Color c) => throw null;
         public static global::System.IDisposable Use(global::Facet.Theme t) => throw null;
@@ -529,6 +572,7 @@ namespace Facet {
         public static global::System.IDisposable Every(global::UnityEngine.UIElements.VisualElement e, int ms, global::System.Action tick) => throw null;
         public static global::UnityEngine.UIElements.Button IconButton(global::UnityEngine.UIElements.VisualElement parent, global::UnityEngine.UIElements.Background icon, string tooltip, global::System.Action click) => throw null;
         public static global::UnityEngine.UIElements.Label Muted(global::UnityEngine.UIElements.VisualElement parent, string text, bool own = default) => throw null;
+        public static global::System.IDisposable Pointer(global::UnityEngine.UIElements.VisualElement e, global::System.Action<global::UnityEngine.Vector2, int> down, global::System.Action<global::UnityEngine.Vector2> move = default, global::System.Action<global::UnityEngine.Vector2, int> up = default) => throw null;
         public static global::UnityEngine.UIElements.VisualElement Row(global::UnityEngine.UIElements.VisualElement parent = default) => throw null;
         public static void SetBorderWidth(global::UnityEngine.UIElements.VisualElement e, float v) => throw null;
         public static void SetPadding(global::UnityEngine.UIElements.VisualElement e, float v) => throw null;

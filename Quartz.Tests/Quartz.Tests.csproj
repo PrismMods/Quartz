@@ -17,6 +17,8 @@
 		     actually compiles, so it is the one place the gate runs on every PR. -->
 		<TreatWarningsAsErrors>true</TreatWarningsAsErrors>
 		<WarningsNotAsErrors>NU1701;NU1702;NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
+		<EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+		<IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
 	</PropertyGroup>
 
 	<ItemGroup>
@@ -52,14 +54,44 @@
 		<Compile Include="../Quartz/GTweens/Source/TweenBehaviours/TweenBehaviour.cs" Link="Source/TweenBehaviour.cs" />
 		<Compile Include="../Quartz/GTweens/Source/TweenBehaviours/WaitTimeTween.cs" Link="Source/WaitTimeTween.cs" />
 		<Compile Include="../Quartz/GTweens/Source/Tweeners/ITweener.cs" Link="Source/ITweener.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Tweeners/Tweener.cs" Link="Source/Tweener.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Tweeners/FloatTweener.cs" Link="Source/FloatTweener.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Tweeners/IntTweener.cs" Link="Source/IntTweener.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Tweeners/SystemColorTweener.cs" Link="Source/SystemColorTweener.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Tweeners/SystemQuaternionTweener.cs" Link="Source/SystemQuaternionTweener.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Tweeners/SystemVector2Tweener.cs" Link="Source/SystemVector2Tweener.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Tweeners/SystemVector3Tweener.cs" Link="Source/SystemVector3Tweener.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Tweeners/SystemVector4Tweener.cs" Link="Source/SystemVector4Tweener.cs" />
 		<Compile Include="../Quartz/GTweens/Source/Tweeners/Vector3RotationTweener.cs" Link="Source/Vector3RotationTweener.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Interpolators/SystemColorInterpolator.cs" Link="Source/SystemColorInterpolator.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Interpolators/SystemQuaternionInterpolator.cs" Link="Source/SystemQuaternionInterpolator.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Interpolators/SystemVector2Interpolator.cs" Link="Source/SystemVector2Interpolator.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Interpolators/SystemVector3Interpolator.cs" Link="Source/SystemVector3Interpolator.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Interpolators/SystemVector4Interpolator.cs" Link="Source/SystemVector4Interpolator.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Extensions/AngleExtensions.cs" Link="Source/AngleExtensions.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Extensions/MathExtensions.cs" Link="Source/MathExtensions.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Extensions/SystemColorExtensions.cs" Link="Source/SystemColorExtensions.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Extensions/ValidationExtensions.cs" Link="Source/ValidationExtensions.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Extensions/GTweenExtensions.cs" Link="Source/GTweenExtensions.cs" />
+		<Compile Include="../Quartz/GTweens/Source/TweenBehaviours/GroupTweenBehaviour.cs" Link="Source/GroupTweenBehaviour.cs" />
+		<Compile Include="../Quartz/GTweens/Source/TweenBehaviours/SequenceTweenBehaviour.cs" Link="Source/SequenceTweenBehaviour.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Tweens/GTween.cs" Link="Source/GTween.cs" />
+		<Compile Include="../Quartz/GTweens/Source/Builders/GTweenSequenceBuilder.cs" Link="Source/GTweenSequenceBuilder.cs" />
+		<Compile Include="../Quartz/UI/Utility/IndexIndicatorLayout.cs" Link="Source/IndexIndicatorLayout.cs" />
+		<Compile Include="../Quartz/UI/Utility/StepperMath.cs" Link="Source/StepperMath.cs" />
 		<Compile Include="../Quartz/Interop/ImportKeys.cs" Link="Source/ImportKeys.cs" />
 		<Compile Include="../Quartz/Plugins/PluginIdentityResolver.cs" Link="Source/PluginIdentityResolver.cs" />
 		<Compile Include="../Quartz/Plugins/PluginImage.cs" Link="Source/PluginImage.cs" />
+		<Compile Include="../Quartz/Plugins/AssemblyIdentity.cs" Link="Source/AssemblyIdentity.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvMigrationPlan.cs" Link="Source/KvMigrationPlan.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufThumbnail.cs" Link="Source/TufThumbnail.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufContrast.cs" Link="Source/TufContrast.cs" />
 		<Compile Include="../Quartz/Features/Optimizer/DecorationImageScanner.cs" Link="Source/DecorationImageScanner.cs" />
+		<Compile Include="../Quartz/Features/Optimizer/FloorMeshKey.cs" Link="Source/FloorMeshKey.cs" />
+		<Compile Include="../Quartz/Features/Optimizer/DecorationEventIndex.cs" Link="Source/DecorationEventIndex.cs" />
+		<Compile Include="../Quartz/Features/Optimizer/DecoShaderState.cs" Link="Source/DecoShaderState.cs" />
+		<Compile Include="../Quartz/Features/Optimizer/DecoTransformState.cs" Link="Source/DecoTransformState.cs" />
+		<Compile Include="../Quartz/Features/Optimizer/HoldRenderState.cs" Link="Source/HoldRenderState.cs" />
 
 		<!-- The late-binding layer. Refl.cs is deliberately free of game types so it
 		     can be linked here; the one member that needs the game's assembly
@@ -93,19 +125,21 @@
 		<Compile Include="../Quartz/Features/KeyViewer/CssAssetDownloader.cs" Link="Source/CssAssetDownloader.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/KvImageSafety.cs" Link="Source/KvImageSafety.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/KeyViewerPersistence.cs" Link="Source/KeyViewerPersistence.cs" />
-		<Compile Include="../Quartz/Features/KeyViewer/Js/KvJsPlugin.cs" Link="Source/KvJsPlugin.cs" />
-		<Compile Include="../Quartz/Features/KeyViewer/Js/KvJsKeyEventQueue.cs" Link="Source/KvJsKeyEventQueue.cs" />
-		<Compile Include="../Quartz/Features/KeyViewer/Js/KvJsTemplate.cs" Link="Source/KvJsTemplate.cs" />
-		<Compile Include="../Quartz/Features/KeyViewer/Js/KvJsVNode.cs" Link="Source/KvJsVNode.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvElement.cs" Link="Source/KvElement.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvElement.Style.cs" Link="Source/KvElement.Style.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvDocument.cs" Link="Source/KvDocument.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvDocument.Images.cs" Link="Source/KvDocument.Images.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvExportShaping.cs" Link="Source/KvExportShaping.cs" />
+		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvCounterMigration.cs" Link="Source/KvCounterMigration.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvExportEmbedding.cs" Link="Source/KvExportEmbedding.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvSnap.cs" Link="Source/KvSnap.cs" />
+		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvArrange.cs" Link="Source/KvArrange.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvMouseNames.cs" Link="Source/KvMouseNames.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvHistory.cs" Link="Source/KvHistory.cs" />
+		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvQuickSetup.cs" Link="Source/KvQuickSetup.cs" />
+		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvQuickSetup.Style.cs" Link="Source/KvQuickSetup.Style.cs" />
+		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvQuickTheme.cs" Link="Source/KvQuickTheme.cs" />
+		<Compile Include="../Quartz/Features/KeyViewer/KvPageView.cs" Link="Source/KvPageView.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvEditEpoch.cs" Link="Source/KvEditEpoch.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Layout/KvEditOps.cs" Link="Source/KvEditOps.cs" />
 		<Compile Include="../Quartz/UI/Utility/UndoTimeline.cs" Link="Source/UndoTimeline.cs" />
@@ -114,6 +148,10 @@
 		<Compile Include="../Quartz/UI/FacetUi/ShellModel.cs" Link="Source/ShellModel.cs" />
 		<Compile Include="../Quartz/UI/FacetUi/PageRules.cs" Link="Source/PageRules.cs" />
 		<Compile Include="../Quartz/UI/Search/SearchMatcher.cs" Link="Source/SearchMatcher.cs" />
+		<Compile Include="../Quartz/UI/Tour/TourSequence.cs" Link="Source/TourSequence.cs" />
+		<Compile Include="../Quartz/UI/Tour/TourPlacement.cs" Link="Source/TourPlacement.cs" />
+		<Compile Include="../Quartz/UI/Tour/TourProgress.cs" Link="Source/TourProgress.cs" />
+		<Compile Include="../Quartz/UI/Tour/TourRegistry.cs" Link="Source/TourRegistry.cs" />
 		<Compile Include="../Quartz/Utility/StringUtils.cs" Link="Source/StringUtils.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/Editor/KvTabDragState.cs" Link="Source/KvTabDragState.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufModels.cs" Link="Source/TufModels.cs" />
@@ -123,6 +161,11 @@
 		<Compile Include="../Quartz/Features/FeaturePatchGate.cs" Link="Source/FeaturePatchGate.cs" />
 		<Compile Include="../Quartz/Features/FeatureDefaults.cs" Link="Source/FeatureDefaults.cs" />
 		<Compile Include="../Quartz/Net/NetworkPolicy.cs" Link="Source/NetworkPolicy.cs" />
+		<Compile Include="../Quartz/Net/ProxyConfig.cs" Link="Source/ProxyConfig.cs" />
+		<Compile Include="../Quartz/Net/ProxyRoute.cs" Link="Source/ProxyRoute.cs" />
+		<Compile Include="../Quartz/Net/QuartzHttp.cs" Link="Source/QuartzHttp.cs" />
+		<Compile Include="../Quartz/Net/NetworkProbe.cs" Link="Source/NetworkProbe.cs" />
+		<Compile Include="../Quartz/Net/NetworkSettings.cs" Link="Source/NetworkSettings.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufNetworkPolicy.cs" Link="Source/TufNetworkPolicy.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufArchive.cs" Link="Source/TufArchive.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufDiskSpace.cs" Link="Source/TufDiskSpace.cs" />
@@ -133,11 +176,22 @@
 		<Compile Include="../Quartz/Features/Tuf/TufChartInfo.cs" Link="Source/TufChartInfo.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufCredits.cs" Link="Source/TufCredits.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufPackModels.cs" Link="Source/TufPackModels.cs" />
+		<Compile Include="../Quartz/Features/Tuf/TufApiClient.cs" Link="Source/TufApiClient.cs" />
 		<Compile Include="../Quartz/Features/Tuf/TufPackApiClient.cs" Link="Source/TufPackApiClient.cs" />
 		<Compile Include="../Quartz/Features/PlayCount/LevelAngleSignature.cs" Link="Source/LevelAngleSignature.cs" />
 		<Compile Include="../Quartz/Addons/UnityColorJsonConverter.cs" Link="Source/UnityColorJsonConverter.cs" />
 		<Compile Include="../Quartz/Features/Panels/PanelSeparator.cs" Link="Source/PanelSeparator.cs" />
 		<Compile Include="../Quartz/Features/Panels/PanelBinds.cs" Link="Source/PanelBinds.cs" />
+		<Compile Include="../Quartz/Features/Panels/PanelTextMemo.cs" Link="Source/PanelTextMemo.cs" />
+		<Compile Include="../Quartz/Features/Judgement/JudgementRowFormatter.cs" Link="Source/JudgementRowFormatter.cs" />
+		<Compile Include="../Quartz/Features/Combo/ComboRule.cs" Link="Source/ComboRule.cs" />
+		<Compile Include="../Quartz/Features/Combo/ComboEase.cs" Link="Source/ComboEase.cs" />
+		<Compile Include="../Quartz/Features/SongTitle/SongTitleFormatting.cs" Link="Source/SongTitleFormatting.cs" />
+		<Compile Include="../Quartz/Features/FeatureState.Model.cs" Link="Source/FeatureState.Model.cs" />
+		<Compile Include="../Quartz/Features/EffectRemover/EffectRemoverSaveGuardState.cs" Link="Source/EffectRemoverSaveGuardState.cs" />
+		<Compile Include="../Quartz/IO/IOUtils.Scalar.cs" Link="Source/IOUtils.Scalar.cs" />
+		<Compile Include="../Quartz/Localization/LangJsonParser.cs" Link="Source/LangJsonParser.cs" />
+		<Compile Include="../Quartz/Features/KeyViewer/Layout/DmGradientSpec.cs" Link="Source/DmGradientSpec.cs" />
 	</ItemGroup>
 
 	<ItemGroup>

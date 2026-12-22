@@ -22,6 +22,9 @@ public static partial class PanelsOverlay {
         public TextMeshProUGUI Text;
         public string LastBody;
         public bool Dirty = true;
+        public bool SizeStale = true;
+        public bool ImagesDirty = true;
+        public int LastLineCount = -1;
         public string SeparatorSource;
         public LabelSeparatorSpacing SeparatorSpacing;
         public string Separator;
@@ -34,31 +37,46 @@ public static partial class PanelsOverlay {
         public readonly Dictionary<StatEntry, string> ImageTags = [];
         /// <summary>The stat on each line of the text as last drawn (null: the prefix's lines); StatAt reads it.</summary>
         public readonly List<StatEntry> Lines = [];
+        public readonly Dictionary<StatEntry, PanelTemplate> Templates = [];
+        public StatDef[] CachedStats;
+        public string[] CachedStatIds;
+        public int CachedStatVersion = -1;
     }
     private sealed class Updater : MonoBehaviour {
         private const float TextRefreshInterval = 0.05f;
         private readonly StringBuilder sb = new();
+        private readonly StringBuilder textScratch = new(64);
+        private char[] copyBuf = new char[128];
         private float nextTextRefresh;
         private bool lastShow;
         private bool lastReorganizing, lastArranging;
+        private bool lastUseUnderlay = TMPTextShadow.UseMaterialUnderlay;
+        private float lastUnderlayScale = TMPTextShadow.UnderlayOffsetScale;
         internal void Update() {   // also called by a preview's begin
             updaterRan = true;
             bool isReorganizing = UICore.IsReorganizing;
             bool arranging = UICore.IsArranging;
             bool show = ShouldShow();
             if(raycaster != null && raycaster.enabled != isReorganizing) raycaster.enabled = isReorganizing;
+            bool useUnderlay = TMPTextShadow.UseMaterialUnderlay;
+            float underlayScale = TMPTextShadow.UnderlayOffsetScale;
+            bool shadowModeChanged = useUnderlay != lastUseUnderlay || underlayScale != lastUnderlayScale;
+            if(shadowModeChanged) {
+                lastUseUnderlay = useUnderlay;
+                lastUnderlayScale = underlayScale;
+            }
             float now = Time.unscaledTime;
             bool stateChanged = show != lastShow || isReorganizing != lastReorganizing || arranging != lastArranging;
-            bool refreshText = stateChanged || now >= nextTextRefresh;
+            bool refreshText = stateChanged || shadowModeChanged || now >= nextTextRefresh;
             if(refreshText) nextTextRefresh = now + TextRefreshInterval;
             lastShow = show;
             lastReorganizing = isReorganizing;
             lastArranging = arranging;
             foreach(LivePanel p in panels)
-                UpdatePanel(p, show, isReorganizing, arranging, refreshText || p.Dirty);
+                UpdatePanel(p, show, isReorganizing, arranging, refreshText || p.Dirty, shadowModeChanged);
         }
         // SyncPosition copies the RectTransform into Conf while arranging: a shared-editor SetBox must move the RectTransform (or skip this for shared sessions), or it is overwritten.
-        private void UpdatePanel(LivePanel p, bool show, bool isReorganizing, bool arranging, bool refreshText) {
+        private void UpdatePanel(LivePanel p, bool show, bool isReorganizing, bool arranging, bool refreshText, bool shadowModeChanged) {
             if(p?.Text == null || p.Rect == null) return;
             if(p.DragObj != null && p.DragObj.activeSelf != isReorganizing) p.DragObj.SetActive(isReorganizing);
             if(!show || HiddenByPreview(p)) {
@@ -83,16 +101,24 @@ public static partial class PanelsOverlay {
                 string separator = p.Separator;
                 if(!string.IsNullOrEmpty(c.Prefix)) sb.AppendLine(c.Prefix);
                 LinesTo(p, null, 0);
+                if(p.Templates.Count > c.Stats.Count) p.Templates.Clear();
                 for(int i = 0; i < c.Stats.Count; i++) {
                     StatEntry entry = c.Stats[i];
                     if(!entry.Enabled) continue;
-                    StatDef stat = FindStat(entry.Id);
+                    StatDef stat = ResolveStat(p, i, entry.Id, c.Stats.Count);
                     if(stat == null) continue;
-                    string value;
+                    string value = null;
+                    bool useScratch = false;
                     if(entry.Id == "text") {
                         if(string.IsNullOrEmpty(entry.Text)) continue;
-                        value = Quartz.Addons.AddonTags.Interpolate(entry.Text, p.ResolveToken ??= MakeResolver(c));
-                        if(string.IsNullOrEmpty(value)) continue;
+                        if(!p.Templates.TryGetValue(entry, out PanelTemplate template)) {
+                            template = new PanelTemplate();
+                            p.Templates[entry] = template;
+                        }
+                        textScratch.Clear();
+                        template.Append(textScratch, entry.Text, p.ResolveToken ??= MakeResolver(c));
+                        if(textScratch.Length == 0) continue;
+                        useScratch = true;
                     } else if(entry.Id == "image") {
                         if(!p.ImageTags.TryGetValue(entry, out value)) continue;
                     } else {
@@ -104,9 +130,16 @@ public static partial class PanelsOverlay {
                     bool mark = previewing && entry == PreviewStat && c == Focus;
                     if(mark) sb.Append("<mark=#FFFFFF38>");
                     if(entry.ShowLabel) {
-                        string label = c.LocalizeStatLabels
-                            ? LocalizedStatLabel(stat)
-                            : stat.Label;
+                        StatDef labelStat = stat;
+                        string custom = entry.Label;
+                        if(entry.Id == "musicmaptime") {
+                            bool music = GameStats.HasMusic;
+                            labelStat = FindStat(music ? "musictime" : "maptime") ?? stat;
+                            if(!music) custom = entry.MapLabel;
+                        }
+                        string label = !string.IsNullOrEmpty(custom) ? custom
+                            : c.LocalizeStatLabels ? LocalizedStatLabel(labelStat)
+                            : labelStat.Label;
                         sb.Append(label).Append(separator);
                     }
                     StatColor color = entry.Color;
@@ -117,9 +150,13 @@ public static partial class PanelsOverlay {
                         );
                         sb.Append("<color=#");
                         AppendHex(sb, tint);
-                        sb.Append('>').Append(value).Append("</color>");
+                        sb.Append('>');
+                        if(useScratch) AppendBuilder(sb, textScratch);
+                        else sb.Append(value);
+                        sb.Append("</color>");
                     } else {
-                        sb.Append(value);
+                        if(useScratch) AppendBuilder(sb, textScratch);
+                        else sb.Append(value);
                     }
                     if(mark) sb.Append("</mark>");
                     sb.AppendLine();
@@ -143,17 +180,33 @@ public static partial class PanelsOverlay {
             TMP_FontAsset font = FontManager.For(FontKey);
             bool fontChanged = p.Text.font != font;
             if(fontChanged) p.Text.font = font;
-            if(fontChanged || p.Dirty || body != p.LastBody) {
-                p.Text.text = body;
-                Fit(p);
-                TMPTextShadow.Apply(
-                    p.Text,
-                    p.Config.TextShadowEnabled,
-                    p.Config.TextShadowX,
-                    p.Config.TextShadowY,
-                    p.Config.TextShadowSoftness,
-                    p.Config.GetTextShadowColor()
-                );
+            bool bodyChanged = body != p.LastBody;
+            bool styleChanged = fontChanged || p.Dirty || shadowModeChanged;
+            bool needBoxSize = p.Config.BackgroundEnabled || arranging || previewing;
+            if(styleChanged || bodyChanged || (p.SizeStale && needBoxSize)) {
+                if(bodyChanged || p.Dirty) p.Text.text = body;
+                int lines = CountLines(body);
+                bool needResize = needBoxSize || styleChanged
+                    || (p.Rect.pivot.y != 1f && lines != p.LastLineCount);
+                if(needResize) {
+                    Vector2 pref = p.Text.GetPreferredValues();
+                    Vector2 size = new(pref.x + PadX * 2f, pref.y + PadY * 2f);
+                    if(p.Rect.sizeDelta != size) p.Rect.sizeDelta = size;
+                    p.SizeStale = false;
+                    p.LastLineCount = lines;
+                } else {
+                    p.SizeStale = true;
+                }
+                if(styleChanged || (!TMPTextShadow.UseMaterialUnderlay && p.Config.TextShadowEnabled)) {
+                    TMPTextShadow.Apply(
+                        p.Text,
+                        p.Config.TextShadowEnabled,
+                        p.Config.TextShadowX,
+                        p.Config.TextShadowY,
+                        p.Config.TextShadowSoftness,
+                        p.Config.GetTextShadowColor()
+                    );
+                }
                 p.LastBody = body;
                 p.Dirty = false;
             }
@@ -165,8 +218,39 @@ public static partial class PanelsOverlay {
                 if(sb[i] == '\n') p.Lines.Add(entry);
         }
         private static StatDef FindStat(string id) => PanelsOverlay.FindStat(id);
+        private static StatDef ResolveStat(LivePanel p, int index, string id, int count) {
+            int version = Quartz.Overlay.StatRegistry.Version;
+            if(p.CachedStatVersion != version || p.CachedStats == null || p.CachedStats.Length != count) {
+                p.CachedStats = new StatDef[count];
+                p.CachedStatIds = new string[count];
+                p.CachedStatVersion = version;
+            }
+            if(ReferenceEquals(p.CachedStatIds[index], id) && p.CachedStats[index] != null) return p.CachedStats[index];
+            StatDef stat = PanelsOverlay.FindStat(id);
+            p.CachedStatIds[index] = id;
+            p.CachedStats[index] = stat;
+            return stat;
+        }
+        private void AppendBuilder(StringBuilder dst, StringBuilder src) {
+            int len = src.Length;
+            if(len == 0) return;
+            if(copyBuf.Length < len) copyBuf = new char[Math.Max(len, copyBuf.Length * 2)];
+            src.CopyTo(0, copyBuf, 0, len);
+            dst.Append(copyBuf, 0, len);
+        }
         private static Func<string, string> MakeResolver(PanelConfig config) =>
-            name => ResolveStatToken(name, config);
+            name => ResolveTemplateToken(name, config);
+        private static string ResolveTemplateToken(string name, PanelConfig config) {
+            if(Quartz.Addons.AddonTags.TryGet(name, out Func<string> tag)) {
+                try {
+                    return tag() ?? "";
+                } catch(Exception e) {
+                    MainCore.Log.Err($"[Addons] tag '{name}' threw: {e.Message}");
+                    return "";
+                }
+            }
+            return ResolveStatToken(name, config);
+        }
         private static string ResolveStatToken(string name, PanelConfig config) {
             if(name == "text" || PanelsOverlay.FindStat(name) is not { } stat) return null;
             try {
@@ -192,6 +276,13 @@ public static partial class PanelsOverlay {
             const string hex = "0123456789ABCDEF";
             sb.Append(hex[b >> 4]).Append(hex[b & 0xF]);
         }
+        private static int CountLines(string s) {
+            if(string.IsNullOrEmpty(s)) return 0;
+            int lines = 1;
+            for(int i = 0; i < s.Length; i++)
+                if(s[i] == '\n') lines++;
+            return lines;
+        }
         private static int TrimmedBodyLength(StringBuilder sb) {
             int len = sb.Length;
             while(len > 0 && char.IsWhiteSpace(sb[len - 1])) len--;
@@ -214,6 +305,7 @@ public static partial class PanelsOverlay {
                     case "maxaccuracy": return GameStats.MaxXAccuracy;
                     case "musictime": return GameStats.MusicTimeRatio;
                     case "maptime": return GameStats.MapTimeRatio;
+                    case "musicmaptime": return GameStats.MusicOrMapTimeRatio;
                     case "best": return GameStats.Best;
                     case "tbpm": {
                         GameStats.GetBpm(out float tbpm, out _);

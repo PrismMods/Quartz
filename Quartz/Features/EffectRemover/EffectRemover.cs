@@ -1,5 +1,4 @@
 using ADOFAI;
-using ADOFAI.Editor.Actions;
 using HarmonyLib;
 using Quartz.Core;
 using Quartz.IO;
@@ -12,15 +11,19 @@ public static partial class EffectRemover {
     public static EffectRemoverSettings Conf => ConfMgr?.Data;
     public static void EnsureConf() => ConfMgr ??= SettingsFile<EffectRemoverSettings>.Loaded("EffectRemover.json");
     public static void Save() => ConfMgr?.RequestSave();
+    internal static bool FeatureActive;
+    private static readonly EffectRemoverSaveGuardState SaveGuard = new();
     private static bool Enabled {
         get {
+            if(!FeatureActive || !MainCore.IsModEnabled) return false;
             EnsureConf();
-            return MainCore.IsModEnabled && Conf.On;
+            return Conf.On;
         }
     }
-    public static bool EditorSaveEnabled => !EnhancedActive || Conf.EnableSave;
+    public static bool EditorSaveEnabled => EditorSaveEnabledFor(scnEditor.instance);
     private static bool EnhancedActive => Enabled && Conf.IsEnhanced;
     internal static bool SimpleActive => Enabled && Conf.IsSimple;
+    private static bool AllowSave => Conf?.EnableSave ?? false;
     private static readonly string[] ConditionalTagKeys = [
         "perfectTag",
         "hitTag",
@@ -35,20 +38,29 @@ public static partial class EffectRemover {
         "lossTag",
     ];
     private static LevelEventType Event(int value) => (LevelEventType)value;
-    public static void RefreshEditorSaveButtons() => SetEditorSaveButtons(scnEditor.instance, EditorSaveEnabled);
-    public static void RestoreEditorSaveButtons() => SetEditorSaveButtons(scnEditor.instance, !StrippedSaveBlocked);
-    // The open level was decoded with effects stripped; saving it would write them out of the file.
-    // Cleared by StrippedLevelSaveGuard on the next decode, so it outlives this feature's own patches.
-    internal static bool LevelStripped;
-    internal static bool StrippedSaveBlocked => LevelStripped && !(Conf?.EnableSave ?? false);
+    public static void RefreshEditorSaveButtons() => SyncEditorSaveButtons(scnEditor.instance);
+    public static void RestoreEditorSaveButtons() => SyncEditorSaveButtons(scnEditor.instance);
+    internal static bool LevelStripped => SaveGuard.LevelStripped;
+    internal static bool StrippedSaveBlocked => !AllowSave && SaveGuard.IsStrippedFor(LiveEditor(scnEditor.instance));
+    internal static void OnLevelDecodeStart() => SaveGuard.OnDecodeStart();
+    internal static void OnEditorLoadGameScene(scnEditor editor) {
+        SaveGuard.OnEditorSceneLoaded(LiveEditor(editor));
+        SyncEditorSaveButtons(editor);
+    }
+    private static object LiveEditor(scnEditor editor) => editor != null ? editor : null;
+    private static bool EditorSaveEnabledFor(scnEditor editor)
+        => SaveGuard.CanSave(EnhancedActive, AllowSave, LiveEditor(editor));
+    private static void SyncEditorSaveButtons(scnEditor editor)
+        => SetEditorSaveButtons(editor, EditorSaveEnabledFor(editor));
     private static void SetEditorSaveButtons(scnEditor editor, bool enabled) {
         if(editor == null || SceneManager.GetActiveScene().name != "scnEditor") return;
+        if(!SaveGuard.ShouldUpdateButtons(editor, enabled)) return;
         if(editor.popupUnsavedChangesSave != null) editor.popupUnsavedChangesSave.interactable = enabled;
         if(editor.buttonSave != null) editor.buttonSave.interactable = enabled;
     }
     internal static void Remove(LevelData levelData) {
-        LevelStripped = true;
         if(!Enabled || levelData == null) return;
+        SaveGuard.OnLevelStripped(LiveEditor(scnEditor.instance));
         EffectRemoverSettings conf = Conf;
         List<LevelEventType> events = [];
         if(conf.Decorations) RemoveDecorations(levelData, conf);
@@ -106,12 +118,19 @@ public static partial class EffectRemover {
         if(allCoreTypes && conf.RemoveAllDecorations) {
             levelData.decorationSettings = new LevelEvent(0, Event(11), GCS.settingsInfo["DecorationSettings"]);
         }
-        HashSet<string> conditionalEventTags = GetConditionalEventTags(levelData);
-        HashSet<string> preservedDecorationTags = GetPreservedDecorationTags(levelData, conditionalEventTags);
+        HashSet<string> conditionalEventTags = conf.RemoveAllDecorations
+            ? null
+            : GetConditionalEventTags(levelData);
+        bool hasConditionalTags = conditionalEventTags != null && conditionalEventTags.Count > 0;
+        HashSet<string> preservedDecorationTags = hasConditionalTags
+            ? GetPreservedDecorationTags(levelData, conditionalEventTags)
+            : null;
+        bool removeAll = conf.RemoveAllDecorations
+            || (!hasConditionalTags && (preservedDecorationTags == null || preservedDecorationTags.Count == 0));
         bool ShouldRemove(LevelEvent data) =>
             IsDecorationData(data)
             && MatchesDecorationCategory(data, conf, allCoreTypes)
-            && (conf.RemoveAllDecorations || !ShouldPreserve(data, conditionalEventTags, preservedDecorationTags));
+            && (removeAll || !ShouldPreserve(data, conditionalEventTags, preservedDecorationTags));
         levelData.decorations.RemoveAll(ShouldRemove);
         levelData.levelEvents.RemoveAll(ShouldRemove);
     }
@@ -152,15 +171,16 @@ public static partial class EffectRemover {
         return tags;
     }
     private static HashSet<string> GetPreservedDecorationTags(LevelData levelData, HashSet<string> conditionalEventTags) {
+        if(conditionalEventTags == null || conditionalEventTags.Count == 0) return null;
         HashSet<string> tags = [];
         foreach(LevelEvent eventData in levelData.levelEvents) {
-            if(!IsDecorationData(eventData) || !HasAnyEventTag(eventData, conditionalEventTags)) continue;
-            foreach(string tag in GetTags(eventData, "tag")) tags.Add(tag);
+            if(!IsDecorationData(eventData) || !HasAnyTagIn(eventData, "eventTag", conditionalEventTags)) continue;
+            AddTags(eventData, "tag", tags);
         }
         return tags;
     }
     private static bool ShouldPreserve(LevelEvent eventData, HashSet<string> conditionalEventTags, HashSet<string> preservedDecorationTags)
-        => HasAnyEventTag(eventData, conditionalEventTags) || HasAnyTag(eventData, preservedDecorationTags);
+        => HasAnyTagIn(eventData, "eventTag", conditionalEventTags) || HasAnyTagIn(eventData, "tag", preservedDecorationTags);
     private static bool IsDecorationData(LevelEvent eventData) {
         if(eventData == null) return false;
         LevelEventType type = eventData.eventType;
@@ -176,25 +196,51 @@ public static partial class EffectRemover {
             || type == LevelEventType.SetParticle
             || type == LevelEventType.EmitParticle;
     }
-    private static bool HasAnyEventTag(LevelEvent eventData, HashSet<string> tags) {
-        foreach(string eventTag in GetTags(eventData, "eventTag")) {
-            if(tags.Contains(eventTag)) return true;
-        }
+    private static bool HasNonWhitespace(string s, int start, int end) {
+        for(int i = start; i < end; i++)
+            if(!char.IsWhiteSpace(s[i])) return true;
         return false;
     }
-    private static bool HasAnyTag(LevelEvent eventData, HashSet<string> tags) {
-        foreach(string tag in GetTags(eventData, "tag")) {
-            if(tags.Contains(tag)) return true;
+    private static void AddTags(LevelEvent eventData, string key, HashSet<string> into) {
+        if(eventData == null || !GameApi.EventHas(eventData, key)) return;
+        string raw = eventData.GetString(key);
+        if(string.IsNullOrWhiteSpace(raw)) return;
+        int len = raw.Length;
+        int i = 0;
+        while(i < len) {
+            while(i < len && raw[i] == ' ') i++;
+            if(i >= len) break;
+            int start = i;
+            while(i < len && raw[i] != ' ') i++;
+            if(HasNonWhitespace(raw, start, i))
+                into.Add(start == 0 && i == len ? raw : raw.Substring(start, i - start));
+        }
+    }
+    private static bool HasAnyTagIn(LevelEvent eventData, string key, HashSet<string> tags) {
+        if(tags == null || tags.Count == 0 || eventData == null || !GameApi.EventHas(eventData, key)) return false;
+        string raw = eventData.GetString(key);
+        if(string.IsNullOrWhiteSpace(raw)) return false;
+        if(raw.IndexOf(' ') < 0) return tags.Contains(raw);
+        int len = raw.Length;
+        bool smallSet = tags.Count <= 16;
+        int i = 0;
+        while(i < len) {
+            while(i < len && raw[i] == ' ') i++;
+            if(i >= len) break;
+            int start = i;
+            while(i < len && raw[i] != ' ') i++;
+            if(!HasNonWhitespace(raw, start, i)) continue;
+            int tokenLen = i - start;
+            if(smallSet) {
+                foreach(string tag in tags) {
+                    if(tag.Length == tokenLen && string.CompareOrdinal(raw, start, tag, 0, tokenLen) == 0)
+                        return true;
+                }
+            } else if(tags.Contains(raw.Substring(start, tokenLen))) {
+                return true;
+            }
         }
         return false;
-    }
-    private static IEnumerable<string> GetTags(LevelEvent eventData, string key) {
-        if(eventData == null || !GameApi.EventHas(eventData, key)) yield break;
-        string tags = eventData.GetString(key);
-        if(string.IsNullOrWhiteSpace(tags)) yield break;
-        foreach(string tag in tags.Split(' ')) {
-            if(!string.IsNullOrWhiteSpace(tag)) yield return tag;
-        }
     }
     private static void RemoveTrackAnimations(List<LevelEventType> events, LevelData levelData, EffectRemoverSettings conf) {
         events.Add(Event(16));
@@ -225,13 +271,5 @@ public static partial class EffectRemover {
         private static void Postfix(LevelData __instance) {
             if(EnhancedActive) Remove(__instance);
         }
-    }
-    [HarmonyPatch(typeof(SaveLevelEditorAction), "Execute")]
-    private static class SaveLevelEditorActionPatch {
-        private static bool Prefix() => EditorSaveEnabled;
-    }
-    [HarmonyPatch(typeof(scnEditor), "LoadGameScene")]
-    private static class EditorLoadGameScenePatch {
-        private static void Postfix(scnEditor __instance) => SetEditorSaveButtons(__instance, EditorSaveEnabled);
     }
 }

@@ -245,7 +245,7 @@ internal static class PanelsList {
             o.Default = Def.GetTextShadowColor();
         });
 
-        // The panel's actions on one row of their own, never folded away. Delete has no confirm, as the classic button.
+        // The panel's actions on one row of their own, never folded away. Delete is held to confirm.
         ShellRows.Buttons(body, new ShellRows.Btn("PANEL_RESETPOS", () => PanelsOverlay.ResetPosition(panel), more: o => o.Id = "PANEL_RESETPOS#" + n),
             new ShellRows.Btn("PANEL_DELETE", () => {
                 List<PanelConfig> before = [.. Panels];

@@ -12,6 +12,7 @@ public sealed partial class KeyViewerSettings : ISettingsFile {
         return new JObject {
             [nameof(Enabled)] = Enabled,
             [nameof(ShowOutsideGame)] = ShowOutsideGame,
+            [KvPageView.Key] = KvPageView.Normalize(PageView),
             [nameof(Mode)] = NormalizeMode(Mode),
             [nameof(Style)] = Style,
             [nameof(Size)] = Size,
@@ -26,7 +27,6 @@ public sealed partial class KeyViewerSettings : ISettingsFile {
             [nameof(Rain2Width)] = Rain2Width,
             [nameof(RainOffsetY)] = RainOffsetY,
             [nameof(Rain2OffsetY)] = Rain2OffsetY,
-            [nameof(StatsTogether)] = StatsTogether,
             [nameof(CountFormatting)] = CountFormatting,
             [nameof(HideMainKeyCount)] = HideMainKeyCount,
             [nameof(PerKeyKps)] = PerKeyKps,
@@ -73,8 +73,6 @@ public sealed partial class KeyViewerSettings : ISettingsFile {
             [nameof(DmCssEnabled)] = DmCssEnabled,
             [nameof(DmCssText)] = DmCssText,
             [nameof(DmCssPath)] = DmCssPath,
-            [nameof(JsPluginsEnabled)] = JsPluginsEnabled,
-            [nameof(JsPlugins)] = new JArray(JsPlugins.Select(static p => p.Serialize())),
             [nameof(Key10)] = new JArray(Key10),
             [nameof(Key12)] = new JArray(Key12),
             [nameof(Key16)] = new JArray(Key16),
@@ -129,6 +127,7 @@ public sealed partial class KeyViewerSettings : ISettingsFile {
     public void Deserialize(JToken token) {
         Enabled = IOUtils.Read(token, nameof(Enabled), Enabled);
         ShowOutsideGame = IOUtils.Read(token, nameof(ShowOutsideGame), ShowOutsideGame);
+        PageView = KvPageView.Read(token);
         Mode = NormalizeMode(IOUtils.Read(token, nameof(Mode), Mode));
         Style = Mathf.Clamp(IOUtils.Read(token, nameof(Style), Style), 0, MaxStyle);
         Size = IOUtils.Read(token, nameof(Size), Size);
@@ -143,7 +142,6 @@ public sealed partial class KeyViewerSettings : ISettingsFile {
         Rain2Width = IOUtils.Read(token, nameof(Rain2Width), Rain2Width);
         RainOffsetY = IOUtils.Read(token, nameof(RainOffsetY), RainOffsetY);
         Rain2OffsetY = IOUtils.Read(token, nameof(Rain2OffsetY), Rain2OffsetY);
-        StatsTogether = IOUtils.Read(token, nameof(StatsTogether), StatsTogether);
         CountFormatting = IOUtils.Read(token, nameof(CountFormatting), CountFormatting);
         HideMainKeyCount = IOUtils.Read(token, nameof(HideMainKeyCount), HideMainKeyCount);
         PerKeyKps = IOUtils.Read(token, nameof(PerKeyKps), PerKeyKps);
@@ -215,15 +213,6 @@ public sealed partial class KeyViewerSettings : ISettingsFile {
         DmCssEnabled = IOUtils.Read(token, nameof(DmCssEnabled), DmCssEnabled);
         DmCssText = IOUtils.Read(token, nameof(DmCssText), DmCssText) ?? "";
         DmCssPath = IOUtils.Read(token, nameof(DmCssPath), DmCssPath) ?? "";
-        JsPluginsEnabled = IOUtils.Read(token, nameof(JsPluginsEnabled), JsPluginsEnabled);
-        JsPlugins.Clear();
-        if(token[nameof(JsPlugins)] is JArray jsPlugins) {
-            foreach(JToken entry in jsPlugins) {
-                if(entry is not JObject) continue;
-                try { JsPlugins.Add(Js.KvJsPluginRecord.Deserialize(entry)); }
-                catch(Exception e) { Diag.Warn(e, "KeyViewer/JsPlugin"); }
-            }
-        }
         Key10 = ReadKeys(token, nameof(Key10), Key10);
         Key12 = ReadKeys(token, nameof(Key12), Key12);
         Key16 = ReadKeys(token, nameof(Key16), Key16);

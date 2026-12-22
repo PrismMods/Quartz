@@ -47,13 +47,17 @@ internal static partial class KvStore {
         SettingsRegistry.Unregister(handle);
         handle = null;
     }
+    internal static event Action Reloaded;
     internal static void Load() {
         lock(sync) current = Read();
+        if(KeyViewerOverlay.Conf != null) KvMigration.RunOnce(KeyViewerOverlay.Conf);
+        Reloaded?.Invoke();
     }
     internal static void Replace(KvDocument doc) {
         if(doc == null) return;
         lock(sync) current = doc;
         RequestSave();
+        Reloaded?.Invoke();
     }
     private static KvDocument Read() {
         string path;
@@ -67,7 +71,12 @@ internal static partial class KvStore {
             return KvDocument.Empty();
         }
         try {
-            return KvDocument.Parse(json);
+            KvDocument doc = KvDocument.Parse(json);
+            if(doc.Migrated) {
+                Msg("Moved counter spacing to Edge Spacing in the saved layout.");
+                RequestSave();
+            }
+            return doc;
         } catch(Exception e) {
             Err($"Layout file is corrupt: {e}");
             Quarantine(path);
@@ -267,13 +276,11 @@ internal static partial class KvStore {
             return false;
         }
         try {
-            AtomicFile.WriteAllText(path, BuildExportJson(format));
+            AtomicFile.WriteAllText(path, BuildExportJson(format, out List<string> gaps));
             Msg("Exported tab '" + Current.TabName(Current.SelectedTab) + "' to " + path
                 + " as " + (format == KvExportFormat.Quartz ? ".qkv" : "DM Note .json"));
-            if(format == KvExportFormat.DmNote) {
-                List<string> gaps = DmNoteGaps();
-                if(gaps.Count > 0) Msg("Not carried into the DM Note export: " + string.Join(", ", gaps));
-            }
+            if(gaps is { Count: > 0 })
+                Msg("Not carried into the DM Note export: " + string.Join(", ", gaps));
             return true;
         } catch(Exception e) {
             error = "Export failed: " + e.Message;

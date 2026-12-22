@@ -2,7 +2,6 @@
 using Facet;
 using Quartz.Core;
 using Quartz.Features.KeyViewer;
-using Quartz.Features.KeyViewer.Js;
 using Quartz.Overlay;
 using Quartz.UI.FacetUi.KeyViewerEditor;
 using Quartz.UI.Nav;
@@ -27,7 +26,7 @@ internal static class KeyViewer {
             o.StackBelow = 760f;
             o.RightFill = true;
         });
-        Controls.PageHeader(cols.Left, "SECTION_KEY_VIEWER", QuartzShell.FeatureSwitch("keyviewer"), o => {
+        Controls.PageHeader(cols.Left, "SECTION_KEY_VIEWER", QuartzShell.ActiveSwitch("keyviewer"), o => {
             o.Id = "SECTION_KEY_VIEWER";
             o.Description = "KEYVIEWER_DESC";
         });
@@ -118,8 +117,6 @@ internal static class KeyViewer {
             save();
         });
 
-        Js(Controls.Card(p, "KEYVIEWER_JS_TITLE"));
-
         VisualElement layout = Controls.Card(p, "MENU_LAYOUT");
         ShellRows.Anchor(layout, "KEYVIEWER_ANCHOR_LABEL", () => C.DmAnchor, () => C.DmAnchorClosest, a => KeyViewerOverlay.SetAnchor((OverlayAnchor)a), v => {
             C.DmAnchorClosest = v;
@@ -127,49 +124,6 @@ internal static class KeyViewer {
         });
         ShellRows.ResetPosition(layout, "KEYVIEWER_RESETPOS", KeyViewerOverlay.ResetPosition);
         Button(layout, "KEYVIEWER_RESETCOUNTS", KeyViewerOverlay.ResetCounts, "DESC_KEYVIEWER_RESETCOUNTS");
-    }
-
-    // The plugins, one switch each labelled with its name, as the classic page lists them. An import or a clear changes the
-    // list, so the page rebuilds.
-    private static void Js(VisualElement js) {
-        KeyViewerSettings c = C;
-        // The runtime's own summary: the classic page's English notes about an action are left out.
-        Controls.Info(js, "", () => KvJsRuntime.Status, o => o.Id = "KEYVIEWER_JS_STATUS");
-        ShellRows.Toggle(js, "KEYVIEWER_JS_ENABLED", null, Bind.To(() => c.JsPluginsEnabled, v => {
-            c.JsPluginsEnabled = v;
-            if(KvJsAssemblies.EnsureLoaded()) KvJsRuntime.Reload(c);
-        }), null, KeyViewerOverlay.Save, o => {
-            o.Default = Def.JsPluginsEnabled;
-            o.Tooltip = "DESC_KEYVIEWER_JS_ENABLED";
-        });
-        foreach(KvJsPluginRecord plugin in c.JsPlugins.ToArray()) {
-            string name = string.IsNullOrEmpty(plugin.Name) ? plugin.PluginId : plugin.Name;
-            ShellRows.Toggle(js, name, null, Bind.To(() => plugin.Enabled, v => {
-                plugin.Enabled = v;
-                KvJsRuntime.Reload(c);
-            }), null, KeyViewerOverlay.Save, o => {
-                // The classic toggle's id as its key: a plugin id's "-" becomes "_" there, and search drops the classic twin only on a match.
-                o.Id = Quartz.Localization.LocaleKeys.FromId("keyviewer_js_plugin_" + plugin.PluginId);
-                o.Default = true;
-            });
-        }
-        Button(js, "KEYVIEWER_JS_IMPORT", () => {
-            string error = "JavaScript engine could not be loaded.";
-            if(KvJsAssemblies.EnsureLoaded() && KvJsRuntime.ImportPlugin(c, out error)) {
-                KeyViewerOverlay.Save();
-                QuartzShell.Changed();
-            } else Log(error);
-        }, "DESC_KEYVIEWER_JS_IMPORT");
-        Button(js, "KEYVIEWER_JS_RELOAD", () => {
-            KvJsRuntime.ReloadFiles(c, out string error);
-            KeyViewerOverlay.Save();
-            Log(error);
-        });
-        Button(js, "KEYVIEWER_JS_CLEAR", () => {
-            KvJsRuntime.ClearPlugins(c);
-            KeyViewerOverlay.Save();
-            QuartzShell.Changed();
-        });
     }
 
 #if !QUARTZ_KEYVIEWER

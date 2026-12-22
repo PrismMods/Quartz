@@ -20,15 +20,13 @@ Quartz ports other mods' features besides the ones listed here. This file only
 lists entries whose upstream licence has been checked against the actual
 repository, so it is not yet a complete inventory.
 
-## KeyViewer JavaScript engine
+## KeyViewer image decoding
 
 The key viewer embeds these unmodified runtime dependencies in the Quartz
-DLL, so JavaScript plugins work without loose DLLs:
+DLL, so WebP/GIF/BMP images in DM Note presets load without loose DLLs:
 
-- **Jint 4.16.0**, Copyright (c) 2013 Sebastien Ros, BSD 2-Clause.
-  Source: https://github.com/sebastienros/jint/tree/v4.16.0
-- **Acornima 1.7.0**, Copyright (c) Adam Simon, BSD 3-Clause.
-  Source: https://github.com/adams85/acornima/tree/v1.7.0
+- **SixLabors.ImageSharp 2.1.13**, Copyright (c) Six Labors, Apache 2.0.
+  Source: https://github.com/SixLabors/ImageSharp/tree/v2.1.13
 - **System.Runtime.CompilerServices.Unsafe 6.0.0**, Copyright (c) .NET
   Foundation and Contributors, MIT.
   Source: https://github.com/dotnet/runtime/tree/v6.0.0
@@ -66,6 +64,29 @@ of the generic per-type icon.
 - Custom-particle image lookup goes through Quartz's version-tolerant
   `GameApi.EventGet<T>` rather than a direct `LevelEvent` indexer cast.
 - Exceptions are routed to `Diag.Ignore` per the repo's swallow convention.
+
+## O5Kit and Overlayer
+
+- **Source:** https://github.com/modlist-org/O5Kit and https://github.com/modlist-org/Overlayer
+- **Licence:** O5Kit is GNU Lesser General Public License v3 (relicensed to GPLv3
+  here, as LGPLv3 §2 permits); Overlayer is GNU General Public License v3
+- **Lives in Quartz as:** the controls in `Quartz/UI/Objects/` and
+  `Quartz/UI/Generator/`, plus `UIScrollController`, `IndexIndicator`, `Oklch`,
+  and `PressHandler` in `Quartz/UI/Utility/` (from O5Kit), and
+  `ScrollIndicator` and `HoldToConfirm` there (from Overlayer)
+
+The settings window's control behaviour: slider value editing, button press
+feedback, hold-to-confirm buttons, dropdown item pills, the OKLCH color picker
+mode, change bars, tooltips, and scrolling.
+
+**Modified by the Quartz project on 2026-11-29:**
+
+- Compiled into Quartz instead of referencing the O5Kit assembly, on Quartz's
+  own tweens, settings, sprites, fonts and theme colours; O5Kit's context,
+  native library, input abstraction and IL2CPP support are gone.
+- Sliders keep Quartz's own expression evaluator and pointer handling.
+- Scroll views keep Quartz's input-capture regions, and left-drag in the gutter
+  only starts when nothing covers it.
 
 ## Iridium
 

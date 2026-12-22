@@ -86,6 +86,7 @@ internal static class PageProfiles {
         BuildPresetsSection(content.transform);
         var statusRow = GenerateUI.Row(content.transform, 32f);
         statusText = GenerateUI.AddMutedText(statusRow, 18f, 0.45f, true);
+        GenerateUI.WrapGrow(statusText);
         statusText.text = "";
         GameObject list = new("Profiles");
         list.transform.SetParent(content.transform, false);
@@ -128,7 +129,7 @@ internal static class PageProfiles {
                             UICore.Rebuild(true);
                         } else {
                             if(statusText != null)
-                                statusText.text = GenerateUI.Tr("PROFILE_STATUS_PRESET_FAILED", "Couldn't apply preset.");
+                                statusText.text = GenerateUI.Tr("PROFILE_STATUS_PRESET_FAILED", "Couldn't apply the preset. Check the log.");
                             RebuildList();
                         }
                     });
@@ -156,7 +157,7 @@ internal static class PageProfiles {
             if(ProfileManager.Create(name)) UICore.Rebuild(true);
             else {
                 if(statusText != null)
-                    statusText.text = GenerateUI.Tr("PROFILE_STATUS_CREATE_FAILED", "Couldn't create the profile.");
+                    statusText.text = GenerateUI.Tr("PROFILE_STATUS_CREATE_FAILED", "Couldn't create the profile. Check the log.");
                 RebuildList();
             }
         });
@@ -180,7 +181,7 @@ internal static class PageProfiles {
             statusText.text = GenerateUI.Tr("PROFILE_STATUS_IMPORT_FAILED", "Import failed — not a Quartz profile file.");
             return;
         }
-        statusText.text = string.Format(GenerateUI.Tr("PROFILE_STATUS_IMPORTED", "Imported as '{0}'."), name);
+        statusText.text = string.Format(GenerateUI.Tr("PROFILE_STATUS_IMPORTED", "Imported as '{0}'. Press Select next to it to use it."), name);
         RebuildList();
     }
     private static void ExportProfile(string name) {
@@ -205,7 +206,7 @@ internal static class PageProfiles {
         }
         statusText.text = ProfileManager.Export(name, path)
             ? string.Format(GenerateUI.Tr("PROFILE_STATUS_EXPORTED", "Exported '{0}'."), Path.GetFileName(path))
-            : GenerateUI.Tr("PROFILE_STATUS_EXPORT_FAILED", "Export failed.");
+            : GenerateUI.Tr("PROFILE_STATUS_EXPORT_FAILED", "Couldn't export. Pick a folder you can save to, then try again.");
     }
     private static void SelectProfile(string name, UIButton button) {
         button.SetBlocked(true);
@@ -213,6 +214,8 @@ internal static class PageProfiles {
             if(ProfileManager.Apply(name)) {
                 UICore.Rebuild(true);
             } else {
+                if(statusText != null)
+                    statusText.text = string.Format(GenerateUI.Tr("PROFILE_STATUS_SWITCH_FAILED", "Couldn't switch to '{0}'. You're still on your current profile. Check the log."), name);
                 RebuildList();
             }
         });
@@ -250,27 +253,15 @@ internal static class PageProfiles {
         UIButton exportBtn = GenerateUI.Button(row, () => ExportProfile(name), "Export", "profile_export").SetSecondary();
         GenerateUI.FixWidth(exportBtn, 110f);
         if(!active) {
-            bool armed = false;
-            UIButton deleteBtn = null;
-            deleteBtn = GenerateUI.Button(
-                row,
-                () => {
-                    if(deleteBtn == null) return;
-                    if(!armed) {
-                        armed = true;
-                        deleteBtn.Label.text = GenerateUI.Tr("PROFILE_DELETE_CONFIRM", "Sure?");
-                        deleteBtn.RestColor = static () => UIColors.SoftRed;
-                        deleteBtn.Background.color = UIColors.SoftRed;
-                        return;
-                    }
-                    if(ProfileManager.Delete(name)) {
-                        statusText.text = "";
-                        RebuildList();
-                    }
-                },
-                "Delete",
-                "profile_delete"
-            ).SetSecondary();
+            UIButton deleteBtn = GenerateUI.Button(row, null, "Delete", "profile_delete").SetSecondary();
+            HoldToConfirm.Attach(deleteBtn, () => {
+                bool deleted = ProfileManager.Delete(name);
+                statusText.text = string.Format(deleted
+                    ? GenerateUI.Tr("PROFILE_STATUS_DELETED", "Deleted '{0}'.")
+                    : GenerateUI.Tr("PROFILE_STATUS_DELETE_FAILED", "Couldn't delete '{0}'. Check the log."), name);
+                if(deleted) RebuildList();
+            });
+            deleteBtn.Rect.AddToolTip("DESC_PROFILE_DELETE", "Hold to delete this profile for good. Shift-click deletes it at once.");
             GenerateUI.FixWidth(deleteBtn, 110f);
         }
     }

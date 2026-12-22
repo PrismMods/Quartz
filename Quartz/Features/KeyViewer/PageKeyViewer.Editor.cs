@@ -14,7 +14,7 @@ internal static partial class PageKeyViewer {
     private static void CanvasHint(RectTransform canvasHost) {
         TextMeshProUGUI hint = GenerateUI.AddLocalizedMutedText(
             canvasHost, "KVI_TOOLBAR_HINT",
-            "Scroll to pan, or drag with the middle or right mouse button. Press + and - to zoom, 0 for actual size. Arrow keys nudge, Delete removes.",
+            "Scroll, or drag with the middle or right mouse button, to pan. + and - zoom, 0 resets. Arrows nudge (Shift: 10 px), Ctrl+A selects all, Ctrl+D duplicates, Delete removes.",
             13f, 0.4f, true
         );
         hint.gameObject.AddComponent<LayoutElement>().ignoreLayout = true;
@@ -60,8 +60,13 @@ internal static partial class PageKeyViewer {
             KeyViewerOverlay.RequestLayoutRebuild();
         }
         void RebindIfStale() {
-            if(!ReferenceEquals(canvas.Document, KvStore.Current)) Rebind();
+            if(!ReferenceEquals(canvas.Document, KvStore.Current)) {
+                Rebind();
+                RefreshStatus();
+                refreshSettings?.Invoke();
+            }
         }
+        KvStore.Reloaded += RebindIfStale;
         canvas.Changed += () => {
             KvStore.RequestSave();
             KeyViewerOverlay.RequestLayoutRebuild();
@@ -78,12 +83,13 @@ internal static partial class PageKeyViewer {
         inspector.BindSettings(panel.Settings, refreshSettings);
         panel.Settings.gameObject.AddComponent<Quartz.UI.Search.SearchReveal>().Reveal = inspector.ShowSettings;
         inspector.BindHost(panel.Tabs, panel.Props, panel.Scroll);
-        RectTransform panelViewport = panel.Scroll.viewport;
+        RectTransform panelScroll = (RectTransform)panel.Scroll.transform.parent;
         RectTransform divider = split.Divider;
         body.gameObject.AddComponent<KvCanvasTeardown>().OnDestroyed = () => {
+            KvStore.Reloaded -= RebindIfStale;
             inspector.Dispose();
             canvas.Dispose();
-            UIScrollController.RemoveInputCapture(panelViewport);
+            UIScrollController.RemoveInputCapture(panelScroll);
             UIScrollController.RemoveInputCapture(divider);
         };
         RefreshStatus();
@@ -104,6 +110,10 @@ internal static partial class PageKeyViewer {
             pill, UISprite.Folder128, "keyviewer_editor_file", null,
             "DESC_KEYVIEWER_EDITOR_FILE",
             "Import a DM Note preset from the presets folder, or write this layout out to it."
+        );
+        KvToolbar.Icon(
+            pill, UISprite.QuestionMarkCircle128, "kvi_tour", Quartz.UI.Tour.TourRunner.StartKeyViewerEditor,
+            "DESC_KVI_TOUR", "Shows you around the editor, one part at a time."
         );
         void Export(KvExportFormat format) {
             if(KvStore.Export(format, out string error)) {
@@ -139,6 +149,7 @@ internal static partial class PageKeyViewer {
             KvExportShaping.GapFootRows => MainCore.Tr.Get("KEYVIEWER_DMGAP_FOOT", "foot-row markers"),
             KvExportShaping.GapPressScale => MainCore.Tr.Get("KEYVIEWER_DMGAP_PRESS_SCALE", "press scaling"),
             KvExportShaping.GapNoteShadows => MainCore.Tr.Get("KEYVIEWER_DMGAP_NOTE_SHADOW", "note shadows"),
+            KvExportShaping.GapImages => MainCore.Tr.Get("KEYVIEWER_DMGAP_IMAGES", "standalone images"),
             _ => MainCore.Tr.Get("KEYVIEWER_DMGAP_OTHER", "other Quartz-only settings"),
         };
         void Import() {

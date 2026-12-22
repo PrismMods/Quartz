@@ -16,7 +16,8 @@ public sealed class RuntimeStore {
         versionsRoot = Path.Combine(this.runtimeRoot, "versions");
         statePath = Path.Combine(this.runtimeRoot, "state.json");
     }
-    public RuntimeState LoadAndRepair() {
+    public RuntimeState LoadAndRepair() => LoadAndRepair(out _);
+    public RuntimeState LoadAndRepair(out RuntimeCandidate current) {
         RuntimeState state = ReadState() ?? Reseed();
         if(!string.IsNullOrWhiteSpace(state.Trial)) {
             // A recorded trial means the last launch died: mark it Failed so a bad update can't loop.
@@ -26,14 +27,15 @@ public sealed class RuntimeStore {
             state.Staged = null;
             Save(state);
         }
-        if(!TryValidate(state.Current)) {
-            if(TryValidate(state.Previous)) {
+        if(!TryValidate(state.Current, out current)) {
+            if(TryValidate(state.Previous, out current)) {
                 warn($"the current runtime ({state.Current}) is broken — falling back to {state.Previous}");
                 state.Current = state.Previous;
                 state.Previous = null;
                 Save(state);
             } else {
                 state = Reseed();
+                current = GetCandidate(state.Current);
             }
         }
         CleanupVersions(state);
@@ -98,13 +100,17 @@ public sealed class RuntimeStore {
             throw new InvalidDataException($"the runtime version marker '{stamped}' does not match '{version}'");
         return new RuntimeCandidate(version, actual);
     }
-    private bool TryValidate(string version) {
+    private bool TryValidate(string version, out RuntimeCandidate candidate) {
         try {
-            if(string.IsNullOrWhiteSpace(version)) return false;
-            GetCandidate(version);
+            if(string.IsNullOrWhiteSpace(version)) {
+                candidate = null;
+                return false;
+            }
+            candidate = GetCandidate(version);
             return true;
         } catch(Exception e) {
             _ = e.Message;
+            candidate = null;
             return false;
         }
     }

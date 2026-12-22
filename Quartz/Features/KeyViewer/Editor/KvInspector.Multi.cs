@@ -4,6 +4,8 @@ using Quartz.UI.Generator;
 using Quartz.UI.Objects;
 using Quartz.UI.Objects.Impl;
 using UnityEngine;
+using UnityEngine.UI;
+using Quartz.UI.Utility;
 namespace Quartz.Features.KeyViewer.Editor;
 internal sealed partial class KvInspector {
     private static string MixedText => MainCore.Tr.Get("KVI_MIXED", "Mixed");
@@ -15,9 +17,7 @@ internal sealed partial class KvInspector {
             if(!EqualityComparer<T>.Default.Equals(first, read(batch[i]))) return true;
         return false;
     }
-    private static void MarkMixed(UISlider s) {
-        if(s?.ValueText != null) s.ValueText.text = MixedText;
-    }
+    private static void MarkMixed(UISlider s) => s?.ShowText(MixedText);
     private static void MarkMixed(UIColorPicker p) {
         if(p == null) return;
         if(p.PreviewLabel != null) p.PreviewLabel.text = MixedText;
@@ -83,7 +83,7 @@ internal sealed partial class KvInspector {
     private static KvElement[] NonGraphs(KvElement[] batch) {
         List<KvElement> hits = [];
         foreach(KvElement el in batch)
-            if(el.Kind != KvElementKind.Graph) hits.Add(el);
+            if(el.Kind is not (KvElementKind.Graph or KvElementKind.Image)) hits.Add(el);
         return [.. hits];
     }
     private static bool AllOf(KvElement[] batch, KvElementKind kind) {
@@ -92,48 +92,53 @@ internal sealed partial class KvInspector {
         return true;
     }
     private static bool AllGraphs(KvElement[] batch) => AllOf(batch, KvElementKind.Graph);
+    private static bool AllImages(KvElement[] batch) => AllOf(batch, KvElementKind.Image);
     private void BuildArrange(RectTransform root, List<UIObject> tracked, KvElement[] batch) {
         Header(root, "KVI_SEC_ARRANGE", "Arrange");
-        Arrange(root, tracked, "Align Left", "kvi_snap_left", batch, els => {
-            float x = float.MaxValue;
-            foreach(KvElement el in els) x = Mathf.Min(x, el.X);
-            foreach(KvElement el in els) el.X = x;
-        });
-        Arrange(root, tracked, "Align Right", "kvi_snap_right", batch, els => {
-            float r = float.MinValue;
-            foreach(KvElement el in els) r = Mathf.Max(r, el.X + el.W);
-            foreach(KvElement el in els) el.X = r - el.W;
-        });
-        Arrange(root, tracked, "Align Top", "kvi_snap_top", batch, els => {
-            float y = float.MaxValue;
-            foreach(KvElement el in els) y = Mathf.Min(y, el.Y);
-            foreach(KvElement el in els) el.Y = y;
-        });
-        Arrange(root, tracked, "Align Bottom", "kvi_snap_bottom", batch, els => {
-            float b = float.MinValue;
-            foreach(KvElement el in els) b = Mathf.Max(b, el.Y + el.H);
-            foreach(KvElement el in els) el.Y = b - el.H;
-        });
-        Arrange(root, tracked, "Space Evenly Across", "kvi_spread_h", batch, els => Spread(els, true));
-        Arrange(root, tracked, "Space Evenly Down", "kvi_spread_v", batch, els => Spread(els, false));
+        RectTransform across = ArrangeRow(root);
+        AlignBtn(across, tracked, batch, "Left", "kvi_snap_left", KvAlign.Left,
+            "DESC_KVI_SNAP_LEFT", "Line up the left edges of the selected elements.");
+        AlignBtn(across, tracked, batch, "Center", "kvi_align_center_x", KvAlign.CenterX,
+            "DESC_KVI_ALIGN_CENTER_X", "Line up the selected elements on one vertical center line.");
+        AlignBtn(across, tracked, batch, "Right", "kvi_snap_right", KvAlign.Right,
+            "DESC_KVI_SNAP_RIGHT", "Line up the right edges of the selected elements.");
+        RectTransform down = ArrangeRow(root);
+        AlignBtn(down, tracked, batch, "Top", "kvi_snap_top", KvAlign.Top,
+            "DESC_KVI_SNAP_TOP", "Line up the top edges of the selected elements.");
+        AlignBtn(down, tracked, batch, "Middle", "kvi_align_center_y", KvAlign.CenterY,
+            "DESC_KVI_ALIGN_CENTER_Y", "Line up the selected elements on one horizontal center line.");
+        AlignBtn(down, tracked, batch, "Bottom", "kvi_snap_bottom", KvAlign.Bottom,
+            "DESC_KVI_SNAP_BOTTOM", "Line up the bottom edges of the selected elements.");
+        RectTransform spread = ArrangeRow(root);
+        ArrangeBtn(spread, tracked, "Space Across", "kvi_spread_h", () => KvArrange.Spread(batch, true),
+            "DESC_KVI_SPREAD_H", "Keep the leftmost and rightmost elements in place and space the rest evenly between them. Needs three or more.");
+        ArrangeBtn(spread, tracked, "Space Down", "kvi_spread_v", () => KvArrange.Spread(batch, false),
+            "DESC_KVI_SPREAD_V", "Keep the top and bottom elements in place and space the rest evenly between them. Needs three or more.");
     }
-    private static void Spread(KvElement[] els, bool horizontal) {
-        if(els.Length < 3) return;
-        KvElement[] ordered = [.. els];
-        Array.Sort(ordered, (a, b) => horizontal
-            ? (a.X + a.W * 0.5f).CompareTo(b.X + b.W * 0.5f)
-            : (a.Y + a.H * 0.5f).CompareTo(b.Y + b.H * 0.5f));
-        float Centre(KvElement e) => horizontal ? e.X + e.W * 0.5f : e.Y + e.H * 0.5f;
-        float start = Centre(ordered[0]);
-        float step = (Centre(ordered[^1]) - start) / (ordered.Length - 1);
-        for(int i = 1; i < ordered.Length - 1; i++) {
-            float target = start + step * i;
-            if(horizontal) ordered[i].X = target - ordered[i].W * 0.5f;
-            else ordered[i].Y = target - ordered[i].H * 0.5f;
-        }
+    private static RectTransform ArrangeRow(RectTransform root) {
+        RectTransform row = GenerateUI.Row(root, 44f);
+        HorizontalLayoutGroup layout = row.gameObject.AddComponent<HorizontalLayoutGroup>();
+        layout.spacing = 4f;
+        layout.childControlWidth = true;
+        layout.childControlHeight = true;
+        layout.childForceExpandWidth = true;
+        layout.childForceExpandHeight = true;
+        return row;
     }
-    private void Arrange(
-        RectTransform root, List<UIObject> tracked, string label, string id,
-        KvElement[] batch, Action<KvElement[]> apply
-    ) => Btn(root, tracked, label, id, () => Edit(() => apply(batch))).SetNeutral();
+    private void AlignBtn(
+        RectTransform row, List<UIObject> tracked, KvElement[] batch, string label, string id, KvAlign edge,
+        string tipKey, string tip
+    ) => ArrangeBtn(row, tracked, label, id, () => KvArrange.Align(batch, edge), tipKey, tip);
+    private void ArrangeBtn(
+        RectTransform row, List<UIObject> tracked, string label, string id, Action apply, string tipKey, string tip
+    ) {
+        UIButton b = KvWidgets.Button(row, () => Edit(apply), label, id);
+        LayoutElement le = b.Rect.gameObject.AddComponent<LayoutElement>();
+        le.minWidth = 0f;
+        le.preferredWidth = 0f;
+        le.flexibleWidth = 1f;
+        b.SetNeutral();
+        b.Rect.AddToolTip(tipKey, tip);
+        tracked.Add(b);
+    }
 }
