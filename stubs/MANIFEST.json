@@ -7969,6 +7969,7 @@
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::bottom()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::flexBasis()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::fontSize()",
+          "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_height()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_minHeight()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_paddingLeft()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_paddingRight()",
