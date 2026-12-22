@@ -29,6 +29,7 @@
     "PRACTICE_DIFF_STRICT": "엄격함",
     "PRACTICE_DIFF_UNKNOWN": "난이도 ?",
     "PRACTICE_DESC": "시도 사이에 난이도와 피치를 바꾸는 키",
-    "PRACTICE_DIFFICULTY_LABEL": "난이도"
+    "PRACTICE_DIFFICULTY_LABEL": "난이도",
+    "PRACTICE_KEYS": "키 설정"
   }
 }

@@ -12,7 +12,7 @@
     "KL_PROFILE_LABEL": "Profile",
     "KL_PROFILE_NAME": "Profile Name",
     "KL_REMOVE_PROFILE": "Remove Profile",
-    "KL_SYNC_LOCKED": "Key Viewer manages these keys (Sync Keys to Key Limiter is on).",
+    "KL_SYNC_LOCKED": "Key Viewer manages these keys (Sync with Key Viewer is on).",
     "SECTION_KEY_LIMITER": "Key Limiter",
     "SECTION_KEYBOARD_CHATTER_BLOCKER": "Keyboard Chatter Blocker",
     "KL_HOME_KEYS": "{0}: {1} keys · {2}",
@@ -24,6 +24,8 @@
     "CHARTKEYLIMITER_ENABLE": "Chart Key Limiter",
     "CHATTER_DESC": "Ignores a key bouncing twice in one press",
     "KEYLIMITER_DESC": "Lets only the keys you allow count as presses",
-    "DESC_KL_KEY": "Click to replace this key with the next one you press."
+    "DESC_KL_KEY": "Click to replace this key with the next one you press.",
+    "KL_SYNC_KEYVIEWER": "Sync with Key Viewer",
+    "DESC_KL_SYNC_KEYVIEWER": "Replaces the allowed keys with the Key Viewer's keys, and keeps them in sync when you rebind keys or switch styles."
   }
 }

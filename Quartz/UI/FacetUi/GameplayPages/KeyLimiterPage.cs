@@ -23,9 +23,9 @@ internal static class KeyLimiterPage {
 
     private static void Cards(VisualElement p) {
         VisualElement card = Controls.Card(p, null);
-        ShellRows.Toggle(card, "KEYVIEWER_SYNCLIMITER", "keyviewer_synclimiter", Bind.To(() => KeyBindSync.IsSyncing, KeyBindSync.SetSyncing), null, null, o => {
+        ShellRows.Toggle(card, "KL_SYNC_KEYVIEWER", "keyviewer_synclimiter", Bind.To(() => KeyBindSync.IsSyncing, KeyBindSync.SetSyncing), null, null, o => {
             o.Default = KeyBindSync.Default;
-            o.Tooltip = "DESC_KEYVIEWER_SYNCLIMITER";
+            o.Tooltip = "DESC_KL_SYNC_KEYVIEWER";
         });
         // Rebuilt when a profile comes or goes, so the dropdown lists them all.
         Controls.Live(card, () => KeyLimiter.Profiles.Count, box => {

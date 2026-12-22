@@ -12,7 +12,7 @@
     "KL_PROFILE_LABEL": "프로필",
     "KL_PROFILE_NAME": "프로필 이름",
     "KL_REMOVE_PROFILE": "프로필 제거",
-    "KL_SYNC_LOCKED": "키뷰어에서 키를 관리합니다 (키 제한과 동기화 켜짐).",
+    "KL_SYNC_LOCKED": "키뷰어에서 키를 관리합니다 (키뷰어와 동기화 켜짐).",
     "SECTION_KEY_LIMITER": "키 제한",
     "SECTION_KEYBOARD_CHATTER_BLOCKER": "키보드 채터링 차단",
     "KL_HOME_KEYS": "{0}: 키 {1}개 · {2}",
@@ -24,6 +24,8 @@
     "CHARTKEYLIMITER_ENABLE": "채보 키 제한",
     "CHATTER_DESC": "한 번 누를 때 키가 두 번 튀는 입력 무시",
     "KEYLIMITER_DESC": "허용한 키만 입력으로 인정",
-    "DESC_KL_KEY": "누르면 다음에 누르는 키로 이 키를 바꿉니다."
+    "DESC_KL_KEY": "누르면 다음에 누르는 키로 이 키를 바꿉니다.",
+    "KL_SYNC_KEYVIEWER": "키뷰어와 동기화",
+    "DESC_KL_SYNC_KEYVIEWER": "키뷰어의 키로 허용 키를 덮어씁니다. 키나 스타일을 바꿔도 계속 맞춥니다."
   }
 }

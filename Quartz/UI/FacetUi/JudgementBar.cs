@@ -22,6 +22,13 @@ internal static class JudgementBar {
     /// <summary>The death colour (the live scheme's colourFail), for a segment a restriction blocks.</summary>
     internal static Color Death => Live("colourFail") ?? Judgement.SlotColors[0];
 
+    /// <summary>A judgement's colour, darkened until white text on it reads at 4.5:1 or better; hue and saturation stay.</summary>
+    internal static Color Fill(Color c) {
+        float r = Mathf.Pow(c.r, 2.2f), g = Mathf.Pow(c.g, 2.2f), b = Mathf.Pow(c.b, 2.2f);
+        float light = (0.2126f * r) + (0.7152f * g) + (0.0722f * b), k = Mathf.Pow(Mathf.Min(1f, 0.165f / Mathf.Max(light, 0.001f)), 1f / 2.2f);
+        return new Color(c.r * k, c.g * k, c.b * k, 1f);
+    }
+
     private static Color? Live(string field) {
         if(field == null) return null;
         try {
@@ -50,9 +57,7 @@ internal static class JudgementBar {
         VisualElement[] fills = Butt(line);
         void Recolour() {
             for(int i = 0; i < fills.Length; i++) {
-                Color c = fill(bar[i].Bit);
-                c.a = 0.45f;
-                fills[i].style.backgroundColor = c;
+                fills[i].style.backgroundColor = Fill(fill(bar[i].Bit));
             }
         }
         Recolour();
@@ -124,6 +129,7 @@ internal static class JudgementBar {
                     label.style.unityTextAlign = TextAnchor.MiddleCenter;
                     label.style.whiteSpace = WhiteSpace.Normal;
                     label.style.fontSize = sz.Small;
+                    Paint.Fg(label, Role.Text);   // on or off: the fill is dark under both, and the switch says which
                     // The changed dot hangs left of the label, out of the flow: label and switch stay put when it shows.
                     if(dot == null) continue;
                     var head = new VisualElement { pickingMode = PickingMode.Ignore };
@@ -134,7 +140,7 @@ internal static class JudgementBar {
                     dot.style.left = -10f;
                     dot.style.top = Length.Percent(50);
                     dot.style.marginTop = -3f;
-                    dot.style.marginRight = 0f;
+                    dot.style.marginLeft = dot.style.marginRight = 0f;
                 } else if(child.style.position.value == Position.Absolute)
                     child.style.display = DisplayStyle.None;   // the selection edge: the fill and the switch already say on
                 else if(child != dot) {

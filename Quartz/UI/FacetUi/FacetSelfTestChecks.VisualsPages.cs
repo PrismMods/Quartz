@@ -62,7 +62,7 @@ internal static partial class FacetSelfTestChecks {
         for(int i = 0; found && i < tiles.Length; i++) {
             Rect b = tiles[i].worldBound;
             if(i > 0 && (Mathf.Abs(b.y - tiles[0].worldBound.y) > 0.5f || b.x <= tiles[i - 1].worldBound.x)) line = false;
-            Color want = JudgementBar.SlotColour(bar[i].Bit), got = tiles[i].Q(JudgementBar.FillName)?.resolvedStyle.backgroundColor ?? Color.clear;
+            Color want = JudgementBar.Fill(JudgementBar.SlotColour(bar[i].Bit)), got = tiles[i].Q(JudgementBar.FillName)?.resolvedStyle.backgroundColor ?? Color.clear;
             if(Mathf.Abs(got.r - want.r) > 0.01f || Mathf.Abs(got.g - want.g) > 0.01f || Mathf.Abs(got.b - want.b) > 0.01f) {
                 coloured = false;
                 why += $" {bar[i].Key}={got}/{want}";

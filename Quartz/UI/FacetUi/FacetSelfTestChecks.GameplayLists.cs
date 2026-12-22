@@ -37,10 +37,10 @@ internal static partial class FacetSelfTestChecks {
         KeyLimiter.EnsureConf();
         ChartKeyLimiter.EnsureConf();
         bool locked = KeyBindSync.Locks;
-        string[] keys = ["KEYVIEWER_SYNCLIMITER", "KL_PROFILE_LABEL", "KL_PROFILE_NAME", "KL_ADD_PROFILE", "KL_REMOVE_PROFILE", "KL_CAPTURE", "KL_CLEAR",
+        string[] keys = ["KL_SYNC_KEYVIEWER", "KL_PROFILE_LABEL", "KL_PROFILE_NAME", "KL_ADD_PROFILE", "KL_REMOVE_PROFILE", "KL_CAPTURE", "KL_CLEAR",
             "KL_ALLOWED_KEYS", "KL_CHART_SECTION", "CHARTKEYLIMITER_ENABLE", "KL_CHART_NOTE", .. locked ? ["KL_SYNC_LOCKED"] : Array.Empty<string>()];
         string[] hidden = ["KL_NO_ALLOWED_KEYS", .. locked ? Array.Empty<string>() : ["KL_SYNC_LOCKED"]];
-        string[] searched = ["KEYVIEWER_SYNCLIMITER", "KL_PROFILE_LABEL", "KL_PROFILE_NAME", "KL_ADD_PROFILE", "KL_REMOVE_PROFILE", "KL_CAPTURE", "KL_CLEAR",
+        string[] searched = ["KL_SYNC_KEYVIEWER", "KL_PROFILE_LABEL", "KL_PROFILE_NAME", "KL_ADD_PROFILE", "KL_REMOVE_PROFILE", "KL_CAPTURE", "KL_CLEAR",
             "CHARTKEYLIMITER_ENABLE"];
         // At least one allowed key, so its row and the heading show.
         yield return FeatureFormPage(check, "keylimiter", page, KeyLimiter.ConfMgr, () => {
@@ -268,7 +268,7 @@ internal static partial class FacetSelfTestChecks {
         static Color Fill(string key) =>
             PageContent().Q(name: key + "-input")?.parent?.Q(JudgementBar.FillName)?.resolvedStyle.backgroundColor ?? Color.clear;
         int was = Restriction.Conf.JRestrictMode;
-        Color death = JudgementBar.Death, veryEarly = JudgementBar.SlotColour(1);
+        Color death = JudgementBar.Fill(JudgementBar.Death), veryEarly = JudgementBar.Fill(JudgementBar.SlotColour(1));
         Restriction.Conf.JRestrictMode = 4;
         for(float t0 = Time.realtimeSinceStartup; !(Near(Fill("JR_ALLOW_TOOEARLY"), death) && Near(Fill("JR_ALLOW_VERYEARLY"), veryEarly))
             && Time.realtimeSinceStartup - t0 < 1f;) yield return null;
@@ -373,7 +373,7 @@ internal static partial class FacetSelfTestChecks {
         bool[] existed = [.. files.Select(File.Exists)];
         PracticeDifficulty.EnsureConf();
         PracticeSettings C() => PracticeDifficulty.Conf;
-        string[] keys = ["PRACTICE_HINT", "FONT_OVERLAY", "PRACTICE_ADD", "PRACTICE_INDICATOR", "PRACTICE_SHOWINDICATOR", "PRACTICE_SHOWSPEED",
+        string[] keys = ["PRACTICE_KEYS", "PRACTICE_HINT", "FONT_OVERLAY", "PRACTICE_ADD", "PRACTICE_INDICATOR", "PRACTICE_SHOWINDICATOR", "PRACTICE_SHOWSPEED",
             "PRACTICE_INGAMEONLY", "PRACTICE_FONTSIZE", "PRACTICE_COLOR", "PRACTICE_RESETPOS"];
         string[] item = ["PRACTICE_KEY", "PRACTICE_DIFFICULTY_LABEL", "PRACTICE_SPEED", "PRACTICE_SETSDIFF", "PRACTICE_SETSSPEED", "PRACTICE_REMOVE"];
         string[] searched = ["PRACTICE_ADD", "PRACTICE_SHOWINDICATOR", "PRACTICE_SHOWSPEED", "PRACTICE_INGAMEONLY", "PRACTICE_FONTSIZE", "PRACTICE_COLOR",

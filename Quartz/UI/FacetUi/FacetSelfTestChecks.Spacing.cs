@@ -50,12 +50,12 @@ internal static partial class FacetSelfTestChecks {
             QuartzShell.Go("gameplay.practice");
             yield return Frames(2);
             VisualElement header = PageContent().Q(name: "SECTION_PRACTICE_DIFFICULTY");
-            Label note = header?.Q<Label>("PRACTICE_HINT");
-            int notes = PageContent().Query(name: "PRACTICE_HINT").ToList().Count;
+            Label note = header?.Query<Label>().AtIndex(1);
+            VisualElement hint = PageContent().Q(name: "PRACTICE_HINT");
             float lines = note != null ? note.worldBound.height / Mathf.Max(1f, note.resolvedStyle.fontSize) : 0f;
-            check("spacing: Practice Difficulty's note is its header's description, wrapped, and no row repeats it",
-                note != null && notes == 1 && note.resolvedStyle.whiteSpace == WhiteSpace.Normal && lines > 1.5f,
-                $"inHeader={note != null} named={notes} lines={lines:0.0}");
+            check("spacing: Practice Difficulty's header says it in one line, and the whole note is behind the icon beside Keys",
+                lines is > 0f and < 2f && hint != null && hint is not Label && hint.parent?.Q("PRACTICE_KEYS") != null,
+                $"lines={lines:0.0} icon={hint != null} beside={hint?.parent?.name}");
 
             QuartzShell.Go("import.main");
             yield return Frames(2);

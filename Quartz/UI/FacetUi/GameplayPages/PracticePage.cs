@@ -14,14 +14,18 @@ internal static class PracticePage {
 
     internal static void Build(VisualElement p) {
         PracticeDifficulty.EnsureConf();
-        ShellPage.Feature(p, "practice", "SECTION_PRACTICE_DIFFICULTY", "PRACTICE_HINT", PracticeOverlay.FontKey, Cards);
-        ShellPage.Described(p, "SECTION_PRACTICE_DIFFICULTY", "PRACTICE_HINT");
+        ShellPage.Feature(p, "practice", "SECTION_PRACTICE_DIFFICULTY", "PRACTICE_DESC", PracticeOverlay.FontKey, Cards);
     }
 
     private static void Cards(VisualElement p) {
         Action save = PracticeDifficulty.Save, apply = PracticeOverlay.Apply;
         VisualElement card = Controls.Card(p, null);
         ShellRows.Font(card, PracticeOverlay.FontKey);
+        VisualElement head = Ui.Row(card);
+        Label keys = ShellRows.Header(head, "PRACTICE_KEYS");
+        keys.name = "PRACTICE_KEYS";
+        keys.style.marginTop = Theme.For(card).Sizes.Gap;
+        ShellRows.Describe(head, "PRACTICE_HINT");   // four lines of it: behind the icon, not over the page
         Controls.Info(card, "PRACTICE_NO_BINDINGS", () => "", (InfoOptions o) => {
             o.Id = "PRACTICE_NO_BINDINGS";
             o.VisibleWhen = () => C.Bindings.Count == 0;

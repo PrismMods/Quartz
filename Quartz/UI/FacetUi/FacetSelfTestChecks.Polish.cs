@@ -268,8 +268,6 @@ internal static partial class FacetSelfTestChecks {
         int at = body?.parent?.IndexOf(body) ?? -1;
         Label title = at > 0 ? body!.parent[at - 1].Query<Label>().AtIndex(1) : null, label = orbit?.Q<Label>();
         float tx = title != null ? TextX(title) : float.NaN, lx = label != null ? TextX(label) : float.NaN;
-        // A row off its default leads with Facet's changed dot: the row starts at the dot, its label after it.
-        if(orbit?.Q(name: "changed") is { } dot && Displayed(dot) && label != null) lx -= label.worldBound.xMin - dot.worldBound.xMin;
         if(!open) set?.Invoke(false, false);
         check("polish: a section's rows start under its title", Mathf.Abs(tx - lx) <= 1f,
             $"title='{title?.text}' {tx:0.#} row={lx:0.#} fold={fold != null} {miss} | head x={title?.parent?.worldBound.x:0.#} pad={title?.parent?.resolvedStyle.paddingLeft:0.#} arrow={(title?.parent?.childCount > 0 ? title.parent[0].worldBound.width : -1):0.#} body x={body?.worldBound.x:0.#} pad={body?.resolvedStyle.paddingLeft:0.#} row x={orbit?.worldBound.x:0.#} pad={orbit?.resolvedStyle.paddingLeft:0.#}");
