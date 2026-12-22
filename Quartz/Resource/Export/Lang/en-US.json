@@ -90,6 +90,7 @@
     "DESC_KEYVIEWER_EDITOR_IMPORT": "Pick a DM Note preset JSON file. It replaces the layout you're editing.",
     "DESC_KEYVIEWER_EDITOR_MIGRATE": "Rebuilds this layout from your Simple mode style, key bindings, labels and colours. Overwrites the layout you're editing.",
     "DESC_KEYVIEWER_EDITOR_TAB_ADD": "Adds a hand-key tab with one of the Simple mode key layouts, ready to edit.",
+    "KEYVIEWER_EDITOR_TAB_DELETE_CONFIRM": "Delete this tab",
     "DESC_KEYVIEWER_EDITOR_TAB_DELETE": "Removes the hand tab you're editing and everything on it.",
     "DESC_KEYVIEWER_FOOTSTYLE": "Adds a foot-pedal element you can drag on its own in Reorganize mode. Its keys light up when pressed but aren't counted.",
     "DESC_KEYVIEWER_GHOSTRAINDOTTED": "Draws ghost rain as a repeating dash pattern instead of a solid streak.",
