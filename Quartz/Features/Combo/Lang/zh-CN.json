@@ -27,11 +27,26 @@
     "COMBO_PERFECTCOLOR": "完美颜色",
     "COMBO_PERFECTCOLOR_ENABLED": "满连击时用完美颜色",
     "COMBO_PULSE_COUNT_SCALE": "数字脉冲缩放",
+    "COMBO_PULSE_LABEL_SCALE": "标签脉冲刻度",
+    "COMBO_POP_EASE_LABEL": "轻松移动",
+    "COMBO_SETTLE_EASE_LABEL": "固定标签",
+    "COMBO_POP_SHARE": "分享",
+    "DESC_COMBO_POP_SHARE": "脉冲持续时间的一部分用于生长，其余部分则恢复原状。0 = 立即跳至完整大小。",
+    "COMBO_PULSE_ORIGIN_LABEL": " 来自脉冲",
+    "COMBO_ORIGIN_TOP": "顶部",
+    "COMBO_ORIGIN_CENTER": "中心",
+    "COMBO_ORIGIN_BOTTOM": "底部",
     "COMBO_PULSE_DURATION": "脉冲动画时长",
     "COMBO_PULSE_LABEL_OFFSET": "标题脉冲纵向偏移",
     "COMBO_SOLIDCOLOR": "纯色",
     "COMBO_XPERFECT": "X完美连击（仅X）",
     "SECTION_COMBO": "连击",
-    "COMBO_RESETPOS": "重置位置"
+    "COMBO_RESETPOS": "重置位置",
+    "COMBO_BREAK_LABEL": "中断连击",
+    "DESC_COMBO_BREAK": "选择哪个判定会打断连击。命中效果优于此的招式可继续累积连击。X完美连击（仅限 X）在生效期间会覆盖此规则。",
+    "COMBO_BREAK_NONPERFECT": "仅-完美",
+    "COMBO_BREAK_EARLYLATE": "稍快 / 稍慢或更差",
+    "COMBO_BREAK_TOOEARLYLATE": "太快 / 太慢或更差",
+    "COMBO_BREAK_MISSORDEATH": "空敲 / 死亡"
   }
 }

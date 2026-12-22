@@ -296,6 +296,8 @@ List<(string Name, Action Run)> tests = [
     ("Combo default NonPerfect matches pure-perfect behavior", ComboTests.TestNonPerfectDefaultMatchesPurePerfectBehavior),
     ("Combo break condition thresholds allow and break the right judgements", ComboTests.TestBreakConditionThresholds),
     ("Combo midspin, auto, and XPerfect rules compose cleanly with break conditions", ComboTests.TestMidspinAutoAndXPerfectComposition),
+    ("Judgement counts a midspin once, not as a second perfect", JudgementTallyTests.TestMidspinIsNotCountedAsASecondPerfect),
+    ("Judgement Perfect slot still sums every perfect grade and Auto", JudgementTallyTests.TestAutoAndPerfectGradesStillFillThePerfectSlot),
     ("Combo break condition serializes, round-trips, and falls back safely", ComboTests.TestBreakConditionSerializationRoundTrip),
     ("SongTitle negative size tags clamp to zero", SongTitleFormattingTests.TestNegativeSizeTagsClampToZero),
     ("SongTitle positive size tags keep normal values and cap runaway ones", SongTitleFormattingTests.TestNormalAndHugePositiveSizeTags),

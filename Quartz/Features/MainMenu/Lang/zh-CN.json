@@ -7,6 +7,10 @@
     "TW_MENUBPM": "自定义菜单BPM",
     "TW_MENUHIGHBPM": "高速BPM",
     "TW_MENUMUSIC": "静音主菜单背景音乐",
-    "TW_MENUSLOWBPM": "低速BPM"
+    "TW_MENUSLOWBPM": "低速BPM",
+    "TW_MENUMUSIC_FILE": "自定义菜单音乐",
+    "DESC_TW_MENUMUSIC_FILE": "选择一首 MP3 或 WAV 文件，在标题和岛屿选择界面循环播放。禁用“菜单音乐”后，这些声音也会停止。",
+    "TW_MENUMUSIC_CLEAR": "使用默认音乐",
+    "TW_MENUMUSIC_DEFAULT": "使用游戏的菜单音乐"
   }
 }

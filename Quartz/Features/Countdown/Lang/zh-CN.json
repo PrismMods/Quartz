@@ -3,6 +3,7 @@
     "0KTL": "DO_NOT_TRANSLATE_THIS_KEY!",
     "COUNTDOWN_MAXBPM": "倒计时速度上限",
     "COUNTDOWN_MINBPM": "倒计时速度下限",
-    "SECTION_COUNTDOWN": "倒计时"
+    "SECTION_COUNTDOWN": "倒计时",
+    "COUNTDOWN_HINT": "在关卡或检查点之前，将倒计时缩短为一半或加倍，直到它在两种节奏之间切换。关卡本身的节奏保持不变"
   }
 }

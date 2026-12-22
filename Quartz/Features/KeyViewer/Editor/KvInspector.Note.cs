@@ -91,8 +91,8 @@ internal sealed partial class KvInspector {
             batch, el => KvProps.Float(el.Raw, "noteOffsetX", 0f),
             (el, v) => KvProps.SetInt(el.Raw, "noteOffsetX", v));
         Num(root, tracked, "Rain Offset Y", "kvi_note_offset_y", 0f, -500f, 500f, "0 px", 1f,
-            batch, el => KvProps.Float(el.Raw, "noteOffsetY", 0f),
-            (el, v) => KvProps.SetInt(el.Raw, "noteOffsetY", v));
+            batch, el => 0f - KvProps.Float(el.Raw, "noteOffsetY", 0f),
+            (el, v) => KvProps.SetInt(el.Raw, "noteOffsetY", 0f - v));
         Flag(root, tracked, "Align Rain To Track Top", "kvi_note_autoy", true,
             batch, el => KvProps.Bool(el.Raw, "noteAutoYCorrection", true),
             (el, v) => el.Raw["noteAutoYCorrection"] = v

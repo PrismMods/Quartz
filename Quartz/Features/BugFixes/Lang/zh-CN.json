@@ -1,5 +1,10 @@
 {
   "zh-CN": {
-    "0KTL": "DO_NOT_TRANSLATE_THIS_KEY!"
+    "0KTL": "DO_NOT_TRANSLATE_THIS_KEY!",
+    "SECTION_BUG_FIXES": "错误修复",
+    "BUGFIX_WINDOWS_PATHS": "修复 Windows 路径",
+    "DESC_BUGFIX_WINDOWS_PATHS": "在 Windows 上创建的层级有时指向路径中包含反斜杠 \\ 的图片，而 macOS 和 Linux 无法找到这些图片，导致装饰和背景消失。这会将 \\ 视为 /，从而能够加载。",
+    "BUGFIX_EDITOR_PITCH": "修复编辑器歌曲音高",
+    "DESC_BUGFIX_EDITOR_PITCH": "当编辑器中的试玩测试结束时，例如你死亡时，游戏会重置歌曲音高，并将超过 100% 的部分归零，因此 120% 会变成 100%，50% 会变成 0%。这样可以保持你所在关卡的真实音高。"
   }
 }

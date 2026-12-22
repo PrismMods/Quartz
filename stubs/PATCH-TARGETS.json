@@ -490,12 +490,6 @@
     },
     {
       "type": "scrController",
-      "member": "Checkpoint_Update",
-      "resolved": true,
-      "assembly": "Assembly-CSharp"
-    },
-    {
-      "type": "scrController",
       "member": "EnterLevel",
       "resolved": true,
       "assembly": "Assembly-CSharp"
@@ -705,12 +699,6 @@
       "assembly": "Assembly-CSharp"
     },
     {
-      "type": "scrHitErrorMeter",
-      "member": "AddHit",
-      "resolved": true,
-      "assembly": "Assembly-CSharp"
-    },
-    {
       "type": "scrHitTextMesh",
       "member": "Show",
       "resolved": true,
@@ -771,18 +759,6 @@
       "assembly": "Assembly-CSharp"
     },
     {
-      "type": "scrMisc",
-      "member": "GetHitMarginInDeg",
-      "resolved": true,
-      "assembly": "Assembly-CSharp"
-    },
-    {
-      "type": "scrMisc",
-      "member": "GetHitMarginInSec",
-      "resolved": true,
-      "assembly": "Assembly-CSharp"
-    },
-    {
       "type": "scrMistakesManager",
       "member": "MarkCheckpoint",
       "resolved": true,
@@ -833,12 +809,6 @@
     {
       "type": "scrPlanet",
       "member": "SwitchChosen",
-      "resolved": true,
-      "assembly": "Assembly-CSharp"
-    },
-    {
-      "type": "scrPlayer",
-      "member": "CheckPostHoldFail",
       "resolved": true,
       "assembly": "Assembly-CSharp"
     },

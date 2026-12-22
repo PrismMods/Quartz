@@ -111,7 +111,7 @@ public static class HookInput {
         "/System/Library/Frameworks/ApplicationServices.framework/ApplicationServices")]
     private static extern ulong CGEventSourceFlagsState(int sourceStateID);
     private const int KCGEventSourceStateHidSystemState = 1;
-    // CGEventSourceKeyState is per modifier, not per side; the NX_DEVICE*KEYMASK flag bits are per side.
+    // CGEventSourceKeyState is per modifier, not per side; the NX_DEVICE*KEYMASK flag bits are per side. A key on a second keyboard resets the flags to that keyboard's modifiers, so a modifier the hook still holds stays held.
     private static ulong MacModifierMask(KeyCode key) => key switch {
         KeyCode.LeftControl => 0x0001UL, KeyCode.LeftShift => 0x0002UL, KeyCode.RightShift => 0x0004UL,
         KeyCode.LeftCommand => 0x0008UL, KeyCode.RightCommand => 0x0010UL, KeyCode.LeftAlt => 0x0020UL,
@@ -140,7 +140,7 @@ public static class HookInput {
         if(mask == 0UL && vk == ushort.MaxValue) return false;
         try {
             held = mask != 0UL
-                ? (CGEventSourceFlagsState(KCGEventSourceStateHidSystemState) & mask) != 0UL
+                ? (CGEventSourceFlagsState(KCGEventSourceStateHidSystemState) & mask) != 0UL || HookKeyHeld(key)
                 : CGEventSourceKeyState(KCGEventSourceStateHidSystemState, vk);
             return true;
         } catch(Exception e) {
@@ -252,7 +252,7 @@ public static class HookInput {
             _ => GameApi.HookKeyToUnityKey(label),
         };
     }
-    /// <summary>The one game keyboard-hook subscription. Hook thread: no allocation, no throw. Relabels the macOS ISO/Korean backslash usages (0x32, 0x89), which SkyHook marks IgnoredInternal, as BackSlash.</summary>
+    /// <summary>The one game keyboard-hook subscription. Hook thread: no allocation, no throw. Relabels the macOS ISO/Korean backslash usages (0x32, 0x89), which SkyHook marks IgnoredInternal, as BackSlash, and the Shift usages (0xE1, 0xE5), which it reports as Unknown, as LShift and RShift.</summary>
     [HarmonyPatch(typeof(SkyHookManager), "HookCallback")]
     private static class HookCallbackPatch {
         private static bool Prefix(ref SkyHookEvent __0) {
@@ -262,7 +262,9 @@ public static class HookInput {
                 bool mac = MacRuntimeCached && MainCore.IsModEnabled;
                 if(mac && __0.Key is 0x32 or 0x89 && __0.Label != KeyLabel.BackSlash)
                     SetLabel(ref __0, KeyLabel.BackSlash);
-                if(mac && down && !FixMacRightModifier(ref __0)) return false;
+                if(mac && __0.Label == KeyLabel.Unknown && __0.Key == 0xE1) SetLabel(ref __0, KeyLabel.LShift);
+                else if(mac && __0.Label == KeyLabel.Unknown && __0.Key == 0xE5) SetLabel(ref __0, KeyLabel.RShift);
+                else if(mac && down && !FixMacRightModifier(ref __0)) return false;
                 KeyCode key = HookKeyToPhysicalUnityKey(__0.Key, __0.Label);
                 NoteHookEvent(key, down);
                 HookKeys.RaiseKeyEvent(key, down);

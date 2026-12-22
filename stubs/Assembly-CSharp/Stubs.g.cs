@@ -47,9 +47,6 @@ public unsafe partial class AsyncInputManager : global::UnityEngine.MonoBehaviou
     public static bool isActive { get => throw null; }
     public AsyncInputManager() { }
 }
-public static unsafe partial class AsyncInputUtils {
-    public static void AdjustAngle(global::scrPlayer player, long targetTick) => throw null;
-}
 public unsafe partial struct AsyncKeyCode : global::System.IEquatable<global::AsyncKeyCode> {
     public readonly ushort key;
     public readonly global::SkyHook.KeyLabel label;
@@ -421,8 +418,6 @@ public unsafe partial class PlanetSprite : global::ADOBase {
 }
 public unsafe partial class PlanetarySystem : global::ADOBase {
     public global::System.Collections.Generic.List<global::scrPlanet> allPlanets;
-    public global::scrPlanet chosenPlanet;
-    public bool isCW;
     public global::scrPlanet planetBlue;
     public global::System.Collections.Generic.List<global::scrPlanet> planetList;
     public global::scrPlanet planetRed;
@@ -876,8 +871,6 @@ public unsafe partial class scrCamera : global::ADOBase {
     public global::UnityEngine.Camera Bgcamstatic;
     public const float DefaultCameraOrthoSize = 69f;
     public global::UnityEngine.Camera camobj;
-    public bool followMode;
-    public global::UnityEngine.Vector2 topos;
     public static global::scrCamera instance { get => throw null; set { } }
     public void SetCustomFrameRate(bool enable, float frame = default) => throw null;
     public scrCamera() { }
@@ -920,12 +913,9 @@ public unsafe partial class scrController : global::MonsterLove.StateMachine.Sta
     public global::System.Collections.Generic.List<global::PlanetRenderer> dummyPlanets;
     public global::scrFloor firstFloor;
     public bool gameworld;
-    public bool noFail;
     public global::PauseMenu pauseMenu;
-    public float startVolume;
     public global::UnityEngine.UI.Text txtLevelName;
     public global::VisualQuality visualQuality;
-    public global::scrPlanet chosenPlanet { get => throw null; }
     public global::scrFloor currFloor { get => throw null; }
     public static global::scrController instance { get => throw null; }
     public bool paused { get => throw null; set { } }
@@ -1007,7 +997,6 @@ public unsafe partial class scrFloor : global::ADOBase {
     public float holdOpacity;
     public global::scrHoldRenderer holdRenderer;
     public global::UnityEngine.SpriteRenderer iconsprite;
-    public bool isSafe;
     public global::UnityEngine.SpriteRenderer legacyFloorSpriteRenderer;
     public double marginScale;
     public bool midSpin;
@@ -1017,7 +1006,6 @@ public unsafe partial class scrFloor : global::ADOBase {
     public float opacity;
     public global::UnityEngine.SpriteRenderer outlineSprite;
     public global::System.Collections.Generic.List<global::ffxPlusBase> plusEffects;
-    public global::scrFloor prevfloor;
     public float radiusScale;
     public int seqID;
     public bool showHoldTiming;
@@ -1025,7 +1013,6 @@ public unsafe partial class scrFloor : global::ADOBase {
     public global::TrackColorType specialColorType;
     public float speed;
     public global::UnityEngine.SpriteRenderer topGlow;
-    public double entryTimeAfterExtraBeats { get => throw null; }
     public void LightUp() => throw null;
     public void SetToRandomColor() => throw null;
     public void Start() => throw null;
@@ -1035,10 +1022,6 @@ public unsafe partial class scrFloor : global::ADOBase {
 public unsafe partial class scrHUDText : global::UnityEngine.MonoBehaviour {
     public bool isTitle;
     public scrHUDText() { }
-}
-public unsafe partial class scrHitErrorMeter : global::UnityEngine.MonoBehaviour {
-    public void AddHit(float angleDiff, global::HitMargin hitMargin, float marginScale = default, global::scrPlanet planet = default, global::scrFloor hitFloor = default) => throw null;
-    public scrHitErrorMeter() { }
 }
 public unsafe partial class scrHitTextMesh : global::ADOBase {
     public bool dead;
@@ -1081,15 +1064,6 @@ public unsafe partial class scrLogoText : global::UnityEngine.MonoBehaviour {
     public scrLogoText() { }
 }
 public static unsafe partial class scrMisc {
-    public static global::scrMisc.HitMarginGeneralWithXPerfectValues<double> GetAdjustedAngleBoundaryInDeg(global::Difficulty difficulty, double bpmTimesSpeed, double conductorPitch, double marginMult = default) => throw null;
-    public static global::HitMargin GetHitMarginInDeg(global::Difficulty difficulty, float hitAngle, float refAngle, bool clockwise, float floorBpm, float conductorPitch, double marginScale) => throw null;
-    public static global::HitMargin GetHitMarginInSec(global::Difficulty difficulty, double timeDiff, float floorBpm, float conductorPitch, double marginScale) => throw null;
-    public unsafe partial struct HitMarginGeneralWithXPerfectValues<T> {
-        public T Counted;
-        public T Perfect;
-        public T Pure;
-        public T XPerfect;
-    }
 }
 public unsafe partial class scrMistakesManager : global::ADOClass {
     public void MarkCheckpoint(int checkpointTileOffset) => throw null;
@@ -1120,22 +1094,17 @@ public unsafe partial class scrParticleDecoration : global::scrDecoration {
     public scrParticleDecoration() { }
 }
 public unsafe partial class scrPlanet : global::ADOBase {
-    public double angle;
     public const float basePlanetScale = 78f;
-    public global::scrFloor currfloor;
     public int planetIndex;
     public global::PlanetRenderer planetRenderer;
     public global::PlanetarySystem planetarySystem;
     public global::scrPlayer player;
-    public double targetExitAngle { get => throw null; }
     public global::scrPlanet SwitchChosen(global::System.Nullable<long> hitTick) => throw null;
     public scrPlanet() { }
 }
 public unsafe partial class scrPlayer : global::ADOBase {
     public double lastHit;
-    public global::PlanetarySystem planetarySystem;
     public int playerID;
-    public global::scrFloor currFloor { get => throw null; }
     public void Die(bool overload = default, bool multipress = default, string failMessage = default, bool hitbox = default) => throw null;
     public scrPlayer() { }
 }
