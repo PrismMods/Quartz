@@ -43,7 +43,7 @@ internal static partial class FacetSelfTestChecks {
         yield return FeatureFormPage(check, "countdown", page, CountdownFeature.ConfMgr, () => (C().MinBpm, C().MaxBpm) = (400f, 600f), null,
             keys, keys, () => More());
         IEnumerator More() {
-            TextField field = PageContent().Q<TextField>("COUNTDOWN_MINBPM-input");
+            TextField field = PageContent().Q<TextField>("COUNTDOWN_MINBPM-number");
             if(field != null) {
                 field.value = "700";
                 using KeyDownEvent ev = Pooled<KeyDownEvent>();   // Enter commits it
@@ -55,8 +55,8 @@ internal static partial class FacetSelfTestChecks {
             (float lo, float hi) typed = (C().MinBpm, C().MaxBpm);
             bool undid = global::Facet.History.Undo();
             yield return Frames(2);
-            check($"{page}: a low tempo typed above the high pushes it, and undo puts both back",
-                field != null && typed == (700f, 700f) && undid && (C().MinBpm, C().MaxBpm) == (400f, 600f),
+            check($"{page}: a low tempo typed above the high stops at it, and undo puts it back",
+                field != null && typed == (600f, 600f) && undid && (C().MinBpm, C().MaxBpm) == (400f, 600f),
                 $"field={field != null} typed={typed.lo}/{typed.hi} undo={undid} now={C().MinBpm}/{C().MaxBpm}");
             yield return HeaderHotkeyCheck(check, page, "SECTION_COUNTDOWN", "countdown");
         }

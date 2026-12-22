@@ -121,19 +121,18 @@ internal static class RestrictionPage {
             o.Open = false;
             o.Id = "JR_SECTION#" + n;
         });
-        Controls.Range(body, "JRSEC_START", "JRSEC_END", QuartzShell.Writes(() => new Vector2(s.Start, s.End), v => {
-            s.Start = Percent(v.x);
-            s.End = Percent(v.y);
-        }), o => {
-            o.Id = "JRSEC_START#" + n;
-            o.HighId = "JRSEC_END#" + n;
+        // Two bars, as the classic page has: each stops at the other.
+        void Edge(string key, Func<float> get, Action<float> set, float def) => Controls.Slider(body, key, QuartzShell.Writes(get, set), o => {
+            o.Id = key + "#" + n;
             o.Min = 0f;
             o.Max = 100f;
             o.Step = 0.1f;
             o.Format = "0.0' %'";
-            o.Default = new Vector2(0f, 100f);
+            o.Default = def;
             o.UndoDocument = ShellRows.ItemDocument(s, () => C.JRestrictSections);
         });
+        Edge("JRSEC_START", () => s.Start, v => s.Start = Mathf.Min(Percent(v), s.End), 0f);
+        Edge("JRSEC_END", () => s.End, v => s.End = Mathf.Max(Percent(v), s.Start), 100f);
         Controls.Action(body, "", "JRSEC_REMOVE", () => {
             C.JRestrictSections.Remove(s);
             Restriction.Save();
