@@ -154,6 +154,18 @@ internal static partial class KvPresets {
             ["align"] = "bottom",
         },
     };
+    internal static JObject NewImage(Vector2 centre, float w, float h, string fit) => new() {
+        ["dx"] = Mathf.Round(centre.x - w * 0.5f),
+        ["dy"] = Mathf.Round(centre.y - h * 0.5f),
+        ["width"] = w,
+        ["height"] = h,
+        ["backgroundColor"] = "rgba(0, 0, 0, 0)",
+        ["borderColor"] = "rgba(255, 255, 255, 0)",
+        ["borderRadius"] = 0f,
+        ["borderWidth"] = 0f,
+        ["imageFit"] = fit,
+        ["imageOpacity"] = 100,
+    };
     internal static KvKeyStyle NewElementStyle(bool stat) =>
         StyleFor(Stock, stat ? StatSlot : 0, 1);
     private static KvKeyStyle StyleFor(KeyViewerSettings conf, int slot, int rainGroup) {

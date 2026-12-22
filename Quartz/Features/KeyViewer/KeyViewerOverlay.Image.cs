@@ -194,8 +194,9 @@ public static partial class KeyViewerOverlay {
             gradObj.transform.SetAsFirstSibling();
             ApplySurfaceGradient(ri, spec.FillGradient, spec.W, spec.H);
         }
-        Texture2D tex = ResolveImage(spec.InactiveImage);
-        if(tex != null) {
+        bool live = KvLiveImages.Is(spec.InactiveImage);
+        Texture2D tex = live ? null : ResolveImage(spec.InactiveImage);
+        if(live || tex != null) {
             mask ??= fill.GetComponent<Mask>() ?? fill.gameObject.AddComponent<Mask>();
             if(spec.FillGradient == null && spec.Bg.a <= 0.002f) {
                 mask.showMaskGraphic = false;
@@ -208,7 +209,8 @@ public static partial class KeyViewerOverlay {
             RawImage ri = imgObj.AddComponent<RawImage>();
             ri.raycastTarget = false;
             string fit = spec.ImageFitDefault.Length > 0 ? spec.ImageFitDefault : "contain";
-            ApplyImageFit(ri, tex, fit, spec.W, spec.H);
+            if(live) KvLiveImage.On(ri).Follow(spec.InactiveImage, fit, spec.W, spec.H);
+            else ApplyImageFit(ri, tex, fit, spec.W, spec.H);
             ri.color = new Color(1f, 1f, 1f, spec.ImageOpacity);
         }
         if(hasBorder && spec.BorderGradient != null) {
@@ -270,27 +272,27 @@ public static partial class KeyViewerOverlay {
     }
     private static string Pick(string specific, string fallback) =>
         specific.Length > 0 ? specific : fallback.Length > 0 ? fallback : "cover";
-    internal static void ApplyImageFit(RawImage ri, Texture2D tex, string fit, float rw, float rh) {
+    internal static void ApplyImageFit(RawImage ri, Texture tex, string fit, float rw, float rh) =>
+        ApplyImageFit(ri, tex, new Rect(0f, 0f, 1f, 1f), fit, rw, rh);
+    internal static void ApplyImageFit(RawImage ri, Texture tex, Rect uv, string fit, float rw, float rh) {
+        Vector2 size = FitImage(tex, ref uv, fit, rw, rh);
         ri.texture = tex;
-        RectTransform rt = ri.rectTransform;
-        float tw = Mathf.Max(tex.width, 1), th = Mathf.Max(tex.height, 1);
-        if(string.Equals(fit, "fill", StringComparison.OrdinalIgnoreCase)) {
-            Stretch(rt);
-            ri.uvRect = new Rect(0f, 0f, 1f, 1f);
-        } else if(string.Equals(fit, "contain", StringComparison.OrdinalIgnoreCase)) {
-            float scale = Mathf.Min(rw / tw, rh / th);
-            Center(rt, tw * scale, th * scale);
-            ri.uvRect = new Rect(0f, 0f, 1f, 1f);
-        } else if(string.Equals(fit, "none", StringComparison.OrdinalIgnoreCase)) {
-            Center(rt, tw, th);
-            ri.uvRect = new Rect(0f, 0f, 1f, 1f);
-        } else {
-            Stretch(rt);
-            float ra = rw / rh, ta = tw / th;
-            ri.uvRect = ta > ra
-                ? new Rect((1f - ra / ta) * 0.5f, 0f, ra / ta, 1f)
-                : new Rect(0f, (1f - ta / ra) * 0.5f, 1f, ta / ra);
-        }
+        ri.uvRect = uv;
+        if(size.x == rw && size.y == rh) Stretch(ri.rectTransform);
+        else Center(ri.rectTransform, size.x, size.y);
+    }
+    // The size a picture is drawn at, centred in an rw x rh box. uv: the part of tex that is the picture (a negative size
+    // mirrors it), cut down here to the part that shows.
+    internal static Vector2 FitImage(Texture tex, ref Rect uv, string fit, float rw, float rh) {
+        bool Is(string name) => string.Equals(fit, name, StringComparison.OrdinalIgnoreCase);
+        float tw = Mathf.Max(tex.width * Mathf.Abs(uv.width), 1f), th = Mathf.Max(tex.height * Mathf.Abs(uv.height), 1f);
+        if(Is("fill")) return new Vector2(rw, rh);
+        if(Is("none")) return new Vector2(tw, th);
+        float ra = rw / rh, ta = tw / th;
+        if(Is("contain")) return ta > ra ? new Vector2(rw, rw / ta) : new Vector2(rh * ta, rh);
+        float w = Mathf.Min(1f, ra / ta), h = Mathf.Min(1f, ta / ra);
+        uv = new Rect(uv.x + uv.width * (1f - w) * 0.5f, uv.y + uv.height * (1f - h) * 0.5f, uv.width * w, uv.height * h);
+        return new Vector2(rw, rh);
     }
     private static void Stretch(RectTransform rt) {
         rt.anchorMin = Vector2.zero;

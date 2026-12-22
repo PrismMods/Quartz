@@ -27,6 +27,7 @@ public sealed class AddonContext {
     private HarmonyLib.Harmony harmony;
     private readonly List<string> statIds = [];
     private readonly List<string> tagNames = [];
+    private readonly List<string> keyViewerImages = [];
     private readonly List<GameObject> overlays = [];
     private readonly List<(string Label, Action Run)> actions = [];
     internal IReadOnlyList<(string Label, Action Run)> Actions => actions;
@@ -124,6 +125,14 @@ public sealed class AddonContext {
             }
         });
         tagNames.Add(name);
+    }
+    // A live picture for the key viewer: its editor's Add menu gets "Add <label>", and the element shows whatever
+    // texture returns, followed every frame (null draws nothing). uv picks a part of the texture; negative sizes mirror it.
+    public void RegisterKeyViewerImage(string name, string label, Func<Texture> texture, Func<Rect> uv = null) {
+        if(texture == null) throw new ArgumentNullException(nameof(texture));
+        string source = Quartz.Features.KeyViewer.KvLiveImages.SourceOf(Id, name);
+        Quartz.Features.KeyViewer.KvLiveImages.Register(source, label, texture, uv);
+        keyViewerImages.Add(source);
     }
     // True while the player arranges Quartz's overlays: an addon's overlay shows then, whatever its own rules say.
     public static bool Arranging => Quartz.UI.UICore.IsReorganizing;
@@ -237,6 +246,8 @@ public sealed class AddonContext {
         statIds.Clear();
         foreach(string tagName in tagNames) AddonTags.Unregister(tagName);
         tagNames.Clear();
+        foreach(string source in keyViewerImages) Quartz.Features.KeyViewer.KvLiveImages.Unregister(source);
+        keyViewerImages.Clear();
         foreach(GameObject canvas in overlays) UnityEngine.Object.Destroy(canvas);
         overlays.Clear();
         actions.Clear();
