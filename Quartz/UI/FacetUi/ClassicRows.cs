@@ -33,7 +33,7 @@ internal static class ClassicRows {
         Theme t = Theme.For(root);
         Sizes sz = t.Sizes;
         Color fill = t[Role.Row];
-        Walk(root, sz, fill, Grouped(root));
+        Walk(root, sz, fill, Grouped(root), false);
     }
 
     // Whether e lies in what was a card: its blocks reach the card's edges, over the room its border took.
@@ -42,15 +42,27 @@ internal static class ClassicRows {
         return false;
     }
 
-    private static void Walk(VisualElement e, Sizes sz, Color fill, bool grouped) {
+    /// <summary>The sidebar's list: its items are as tall as a row and filled like one when open, and are not rows.</summary>
+    internal static VisualElement Rail;
+
+    private static void Walk(VisualElement e, Sizes sz, Color fill, bool grouped, bool rail) {
+        rail |= e == Rail;
         // Once each: an element is styled as it is built, so what it is does not change after its first look.
         if(seen.Add(e)) {
-            if(IsCard(e, sz)) Card(e, sz);
+            if(rail) {
+                // No width, not hidden: Facet shows and hides it itself as pages are picked. The open page is filled already.
+                if(e.name == "indicator" && e.style.width.value.value == sz.Indicator) {
+                    e.style.width = 0f;
+                    e.style.marginLeft = e.style.marginRight = 0f;
+                }
+            }
+            else if(IsCard(e, sz)) Card(e, sz);
             else if(IsRow(e, sz, fill)) Row(e, sz, grouped);
-            else if(e.name == "facet-picker" && e.parent?.parent is { } colour) Block(colour, sz, grouped);
+            else if(e.name == "facet-picker" && e.parent?.parent is { } colour) {
+                Block(colour, sz, grouped);
+                Swatch(colour, e, sz);
+            }
             else if(IsFold(e, sz)) Fold(e, sz, grouped);
-            // The sidebar's open page is filled already, as the classic one is: no bar beside it. A tab's bar lies flat, this one stands.
-            else if(e.name == "indicator" && e.style.width.value.value == sz.Indicator) e.style.display = DisplayStyle.None;
 #if !QUARTZ_KEYVIEWER
             else if(e is ScrollView view) WindowEdge.Bare(view);   // the window's border shows its place
 #endif
@@ -60,7 +72,7 @@ internal static class ClassicRows {
         // A panel's tiles are drawn alike and stay as they are; the key viewer's editor holds keys, not rows.
         if(e.ClassListContains(Panel) || e.name == Canvas) return;
         grouped |= e.ClassListContains(Group);
-        for(int i = 0; i < e.childCount; i++) Walk(e[i], sz, fill, grouped);
+        for(int i = 0; i < e.childCount; i++) Walk(e[i], sz, fill, grouped, rail);
     }
 
     // Facet's card: a box of (title strip, rule, body) or of the body alone. A tile is bordered alike, but holds its parts.
@@ -83,6 +95,56 @@ internal static class ClassicRows {
         Paint.Bg(row, Role.Row);
         Shape(row, sz, grouped);
         for(int i = 0; i < row.childCount; i++) if(row[i].name == "changed") Corner(row[i]);
+    }
+
+    // The classic colour row: a bar of the colour across half the block with its name on it, its hex at the end.
+    private static void Swatch(VisualElement row, VisualElement picker, Sizes sz) {
+        if(picker.childCount == 0) return;
+        VisualElement head = picker[0], bar = null;
+        seen.Add(head);   // not a fold, though it opens
+        Label name = null, hex = null;
+        for(int i = 0; i < head.childCount; i++) {
+            if(head[i] is Label l) {
+                if(l.style.width.value.value == 18f) continue;   // its arrow
+                if(name == null) name = l;
+                else hex ??= l;
+            }
+            else if(head[i].name != null && head[i].name.EndsWith("-swatch", StringComparison.Ordinal)) bar = head[i];
+        }
+        if(name == null || bar == null) return;
+        row.style.paddingLeft = sz.Gap;
+        head.Insert(0, bar);
+        bar.style.width = Length.Percent(48f);
+        bar.style.height = sz.RowHeight - (2f * sz.Gap);
+        bar.style.marginLeft = 0f;
+        bar.style.marginRight = sz.Gap;
+        bar.style.flexShrink = 0f;
+        Ui.SetRadius(bar, sz.Radius - 2f);
+        name.style.position = Position.Absolute;
+        name.style.left = name.style.top = name.style.bottom = 0f;
+        name.style.width = Length.Percent(48f);
+        name.style.unityTextAlign = TextAnchor.MiddleCenter;
+        name.style.fontSize = sz.Small;
+        // Readable on any colour: white with a dark edge.
+        name.style.textShadow = new TextShadow { offset = new Vector2(0f, 1f), blurRadius = 2f, color = new Color(0f, 0f, 0f, 0.85f) };
+        Paint.Fg(name, Role.Text);
+        head.Add(name);   // over the bar
+        if(hex != null) hex.style.marginLeft = StyleKeyword.Auto;
+    }
+
+    // A two-ended scale (TUF's difficulties): its name small over it, the scale across the block.
+    private static void Scale(VisualElement row, Label label, VisualElement cell, VisualElement track, Sizes sz) {
+        row.style.flexDirection = FlexDirection.Column;
+        row.style.alignItems = Align.Stretch;
+        row.style.paddingTop = row.style.paddingBottom = sz.Gap;
+        if(label != null) {
+            label.style.fontSize = sz.Small;
+            Paint.Fg(label, Role.TextMuted);
+        }
+        cell.style.marginLeft = 0f;
+        track.style.width = StyleKeyword.Auto;
+        track.style.maxWidth = StyleKeyword.None;
+        track.style.flexGrow = 1f;
     }
 
     // Facet's fold head: its arrow (a fixed 18 wide), then its name. The classic one is a block with its arrow at the end.
@@ -129,16 +191,18 @@ internal static class ClassicRows {
             else if(label == null && c is Label l) label = l;
         }
         if(cell == null) return;
-        VisualElement slider = null;
+        VisualElement slider = null, track = null;
         TextField field = null;
         Label arrow = null;
         for(int i = 0; i < cell.childCount; i++) {
             VisualElement k = cell[i];
+            if(k.name != null && k.name.EndsWith("-track", StringComparison.Ordinal)) track = k;
             if(k is Slider or SliderInt) slider = k;
             else if(k is TextField f) field = f;
             else if(k.childCount == 2 && k[0] is Button && k[1] is Label { text: "\u25be" } a) arrow = a;
         }
-        if(slider != null) Bar(row, slider, field, sz);
+        if(track != null) Scale(row, label, cell, track, sz);
+        else if(slider != null) Bar(row, slider, field, sz);
         else if(arrow != null) Drop(row, label, cell, arrow, sz);
         // A field with no name beside it is the row's own box (a toolbar's): it keeps it.
         else if(field != null) {

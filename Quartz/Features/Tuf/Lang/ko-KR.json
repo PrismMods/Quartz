@@ -129,7 +129,6 @@
     "TUF_SERVER_DOWN": "TUF 서버에 문제가 생겼습니다. 몇 분 뒤에 다시 시도할 수 있습니다.",
     "TUF_NOT_FOUND": "TUF에서 찾을 수 없습니다. 삭제됐을 수 있습니다.",
     "TUF_BAD_LEVEL_FILE": "이 레벨의 다운로드 파일이 깨졌거나 플레이할 차트가 없습니다. 다시 시도하거나 TUF에 신고할 수 있습니다. ({0})",
-    "TUF_SETTINGS_DESC": "받은 TUF 레벨 저장 위치와 브라우저 모양 설정",
-    "TUF_USE": "TUF 사용"
+    "TUF_SETTINGS_DESC": "받은 TUF 레벨 저장 위치와 브라우저 모양 설정"
   }
 }

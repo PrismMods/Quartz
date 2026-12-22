@@ -51,7 +51,10 @@ namespace MelonLoader {
 namespace MelonLoader.Utils {
     public static unsafe partial class MelonEnvironment {
         public static string ModsDirectory { get => throw null; }
+        public static string ModsDirectory { get => throw null; }
         public static string UserDataDirectory { get => throw null; }
+        public static string UserDataDirectory { get => throw null; }
+        public static string UserLibsDirectory { get => throw null; }
         public static string UserLibsDirectory { get => throw null; }
     }
 }

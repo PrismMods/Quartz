@@ -2970,7 +2970,10 @@
         "type": "MelonLoader.MelonLogger",
         "members": [
           "System.Void MelonLoader.MelonLogger::Error(System.String)",
+          "System.Void MelonLoader.MelonLogger::Error(System.String)",
           "System.Void MelonLoader.MelonLogger::Msg(System.String)",
+          "System.Void MelonLoader.MelonLogger::Msg(System.String)",
+          "System.Void MelonLoader.MelonLogger::Warning(System.String)",
           "System.Void MelonLoader.MelonLogger::Warning(System.String)"
         ]
       },
@@ -2988,10 +2991,16 @@
         "type": "MelonLoader.Utils.MelonEnvironment",
         "members": [
           "System.String MelonLoader.Utils.MelonEnvironment::ModsDirectory()",
+          "System.String MelonLoader.Utils.MelonEnvironment::ModsDirectory()",
+          "System.String MelonLoader.Utils.MelonEnvironment::UserDataDirectory()",
           "System.String MelonLoader.Utils.MelonEnvironment::UserDataDirectory()",
           "System.String MelonLoader.Utils.MelonEnvironment::UserLibsDirectory()",
+          "System.String MelonLoader.Utils.MelonEnvironment::UserLibsDirectory()",
+          "System.String MelonLoader.Utils.MelonEnvironment::get_ModsDirectory()",
           "System.String MelonLoader.Utils.MelonEnvironment::get_ModsDirectory()",
           "System.String MelonLoader.Utils.MelonEnvironment::get_UserDataDirectory()",
+          "System.String MelonLoader.Utils.MelonEnvironment::get_UserDataDirectory()",
+          "System.String MelonLoader.Utils.MelonEnvironment::get_UserLibsDirectory()",
           "System.String MelonLoader.Utils.MelonEnvironment::get_UserLibsDirectory()"
         ]
       }
@@ -3024,6 +3033,7 @@
       {
         "type": "Newtonsoft.Json.JsonConvert",
         "members": [
+          "System.String Newtonsoft.Json.JsonConvert::SerializeObject(System.Object)",
           "System.String Newtonsoft.Json.JsonConvert::SerializeObject(System.Object)",
           "System.String Newtonsoft.Json.JsonConvert::SerializeObject(System.Object,Newtonsoft.Json.Formatting)",
           "System.String Newtonsoft.Json.JsonConvert::SerializeObject(System.Object,Newtonsoft.Json.Formatting,Newtonsoft.Json.JsonSerializerSettings)",
@@ -3133,8 +3143,10 @@
         "type": "Newtonsoft.Json.Linq.JArray",
         "members": [
           "Newtonsoft.Json.Linq.JArray Newtonsoft.Json.Linq.JArray::Parse(System.String)",
+          "Newtonsoft.Json.Linq.JArray Newtonsoft.Json.Linq.JArray::Parse(System.String)",
           "Newtonsoft.Json.Linq.JToken Newtonsoft.Json.Linq.JArray::Item(System.Int32)",
           "Newtonsoft.Json.Linq.JToken Newtonsoft.Json.Linq.JArray::get_Item(System.Int32)",
+          "System.Collections.Generic.IEnumerator\u00601\u003CNewtonsoft.Json.Linq.JToken\u003E Newtonsoft.Json.Linq.JArray::GetEnumerator()",
           "System.Collections.Generic.IEnumerator\u00601\u003CNewtonsoft.Json.Linq.JToken\u003E Newtonsoft.Json.Linq.JArray::GetEnumerator()",
           "System.Void Newtonsoft.Json.Linq.JArray::.ctor()",
           "System.Void Newtonsoft.Json.Linq.JArray::.ctor(System.Object)",
@@ -3155,6 +3167,7 @@
         "type": "Newtonsoft.Json.Linq.JObject",
         "members": [
           "Newtonsoft.Json.Linq.JObject Newtonsoft.Json.Linq.JObject::Load(Newtonsoft.Json.JsonReader)",
+          "Newtonsoft.Json.Linq.JObject Newtonsoft.Json.Linq.JObject::Parse(System.String)",
           "Newtonsoft.Json.Linq.JObject Newtonsoft.Json.Linq.JObject::Parse(System.String)",
           "Newtonsoft.Json.Linq.JProperty Newtonsoft.Json.Linq.JObject::Property(System.String)",
           "Newtonsoft.Json.Linq.JToken Newtonsoft.Json.Linq.JObject::Item(System.String)",
@@ -3185,8 +3198,10 @@
           "Newtonsoft.Json.Linq.JToken Newtonsoft.Json.Linq.JToken::DeepClone()",
           "Newtonsoft.Json.Linq.JToken Newtonsoft.Json.Linq.JToken::FromObject(System.Object)",
           "Newtonsoft.Json.Linq.JToken Newtonsoft.Json.Linq.JToken::Item(System.Object)",
+          "Newtonsoft.Json.Linq.JToken Newtonsoft.Json.Linq.JToken::Item(System.Object)",
           "Newtonsoft.Json.Linq.JToken Newtonsoft.Json.Linq.JToken::Parse(System.String)",
           "Newtonsoft.Json.Linq.JToken Newtonsoft.Json.Linq.JToken::ReadFrom(Newtonsoft.Json.JsonReader)",
+          "Newtonsoft.Json.Linq.JToken Newtonsoft.Json.Linq.JToken::get_Item(System.Object)",
           "Newtonsoft.Json.Linq.JToken Newtonsoft.Json.Linq.JToken::get_Item(System.Object)",
           "Newtonsoft.Json.Linq.JToken Newtonsoft.Json.Linq.JToken::op_Implicit(System.Boolean)",
           "Newtonsoft.Json.Linq.JToken Newtonsoft.Json.Linq.JToken::op_Implicit(System.Double)",
@@ -3201,12 +3216,15 @@
           "System.Boolean Newtonsoft.Json.Linq.JToken::op_Explicit(Newtonsoft.Json.Linq.JToken)",
           "System.Int32 Newtonsoft.Json.Linq.JToken::op_Explicit(Newtonsoft.Json.Linq.JToken)",
           "System.Nullable\u00601\u003CSystem.Boolean\u003E Newtonsoft.Json.Linq.JToken::op_Explicit(Newtonsoft.Json.Linq.JToken)",
+          "System.Nullable\u00601\u003CSystem.Boolean\u003E Newtonsoft.Json.Linq.JToken::op_Explicit(Newtonsoft.Json.Linq.JToken)",
           "System.Object Newtonsoft.Json.Linq.JToken::ToObject(System.Type)",
           "System.Single Newtonsoft.Json.Linq.JToken::op_Explicit(Newtonsoft.Json.Linq.JToken)",
           "System.String Newtonsoft.Json.Linq.JToken::ToString(Newtonsoft.Json.Formatting,Newtonsoft.Json.JsonConverter[])",
           "System.String Newtonsoft.Json.Linq.JToken::op_Explicit(Newtonsoft.Json.Linq.JToken)",
+          "System.String Newtonsoft.Json.Linq.JToken::op_Explicit(Newtonsoft.Json.Linq.JToken)",
           "System.Void Newtonsoft.Json.Linq.JToken::Remove()",
           "T Newtonsoft.Json.Linq.JToken::ToObject()",
+          "T Newtonsoft.Json.Linq.JToken::Value(System.Object)",
           "T Newtonsoft.Json.Linq.JToken::Value(System.Object)"
         ]
       },
@@ -8759,6 +8777,8 @@
           "System.Func\u00602\u003CUnityModManagerNet.UnityModManager/ModEntry,System.Boolean\u003E UnityModManagerNet.UnityModManager/ModEntry::OnUnload",
           "System.Func\u00603\u003CUnityModManagerNet.UnityModManager/ModEntry,System.Boolean,System.Boolean\u003E UnityModManagerNet.UnityModManager/ModEntry::OnToggle",
           "System.String UnityModManagerNet.UnityModManager/ModEntry::Path",
+          "System.String UnityModManagerNet.UnityModManager/ModEntry::Path",
+          "UnityModManagerNet.UnityModManager/ModEntry/ModLogger UnityModManagerNet.UnityModManager/ModEntry::Logger",
           "UnityModManagerNet.UnityModManager/ModEntry/ModLogger UnityModManagerNet.UnityModManager/ModEntry::Logger",
           "UnityModManagerNet.UnityModManager/ModInfo UnityModManagerNet.UnityModManager/ModEntry::Info"
         ]
@@ -8767,7 +8787,10 @@
         "type": "UnityModManagerNet.UnityModManager/ModEntry/ModLogger",
         "members": [
           "System.Void UnityModManagerNet.UnityModManager/ModEntry/ModLogger::Error(System.String)",
+          "System.Void UnityModManagerNet.UnityModManager/ModEntry/ModLogger::Error(System.String)",
           "System.Void UnityModManagerNet.UnityModManager/ModEntry/ModLogger::Log(System.String)",
+          "System.Void UnityModManagerNet.UnityModManager/ModEntry/ModLogger::Log(System.String)",
+          "System.Void UnityModManagerNet.UnityModManager/ModEntry/ModLogger::Warning(System.String)",
           "System.Void UnityModManagerNet.UnityModManager/ModEntry/ModLogger::Warning(System.String)"
         ]
       },

@@ -32,9 +32,22 @@ internal static class ClassicSkin {
         VisualElement toggle = root.Q("sidebar-toggle"), version = root.Q("menu-version"), power = root.Q("menu-master");
         VisualElement suggest = root.Q("suggest"), report = root.Q("report");
         (foot, feedback, bar, words, folded) = (null, null, root.Q("close")?.parent, null, false);
-        if(power?.parent == null || toggle == null) return;
         Sizes sz = Theme.For(root).Sizes;
+        // The search box at the right, before the buttons, as the classic bar has it.
+        if(bar?.parent is { } whole)
+            for(int i = 0; i < whole.childCount; i++) {
+                if(whole[i] == bar || whole[i].Q<TextField>() == null) continue;
+                VisualElement search = whole[i];
+                bar.Insert(0, search);
+                search.style.marginLeft = 0f;
+                search.style.marginRight = sz.Pad;
+                search.style.width = 260f;   // it took the bar's free width where it was
+                search.style.flexShrink = 0f;
+                break;
+            }
+        if(power?.parent == null || toggle == null) return;
         VisualElement rail = power.parent;
+        ClassicRows.Rail = rail;
         int rows = 0;
         VisualElement Row(string name) {
             VisualElement row = Ui.Row(null);
@@ -158,10 +171,11 @@ internal static class ClassicSkin {
         s.Radius = 7f; s.Line = 2f;
         s.Pad = 18f; s.Gap = 6f;
         s.ControlPad = 6f; s.FieldPad = 6f;
-        s.RowHeight = 44f; s.ListRowHeight = 30f; s.NavRowHeight = 36f; s.TitleBarHeight = 44f; s.ItemHeight = 44f;
+        // A row is a little over twice its text, as the classic menu's is (50 to 24): more rows to a screen.
+        s.RowHeight = 36f; s.ListRowHeight = 30f; s.NavRowHeight = 36f; s.TitleBarHeight = 44f; s.ItemHeight = 36f;
         s.Title = 22f; s.Body = 16f; s.Small = 13f; s.Caps = 13f; s.CapsSpacing = 0.5f;
         // The classic toggle: a ring when off, a filled dot when on. A round track with no knob drawn.
-        s.SwitchWidth = 22f; s.SwitchHeight = 22f; s.SwitchRadius = 11f; s.KnobRadius = 6f;
+        s.SwitchWidth = 20f; s.SwitchHeight = 20f; s.SwitchRadius = 10f; s.KnobRadius = 6f;
         s.Track = 4f; s.ThumbWidth = 10f; s.ThumbHeight = 10f;
         s.SliderWidth = 180f; s.NumberWidth = 80f; s.DropdownWidth = 160f;
         s.Indicator = 3f; s.Icon = 18f;

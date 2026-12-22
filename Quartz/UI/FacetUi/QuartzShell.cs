@@ -341,8 +341,9 @@ internal static partial class QuartzShell {
     private static void FeatureFrameImpl(VisualElement page, string title, Bind<bool> on, string description, Action<VisualElement> cards,
         Action<VisualElement> preview, string useKey) {
 #if !QUARTZ_KEYVIEWER
-        // The classic page's frame: its name and what it does, its switch as the first row ("Use this feature"), its rows, and
-        // its preview in a band under the page, which stays while the rows scroll.
+        // The classic page's frame: its switch first ("Use this feature"), then its name and what it does, its rows, and its
+        // preview in a band under the page, which stays while the rows scroll.
+        if(on != null) UseRow(page, title, on, useKey);
         Control<bool> head = Controls.PageHeader(page, title, null, o => {
             o.Id = title;
             o.Description = description;
@@ -351,7 +352,6 @@ internal static partial class QuartzShell {
         head.Root.style.paddingLeft = sz.Line + sz.Pad;
         int n = 0;
         ClassicSkin.Each(head.Root, e => { if(e is Label && n++ > 0) e.style.whiteSpace = WhiteSpace.Normal; });   // the first is the title
-        if(on != null) UseRow(page, title, on, useKey);
         cards?.Invoke(page);
         // A first group headed as the page is says its name twice.
         string name = null;

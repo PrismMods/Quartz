@@ -157,6 +157,7 @@ internal static class ProfilesPage {
                     }
                 });
             }), o => o.Id = "PRESET_APPLY#" + n);
+            ShellRows.Primary(apply);
             if(apply.parent?.parent?.Q<Label>() is Label label) label.name = key;
         });
 

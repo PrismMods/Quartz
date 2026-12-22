@@ -11,7 +11,7 @@ internal static partial class FacetSelfTestChecks {
         Sizes z = th.Sizes;
         Color accent = MainCore.Conf.GetAccentColor();
         Color Text(Color a) => Theme.FromAccent(a)[Role.AccentText];
-        check("suite: classic sizes", z.Radius == 7 && z.Body == 16 && z.Title == 22 && z.SwitchWidth == 22,
+        check("suite: classic sizes", z.Radius == 7 && z.Body == 16 && z.Title == 22 && z.SwitchWidth == 20,
             $"radius={z.Radius} body={z.Body} title={z.Title} switch={z.SwitchWidth}");
         check("suite: classic roles", Near(th[Role.Panel], UIColors.PanelBG) && Near(th[Role.TitleBar], UIColors.TopBar)
             && Near(th[Role.Guide], UIColors.ObjectButton),
