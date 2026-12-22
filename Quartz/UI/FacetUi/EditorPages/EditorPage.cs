@@ -29,7 +29,10 @@ internal static class EditorPage {
         Row(card, "EDITOR_ROTATE_ADJUST", () => C.AdjustOnRotate, v => C.AdjustOnRotate = v, Def.AdjustOnRotate, null);
         Row(card, "EDITOR_CUSTOM_ANGLE", () => C.CustomAngleRotation, v => C.CustomAngleRotation = v, Def.CustomAngleRotation, null);
         ShellRows.ReleaseSlider(card, "EDITOR_CUSTOM_ANGLE_VALUE", Bind.To(() => C.CustomAngle, v => C.CustomAngle = v), 1f, 359f, 0.001f, "0.###°",
-            null, EditorFeature.Save, o => o.Default = Def.CustomAngle);
+            null, EditorFeature.Save, o => {
+                o.Default = Def.CustomAngle;
+                o.EnabledWhen = () => C.CustomAngleRotation;
+            });
         VisualElement keys = Controls.Card(cards, "HEADING_SHORTCUTS", o => o.Id = "HEADING_SHORTCUTS");
         foreach(string key in new[] { "EDITOR_FLIPROTATE_SHORTCUT_FLIP_H", "EDITOR_FLIPROTATE_SHORTCUT_FLIP_V", "EDITOR_FLIPROTATE_SHORTCUT_ROT_CCW",
             "EDITOR_FLIPROTATE_SHORTCUT_ROT_CW", "EDITOR_FLIPROTATE_SHORTCUT_ROT_180" })
@@ -44,7 +47,15 @@ internal static class EditorPage {
     // rows gets the page's first card and the element the cards go in.
     private static void Page(VisualElement p, string titleKey, string descKey, Action<VisualElement, VisualElement> rows) {
         EditorFeature.EnsureConf();
-        ShellPage.Feature(p, "editor", titleKey, descKey, null, cards => rows(Controls.Card(cards, null), cards));
+        // The four pages are one feature with one switch: a row that says so, not a header switch that reads as the page's own.
+        QuartzShell.FeatureFrame(p, titleKey, null, descKey, cards => {
+            Control<bool> all = ShellRows.Toggle(Controls.Card(cards, null), "EDITOR_ALL", null, QuartzShell.ActiveSwitch("editor"), null, null, o => {
+                o.Default = true;
+                ShellRows.Hotkeys(o, "feature_active_editor", () => p.Q(name: "EDITOR_ALL"));
+            });
+            ShellRows.Describe(all.Root, "DESC_EDITOR_ALL");
+            rows(Controls.Card(cards, null), cards);
+        });
     }
 
     // The classic id is the key in lower case; the tooltip is DESC_<key>.

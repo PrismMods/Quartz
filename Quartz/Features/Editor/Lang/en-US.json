@@ -34,6 +34,8 @@
     "EDITOR_TILEREADOUT_DESC": "Shows the selected tiles' angle, beats and length",
     "EDITOR_BGA_DESC": "Hides tiles and planets to record a background",
     "EDITOR_FLIPROTATE_DESC": "Keeps position tracks right when you flip or rotate tiles",
-    "EDITOR_DECOPREVIEW_DESC": "Shows each decoration's image in the editor's list"
+    "EDITOR_DECOPREVIEW_DESC": "Shows each decoration's image in the editor's list",
+    "EDITOR_ALL": "All Editor Tools",
+    "DESC_EDITOR_ALL": "Turns every page of the Editor group on or off together: tile info, BGA Mod, flip and rotate, and decoration preview."
   }
 }

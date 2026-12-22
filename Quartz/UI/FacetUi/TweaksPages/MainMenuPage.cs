@@ -26,9 +26,9 @@ internal static class MainMenuPage {
         ShellRows.Toggle(card, "TW_MENUBPM", "tw_menubpm", Bind.To(() => C.MenuBpmEnabled, v => C.MenuBpmEnabled = v), null, save,
             o => { o.Default = Def.MenuBpmEnabled; o.Tooltip = "DESC_TW_MENUBPM"; });
         ShellRows.ReleaseSlider(card, "TW_MENUSLOWBPM", Bind.To(() => C.MenuSlowBpm, v => C.MenuSlowBpm = v), 30f, 600f, 1f, "0 BPM", null, save,
-            o => o.Default = Def.MenuSlowBpm);
+            o => { o.Default = Def.MenuSlowBpm; o.EnabledWhen = () => C.MenuBpmEnabled; });
         ShellRows.ReleaseSlider(card, "TW_MENUHIGHBPM", Bind.To(() => C.MenuHighBpm, v => C.MenuHighBpm = v), 30f, 600f, 1f, "0 BPM", null, save,
-            o => o.Default = Def.MenuHighBpm);
+            o => { o.Default = Def.MenuHighBpm; o.EnabledWhen = () => C.MenuBpmEnabled; });
     }
 }
 #endif

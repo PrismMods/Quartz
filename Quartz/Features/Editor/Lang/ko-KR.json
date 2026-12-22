@@ -27,13 +27,15 @@
     "EDITOR_CUSTOM_ANGLE": "회전 각도 직접 정하기",
     "DESC_EDITOR_CUSTOM_ANGLE": "회전 단축키를 누르면 기본 90° 대신 아래 각도로 선택한 타일을 돌립니다. 180° 회전 단축키는 항상 180°입니다.",
     "EDITOR_CUSTOM_ANGLE_VALUE": "회전 각도",
-    "SECTION_DECORATION_PREVIEW": "데코레이션 미리보기",
-    "EDITOR_DECO_PREVIEW": "목록에서 데코레이션 이미지 미리보기",
-    "DESC_EDITOR_DECO_PREVIEW": "레벨 에디터 데코레이션 목록의 기본 아이콘을 각 데코레이션의 실제 이미지로 바꿔 보여 줍니다. 선택하지 않아도 항목을 구분할 수 있습니다. 텍스트와 오브젝트 항목, 이미지를 찾지 못한 파티클은 기본 아이콘 그대로입니다.",
+    "SECTION_DECORATION_PREVIEW": "장식 미리보기",
+    "EDITOR_DECO_PREVIEW": "목록에서 장식 이미지 미리보기",
+    "DESC_EDITOR_DECO_PREVIEW": "레벨 에디터 장식 목록의 기본 아이콘을 각 장식의 실제 이미지로 바꿔 보여 줍니다. 선택하지 않아도 항목을 구분할 수 있습니다. 텍스트와 오브젝트 항목, 이미지를 찾지 못한 파티클은 기본 아이콘 그대로입니다.",
     "EDITOR_DECO_PREVIEW_CREDIT": "rdzip의 DecoPreview를 옮겨 왔습니다. GNU GPL v3 라이선스를 따릅니다.",
     "EDITOR_TILEREADOUT_DESC": "선택한 타일의 각도와 박자, 길이 표시",
     "EDITOR_BGA_DESC": "배경을 녹화할 수 있게 타일과 행성 숨기기",
     "EDITOR_FLIPROTATE_DESC": "타일을 뒤집거나 돌릴 때 위치 트랙도 함께 조정",
-    "EDITOR_DECOPREVIEW_DESC": "에디터 목록에 장식 이미지 표시"
+    "EDITOR_DECOPREVIEW_DESC": "에디터 목록에 장식 이미지 표시",
+    "EDITOR_ALL": "에디터 기능 전체",
+    "DESC_EDITOR_ALL": "에디터 그룹의 모든 페이지(타일 정보, BGA 모드, 타일 반전 및 회전, 장식 미리보기)를 한꺼번에 켜고 끕니다."
   }
 }

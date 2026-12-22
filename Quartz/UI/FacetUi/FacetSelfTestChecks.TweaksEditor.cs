@@ -80,7 +80,7 @@ internal static partial class FacetSelfTestChecks {
         const string page = "tweaks.mainmenu";
         MenuTweaks.EnsureConf();
         string[] keys = ["TW_MENUMUSIC", "TW_MENUMUSIC_DEFAULT", "TW_MENUMUSIC_FILE", "TW_MENUMUSIC_CLEAR", "TW_MENUBPM", "TW_MENUSLOWBPM", "TW_MENUHIGHBPM"];
-        yield return FeatureFormPage(check, "mainmenu", page, MenuTweaks.ConfMgr, null, null, keys, [.. keys.Where(k => k != "TW_MENUMUSIC_DEFAULT")], () => More());
+        yield return FeatureFormPage(check, "mainmenu", page, MenuTweaks.ConfMgr, () => MenuTweaks.Conf.MenuBpmEnabled = true, null, keys, [.. keys.Where(k => k != "TW_MENUMUSIC_DEFAULT")], () => More());
         IEnumerator More() {
             float want = MenuTweaks.Conf.MenuSlowBpm >= 300f ? 120f : 480f;
             yield return Saved(check, page, "TW_MENUSLOWBPM", () => SlideTo("TW_MENUSLOWBPM", 30f, 600f, want),
@@ -116,14 +116,14 @@ internal static partial class FacetSelfTestChecks {
                 EditorFeature.Apply();
                 EditorFeature.Save();
             }));
-            yield return HeaderHotkeyCheck(check, page, "SECTION_BGA_MOD", "editor");
+            yield return HeaderHotkeyCheck(check, page, "EDITOR_ALL", "editor");
             yield return SearchKorean(check, "EDITOR_BGA_MOD", "SECTION_BGA_MOD", "Korean initials find an Editor row");
         }
     }
 
     private static IEnumerator EditorFlipRotate(Action<string, bool, string> check) {
         const string page = "editor.fliprotate";
-        string[] rows = ["EDITOR_FLIP_ADJUST", "EDITOR_ROTATE_ADJUST", "EDITOR_CUSTOM_ANGLE", "EDITOR_CUSTOM_ANGLE_VALUE"];
+        string[] rows = ["EDITOR_FLIP_ADJUST", "EDITOR_ROTATE_ADJUST", "EDITOR_CUSTOM_ANGLE", "EDITOR_CUSTOM_ANGLE_VALUE", "EDITOR_ALL"];
         string[] shortcuts = ["EDITOR_FLIPROTATE_SHORTCUT_FLIP_H", "EDITOR_FLIPROTATE_SHORTCUT_FLIP_V", "EDITOR_FLIPROTATE_SHORTCUT_ROT_CCW",
             "EDITOR_FLIPROTATE_SHORTCUT_ROT_CW", "EDITOR_FLIPROTATE_SHORTCUT_ROT_180"];
         EditorSettings C() => EditorFeature.Conf;
@@ -132,7 +132,7 @@ internal static partial class FacetSelfTestChecks {
             bool was = C().AdjustOnFlip;
             yield return Saved(check, page, "EDITOR_FLIP_ADJUST", () => ClickRow("EDITOR_FLIP_ADJUST"), () => C().AdjustOnFlip != was,
                 EditorFeature.ConfMgr.Path);
-            // The header switch's check on editor.bga reloaded the feature, which drops its rows' hotkey flips; a bound key then
+            // The group switch's check on editor.bga reloaded the feature, which drops its rows' hotkey flips; a bound key then
             // builds every page once before it fires. Built here first, so the timing below is the row's alone.
             FacetBridge.BuildAllPages();
             yield return Frames(1);
