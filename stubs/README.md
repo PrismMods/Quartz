@@ -38,14 +38,14 @@ resources, and no types the mod never touches.
 | `UnityEngine.TextCoreTextEngineModule` | 2 | 1 |
 | `UnityEngine.TextRenderingModule` | 4 | 25 |
 | `UnityEngine.UI` | 100 | 397 |
-| `UnityEngine.UIElementsModule` | 127 | 482 |
+| `UnityEngine.UIElementsModule` | 125 | 482 |
 | `UnityEngine.UIModule` | 7 | 43 |
 | `UnityEngine.UnityWebRequestAudioModule` | 2 | 2 |
 | `UnityEngine.UnityWebRequestModule` | 4 | 21 |
 | `UnityEngine.UnityWebRequestTextureModule` | 4 | 9 |
 | `UnityModManager` | 4 | 12 |
 
-**719 types, 5312 members.**
+**717 types, 5312 members.**
 
 ## How it is used
 

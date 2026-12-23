@@ -83,20 +83,34 @@ internal static partial class QuartzShell {
         if(shell != null) FeatureFrameImpl(page, title, on, description, cards, preview, useKey);
     }
 
-    /// <summary>Marks head as a page's title block (ClassicSkin.Head); under the page's switch it stands clear of it. Every
-    /// page with a switch has it first and its title under it, as the classic pages do.</summary>
+    /// <summary>Marks head as a page's title block (ClassicSkin.Head); under a switch that does more than its page it stands
+    /// clear of it. A page's own switch shares the title's row instead (HeadRow).</summary>
     internal static void UnderSwitch(VisualElement head, bool switched = true) {
         head.AddToClassList(ClassicSkin.Head);
         ClassicRows.Heads(head);
         if(switched) head.style.marginTop = Theme.For(head).Sizes.Gap;
     }
 
-    /// <summary>A page's switch as its first row, the classic "Use this feature": named as a header's switch was, so
-    /// title-input is the switch and title-row its row. useKey names a switch that several pages share, or that does more
-    /// than its page (TUF's, the overlays').</summary>
-    internal static void UseRow(VisualElement page, string title, Bind<bool> on, string useKey = null) {
+    /// <summary>A page's switch as its first row: named as a header's switch was, so title-input is the switch and title-row
+    /// its row. useKey names a switch that several pages share, or that does more than its page (the overlays').</summary>
+    internal static VisualElement UseRow(VisualElement page, string title, Bind<bool> on, string useKey = null) {
         Control<bool> use = Controls.Toggle(Controls.Card(page, null), useKey ?? "FEATURE_PAGE_ENABLE", on, o => o.Id = title);
         use.Root.name = title + "-row";
+        return use.Root;
+    }
+
+    /// <summary>A page's own switch and its title block (what it is, what it does) as one row, its first: head takes the place
+    /// of "Use this feature". That name stays on the row, hidden, for the undo list and the search.</summary>
+    internal static void HeadRow(VisualElement page, string title, Bind<bool> on, VisualElement head) {
+        VisualElement row = UseRow(page, title, on);
+        Sizes sz = Theme.For(row).Sizes;
+        for(int i = 0; i < row.childCount; i++) if(row[i] is Label name) name.style.display = DisplayStyle.None;
+        row.Insert(0, head);
+        row.style.paddingTop = row.style.paddingBottom = sz.Gap;
+        head.style.flexGrow = head.style.flexShrink = 1f;
+        head.style.flexBasis = 0f;
+        head.style.marginTop = head.style.marginBottom = head.style.marginLeft = 0f;
+        head.style.paddingTop = head.style.paddingBottom = head.style.paddingLeft = 0f;
     }
 
     /// <summary>The Edit layout row, shown only where the shared layout editor can open.</summary>
@@ -349,16 +363,20 @@ internal static partial class QuartzShell {
     private static void FeatureFrameImpl(VisualElement page, string title, Bind<bool> on, string description, Action<VisualElement> cards,
         Action<VisualElement> preview, string useKey) {
 #if !QUARTZ_KEYVIEWER
-        // The classic page's frame: its switch first ("Use this feature"), then its name and what it does, its rows, and its
-        // preview in a band under the page, which stays while the rows scroll.
-        if(on != null) UseRow(page, title, on, useKey);
+        // Its name, what it does and its switch in one row, its rows, and its preview in a band under the page, which stays while
+        // the rows scroll. A switch for more than this page says so in a row of its own, over the title.
+        bool own = on != null && useKey == null;
+        if(on != null && !own) UseRow(page, title, on, useKey);
         Control<bool> head = Controls.PageHeader(page, title, null, o => {
             o.Id = title;
             o.Description = description;
         });
         Sizes sz = Theme.For(page).Sizes;
-        head.Root.style.paddingLeft = sz.Line + sz.Pad;
-        UnderSwitch(head.Root, on != null);
+        if(own) HeadRow(page, title, on, head.Root);
+        else {
+            head.Root.style.paddingLeft = sz.Line + sz.Pad;
+            UnderSwitch(head.Root, on != null);
+        }
         int n = 0;
         ClassicSkin.Each(head.Root, e => { if(e is Label && n++ > 0) e.style.whiteSpace = WhiteSpace.Normal; });   // the first is the title
         cards?.Invoke(page);

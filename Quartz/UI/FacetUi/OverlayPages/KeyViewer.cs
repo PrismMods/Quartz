@@ -25,8 +25,7 @@ internal static partial class KeyViewer {
             o.StackBelow = 760f;
             o.RightFill = true;
         });
-        QuartzShell.UseRow(cols.Left, "SECTION_KEY_VIEWER", QuartzShell.ActiveSwitch("keyviewer"));
-        QuartzShell.UnderSwitch(Controls.PageHeader(cols.Left, "SECTION_KEY_VIEWER", null, o => {
+        QuartzShell.HeadRow(cols.Left, "SECTION_KEY_VIEWER", QuartzShell.ActiveSwitch("keyviewer"), Controls.PageHeader(cols.Left, "SECTION_KEY_VIEWER", null, o => {
             o.Id = "SECTION_KEY_VIEWER";
             o.Description = "KEYVIEWER_DESC";
         }).Root);

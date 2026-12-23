@@ -155,7 +155,7 @@ internal static class ClassicSkin {
         Headers(page, h => {
             if(h.name == "menu-header" && h.childCount > 1) h[h.childCount - 1].style.marginLeft = sz.Pad;
             // The shell starts its own headers where the rows' text does; these pages make theirs.
-            if(h.name is "menu-header" or "FXRM_HEADER" or "SECTION_KEY_VIEWER") h.style.paddingLeft = sz.Line + sz.Pad;
+            if(h.name == "menu-header") h.style.paddingLeft = sz.Line + sz.Pad;
             // A title stands as far under what is over it as its first group stands under it (TitleGap). Left alone it had 6
             // under the window's bar, 24 under a tab row's rule and 6 under the page's switch (whose card keeps 7.5 under itself).
             if((h.name == "menu-header" || h.ClassListContains(Head)) && h.parent != null)

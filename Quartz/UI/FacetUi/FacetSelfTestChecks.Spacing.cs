@@ -18,7 +18,7 @@ internal static partial class FacetSelfTestChecks {
     private static IEnumerator Spacing(Action<string, bool, string> check) {
         static bool Near(float a, float b, float by = 1f) => Mathf.Abs(a - b) <= by;
         var on = new List<(string id, bool was, bool had, bool stored)>();
-        foreach(string id in new[] { "uihider", "combo", "practice", "hidejudgements", "restriction" }) {
+        foreach(string id in new[] { "uihider", "combo", "practice", "hidejudgements", "restriction", "mainmenu", "planetcolors" }) {
             on.Add((id, FeatureService.IsEnabled(id), FeatureService.State.Features.TryGetValue(id, out bool s), s));
             if(!FeatureService.IsEnabled(id)) FeatureService.SetEnabled(id, true);
         }
@@ -57,6 +57,26 @@ internal static partial class FacetSelfTestChecks {
             check("spacing: Practice Difficulty's header says it in one line, and the whole note is behind the icon beside Keys",
                 lines is > 0f and < 2f && hint != null && hint is not Label && hint.parent?.Q("PRACTICE_KEYS") != null,
                 $"lines={lines:0.0} icon={hint != null} beside={hint?.parent?.name}");
+
+            VisualElement use = PageContent().Q(name: "SECTION_PRACTICE_DIFFICULTY-row"), dial = PageContent().Q(name: "SECTION_PRACTICE_DIFFICULTY-input");
+            check("spacing: a page's title, description and switch are one row", use != null && header != null && header.parent == use && dial != null && use.Contains(dial)
+                && Near(dial.worldBound.center.y, use.worldBound.center.y) && header.worldBound.yMax <= use.worldBound.yMax,
+                $"row={use?.worldBound} head={header?.worldBound} switch={dial?.worldBound}");
+
+            QuartzShell.Go("tweaks.mainmenu");
+            yield return Frames(3);
+            VisualElement pick = PageContent().Q(name: "TW_MENUMUSIC_FILE-input"), clear = PageContent().Q(name: "TW_MENUMUSIC_CLEAR-input");
+            check("spacing: a primary button lines up with the one beside it", pick != null && clear != null
+                && Near(pick.worldBound.yMin, clear.worldBound.yMin, 0.5f) && Near(pick.worldBound.height, clear.worldBound.height, 0.5f)
+                && Near(pick.worldBound.width, clear.worldBound.width), $"{pick?.worldBound} | {clear?.worldBound}");
+
+            QuartzShell.Go("visuals.planetcolors");
+            yield return Frames(3);
+            VisualElement chip = PageContent().Q(name: "PCOL_BALL1-swatch"), colour = chip?.parent;
+            Label named = colour?.Q<Label>();
+            check("spacing: a colour row is its name, then a small swatch at the row's end", chip != null && named != null
+                && chip.worldBound.width < colour!.worldBound.width * 0.2f && chip.worldBound.xMin > colour.worldBound.center.x
+                && named.worldBound.xMin < colour.worldBound.center.x, $"swatch={chip?.worldBound} name={named?.worldBound} row={colour?.worldBound}");
 
             QuartzShell.Go("import.main");
             yield return Frames(2);

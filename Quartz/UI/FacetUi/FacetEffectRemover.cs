@@ -17,8 +17,7 @@ internal static class FacetEffectRemover {
     private static void Save() => EffectRemover.Save();
     internal static void Page(VisualElement page) {
         EffectRemover.EnsureConf();
-        QuartzShell.UseRow(page, "FXRM_HEADER", QuartzShell.ActiveSwitch("effectremover"));
-        QuartzShell.UnderSwitch(Controls.PageHeader(page, "SECTION_EFFECT_REMOVER", null, o => {
+        QuartzShell.HeadRow(page, "FXRM_HEADER", QuartzShell.ActiveSwitch("effectremover"), Controls.PageHeader(page, "SECTION_EFFECT_REMOVER", null, o => {
             o.Id = "FXRM_HEADER";
             o.Description = "FXRM_DESC";
         }).Root);

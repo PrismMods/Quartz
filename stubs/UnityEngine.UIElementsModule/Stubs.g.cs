@@ -75,9 +75,6 @@ namespace UnityEngine.UIElements {
         public void RegisterCallback<TEventType>(global::UnityEngine.UIElements.EventCallback<TEventType> callback, global::UnityEngine.UIElements.TrickleDown useTrickleDown = default) where TEventType : global::UnityEngine.UIElements.EventBase<TEventType>, new() => throw null;
         protected CallbackEventHandler() { }
     }
-    public unsafe partial class ChangeEvent<T> : global::UnityEngine.UIElements.EventBase<global::UnityEngine.UIElements.ChangeEvent<T>> {
-        public ChangeEvent() { }
-    }
     public unsafe partial class Clickable : global::UnityEngine.UIElements.PointerManipulator {
         protected Clickable() { }
     }
@@ -126,8 +123,6 @@ namespace UnityEngine.UIElements {
         public GeometryChangedEvent() { }
     }
     public unsafe partial interface IBindable {
-    }
-    public unsafe partial interface IChangeEvent {
     }
     public unsafe partial interface IDelayedField {
     }

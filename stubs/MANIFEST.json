@@ -7716,10 +7716,6 @@
         ]
       },
       {
-        "type": "UnityEngine.UIElements.ChangeEvent\u00601",
-        "members": []
-      },
-      {
         "type": "UnityEngine.UIElements.Clickable",
         "members": []
       },
@@ -7836,10 +7832,6 @@
       },
       {
         "type": "UnityEngine.UIElements.IBindable",
-        "members": []
-      },
-      {
-        "type": "UnityEngine.UIElements.IChangeEvent",
         "members": []
       },
       {

@@ -76,7 +76,7 @@ internal static partial class ClassicRows {
             else if(IsRow(e, sz, fill)) Row(e, sz, grouped);
             else if(e.name == "facet-picker" && e.parent?.parent is { } colour) {
                 Block(colour, sz, grouped);
-                Swatch(colour, e, sz);
+                Swatch(e, sz);
             }
             else if(IsFold(e, sz)) Fold(e, sz, grouped);
 #if !QUARTZ_KEYVIEWER
@@ -97,9 +97,11 @@ internal static partial class ClassicRows {
         ClassicSkin.IsCard(e, sz) && ((e.childCount == 3 && e[1].style.height.value.value == sz.Line)
             || (e.childCount == 1 && e[0] is not TextElement && e[0].style.flexDirection.value != FlexDirection.Row));
 
-    // A row is known by its fill and height, the two things the skin sets on every row.
+    // A row is known by its fill and height, the two things the skin sets on every row. A row's own button can have both (a
+    // primary one, stretched to a block): taken for a row it got a row's gap under it and stood higher than the button beside it.
     private static bool IsRow(VisualElement e, Sizes sz, Color fill) =>
-        e.style.minHeight.value.value == sz.RowHeight && e.style.backgroundColor.keyword == StyleKeyword.Undefined
+        !(e is Button && e.parent?.name == "control")
+        && e.style.minHeight.value.value == sz.RowHeight && e.style.backgroundColor.keyword == StyleKeyword.Undefined
         && e.style.backgroundColor.value == fill;
 
     // Text that is a value, not a box: lighter under the pointer, as the classic slider's number is, on a fill that says it
@@ -117,46 +119,21 @@ internal static partial class ClassicRows {
         for(int i = 0; i < row.childCount; i++) if(row[i].name == "changed") Corner(row[i]);
     }
 
-    // The classic colour row: a bar of the colour across half the block with its name on it, its hex at the end.
-    private static void Swatch(VisualElement row, VisualElement picker, Sizes sz) {
+    // A colour row reads as the rows around it do: its name at the start, its value at the end (the hex and a small swatch), then
+    // the arrow every row that opens has. Not the classic menu's bar of the colour, which filled half the row.
+    private static void Swatch(VisualElement picker, Sizes sz) {
         if(picker.childCount == 0) return;
-        VisualElement head = picker[0], bar = null;
+        VisualElement head = picker[0];
         seen.Add(head);   // not a fold, though it opens
-        Label name = null, hex = null;
         for(int i = 0; i < head.childCount; i++) {
-            if(head[i] is Label l) {
-                if(l.style.width.value.value == 18f) continue;   // its arrow
-                if(name == null) name = l;
-                else hex ??= l;
-            }
-            else if(head[i].name != null && head[i].name.EndsWith("-swatch", StringComparison.Ordinal)) bar = head[i];
+            if(head[i] is not Label arrow || arrow.style.width.value.value != 18f) continue;
+            head.Add(arrow);   // to the end
+            arrow.style.width = StyleKeyword.Auto;
+            arrow.style.marginLeft = sz.Gap;
+            arrow.style.fontSize = sz.Body;
+            Paint.Fg(arrow, Role.Off);
+            return;
         }
-        if(name == null || bar == null) return;
-        row.style.paddingLeft = sz.Gap;
-        head.Insert(0, bar);
-        bar.style.width = Length.Percent(48f);
-        bar.style.height = sz.RowHeight - (2f * sz.Gap);
-        bar.style.marginLeft = 0f;
-        bar.style.marginRight = sz.Gap;
-        bar.style.flexShrink = 0f;
-        Ui.SetRadius(bar, sz.Radius - 2f);
-        name.style.position = Position.Absolute;
-        name.style.left = name.style.top = name.style.bottom = 0f;
-        name.style.width = Length.Percent(48f);
-        name.style.unityTextAlign = TextAnchor.MiddleCenter;
-        name.style.fontSize = sz.Small;
-        head.Add(name);   // over the bar
-        if(hex == null) return;
-        hex.style.marginLeft = StyleKeyword.Auto;
-        // Readable on any colour: dark on a light one, light on a dark one, by the hex the row shows (which changes as the colour does).
-        Paint.Forget(name);
-        void Tone() {
-            bool light = ColorUtility.TryParseHtmlString(hex.text, out Color c) && c.a > 0.5f && (0.299f * c.r) + (0.587f * c.g) + (0.114f * c.b) > 0.6f;
-            name.style.color = light ? new Color(0.08f, 0.07f, 0.07f) : Color.white;
-            name.style.textShadow = new TextShadow { offset = new Vector2(0f, 1f), blurRadius = 2f, color = light ? Color.clear : new Color(0f, 0f, 0f, 0.85f) };
-        }
-        hex.RegisterCallback<ChangeEvent<string>>(_ => Tone());
-        Tone();
     }
 
     // Facet's fold head: its arrow (a fixed 18 wide), then its name. The classic one is a block with its arrow at the end.
