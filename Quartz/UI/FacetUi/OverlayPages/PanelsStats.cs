@@ -168,6 +168,38 @@ internal static class PanelsStats {
         QuartzShell.Surface?.Refresh();
     }
 
+    // The stat a drag on the preview carries, and the one it last changed places with.
+    private static StatEntry dragged, crossed;
+
+    /// <summary>A drag on the preview, from where it began to where it is now: the stat whose line was picked up is inspected
+    /// and marked, and changes places with each stat whose line the pointer comes over, as an element dragged in the key
+    /// viewer's preview follows the pointer. The overlay redraws a frame later, so the line just crossed stays under the
+    /// pointer for a moment: it is not crossed again until the pointer has been somewhere else.</summary>
+    internal static void DragPreview(Vector3 from, Vector3 to) {
+        if(PanelsList.Shown is not { } panel) return;
+        if(dragged == null) {
+            if(PanelsOverlay.StatAt(from) is not { } picked || !panel.Stats.Contains(picked)) return;
+            dragged = picked;
+            if(Selected(panel) != picked) {
+                Select(panel, picked);
+                QuartzShell.Surface?.Refresh();
+            }
+        }
+        if(!panel.Stats.Contains(dragged)) return;
+        StatEntry over = PanelsOverlay.StatAt(to);
+        if(over == null || over == dragged || !panel.Stats.Contains(over)) {
+            if(over == dragged) crossed = null;
+            return;
+        }
+        if(over == crossed) return;
+        crossed = over;
+        // ponytail: no undo step of its own, as the panel's stat list drags; add one if a preview drag proves easy to do by accident.
+        Move(panel, panel.Stats.IndexOf(dragged), panel.Stats.IndexOf(over));
+    }
+
+    /// <summary>The drag on the preview ended: the stat stays where it was last put.</summary>
+    internal static void DropPreview() => (dragged, crossed) = (null, null);
+
     /// <summary>A search hit on a stat's row: the picked panel's first stat is inspected, on its Stat tab.</summary>
     internal static void InspectFirst() {
         WantTab = "PANEL_TAB_STAT";

@@ -11,7 +11,8 @@ namespace Quartz.UI.FacetUi.OverlayPages;
 internal static class Panels {
     internal static void Page(VisualElement p) {
         PanelsOverlay.EnsureConf();
-        ShellPage.Feature(p, "panels", "SECTION_PANELS", "PANELS_DESC", PanelsOverlay.FontKey, Cards, EmptyKey, PanelsStats.ClickPreview);
+        ShellPage.Feature(p, "panels", "SECTION_PANELS", "PANELS_DESC", PanelsOverlay.FontKey, Cards, EmptyKey, PanelsStats.ClickPreview,
+            previewDrag: PanelsStats.DragPreview, previewDrop: PanelsStats.DropPreview);
     }
 
     // Why the preview is empty: no panels to show, or, with the panels not built (Quartz off), the general reason.

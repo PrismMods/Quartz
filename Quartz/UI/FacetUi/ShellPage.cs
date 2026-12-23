@@ -29,12 +29,13 @@ internal static class ShellPage {
     }
 
     internal static void Feature(VisualElement p, string featureId, string titleKey, string descKey, string overlayId, Action<VisualElement> cards,
-        Func<string> emptyKey = null, Action<Vector3> previewClick = null, string useKey = null, bool switchRow = true) {
+        Func<string> emptyKey = null, Action<Vector3> previewClick = null, string useKey = null, bool switchRow = true,
+        Action<Vector3, Vector3> previewDrag = null, Action previewDrop = null) {
         // The classic page switch's hotkey, which ToggleBinds flips directly: a right-click binds it.
         string hotkey = "feature_active_" + featureId;
         // A feature with several pages (TUF) is switched on the Features page alone, as in the classic menu.
         QuartzShell.FeatureFrame(p, titleKey, switchRow ? QuartzShell.ActiveSwitch(featureId) : null, descKey, cards,
-            overlayId == null ? null : r => FacetOverlayPreview.Pane(r, overlayId, emptyKey, previewClick), useKey);
+            overlayId == null ? null : r => FacetOverlayPreview.Pane(r, overlayId, emptyKey, previewClick, previewDrag, previewDrop), useKey);
         ShellRows.HeaderHotkey(p, titleKey, hotkey);
     }
 }

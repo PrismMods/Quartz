@@ -65,8 +65,6 @@ namespace UnityEngine.UIElements {
         public ChangeEvent() { }
     }
     public unsafe partial class Clickable : global::UnityEngine.UIElements.PointerManipulator {
-        public global::UnityEngine.Vector2 lastMousePosition { get => throw null; }
-        public Clickable(global::System.Action handler) => throw null;
         protected Clickable() { }
     }
     public unsafe partial class DetachFromPanelEvent : global::UnityEngine.UIElements.PanelChangedEventBase<global::UnityEngine.UIElements.DetachFromPanelEvent> {
@@ -131,7 +129,6 @@ namespace UnityEngine.UIElements {
     public unsafe partial interface IKeyboardEvent {
     }
     public unsafe partial interface IManipulator {
-        global::UnityEngine.UIElements.VisualElement target { get; set; }
     }
     public unsafe partial interface IMixedValueSupport {
     }
@@ -272,9 +269,8 @@ namespace UnityEngine.UIElements {
         Butt = 0,
         Round = 1,
     }
-    public abstract unsafe partial class Manipulator : global::UnityEngine.UIElements.IManipulator {
+    public abstract unsafe partial class Manipulator {
         protected Manipulator() { }
-        global::UnityEngine.UIElements.VisualElement global::UnityEngine.UIElements.IManipulator.target { get => throw null; set { } }
     }
     public unsafe partial class MeshGenerationContext {
         public global::UnityEngine.UIElements.Painter2D painter2D { get => throw null; }
@@ -596,7 +592,6 @@ namespace UnityEngine.UIElements {
         }
     }
     public static unsafe partial class VisualElementExtensions {
-        public static void AddManipulator(this global::UnityEngine.UIElements.VisualElement ele, global::UnityEngine.UIElements.IManipulator manipulator) => throw null;
         public static global::UnityEngine.Vector2 ChangeCoordinatesTo(this global::UnityEngine.UIElements.VisualElement src, global::UnityEngine.UIElements.VisualElement dest, global::UnityEngine.Vector2 point) => throw null;
         public static global::UnityEngine.Vector2 WorldToLocal(this global::UnityEngine.UIElements.VisualElement ele, global::UnityEngine.Vector2 p) => throw null;
     }

@@ -297,6 +297,53 @@ internal static partial class FacetSelfTestChecks {
         }
         check($"{page}: a press on a stat's line in the preview inspects it in the settings' place and marks the line", picked && marked,
             $"cam={cam != null} stage={stage != null} lines={text.textInfo.lineCount} picked={picked} marked={marked} inspected={OverlayPages.PanelsStats.Selected(created)?.Id ?? "none"}");
+        // A drag on the preview from the first stat's line onto another stat's line: the two change places as the pointer
+        // comes over the second, the dragged stat is the one inspected, and the order is put back after.
+        if(cam != null && stage != null) {
+            // A second line of text to drag onto: the panel made here holds one text stat (an image draws no line).
+            var second = new StatEntry("accuracy");
+            created.Stats.Add(second);
+            PanelsOverlay.Save();
+            QuartzShell.Surface?.Refresh();
+            for(int i = 0; i < 60 && text.textInfo.lineCount < 2; i++) yield return null;
+            yield return Frames(2);
+            Vector2 At(int lineIndex, out StatEntry stat) {
+                TMP_LineInfo l = text.textInfo.lineInfo[lineIndex];
+                Vector3 w = text.rectTransform.TransformPoint(new Vector3(text.rectTransform.rect.center.x, (l.ascender + l.descender) / 2f, 0f));
+                stat = PanelsOverlay.StatAt(w);
+                Vector3 v = cam.WorldToViewportPoint(w);
+                Rect b = stage.worldBound;
+                return new Vector2(b.xMin + v.x * b.width, b.yMin + (1f - v.y) * b.height);
+            }
+            Vector2 from = default, to = default;
+            StatEntry carried = null, other = null;
+            for(int i = 0; i < text.textInfo.lineCount && other == null; i++) {
+                Vector2 at = At(i, out StatEntry on);
+                if(on == null) continue;
+                if(carried == null) (carried, from) = (on, at);
+                else if(on != carried) (other, to) = (on, at);
+            }
+            if(carried != null && other != null) {
+                StatEntry[] order = [.. created.Stats];
+                int was = created.Stats.IndexOf(carried), target = created.Stats.IndexOf(other);
+                Pointer<PointerDownEvent>(stage, from);
+                Pointer<PointerMoveEvent>(stage, Vector2.Lerp(from, to, 0.5f));
+                Pointer<PointerMoveEvent>(stage, to);
+                Pointer<PointerUpEvent>(stage, to);
+                yield return Frames(3);
+                bool swapped = created.Stats.IndexOf(carried) == target && created.Stats.Count == order.Length;
+                bool inspected = OverlayPages.PanelsStats.Selected(created) == carried;
+                check($"{page}: dragging a stat's line in the preview onto another's moves it there and inspects it", swapped && inspected,
+                    $"from={was} to={target} now={created.Stats.IndexOf(carried)} inspected={inspected}");
+                if(swapped) OverlayPages.PanelsStats.Move(created, created.Stats.IndexOf(carried), was);
+                yield return Frames(3);
+            }
+            else info($"{page}: the preview shows fewer than two stats' lines, so a drag on it is not checked");
+            created.Stats.Remove(second);
+            PanelsOverlay.Save();
+            QuartzShell.Surface?.Refresh();
+            yield return Frames(3);
+        }
         if(PageContent().Q<Button>("PANEL_BACK") is { } back) Submit(back);
         for(float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 0.5f && text.text.Contains("<mark=");) yield return null;
         yield return Frames(2);

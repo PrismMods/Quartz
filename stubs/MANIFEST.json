@@ -7688,11 +7688,7 @@
       },
       {
         "type": "UnityEngine.UIElements.Clickable",
-        "members": [
-          "System.Void UnityEngine.UIElements.Clickable::.ctor(System.Action)",
-          "UnityEngine.Vector2 UnityEngine.UIElements.Clickable::get_lastMousePosition()",
-          "UnityEngine.Vector2 UnityEngine.UIElements.Clickable::lastMousePosition()"
-        ]
+        "members": []
       },
       {
         "type": "UnityEngine.UIElements.DetachFromPanelEvent",
@@ -7842,11 +7838,7 @@
       },
       {
         "type": "UnityEngine.UIElements.IManipulator",
-        "members": [
-          "System.Void UnityEngine.UIElements.IManipulator::set_target(UnityEngine.UIElements.VisualElement)",
-          "UnityEngine.UIElements.VisualElement UnityEngine.UIElements.IManipulator::get_target()",
-          "UnityEngine.UIElements.VisualElement UnityEngine.UIElements.IManipulator::target()"
-        ]
+        "members": []
       },
       {
         "type": "UnityEngine.UIElements.IMixedValueSupport",
@@ -8586,7 +8578,6 @@
       {
         "type": "UnityEngine.UIElements.VisualElementExtensions",
         "members": [
-          "System.Void UnityEngine.UIElements.VisualElementExtensions::AddManipulator(UnityEngine.UIElements.VisualElement,UnityEngine.UIElements.IManipulator)",
           "UnityEngine.Vector2 UnityEngine.UIElements.VisualElementExtensions::ChangeCoordinatesTo(UnityEngine.UIElements.VisualElement,UnityEngine.UIElements.VisualElement,UnityEngine.Vector2)",
           "UnityEngine.Vector2 UnityEngine.UIElements.VisualElementExtensions::WorldToLocal(UnityEngine.UIElements.VisualElement,UnityEngine.Vector2)"
         ]

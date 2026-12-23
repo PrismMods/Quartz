@@ -14,7 +14,11 @@ internal static class FacetOverlayPreview {
     /// <summary>The pane, in the page's right column. Every Overlay feature's overlay id is its feature id. emptyKey says why
     /// the stage is empty, asked while it is (null: the element is not loaded yet). click, when given, hears a left click on
     /// the stage as the world point under it on the borrowed canvas.</summary>
-    internal static VisualElement Pane(VisualElement right, string overlayId, Func<string> emptyKey = null, Action<Vector3> click = null) {
+    // How far a press moves, in the stage's units, before it is a drag and no longer a click.
+    private const float DragStart = 4f;
+
+    internal static VisualElement Pane(VisualElement right, string overlayId, Func<string> emptyKey = null, Action<Vector3> click = null,
+        Action<Vector3, Vector3> drag = null, Action dragEnd = null) {
         emptyKey ??= () => "MENU_PREVIEW_IN_LEVEL";
         OverlayPreview.Lease lease = null;
         Label note = null;
@@ -52,16 +56,28 @@ internal static class FacetOverlayPreview {
                 o.OnLink = QuartzShell.EditLayout;
             }
         });
-        if(click != null) {
-            // A left click (press and release on the stage); the press's local position is the point.
-            Clickable clickable = null;
-            clickable = new Clickable(() => {
+        if(click != null || drag != null) {
+            // A press and release in one place is a click, at the release's point. A press that moves is a drag, told as it
+            // goes (where it began, where it is) and when it ends. Points are the lease camera's world points.
+            Vector2 began = default;
+            bool held = false, moved = false;
+            Vector3? World(Vector2 at) {
                 Rect r = stage.layout;
-                Vector2 at = clickable!.lastMousePosition;
-                if(lease == null || lease.Released || r.width < 1f || r.height < 1f) return;
-                if(lease.WorldAt(new Vector2(at.x / r.width, at.y / r.height)) is Vector3 world) click(world);
+                if(lease == null || lease.Released || r.width < 1f || r.height < 1f) return null;
+                return lease.WorldAt(new Vector2(at.x / r.width, at.y / r.height));
+            }
+            Ui.Pointer(stage, (at, button) => {
+                if(button == 0) (began, held, moved) = (at, true, false);
+            }, at => {
+                if(!held || (!moved && (at - began).sqrMagnitude < DragStart * DragStart)) return;
+                moved = true;
+                if(drag != null && World(began) is Vector3 from && World(at) is Vector3 to) drag(from, to);
+            }, (at, button) => {
+                if(button != 0 || !held) return;
+                held = false;
+                if(moved) dragEnd?.Invoke();
+                else if(click != null && World(at) is Vector3 world) click(world);
             });
-            stage.AddManipulator(clickable);
         }
         // Under the stage, above the link; Facet's own Note is fixed text and cannot follow the lease.
         VisualElement pane = stage.parent;
