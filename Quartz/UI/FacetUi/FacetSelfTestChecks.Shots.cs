@@ -127,7 +127,7 @@ internal static partial class FacetSelfTestChecks {
                 VisualElement slide = x?.parent, panel = root?.Q("layout-inspector");
                 if(root != null && x != null && slide != null && panel != null) {
                     string was = x.value;
-                    float track = x.worldBound.xMin - slide.worldBound.xMin - 6f;
+                    float track = slide.worldBound.width;
                     Vector2 quarter = new(slide.worldBound.xMin + track * 0.25f, slide.worldBound.center.y);
                     Pointer<PointerDownEvent>(slide, quarter);
                     Pointer<PointerUpEvent>(slide, quarter);
