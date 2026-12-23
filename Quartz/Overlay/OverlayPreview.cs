@@ -199,9 +199,9 @@ internal static class OverlayPreview {
         internal void Render(VisualElement stage, Color clear) {
             if(Released || stage?.panel == null) return;
 #if DEBUG
-            // A camera render runs Canvas.willRenderCanvases, so the frame's first one rebuilds every dirty canvas in the game,
-            // other mods' too (Topaz's key viewer: 0.65 ms of text). The frame pays that once wherever it falls; it is not this
-            // render's cost, so a timed run settles the canvases first.
+            // A camera render runs Canvas.willRenderCanvases, so the frame's first one rebuilds every dirty canvas in the game:
+            // on level select the game's news sign, whose colour pulse regenerates its text each frame (0.75 ms). The frame pays
+            // that once wherever it falls; it is not this render's cost, so a timed run settles the canvases first.
             if(SettleCanvases) UnityEngine.Canvas.ForceUpdateCanvases();
             long start = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
