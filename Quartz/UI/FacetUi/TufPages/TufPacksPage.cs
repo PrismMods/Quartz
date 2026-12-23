@@ -42,18 +42,9 @@ internal static class TufPacksPage {
         if(s == null) return;
 
         VisualElement list = Controls.When(p, () => s.SelectedPack == null);
-        VisualElement tools = Controls.Card(list, null);
-        // One row, as on Levels: sort chips, direction, and Refresh at the right end. A search finds Refresh: rows are what the
-        // index notes, so Refresh stays its own unlabeled row, moved into the chips' bar.
-        Button refresh = Controls.Action(tools, "", "TUF_REFRESH", s.RefreshPacks, o => o.Id = "TUF_REFRESH");
-        Control<TufPackSort> sort = Controls.Chips(tools, Bind.To(() => s.Sort, s.SetSort), Sorts, SortKey, o => o.Id = "tuf-packs-sort");
-        for(int i = 0; i < Sorts.Length && i < sort.Root.childCount; i++) sort.Root[i].name = SortKey(Sorts[i]);
-        Arrow(sort.Root, "tuf-packs-direction", () => s.Ascending, s.ToggleAscending);
-        ShellRows.Join(sort.Root, refresh).style.marginLeft = StyleKeyword.Auto;
-        ShellRows.BarRow(sort.Root);
-
         VisualElement results = Controls.Card(list, null);
         ClassicSkin.TileCard(results, titled: false);
+        results.AddToClassList(ClassicRows.FlatPanel);   // the classic page has no box around its list
         Texts texts = new(s);
         SearchList packs = Controls.SearchList(results, o => {
             o.Query = Bind.To(() => s.Query, s.SetQuery);
@@ -77,6 +68,15 @@ internal static class TufPacksPage {
                 if(More(s) == MoreState.Error) s.LoadMore();
             };
         });
+        // The classic page's order: the search box with Refresh at its end, the sort chips and direction, then the packs.
+        VisualElement tools = Ui.Box(null);
+        packs.Root.Insert(Math.Min(1, packs.Root.childCount), tools);
+        TufFilters.SearchRow(packs, Controls.Action(tools, "", "TUF_REFRESH", s.RefreshPacks, o => o.Id = "TUF_REFRESH"));
+        Control<TufPackSort> sort = Controls.Chips(tools, Bind.To(() => s.Sort, s.SetSort), Sorts, SortKey, o => o.Id = "tuf-packs-sort");
+        for(int i = 0; i < Sorts.Length && i < sort.Root.childCount; i++) sort.Root[i].name = SortKey(Sorts[i]);
+        Arrow(sort.Root, "tuf-packs-direction", () => s.Ascending, s.ToggleAscending);
+        TufFilters.Flush(ShellRows.BarRow(sort.Root));
+        ClassicRows.Dress(tools);   // inside the list's own box, which no walk goes into
         // The list grows with its cards: a shrunk card would leave the cards past its end, where the scroll never reaches.
         results.style.flexShrink = packs.Root.style.flexShrink = packs.Body.style.flexShrink = 0f;
         var packKeys = new Dictionary<string, string>();

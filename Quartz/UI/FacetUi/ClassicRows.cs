@@ -85,8 +85,9 @@ internal static partial class ClassicRows {
         e.style.minHeight.value.value == sz.RowHeight && e.style.backgroundColor.keyword == StyleKeyword.Undefined
         && e.style.backgroundColor.value == fill;
 
-    // Text that is a value, not a box: lighter under the pointer, as the classic slider's number is.
-    private static readonly Look Value = new() { Text = Role.Text, HoverText = Role.Accent, FocusBorder = Role.Focus };
+    // Text that is a value, not a box: lighter under the pointer, as the classic slider's number is, on a fill that says it
+    // can be typed into.
+    private static readonly Look Value = new() { Text = Role.Text, HoverText = Role.Accent, HoverBg = Role.RowHover, FocusBorder = Role.Focus };
     private static readonly Look Bare = new();
     private const int MaxDashes = 40;
     /// <summary>With Panel: a panel with no fill or padding of its own (a list the page shows bare).</summary>
@@ -127,27 +128,18 @@ internal static partial class ClassicRows {
         name.style.width = Length.Percent(48f);
         name.style.unityTextAlign = TextAnchor.MiddleCenter;
         name.style.fontSize = sz.Small;
-        // Readable on any colour: white with a dark edge.
-        name.style.textShadow = new TextShadow { offset = new Vector2(0f, 1f), blurRadius = 2f, color = new Color(0f, 0f, 0f, 0.85f) };
-        Paint.Fg(name, Role.Text);
         head.Add(name);   // over the bar
-        if(hex != null) hex.style.marginLeft = StyleKeyword.Auto;
-    }
-
-    // A two-ended scale (TUF's difficulties): its name small over it, the scale across the block.
-    private static void Scale(VisualElement row, Label label, VisualElement cell, VisualElement track, Sizes sz) {
-        Paint.Look(row, Bare);   // the scale is the control; no block behind it, as on the classic page
-        row.style.flexDirection = FlexDirection.Column;
-        row.style.alignItems = Align.Stretch;
-        row.style.paddingTop = row.style.paddingBottom = sz.Gap;
-        if(label != null) {
-            label.style.fontSize = sz.Small;
-            Paint.Fg(label, Role.TextMuted);
+        if(hex == null) return;
+        hex.style.marginLeft = StyleKeyword.Auto;
+        // Readable on any colour: dark on a light one, light on a dark one, by the hex the row shows (which changes as the colour does).
+        Paint.Forget(name);
+        void Tone() {
+            bool light = ColorUtility.TryParseHtmlString(hex.text, out Color c) && c.a > 0.5f && (0.299f * c.r) + (0.587f * c.g) + (0.114f * c.b) > 0.6f;
+            name.style.color = light ? new Color(0.08f, 0.07f, 0.07f) : Color.white;
+            name.style.textShadow = new TextShadow { offset = new Vector2(0f, 1f), blurRadius = 2f, color = light ? Color.clear : new Color(0f, 0f, 0f, 0.85f) };
         }
-        cell.style.marginLeft = 0f;
-        track.style.width = StyleKeyword.Auto;
-        track.style.maxWidth = StyleKeyword.None;
-        track.style.flexGrow = 1f;
+        hex.RegisterCallback<ChangeEvent<string>>(_ => Tone());
+        Tone();
     }
 
     // Facet's fold head: its arrow (a fixed 18 wide), then its name. The classic one is a block with its arrow at the end.
@@ -205,7 +197,7 @@ internal static partial class ClassicRows {
             else if(k.childCount == 2 && k[0] is Button && k[1] is Label { text: "\u25be" } a) arrow = a;
         }
         if(track != null) Scale(row, label, cell, track, sz);
-        else if(slider != null) Bar(row, slider, field, sz);
+        else if(slider != null) Bar(row, label, slider, field, sz);
         else if(arrow != null) Drop(row, label, cell, arrow, sz);
         // A field with no name beside it is the row's own box (a toolbar's): it keeps it.
         else if(field != null) {
@@ -254,7 +246,7 @@ internal static partial class ClassicRows {
     }
 
     // The classic slider: the whole block is the control. Its fill runs behind the label, and its number is plain text at the end.
-    private static void Bar(VisualElement row, VisualElement slider, TextField number, Sizes sz) {
+    private static void Bar(VisualElement row, Label label, VisualElement slider, TextField number, Sizes sz) {
         row.style.overflow = Overflow.Hidden;
         slider.RemoveFromHierarchy();
         row.Insert(0, slider);
@@ -293,6 +285,14 @@ internal static partial class ClassicRows {
                 Ui.SetRadius(grip, 1f);
                 Paint.Bg(grip, Role.Accent);
                 fill.Add(grip);
+                // At its least the bar still shows an end to take hold of: with no fill it reads as a line of text.
+                fill.style.minWidth = 6f;
+                // The grip gives way while the fill ends under the name: a line between two letters reads as one of them.
+                if(label != null) fill.RegisterCallback<GeometryChangedEvent>(_ => {
+                    float end = label.WorldToLocal(new Vector2(fill.worldBound.xMax, 0f)).x, from = label.contentRect.xMin;
+                    float to = from + label.MeasureTextSize(label.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
+                    grip.style.opacity = end > from - 4f && end < to + 4f ? 0f : 1f;
+                });
             }
         }
         if(slider.Q(className: "unity-base-slider__dragger") is { } thumb) {

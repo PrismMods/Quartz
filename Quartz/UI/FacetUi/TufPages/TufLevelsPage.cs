@@ -40,7 +40,7 @@ internal static class TufLevelsPage {
         // The classic page's order: the search box, then the sort and view chips, the difficulty scale, and the levels.
         VisualElement filters = Ui.Box(null);
         list.Root.Insert(Math.Min(1, list.Root.childCount), filters);
-        TufFilters.Build(filters, s);
+        TufFilters.Build(filters, s, list);
         ClassicRows.Dress(filters);   // inside the list's own box, which no walk goes into
         // The list grows with its cards: a shrunk card would leave the cards past its end, where the scroll never reaches.
         results.style.flexShrink = list.Root.style.flexShrink = list.Body.style.flexShrink = 0f;

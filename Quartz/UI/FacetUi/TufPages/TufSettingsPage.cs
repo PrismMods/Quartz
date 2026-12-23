@@ -25,19 +25,10 @@ internal static class TufSettingsPage {
         Row(card, "TUF_GRID_VIEW", () => service.GridView, service.SetGridView, false);
 
         VisualElement library = Controls.Card(p, "TUF_LIBRARY", o => o.Id = "TUF_LIBRARY");
-        Control<string> summary = ShellRows.Info(library, "TUF_LIBRARY_SUMMARY", () => (service.InstalledCount, service.LibraryBytes),
+        // As the classic page: the count and size on a line of their own under the heading, the folder under that, then one
+        // button to a row.
+        ShellRows.Info(library, "TUF_LIBRARY_SUMMARY", () => (service.InstalledCount, service.LibraryBytes),
             t => string.Format(QuartzHost.Translate("TUF_LIBRARY_SUMMARY"), t.InstalledCount, TufDiskSpace.Describe(t.LibraryBytes)));
-        // The count goes on the card's title row, at its right: the row keeps its id, so a search still finds it. Card returns
-        // its body; the title row is the first child of the card around it.
-        if(summary?.Root is { } count && library.parent is { childCount: > 0 } box && box[0] != library) {
-            box[0].Add(count);
-            count.style.paddingLeft = count.style.paddingRight = 0f;
-            count.style.borderTopWidth = 0f;
-            count.style.marginBottom = 0f;
-            count.style.flexShrink = 1f;
-            count[0].style.display = DisplayStyle.None;   // Info's empty label
-            ShellRows.Unrow(count);
-        }
         ShellRows.Info(library, "TUF_LIBRARY_PATH", () => service.ActiveRootPath, s => s);
         ShellRows.Buttons(library, Btn("TUF_OPEN_FOLDER", () => {
             try {
@@ -47,7 +38,9 @@ internal static class TufSettingsPage {
             } catch(Exception e) {
                 MainCore.Log.Err($"[TufSettingsPage] Reveal failed: {e}");
             }
-        }), Btn("TUF_PICK_FOLDER", () => Pick(service)), Btn("TUF_RESET_FOLDER", () => {
+        }));
+        ShellRows.Buttons(library, Btn("TUF_PICK_FOLDER", () => Pick(service)));
+        ShellRows.Buttons(library, Btn("TUF_RESET_FOLDER", () => {
             notice = "";
             if(!service.ClearCustomLevelsRoot(out string reason)) notice = Rejection(reason);
             QuartzShell.Surface?.Refresh();

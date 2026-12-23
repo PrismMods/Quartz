@@ -12,16 +12,31 @@ namespace Quartz.UI.FacetUi.TufPages;
 internal static class TufFilters {
     private static readonly TufSort[] Sorts = [TufSort.Recent, TufSort.Difficulty, TufSort.Clears, TufSort.Likes];
 
-    internal static void Build(VisualElement card, TufService s) {
-        // Row 1: sort chips, direction, and Refresh at the right end. A search finds Refresh: rows are what the index notes,
-        // so Refresh stays its own unlabeled row, moved into the chips' bar.
+    /// <summary>The classic pages' first row: the search box across the row, with Refresh at its end. A search finds Refresh:
+    /// rows are what the index notes, so it stays an unlabeled row of its own, moved in beside the box.</summary>
+    internal static void SearchRow(SearchList list, Button refresh) {
+        VisualElement box = list.Root.Q<TextField>(name: "search-list-field")?.parent;
+        if(box == null) return;
+        box.style.maxWidth = StyleKeyword.None;   // Facet's box stops at 420
+        ShellRows.Join(box.parent, refresh);
+        refresh.parent.style.marginLeft = 0f;   // a Gap from the box, as the chips under it stand apart
+        Flush(box.parent);
+    }
+
+    /// <summary>A bar of controls with no block behind it reaches the blocks' edges, as the Features page's filter does: inset,
+    /// its boxes line up with nothing above or below.</summary>
+    internal static VisualElement Flush(VisualElement bar) {
+        bar.style.paddingLeft = bar.style.paddingRight = 0f;
+        return bar;
+    }
+
+    internal static void Build(VisualElement card, TufService s, SearchList list) {
+        SearchRow(list, Controls.Action(card, "", "TUF_REFRESH", s.Refresh, o => o.Id = "TUF_REFRESH"));
+        // The sort row, as the classic page's: the sort chips, the direction, then Installed, Updates and the view chips.
         Control<TufSort> sort = Controls.Chips(card, Bind.To(() => s.Sort, s.SetSort), Sorts, SortKey, o => o.Id = "tuf-sort");
         for(int i = 0; i < Sorts.Length && i < sort.Root.childCount; i++) sort.Root[i].name = SortKey(Sorts[i]);
         TufPacksPage.Arrow(sort.Root, "tuf-direction", () => s.Ascending, s.ToggleAscending);
-        Button refresh = Controls.Action(card, "", "TUF_REFRESH", s.Refresh, o => o.Id = "TUF_REFRESH");
-        VisualElement refreshRow = ShellRows.Join(sort.Root, refresh);
-        refreshRow.style.marginLeft = StyleKeyword.Auto;
-        ShellRows.BarRow(sort.Root);
+        Flush(ShellRows.BarRow(sort.Root));
 
         // Row 2: Installed, Grid View and Quantum as one tile line over their three switches, Updates at its right.
         const int Installed = 0, Grid = 1, Quantum = 2;
@@ -39,17 +54,17 @@ internal static class TufFilters {
             }), [
                 new MaskTile("TUF_INSTALLED", Installed, o => { o.Id = "TUF_INSTALLED"; o.Tooltip = "DESC_TUF_INSTALLED"; }),
                 new MaskTile("TUF_GRID_VIEW", Grid, o => { o.Id = "TUF_GRID_VIEW"; o.Tooltip = "DESC_TUF_GRID_VIEW"; }),
-                new MaskTile("TUF_QUANTUM", Quantum, o => o.Id = "TUF_QUANTUM"),
+                new MaskTile("TUF_QUANTUM", Quantum, o => { o.Id = "TUF_QUANTUM"; o.Tooltip = "DESC_TUF_QUANTUM"; }),
             ], o => {
                 o.Columns = 3;
                 o.Undoable = false;   // view switches, not settings a player undoes
             });
         VisualElement grid = views.Tiles[0].Root.parent;
-        // The classic page's chips: each view switch a chip in the sort bar, lit while on, before Refresh at its end.
+        // The classic page's chips: each view switch a chip in the sort bar, lit while on.
         Sizes sz = Theme.For(card).Sizes;
         foreach(Control<bool> tile in views.Tiles) {
             VisualElement chip = tile.Root;
-            sort.Root.Insert(sort.Root.IndexOf(refreshRow), chip);
+            sort.Root.Add(chip);
             chip.style.flexGrow = 0f;
             chip.style.flexBasis = StyleKeyword.Auto;
             chip.style.width = StyleKeyword.Auto;
@@ -57,10 +72,17 @@ internal static class TufFilters {
             chip.style.minHeight = 0f;
             chip.style.height = 32f;
             chip.style.paddingLeft = chip.style.paddingRight = sz.Gap * 1.5f;
-            chip.style.marginLeft = sz.Gap;
-            chip.style.marginRight = chip.style.marginBottom = 0f;
+            // Spaced as the sort chips beside it are, its word in its middle.
+            chip.style.marginLeft = chip.style.marginBottom = 0f;
+            chip.style.marginRight = sz.Gap;
+            chip.style.justifyContent = Justify.Center;
             for(int i = 0; i < chip.childCount; i++) {
-                if(chip[i] is Label word) word.style.fontSize = sz.Small;
+                if(chip[i] is Label word) {
+                    word.style.fontSize = sz.Small;
+                    word.style.flexGrow = 0f;
+                    word.style.marginLeft = word.style.marginRight = 0f;
+                    word.style.paddingLeft = word.style.paddingRight = 0f;
+                }
                 else chip[i].style.display = DisplayStyle.None;   // its switch: the chip's fill says on
             }
         }
@@ -87,8 +109,13 @@ internal static class TufFilters {
             return true;
         });
 
+        // After Installed, where the classic row has it.
         VisualElement updatesRow = ShellRows.Join(sort.Root, updates);
-        sort.Root.Insert(sort.Root.IndexOf(refreshRow), updatesRow);
+        // One chip among the others: no row's inset before it, the chips' gap after it.
+        updatesRow.style.paddingLeft = 0f;
+        updates.parent.style.marginLeft = 0f;
+        updatesRow.style.marginRight = sz.Gap;
+        sort.Root.Insert(sort.Root.IndexOf(views.Tiles[Installed].Root) + 1, updatesRow);
 
         VisualElement special = ShellRows.Section(card, "TUF_SPECIAL", o => {
             o.Id = "TUF_SPECIAL";

@@ -72,12 +72,13 @@ internal static partial class FacetSelfTestChecks {
         bool gone = PageContent().panel?.visualTree.Q(name: "row-info-card") == null;
         check("round 4: keyboard focus on an info icon shows its card and leaving drops it", icon != null && focused && gone, $"focused={focused} gone={gone}");
 
-        // TUF's sort row: the rows' Pad at both ends.
+        // TUF's sort row has no block behind it (the classic page's list is bare), so its chips start on the blocks' edge, as
+        // the search box over it and the Features page's filter do.
         QuartzShell.Go(TufLevelsKey);
         yield return Frames(2);
         VisualElement sort = PageContent().Q(name: "tuf-sort");
-        float rowPad = sort == null ? 0f : Theme.For(sort).Sizes.Pad;
-        check("round 4: TUF Levels' sort and Refresh row is inset like a card row at both ends",
+        float rowPad = 0f;
+        check("round 4: TUF Levels' sort row reaches the blocks' edges at both ends",
             sort != null && Mathf.Abs(sort.resolvedStyle.paddingLeft - rowPad) < 0.5f && Mathf.Abs(sort.resolvedStyle.paddingRight - rowPad) < 0.5f,
             $"pad={sort?.resolvedStyle.paddingLeft}/{sort?.resolvedStyle.paddingRight} want={rowPad}");
 
