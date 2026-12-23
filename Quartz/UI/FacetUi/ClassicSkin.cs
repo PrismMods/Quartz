@@ -26,9 +26,22 @@ internal static class ClassicSkin {
     /// <summary>The window's own parts, once per window: the title bar's contents in its middle, and out of it into the
     /// sidebar's foot the sidebar button and the version (where the classic menu shows its version) and, over them, Suggest
     /// and Report. The title bar keeps the search box and Close.</summary>
+    private const float Strip = 12f, TitleGap = 18f;
+
     internal static void Chrome(VisualElement root) {
         // The suite's title bar keeps room over its contents only.
         if(root.childCount > 0) root[0].style.paddingTop = 0f;
+        // One strip of the window's own colour around its contents. It was 10 at the left, 18 at the right and 30 under them:
+        // the page's scroll gutter, and a footer with nothing in it. The resize grip keeps its corner over the strip.
+        if(root.childCount > 2) {
+            VisualElement body = root[1], footer = root[2];
+            body.style.paddingLeft = body.style.paddingRight = body.style.paddingBottom = Strip;
+            if(body.childCount > 0) body[0].style.marginLeft = body[0].style.marginRight = body[0].style.marginBottom = 0f;
+            footer.style.height = footer.style.minHeight = 0f;
+            footer.style.paddingTop = footer.style.paddingBottom = 0f;
+            footer.style.borderTopWidth = 0f;
+            footer.style.overflow = Overflow.Hidden;
+        }
         VisualElement toggle = root.Q("sidebar-toggle"), version = root.Q("menu-version"), power = root.Q("menu-master");
         VisualElement suggest = root.Q("suggest"), report = root.Q("report");
         (foot, feedback, bar, words, folded) = (null, null, root.Q("close")?.parent, null, false);
@@ -48,6 +61,9 @@ internal static class ClassicSkin {
         if(power?.parent == null || toggle == null) return;
         VisualElement rail = power.parent;
         ClassicRows.Rail = rail;
+        // A panel like the rows and cards beside it, not a square slab: its corners are theirs.
+        Ui.SetRadius(rail, sz.Radius);
+        rail.style.overflow = Overflow.Hidden;
         int rows = 0;
         VisualElement Row(string name) {
             VisualElement row = Ui.Row(null);
@@ -133,6 +149,10 @@ internal static class ClassicSkin {
             if(h.name == "menu-header" && h.childCount > 1) h[h.childCount - 1].style.marginLeft = sz.Pad;
             // The shell starts its own headers where the rows' text does; these pages make theirs.
             if(h.name is "menu-header" or "FXRM_HEADER" or "SECTION_KEY_VIEWER") h.style.paddingLeft = sz.Line + sz.Pad;
+            // A title stands as far under what is over it as its first group stands under it (TitleGap). Left alone it had 6
+            // under the window's bar, 24 under a tab row's rule and 6 under the page's switch (whose card keeps 7.5 under itself).
+            if((h.name == "menu-header" || h.ClassListContains(Head)) && h.parent != null)
+                h.style.marginTop = h.parent.IndexOf(h) > 0 ? TitleGap - 7.5f : QuartzShell.TabRow != null ? TitleGap - 24f : TitleGap - 6f;
         });
         Air(page, page, sz);
         ClassicRows.Forget();

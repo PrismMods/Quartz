@@ -18,21 +18,40 @@ internal static class TufFilters {
         VisualElement box = list.Root.Q<TextField>(name: "search-list-field")?.parent;
         if(box == null) return;
         box.style.maxWidth = StyleKeyword.None;   // Facet's box stops at 420
-        box.style.marginLeft = 0f;
-        for(int i = 0; i < box.childCount; i++) if(box[i] is TextField) box[i].style.marginLeft = 0f;   // on the chips' left edge
+        // The box on the chips' edges and of their height, its words where a row's words start.
+        Sizes sz = Theme.For(box).Sizes;
+        for(VisualElement e = box; e != null && e != list.Root; e = e.parent) {
+            e.style.marginLeft = e.style.marginRight = 0f;
+            e.style.paddingLeft = e.style.paddingRight = 0f;
+            e.style.borderLeftWidth = e.style.borderRightWidth = 0f;
+            e.style.minHeight = StyleKeyword.Auto;   // as tall as the box: a row's height left uneven gaps over and under it
+        }
+        refresh.style.height = ChipHeight;
+        for(int i = 0; i < box.childCount; i++) {
+            if(box[i] is not TextField field) continue;
+            field.style.marginLeft = 0f;
+            field.style.height = ChipHeight;
+            if(field.Q(className: "unity-base-text-field__input") is { } input) input.style.paddingLeft = sz.Line + sz.Pad;
+        }
         // The list's words (empty, loading, an error) start where every page's own text does.
         if(list.Root.Q(name: "search-list-status") is { } status) status.style.paddingLeft = Theme.For(status).Sizes.Line + Theme.For(status).Sizes.Pad;
         ShellRows.Join(box.parent, refresh);
-        refresh.parent.style.marginLeft = 0f;   // a Gap from the box, as the chips under it stand apart
-        Flush(box.parent);
+        VisualElement cell = refresh.parent;
+        cell.style.marginLeft = 0f;   // a Gap from the box, as the chips under it stand apart
+        if(cell.parent != null) cell.parent.style.minHeight = StyleKeyword.Auto;   // the box's height, not a row's
     }
 
     /// <summary>A bar of controls with no block behind it reaches the blocks' edges, as the Features page's filter does: inset,
     /// its boxes line up with nothing above or below.</summary>
     internal static VisualElement Flush(VisualElement bar) {
         bar.style.paddingLeft = bar.style.paddingRight = 0f;
+        // One gap over and under the chips, the one they keep between themselves.
+        bar.style.paddingTop = bar.style.paddingBottom = Theme.For(bar).Sizes.Gap;
+        bar.style.minHeight = StyleKeyword.Auto;
         return bar;
     }
+
+    internal const float ChipHeight = 32f;
 
     internal static void Build(VisualElement card, TufService s, SearchList list) {
         SearchRow(list, Controls.Action(card, "", "TUF_REFRESH", s.Refresh, o => o.Id = "TUF_REFRESH"));
@@ -74,7 +93,7 @@ internal static class TufFilters {
             chip.style.width = StyleKeyword.Auto;
             chip.style.minWidth = 0f;
             chip.style.minHeight = 0f;
-            chip.style.height = 32f;
+            chip.style.height = ChipHeight;
             chip.style.paddingLeft = chip.style.paddingRight = sz.Gap * 1.5f;
             // Spaced as the sort chips beside it are, its word in its middle.
             chip.style.marginLeft = chip.style.marginBottom = 0f;
@@ -119,6 +138,7 @@ internal static class TufFilters {
         updatesRow.style.paddingLeft = 0f;
         updates.parent.style.marginLeft = 0f;
         updatesRow.style.marginRight = sz.Gap;
+        updatesRow.style.minHeight = StyleKeyword.Auto;   // a chip's height, not a row's: it made the bar taller than its chips
         sort.Root.Insert(sort.Root.IndexOf(views.Tiles[Installed].Root) + 1, updatesRow);
 
         VisualElement special = ShellRows.Section(card, "TUF_SPECIAL", o => {

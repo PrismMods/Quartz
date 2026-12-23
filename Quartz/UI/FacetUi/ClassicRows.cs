@@ -189,7 +189,8 @@ internal static partial class ClassicRows {
         // Blocks side by side (a row of tiles) keep their own places.
         if(row.parent?.style.flexDirection.value == FlexDirection.Row) return;
         row.style.marginLeft = row.style.marginRight = grouped ? -sz.Line : 0f;
-        row.style.paddingLeft = row.style.paddingRight = grouped ? sz.Line + sz.Pad : sz.Pad;
+        // A row's words start where a page title's do, in a card (over its border) or on the page itself.
+        row.style.paddingLeft = row.style.paddingRight = sz.Line + sz.Pad;
     }
 
     private static void Row(VisualElement row, Sizes sz, bool grouped) {
