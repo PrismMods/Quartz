@@ -64,7 +64,8 @@ internal sealed class QuartzSuite : SuiteAdapter {
 
     public override IEnumerable<Facet.SearchIndex.Entry> SearchRows() => OverlayPages.PanelsList.SearchRows();
     public override string Key(string id, string english) => id switch {
-        "suite.search" => "MENU_SEARCH",
+        "suite.search" => UnityEngine.Application.platform is UnityEngine.RuntimePlatform.OSXPlayer or UnityEngine.RuntimePlatform.OSXEditor ? "MENU_SEARCH_MAC" : "MENU_SEARCH",
+        "suite.power.confirm" => "MENU_POWER_CONFIRM",
         "suite.power" => "MENU_POWER_TIP",
         "suite.power.off" => "MENU_POWER_OFF",
         "suite.power.on" => "MENU_POWER_ON",

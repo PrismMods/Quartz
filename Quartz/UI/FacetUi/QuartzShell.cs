@@ -88,6 +88,7 @@ internal static partial class QuartzShell {
     /// page with a switch has it first and its title under it, as the classic pages do.</summary>
     internal static void UnderSwitch(VisualElement head, bool switched = true) {
         head.AddToClassList(ClassicSkin.Head);
+        ClassicRows.Heads(head);
         if(switched) head.style.marginTop = Theme.For(head).Sizes.Gap;
     }
 

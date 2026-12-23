@@ -84,6 +84,7 @@ namespace Facet {
     }
     public static unsafe partial class Controls {
         public const float RowHeight = 5f;
+        public static event global::System.Action<global::UnityEngine.UIElements.TextField> Refused { add { } remove { } }
         public static global::UnityEngine.UIElements.Button Action(global::UnityEngine.UIElements.VisualElement parent, string label, string button, global::System.Action onClick, global::System.Action<global::Facet.ControlOptions> configure = default) => throw null;
         public static global::UnityEngine.UIElements.VisualElement Advanced(global::UnityEngine.UIElements.VisualElement card, string label = default) => throw null;
         public static void AfterChange(global::UnityEngine.UIElements.VisualElement container, global::System.Action after) => throw null;

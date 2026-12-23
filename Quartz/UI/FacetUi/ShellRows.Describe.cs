@@ -105,6 +105,28 @@ internal static partial class ShellRows {
         return card;
     }
 
+    private static bool refusals;
+    private static IDisposable refusalShown;
+
+    /// <summary>Once: a number field that did not take what was typed as it stood (no number, or one outside its range) shows
+    /// what it takes in a card beside it for a few seconds. The words are the field's own tip, which Facet makes.</summary>
+    internal static void WireRefusals() {
+        if(refusals) return;
+        refusals = true;
+        Controls.Refused += field => {
+            if(field?.panel == null || string.IsNullOrEmpty(field.tooltip)) return;
+            refusalShown?.Dispose();
+            ShowInfo(field, field.tooltip);   // not a key: the table gives it back as it is
+            float until = Time.unscaledTime + 3f;
+            refusalShown = Ui.Every(field, 100, () => {
+                if(Time.unscaledTime < until) return;
+                refusalShown?.Dispose();
+                refusalShown = null;
+                HideInfo(field);
+            });
+        };
+    }
+
     /// <summary>Drops the card shown for icon (null: whichever is shown).</summary>
     internal static void HideInfo(VisualElement icon) {
         if(infoCard == null || (icon != null && icon != infoFor)) return;

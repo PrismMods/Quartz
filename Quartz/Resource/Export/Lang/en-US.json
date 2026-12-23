@@ -555,7 +555,7 @@
     "PROFILE_STATUS_DELETED": "Deleted '{0}'.",
     "PROFILE_STATUS_DELETE_FAILED": "Couldn't delete '{0}'. Check the log.",
     "DESC_PROFILE_DELETE": "Hold to delete this profile for good. Shift-click deletes it at once.",
-    "FEATURES_PAGE_HINT": "Click a feature to turn it on or off. The gear opens its settings. Click a category name to show or hide it in the sidebar.",
+    "FEATURES_PAGE_HINT": "Click a feature to turn it on or off. The gear opens its settings. A feature that is off has no settings page until you turn it on. Click a category name to show or hide it in the sidebar.",
     "DESC_FEATURES_CATEGORY": "Shows or hides this category in the sidebar. Its features stay as they are.",
     "DESC_IMPORT_NOT_COMPATIBLE": "Quartz can't read this mod's settings, so there's nothing to import from it.",
     "SEARCH_ARROW_HINT": "Up/Down to pick, Enter to jump.",
@@ -821,13 +821,17 @@
     "MENU_HOLD_HINT": "Hold the button until it fills up. A quick click does nothing; Shift-click confirms at once.",
     "HOME_RESET_DONE": "Reset done. Your settings from before it are saved as {0} in the Backups folder of the Quartz data folder; Import on the Profiles page brings them back. Restart the game now.",
     "HOME_RESET_DONE_BARE": "Reset done, but the settings from before it could not be saved as a backup. Restart the game now.",
-    "MENU_POWER_TIP": "Turns all of Quartz off or on. While off, every feature stops until you turn it back on here.",
+    "MENU_POWER_TIP": "Turns all of Quartz off or on. Turning it off takes two clicks; while off, every feature stops until you turn it back on here.",
     "DESC_TUF_QUANTUM": "Also filters by the Quantum difficulty scale. Its own range bar appears below.",
     "MENU_SEARCH": "Search (Ctrl+F)",
     "MENU_POWER_OFF": "Turn Quartz off",
     "MENU_POWER_ON": "Turn Quartz on",
     "Facet:unavailable, see the log": "Unavailable: this setting could not be read. Report a problem in the sidebar sends the log to the developer.",
     "JR_LEGEND": "A judgement drawn in the death colour is restricted. One in its own colour is allowed.",
-    "PRESETS_HINT": "Apply adds the preset as a new profile and switches to it. Your current profile stays as it is, and you can switch back above."
+    "PRESETS_HINT": "Apply adds the preset as a new profile and switches to it. Your current profile stays as it is, and you can switch back above.",
+    "MENU_SEARCH_MAC": "Search (⌘F)",
+    "MENU_POWER_CONFIRM": "Click again: off",
+    "Facet:A number from {0} to {1}": "A number from {0} to {1}",
+    "Facet:Reset to default": "Reset to default"
   }
 }

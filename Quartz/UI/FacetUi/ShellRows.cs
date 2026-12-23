@@ -168,8 +168,14 @@ internal static partial class ShellRows {
         });
 
     /// <summary>Paints a button as the classic menu's red one, which its secondary buttons are not.</summary>
+    // The page's suggested button, in the accent's outline and words: a solid red block in the middle of a form read as a
+    // feature that is on or as a danger, and a page of them (Tutorial's Start) as a wall.
+    private static readonly Look Suggested = new() {
+        Bg = Role.Row, Text = Role.Accent, Border = Role.Accent, HoverBg = Role.RowHover, PressedBg = Role.Off, FocusBorder = Role.Focus,
+    };
     internal static Button Primary(Button b) {
-        Paint.Look(b, Theme.For(b).Looks.AccentButton);
+        Paint.Look(b, Suggested);
+        Ui.SetBorderWidth(b, Theme.For(b).Sizes.Line);
         return b;
     }
 

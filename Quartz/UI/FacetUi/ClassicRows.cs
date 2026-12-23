@@ -27,9 +27,12 @@ internal static partial class ClassicRows {
     private static readonly List<VisualElement> heads = [];
 
     /// <summary>A page is being built: what the last one held can go.</summary>
-    internal static void Forget() {
-        seen.Clear();
-        heads.Clear();
+    internal static void Forget() => seen.Clear();
+
+    /// <summary>h is a page's title block: the group under it keeps the gap every page has (see heads).</summary>
+    internal static void Heads(VisualElement h) {
+        heads.RemoveAll(x => x.panel == null && x.parent == null);
+        heads.Add(h);
     }
     internal const float RowGap = 8f;
 
@@ -38,6 +41,7 @@ internal static partial class ClassicRows {
 
     /// <summary>Dresses what is under root and not yet dressed. Safe to call again: a page's later rows come through here too.</summary>
     internal static void Dress(VisualElement root) {
+        ShellRows.WireRefusals();
         Theme t = Theme.For(root);
         Sizes sz = t.Sizes;
         Color fill = t[Role.Row];
@@ -62,7 +66,6 @@ internal static partial class ClassicRows {
         rail |= e == Rail;
         // Once each: an element is styled as it is built, so what it is does not change after its first look.
         if(seen.Add(e)) {
-            if(e.ClassListContains(ClassicSkin.Head)) heads.Add(e);
             if(rail) {
                 // No width, not hidden: Facet shows and hides it itself as pages are picked. The open page is filled already.
                 if(e.name == "indicator" && e.style.width.value.value == sz.Indicator) {
@@ -307,11 +310,19 @@ internal static partial class ClassicRows {
                 // At its least the bar still shows an end to take hold of: with no fill it reads as a line of text.
                 fill.style.minWidth = 6f;
                 // The grip gives way while the fill ends under the name: a line between two letters reads as one of them.
-                if(label != null) fill.RegisterCallback<GeometryChangedEvent>(_ => {
-                    float end = label.WorldToLocal(new Vector2(fill.worldBound.xMax, 0f)).x, from = label.contentRect.xMin;
-                    float to = from + label.MeasureTextSize(label.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
-                    grip.style.opacity = end > from - 4f && end < to + 4f ? 0f : 1f;
-                });
+                // The name is measured once per wording, on the first layout that needs it: a page of sliders builds none.
+                if(label != null) {
+                    string measured = null;
+                    float wide = 0f;
+                    fill.RegisterCallback<GeometryChangedEvent>(_ => {
+                        if(!ReferenceEquals(measured, label.text)) {
+                            measured = label.text;
+                            wide = label.MeasureTextSize(measured, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
+                        }
+                        float end = label.WorldToLocal(new Vector2(fill.worldBound.xMax, 0f)).x, from = label.contentRect.xMin;
+                        grip.style.opacity = end > from - 4f && end < from + wide + 4f ? 0f : 1f;
+                    });
+                }
             }
         }
         if(slider.Q(className: "unity-base-slider__dragger") is { } thumb) {
@@ -390,58 +401,6 @@ internal static partial class ClassicRows {
         arrow.style.fontSize = sz.Body;
         arrow.style.right = 0f;
         Paint.Fg(arrow, Role.Off);
-    }
-
-    // Buttons with no name beside them are the blocks themselves, side by side across the row, as the classic menu's are.
-    private static void Blocks(VisualElement row, Label label, VisualElement cell, Sizes sz) {
-        Paint.Look(row, Bare);
-        row.style.paddingLeft = row.style.paddingRight = 0f;
-        for(int i = 0; i < row.childCount; i++) if(row[i] != cell && row[i].name != "changed") row[i].style.display = DisplayStyle.None;
-        Stretch(cell, sz, true);
-    }
-
-    // Every button takes an equal share of the row, whatever boxes it came in (a button joined to another's row arrives in
-    // its own row and cell). Each box and button grows from nothing, by the number of buttons it holds, and the gap is the
-    // left margin of every part of a box but its first: no margin or padding of its own tips the shares, and the last button
-    // ends on the row's edge.
-    private static void Stretch(VisualElement box, Sizes sz, bool last) {
-        Stretch(box, sz);
-        box.style.marginLeft = 0f;
-        box.style.flexGrow = 1f;
-    }
-
-    private static int Stretch(VisualElement box, Sizes sz) {
-        int held = 0, parts = 0;
-        box.style.flexBasis = 0f;
-        box.style.minWidth = 0f;
-        box.style.width = StyleKeyword.Auto;
-        box.style.paddingLeft = box.style.paddingRight = 0f;
-        for(int i = 0; i < box.childCount; i++) {
-            VisualElement k = box[i];
-            if(k is Label) {
-                k.style.display = DisplayStyle.None;
-                continue;
-            }
-            int n = 1;
-            if(k is not Button) n = Stretch(k, sz);
-            else {
-                k.style.flexBasis = 0f;
-                k.style.minWidth = 0f;
-                k.style.paddingLeft = k.style.paddingRight = 0f;   // its words are centred: padding would only widen its share
-                k.style.minHeight = sz.RowHeight;
-                k.style.unityTextAlign = TextAnchor.MiddleCenter;
-                k.style.fontSize = sz.Body;
-            }
-            if(n == 0) continue;
-            k.style.marginLeft = parts++ == 0 ? 0f : sz.Gap;
-            k.style.marginRight = 0f;
-            k.style.flexGrow = n;
-            // More than a button's border, which is the least a button can be: from nothing, a bare button started that much
-            // wider than one in a box.
-            k.style.flexBasis = 4f * sz.Line * n;
-            held += n;
-        }
-        return held;
     }
 
     private static void Card(VisualElement card, Sizes sz) {

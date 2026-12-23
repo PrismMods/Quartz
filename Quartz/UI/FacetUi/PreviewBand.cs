@@ -55,7 +55,7 @@ internal static class PreviewBand {
         // A rule over it: rows scroll out under an edge, not into nothing.
         Sizes sz = Theme.For(page).Sizes;
         made.style.borderTopWidth = sz.Line;
-        Paint.Border(made, Role.Line);
+        Paint.Border(made, Role.PanelBorder);   // a line that shows on the page's own dark: rows end at it, not in mid-air
         made.style.paddingTop = sz.Gap;
         pane.Insert(pane.IndexOf(scroll) + 1, made);
         build(made);
