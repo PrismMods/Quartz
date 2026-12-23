@@ -91,6 +91,14 @@ internal static class ClassicSkin {
         foot.Add(toggle);
         toggle.style.marginLeft = toggle.style.marginRight = 0f;
         toggle.style.flexShrink = 0f;
+        // Its mark in the sidebar's own muted tone, lit under the pointer, as the entries' icons are: full white, it was the
+        // brightest thing in the sidebar.
+        if(toggle.childCount > 0) {
+            VisualElement mark = toggle[0];
+            Paint.Tint(mark, Role.TextMuted);
+            toggle.RegisterCallback<MouseEnterEvent>(_ => Paint.Tint(mark, Role.Text));
+            toggle.RegisterCallback<MouseLeaveEvent>(_ => Paint.Tint(mark, Role.TextMuted));
+        }
         if(suggest != null && report != null) {
             words = [suggest, report];
             feedback = Row("menu-feedback");
