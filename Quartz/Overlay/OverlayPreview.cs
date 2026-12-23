@@ -77,6 +77,7 @@ internal static class OverlayPreview {
     internal static int Relayers;
     internal static long RelayerTicks;
     internal static long RenderTicks;
+    internal static bool SettleCanvases;
     internal static int Renders;
     /// <summary>Frames read through an enumerator, which allocates: a render reads a list by index.</summary>
     internal static int Enumerated;
@@ -198,6 +199,10 @@ internal static class OverlayPreview {
         internal void Render(VisualElement stage, Color clear) {
             if(Released || stage?.panel == null) return;
 #if DEBUG
+            // A camera render runs Canvas.willRenderCanvases, so the frame's first one rebuilds every dirty canvas in the game,
+            // other mods' too (Topaz's key viewer: 0.65 ms of text). The frame pays that once wherever it falls; it is not this
+            // render's cost, so a timed run settles the canvases first.
+            if(SettleCanvases) UnityEngine.Canvas.ForceUpdateCanvases();
             long start = System.Diagnostics.Stopwatch.GetTimestamp();
 #endif
             if(Canvas == null || cam == null) {   // destroyed under the lease

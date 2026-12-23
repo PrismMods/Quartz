@@ -222,7 +222,9 @@ internal static partial class FacetSelfTestChecks {
             OverlayPreview.RenderTicks = 0;
             OverlayPreview.Renders = 0;
             OverlayPreview.Relayers = 0;
+            OverlayPreview.SettleCanvases = true;
             yield return Frames(120);
+            OverlayPreview.SettleCanvases = false;
             double mean = OverlayPreview.Renders == 0 ? -1 : OverlayPreview.RenderTicks * 1000.0 / Stopwatch.Frequency / OverlayPreview.Renders;
             MainCore.Log.Msg($"[perf] preview render mean {mean:0.000} ms over {OverlayPreview.Renders} renders, {OverlayPreview.Relayers} canvas walks");
             check("[perf] preview render mean over 120 frames is at most 1 ms", OverlayPreview.Renders >= 100 && mean >= 0 && mean <= 1.0,
