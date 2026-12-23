@@ -5,17 +5,15 @@ using Facet;
 using Quartz.Features.Calibration;
 using Quartz.Overlay;
 using Quartz.UI.Utility;
-using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UIElements;
 using Cal = Quartz.Features.Calibration.Calibration;
 namespace Quartz.UI.FacetUi;
 /// <summary>
-/// Overlay ▸ Calibration in the new menu: its rows against the classic page's, its two columns' edges, the popup switch seen
-/// by the classic page, Use Minimum Offset hiding and clearing the minimum, the timing history, and the preview pane, whose
-/// popup shows a sample suggestion that Decimal Offset writes again, which a real suggestion hiding under it never leaves blank
-/// without the note, and which hides the popup again and makes no EventSystem.
+/// Overlay ▸ Calibration in the new menu: its rows against the classic page's, that it has no preview, the popup switch seen by
+/// the classic page, Use Minimum Offset hiding and clearing the minimum, the timing history, and that the popup makes no
+/// EventSystem of its own.
 /// </summary>
 internal static partial class FacetSelfTestChecks {
     private const string CalibrationPage = "overlay.calibration";
@@ -40,7 +38,9 @@ internal static partial class FacetSelfTestChecks {
     private static IEnumerator CalibrationChecks(Action<string, bool, string> check, Action<string> info) {
         CalibrationSource(check, info);   // first frame: the page's lists are still the logger's
         yield return Parity(check, CalibrationPage, CalibrationRows);
-        yield return ColumnEdges(check, CalibrationPage, CalibrationPopupUI.PreviewId);
+        check($"{CalibrationPage}: the page has no preview, and still opens the layout editor",
+            WholeBody.Q(name: "preview-band") == null && !OverlayPreview.Is(CalibrationPopupUI.PreviewId)
+            && Body.Q(name: "calibration-edit-layout") != null, $"leased={OverlayPreview.Is(CalibrationPopupUI.PreviewId)}");
         yield return Flips(check, CalibrationPage, "CALIBRATION_POPUP_ON_DEATH", Bind.To(() => CalConf.ShowPopupOnDeath, v => {
             CalConf.ShowPopupOnDeath = v;
             Cal.Save();
@@ -48,32 +48,7 @@ internal static partial class FacetSelfTestChecks {
         yield return CalibrationMinimum(check);
         CalibrationHistory(check);
         CalibrationInset(check);
-        yield return CalibrationDismissed(check, info);
-        // Through Decimal Offset's own switch: the sample suggestion is written again, read off the popup's message.
-        bool dec = CalConf.FloatOffsetEnabled;
-        yield return PreviewChecks(check, info, CalibrationPage, CalibrationPopupUI.PreviewId, () => {
-            if(Body.Q(name: "CALIBRATION_FLOAT_OFFSET-input") is { } track) Click(track);
-            return CalConf.FloatOffsetEnabled != dec;
-        }, () => CalConf.FloatOffsetEnabled != dec && Message() == CalibrationPopupUI.Sample());
-        yield return PopupHidden(check, info);
         NoEventSystem(check);
-    }
-
-    private static string Message() =>
-        OverlayPreview.ShownOf(CalibrationPopupUI.PreviewId)?.transform.Find("Message")?.GetComponent<TextMeshProUGUI>()?.text;
-
-    // The pane gave its lease back as it hid, which ran the preview's end. Checked only outside a real suggestion, when the popup rests hidden.
-    private static IEnumerator PopupHidden(Action<string, bool, string> check, Action<string> info) {
-        if(CalibrationPopupUI.Suggesting) {
-            info($"{CalibrationPage}: a real suggestion is up, so the popup's hiding is not checked");
-            yield break;
-        }
-        bool Hidden() => OverlayPreview.ShownOf(CalibrationPopupUI.PreviewId) is not { } popup || !popup.activeSelf;
-        int frames = 0;
-        for(; frames < 3 && !Hidden(); frames++) yield return null;
-        GameObject shown = OverlayPreview.ShownOf(CalibrationPopupUI.PreviewId);
-        check($"{CalibrationPage}: once the pane hides, the popup is hidden again within 3 frames", Hidden(),
-            $"popup={shown != null} active={shown != null && shown.activeSelf} suggesting={CalibrationPopupUI.Suggesting} frames={frames}");
     }
 
     // The popup makes its own EventSystem only while none is current, and the game's is: the scene's are switched off for one
@@ -101,36 +76,6 @@ internal static partial class FacetSelfTestChecks {
         check($"{CalibrationPage}: a preview begun and ended while no EventSystem is current makes none",
             none && taken && after == before && GameObject.Find("QuartzCalibrationEventSystem") == null,
             $"switchedOff={on.Count} current={!none} taken={taken} before={before} after={after}");
-    }
-
-    // A real suggestion shown and hidden under the pane: once it hides there is nothing to frame, so the note shows, and the
-    // pane then borrows the popup again with the sample. The stage is never left blank without the note.
-    private static IEnumerator CalibrationDismissed(Action<string, bool, string> check, Action<string> info) {
-        string id = CalibrationPopupUI.PreviewId;
-        VisualElement note = WholeBody.Q(name: id + "-preview-empty");
-        for(int i = 0; i < 10 && !OverlayPreview.Is(id); i++) yield return null;
-        if(CalibrationPopupUI.Suggesting) {
-            info($"{CalibrationPage}: a real suggestion is up, so none is shown and hidden under the pane");
-            yield break;
-        }
-        bool leased = OverlayPreview.Is(id), cursor = UnityEngine.Cursor.visible, noted = false;
-        bool Sampled() => OverlayPreview.Is(id) && OverlayPreview.ShownOf(id) is { activeSelf: true } && Message() == CalibrationPopupUI.Sample();
-        float t0 = Time.realtimeSinceStartup;
-        try {
-            float cur = Cal.GetOffsetMs();
-            CalibrationPopupUI.Show(cur, cur + 0.01f);   // not the sample's 12.4; a stray Yes then leaves the offset as it is
-            CalibrationPopupUI.Hide();
-            while(Time.realtimeSinceStartup - t0 < 1f && !(noted && Sampled())) {   // the hide runs 0.2 s
-                yield return null;
-                noted |= note != null && Displayed(note);
-            }
-        } finally {
-            UnityEngine.Cursor.visible = cursor;
-        }
-        check($"{CalibrationPage}: a real suggestion hidden under the pane shows the note, then the sample within 1 s",
-            leased && note != null && noted && Sampled(),
-            $"leased={leased} note={note != null} noted={noted} sampled={Sampled()} target={OverlayPreview.Target} "
-            + $"active={OverlayPreview.ShownOf(id)?.activeSelf} message='{Message()}' s={Time.realtimeSinceStartup - t0:0.00}");
     }
 
     private static int EventSystems() => UnityEngine.Object.FindObjectsByType<EventSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length;

@@ -128,14 +128,16 @@ internal static partial class FacetSelfTestChecks {
                 VisualElement slide = x?.parent, panel = root?.Q("layout-inspector");
                 if(root != null && x != null && slide != null && panel != null) {
                     string was = x.value;
-                    float track = slide.worldBound.width;
+                    // The bar runs the row's whole width, or in a newer PrismLib.UI ends where the number begins.
+                    float track = slide.worldBound.width, bar = x.worldBound.xMin - slide.worldBound.xMin;
                     Vector2 quarter = new(slide.worldBound.xMin + track * 0.25f, slide.worldBound.center.y);
                     Pointer<PointerDownEvent>(slide, quarter);
                     Pointer<PointerUpEvent>(slide, quarter);
                     yield return Frames(3);
                     float.TryParse(x.value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float now);
                     check("layout editor: a press a quarter along the X row puts the overlay a quarter across the screen",
-                        Mathf.Abs(now - Screen.width * 0.25f) < Screen.width * 0.03f, $"x={x.value} was={was} screen={Screen.width}");
+                        Mathf.Min(Mathf.Abs(now - Screen.width * 0.25f), Mathf.Abs(now - Screen.width * 0.25f * track / Mathf.Max(1f, bar))) < Screen.width * 0.03f,
+                        $"x={x.value} was={was} screen={Screen.width} bar={bar / track:0.00}");
                     if(root.Q<Button>("layout-undo") is { } undo) Submit(undo);
                     yield return Frames(3);
                     check("layout editor: one undo takes that slide back", root.Q<TextField>("layout-x")?.value == was, $"x={root.Q<TextField>("layout-x")?.value} was={was}");

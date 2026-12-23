@@ -5,8 +5,8 @@ using UnityEngine.UIElements;
 using Cal = Quartz.Features.Calibration.Calibration;
 namespace Quartz.UI.FacetUi.OverlayPages;
 /// <summary>
-/// Overlay ▸ Calibration in the new menu, row for row as PageCalibration, beside a live preview of the offset popup with a
-/// sample suggestion. The rows only save: the popup and the game's calibration screen read them when they show.
+/// Overlay ▸ Calibration in the new menu, row for row as PageCalibration. No preview: the popup shows for a moment after a
+/// death. The rows only save: the popup and the game's calibration screen read them when they show.
 /// </summary>
 internal static class Calibration {
     // Read on every call: a profile switch may replace what Calibration.Conf returns.
@@ -21,7 +21,7 @@ internal static class Calibration {
 
     internal static void Page(VisualElement p) {
         Cal.EnsureConf();
-        ShellPage.Feature(p, "calibration", "SECTION_CALIBRATION", "CALIBRATION_DESC", CalibrationPopupUI.PreviewId, Cards);
+        ShellPage.Feature(p, "calibration", "SECTION_CALIBRATION", "CALIBRATION_DESC", null, Cards);
     }
 
     private static void Cards(VisualElement p) {
@@ -37,9 +37,8 @@ internal static class Calibration {
                 o.Default = Def.DetailedDisplay;
                 o.Tooltip = "DESC_CALIBRATION_DETAILED_DISPLAY";
             });
-        // The preview's sample shows whole or decimal milliseconds.
         ShellRows.Toggle(main, "CALIBRATION_FLOAT_OFFSET", "calibration_float_offset", Bind.To(() => C.FloatOffsetEnabled, v => C.FloatOffsetEnabled = v),
-            CalibrationPopupUI.RefreshPreview, save, o => {
+            null, save, o => {
                 o.Default = Def.FloatOffsetEnabled;
                 o.Tooltip = "DESC_CALIBRATION_FLOAT_OFFSET";
             });
@@ -80,7 +79,9 @@ internal static class Calibration {
         History(history, "CALIBRATION_TIMING_CURRENT_MAP", map, ref n);
         History(history, "CALIBRATION_TIMING_ALL_MAPS", all, ref n);
 
-        ShellRows.ResetPosition(Controls.Card(p, "MENU_LAYOUT"), "CALIBRATION_RESETPOS", CalibrationPopupUI.ResetPosition);
+        VisualElement layout = Controls.Card(p, "MENU_LAYOUT");
+        QuartzShell.LayoutRow(layout, "calibration-edit-layout");   // on the other overlays' pages it is the preview's
+        ShellRows.ResetPosition(layout, "CALIBRATION_RESETPOS", CalibrationPopupUI.ResetPosition);
     }
 
     // A caption, then each timing newest first, whose Apply sets the game's input offset to it; or a note that there are none.
