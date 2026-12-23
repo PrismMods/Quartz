@@ -257,7 +257,8 @@ internal static partial class FacetSelfTestChecks {
         string id = "feature_active_" + featureId, tag = $"{pageKey}: the header switch's hotkey is feature_active_{featureId}'s, set and cleared from its right-click menu";
         KeyCode key = new[] { KeyCode.F13, KeyCode.F14, KeyCode.F15 }.FirstOrDefault(k => (int)k != MainCore.Conf.ToggleKey
             && !MainCore.Conf.ToggleKeybinds.Any(b => b.Key != id && b.Value.Key == (int)k));
-        VisualElement head = Body.Q(name: headerId);
+        // The hotkey's menu is on the page's switch row where it has one (ShellRows.HeaderHotkey), else on its title.
+        VisualElement head = Body.Q(name: headerId + "-row") ?? Body.Q(name: headerId);
         if(head == null || key == KeyCode.None) {
             check(tag, false, $"header={head != null}{(key == KeyCode.None ? " F13-F15 all bound by the player" : "")}");
             yield break;
@@ -293,7 +294,7 @@ internal static partial class FacetSelfTestChecks {
                 QuartzShell.Go(pageKey);
                 yield return Frames(2);
             }
-            head = Body.Q(name: headerId);
+            head = Body.Q(name: headerId + "-row") ?? Body.Q(name: headerId);
             if(head != null) {
                 Hover(head);
                 RightClick(head);
@@ -327,6 +328,7 @@ internal static partial class FacetSelfTestChecks {
         int scansBefore = scans;
         var done = new List<string>();
         var missing = new List<string>();   // a listed key with no builder on this run is not covered: each check fails
+        int repeatTextures = 0;
         Func<string, bool> doing = QuartzShell.Doing;
         QuartzShell.Doing = n => { done.Add(n); return true; };
         try {
@@ -335,7 +337,14 @@ internal static partial class FacetSelfTestChecks {
                 Action<VisualElement> build = QuartzShell.Moved.TryGetValue(key, out Action<VisualElement> moved) ? moved
                     : QuartzShell.BuilderFor(NavRegistry.ByKey(key));
                 if(build == null) missing.Add(key);
-                else for(int i = 0; i < 2; i++) build(new VisualElement());
+                else for(int i = 0; i < 2; i++) {
+                    // A page's first build may load an icon it shares with others (the sprite cache makes its texture once,
+                    // on first use: Key Limiter's remove mark, where no page drew one before). A build that makes a texture
+                    // every time is the fault looked for, so the second build of each page is the one counted.
+                    int textures = i == 1 ? Resources.FindObjectsOfTypeAll<Texture2D>().Length : 0;
+                    build(new VisualElement());
+                    if(i == 1) repeatTextures += Resources.FindObjectsOfTypeAll<Texture2D>().Length - textures;
+                }
             }
         } finally {
             QuartzShell.Doing = doing;
@@ -361,8 +370,8 @@ internal static partial class FacetSelfTestChecks {
             $"listeners={string.Join("/", listeners)} -> {string.Join("/", listenersAfter)}{gaps}");
         check($"every form page builds detached without measuring the TUF library ({count})", listed && scanned == 0, $"scans={scanned}{gaps}");
         check($"every page builds detached without a thumbnail request or a side effect ({count})",
-            listed && effects[2] >= 0 && effects.SequenceEqual(effectsAfter) && done.Count == 0,
-            $"packs/previews listeners, previews cached, live textures={string.Join("/", effects)} -> {string.Join("/", effectsAfter)} done={string.Join(",", done)}{gaps}");
+            listed && effects[2] >= 0 && effects.Take(3).SequenceEqual(effectsAfter.Take(3)) && repeatTextures == 0 && done.Count == 0,
+            $"packs/previews listeners, previews cached, live textures={string.Join("/", effects)} -> {string.Join("/", effectsAfter)} made by a repeat build={repeatTextures} done={string.Join(",", done)}{gaps}");
         check($"every page builds detached without a request through the self-test door ({count})", listed && door.SequenceEqual(doorAfter),
             $"fetches/previews/update checks/network={string.Join("/", door)} -> {string.Join("/", doorAfter)}{gaps}");
         yield return TufOffBuilds(check);
