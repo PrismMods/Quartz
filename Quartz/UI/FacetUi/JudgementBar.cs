@@ -98,6 +98,8 @@ internal static class JudgementBar {
         }
     }
 
+    private static readonly Look Ring = new() { FocusBorder = Role.Focus };
+
     // Facet workaround: Facet's tile grid keeps a gap after every tile and lays a tile out as one row; the bar wants no gaps and two rows.
     // Returns each tile's fill box, for the caller to colour.
     private static VisualElement[] Butt(MaskTiles line) {
@@ -105,7 +107,7 @@ internal static class JudgementBar {
         Sizes sz = Theme.For(grid).Sizes;
         int n = line.Tiles.Count;
         var fills = new VisualElement[n];
-        grid.style.marginRight = 0f;
+        grid.style.marginLeft = grid.style.marginRight = -sz.Line;   // the clear ring is not the bar's edge: the fills line up with the rows
         for(int i = 0; i < n; i++) {
             VisualElement tile = line.Tiles[i].Root;
             tile.style.marginRight = 0f;
@@ -117,7 +119,10 @@ internal static class JudgementBar {
             tile.style.flexDirection = FlexDirection.Column;
             tile.style.justifyContent = Justify.Center;
             tile.style.alignItems = Align.Center;
-            if(i > 0) tile.style.borderLeftWidth = 0f;
+            // The fill is the tile's whole face, so the tile paints no background of its own: Facet's grey (off) or red (on)
+            // showed through the border ring as an outline. The ring stays clear until it is the focus ring; neighbours share one.
+            Paint.Look(tile, Ring);
+            if(i > 0) tile.style.marginLeft = -sz.Line;
             if(i > 0) tile.style.borderTopLeftRadius = tile.style.borderBottomLeftRadius = 0f;
             if(i < n - 1) tile.style.borderTopRightRadius = tile.style.borderBottomRightRadius = 0f;
             VisualElement dot = tile.Q(name: "changed");
