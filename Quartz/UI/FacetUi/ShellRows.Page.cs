@@ -37,6 +37,14 @@ internal static partial class ShellRows {
         return row;
     }
 
+    /// <summary>A Pair whose halves are cards on the page itself (Home, Tutorial): as far apart side by side as the rows are
+    /// one under the other. Call once its halves are in.</summary>
+    internal static void Apart(VisualElement pair) {
+        const float gutter = 20f;   // a card's own gap plus the air the page gives a card after a card
+        pair.style.marginRight = -gutter;
+        for(int i = 0; i < pair.childCount; i++) pair[i].style.marginRight = gutter;
+    }
+
     internal static void Half(VisualElement e) {
         e.style.flexGrow = 1f;
         e.style.flexShrink = 1f;

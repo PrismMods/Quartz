@@ -227,6 +227,21 @@ internal static class FacetBridge {
         return false;
 #endif
     }
+    /// <summary>Ctrl/Cmd+F: the caret goes to the open menu's search box. Nothing while the menu is shut. Never probes.</summary>
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    public static void FocusSearch() {
+#if !IL2CPP
+        if(state == 1) {
+            try { FocusSearchImpl(); } catch(Exception e) { Fail(e); }
+        }
+#endif
+    }
+#if !IL2CPP
+    [MethodImpl(MethodImplOptions.NoInlining)]
+    private static void FocusSearchImpl() {
+        if(QuartzShell.Surface is { Visible: true } && QuartzShell.Window?.Search is { panel: not null } field) field.Focus();
+    }
+#endif
     /// <summary>Facet's undo chord (Ctrl/Cmd+Z, Shift for redo, Y redoes): none during a canvas drag, a key capture or typing,
     /// and once a frame across mods. True when it acted. Never probes.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]

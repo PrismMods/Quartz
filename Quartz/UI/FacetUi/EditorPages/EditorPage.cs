@@ -55,6 +55,12 @@ internal static class EditorPage {
             });
             ShellRows.Describe(all.Root, "DESC_EDITOR_ALL");
             rows(Controls.Card(cards, null), cards);
+            // The switch over the title, as on every other page with one.
+            VisualElement top = all.Root, head = p.Q(name: titleKey);
+            while(top.parent != null && top.parent != cards) top = top.parent;
+            if(top.parent != cards || head == null || head.parent != cards) return;
+            cards.Insert(cards.IndexOf(head), top);
+            QuartzShell.UnderSwitch(head);
         });
     }
 

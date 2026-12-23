@@ -589,6 +589,7 @@ namespace Facet {
         public global::UnityEngine.UIElements.VisualElement Body { get => throw null; }
         public global::UnityEngine.UIElements.VisualElement Root { get => throw null; }
         public float Scale { get => throw null; set { } }
+        public global::UnityEngine.UIElements.TextField Search { get => throw null; }
         private Window() { }
     }
     public static unsafe partial class Words {

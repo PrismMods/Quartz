@@ -101,6 +101,7 @@ namespace UnityEngine.UIElements {
     }
     public abstract unsafe partial class Focusable : global::UnityEngine.UIElements.CallbackEventHandler {
         public virtual bool focusable { get => throw null; set { } }
+        public virtual void Focus() => throw null;
         protected Focusable() { }
     }
     public unsafe partial struct FontDefinition : global::System.IEquatable<global::UnityEngine.UIElements.FontDefinition> {

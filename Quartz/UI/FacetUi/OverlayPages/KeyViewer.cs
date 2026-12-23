@@ -26,11 +26,11 @@ internal static partial class KeyViewer {
             o.StackBelow = 760f;
             o.RightFill = true;
         });
-        Controls.PageHeader(cols.Left, "SECTION_KEY_VIEWER", null, o => {
+        QuartzShell.UseRow(cols.Left, "SECTION_KEY_VIEWER", QuartzShell.ActiveSwitch("keyviewer"));
+        QuartzShell.UnderSwitch(Controls.PageHeader(cols.Left, "SECTION_KEY_VIEWER", null, o => {
             o.Id = "SECTION_KEY_VIEWER";
             o.Description = "KEYVIEWER_DESC";
-        });
-        QuartzShell.UseRow(cols.Left, "SECTION_KEY_VIEWER", QuartzShell.ActiveSwitch("keyviewer"));
+        }).Root);
         // While elements are selected the inspector takes the settings' place, so the preview keeps the column's full height.
         // Back (or an empty selection) brings the settings back where they were scrolled to.
         var (settings, inspector) = ShellRows.Swap(cols.Left, "kv-inspector-column", "KEYVIEWER_BACK", () => KvEditorDoor.Inspecting, KvEditorDoor.Deselect);

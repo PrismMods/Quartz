@@ -20,6 +20,8 @@ internal static class TutorialPage {
             Card(row, shown[i]);
         }
         if(shown.Length % 2 == 1) ShellRows.Half(Ui.Box(row));
+        for(int i = 0; i < p.childCount; i++)
+            if(p[i].childCount == 2 && p[i].style.marginRight.value.value == -Theme.For(p).Sizes.Gap) ShellRows.Apart(p[i]);
         ShellRows.Buttons(Controls.Card(p, null), new ShellRows.Btn("TOUR_RESET", () => {
             Tours.ResetProgress();
             QuartzShell.Surface?.Refresh();

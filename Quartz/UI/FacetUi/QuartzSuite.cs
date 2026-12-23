@@ -64,8 +64,10 @@ internal sealed class QuartzSuite : SuiteAdapter {
 
     public override IEnumerable<Facet.SearchIndex.Entry> SearchRows() => OverlayPages.PanelsList.SearchRows();
     public override string Key(string id, string english) => id switch {
-        "suite.search" => "SEARCH",
+        "suite.search" => "MENU_SEARCH",
         "suite.power" => "MENU_POWER_TIP",
+        "suite.power.off" => "MENU_POWER_OFF",
+        "suite.power.on" => "MENU_POWER_ON",
         "suite.sidebar" => "MENU_SIDEBAR",
         "suite.sidebar.tip" => "MENU_SIDEBAR_TIP",
         "suite.sidebar.toggle" => "MENU_SIDEBAR_TOGGLE",

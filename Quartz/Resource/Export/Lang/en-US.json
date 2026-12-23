@@ -822,6 +822,12 @@
     "HOME_RESET_DONE": "Reset done. Your settings from before it are saved as {0} in the Backups folder of the Quartz data folder; Import on the Profiles page brings them back. Restart the game now.",
     "HOME_RESET_DONE_BARE": "Reset done, but the settings from before it could not be saved as a backup. Restart the game now.",
     "MENU_POWER_TIP": "Turns all of Quartz off or on. While off, every feature stops until you turn it back on here.",
-    "DESC_TUF_QUANTUM": "Also filters by the Quantum difficulty scale. Its own range bar appears below."
+    "DESC_TUF_QUANTUM": "Also filters by the Quantum difficulty scale. Its own range bar appears below.",
+    "MENU_SEARCH": "Search (Ctrl+F)",
+    "MENU_POWER_OFF": "Turn Quartz off",
+    "MENU_POWER_ON": "Turn Quartz on",
+    "Facet:unavailable, see the log": "Unavailable: this setting could not be read. Report a problem in the sidebar sends the log to the developer.",
+    "JR_LEGEND": "A judgement drawn in the death colour is restricted. One in its own colour is allowed.",
+    "PRESETS_HINT": "Apply adds the preset as a new profile and switches to it. Your current profile stays as it is, and you can switch back above."
   }
 }

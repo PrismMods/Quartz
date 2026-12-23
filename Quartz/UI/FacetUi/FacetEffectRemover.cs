@@ -18,11 +18,11 @@ internal static class FacetEffectRemover {
     private static void Save() => EffectRemover.Save();
     internal static void Page(VisualElement page) {
         EffectRemover.EnsureConf();
-        Controls.PageHeader(page, "SECTION_EFFECT_REMOVER", null, o => {
+        QuartzShell.UseRow(page, "FXRM_HEADER", QuartzShell.ActiveSwitch("effectremover"));
+        QuartzShell.UnderSwitch(Controls.PageHeader(page, "SECTION_EFFECT_REMOVER", null, o => {
             o.Id = "FXRM_HEADER";
             o.Description = "FXRM_DESC";
-        });
-        QuartzShell.UseRow(page, "FXRM_HEADER", QuartzShell.ActiveSwitch("effectremover"));
+        }).Root);
         // Only this part depends on the mode. Facet has no group that follows a non-bool value
         // (ToggleGroup is bool and brings its own switch), so it follows on the refresher's tick:
         // the dropdown's VisibleWhen is asked on every refresh while the window shows. A mode set

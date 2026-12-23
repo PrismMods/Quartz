@@ -143,6 +143,7 @@ internal static class ProfilesPage {
             o.Id = "PRESETS";
             o.VisibleWhen = () => presets.Length > 0;
         });
+        ShellRows.PadText(ShellRows.Paragraph(presetCard, "PRESETS_HINT"));   // Apply reads as a write over the settings, and is not one
         Controls.Repeat<ProfileManager.PresetInfo>(presetCard, () => presets, preset => preset.Path, (box, preset) => {
             int n = Array.IndexOf(presets, preset) + 1;
             string key = "PRESET_" + preset.Name.ToUpperInvariant();

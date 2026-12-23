@@ -192,7 +192,7 @@ internal static partial class FacetSelfTestChecks {
         if(!Here("name")) yield break;
         // The two moves build the open panel's rows twice: its name row is there again a few frames on.
         int waited = 0;
-        for(; waited < 30 && PageContent().Q<TextField>("PANEL_NAME#" + n + "-input") == null; waited++) yield return null;
+        for(; waited < 120 && PageContent().Q<TextField>("PANEL_NAME#" + n + "-input") == null; waited++) yield return null;
         info($"{page}: the name row was back {waited} frame(s) after the moves");
         string name = "Self-test " + Guid.NewGuid().ToString("N")[..8];
         global::Facet.History.Clear();

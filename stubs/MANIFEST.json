@@ -2917,6 +2917,8 @@
           "System.Single Facet.Window::RailAlign",
           "System.Single Facet.Window::Scale()",
           "System.Single Facet.Window::get_Scale()",
+          "UnityEngine.UIElements.TextField Facet.Window::Search()",
+          "UnityEngine.UIElements.TextField Facet.Window::get_Search()",
           "UnityEngine.UIElements.VisualElement Facet.Window::Body()",
           "UnityEngine.UIElements.VisualElement Facet.Window::Root()",
           "UnityEngine.UIElements.VisualElement Facet.Window::get_Body()",
@@ -7785,6 +7787,7 @@
         "type": "UnityEngine.UIElements.Focusable",
         "members": [
           "System.Boolean UnityEngine.UIElements.Focusable::focusable()",
+          "System.Void UnityEngine.UIElements.Focusable::Focus()",
           "System.Void UnityEngine.UIElements.Focusable::set_focusable(System.Boolean)"
         ]
       },
@@ -7994,6 +7997,8 @@
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::fontSize()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_height()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_marginBottom()",
+          "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_marginRight()",
+          "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_marginTop()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_minHeight()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_paddingLeft()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_paddingRight()",

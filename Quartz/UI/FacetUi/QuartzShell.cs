@@ -84,6 +84,13 @@ internal static partial class QuartzShell {
         if(shell != null) FeatureFrameImpl(page, title, on, description, cards, preview, useKey);
     }
 
+    /// <summary>Marks head as a page's title block (ClassicSkin.Head); under the page's switch it stands clear of it. Every
+    /// page with a switch has it first and its title under it, as the classic pages do.</summary>
+    internal static void UnderSwitch(VisualElement head, bool switched = true) {
+        head.AddToClassList(ClassicSkin.Head);
+        if(switched) head.style.marginTop = Theme.For(head).Sizes.Gap;
+    }
+
     /// <summary>A page's switch as its first row, the classic "Use this feature": named as a header's switch was, so
     /// title-input is the switch and title-row its row. useKey names a switch that several pages share, or that does more
     /// than its page (TUF's, the overlays').</summary>
@@ -350,8 +357,7 @@ internal static partial class QuartzShell {
         });
         Sizes sz = Theme.For(page).Sizes;
         head.Root.style.paddingLeft = sz.Line + sz.Pad;
-        head.Root.AddToClassList(ClassicSkin.Head);
-        if(on != null) head.Root.style.marginTop = sz.Gap;   // clear of the switch over it
+        UnderSwitch(head.Root, on != null);
         int n = 0;
         ClassicSkin.Each(head.Root, e => { if(e is Label && n++ > 0) e.style.whiteSpace = WhiteSpace.Normal; });   // the first is the title
         cards?.Invoke(page);

@@ -61,6 +61,7 @@ internal static class ShellHome {
         row.style.marginBottom = Theme.For(row).Sizes.Gap + 2.5f;   // the gap the cards under it keep between themselves
         Stat(row, "HOME_STAT_FEATURES", CorePages.FeaturesPageKey, () => FeatureService.Features.Count(h => h.Enabled) + "/" + FeatureService.Features.Count);
         Stat(row, "HOME_STAT_ADDONS", CorePages.AddonsPageKey, () => Quartz.Addons.AddonService.Addons.Count.ToString(CultureInfo.InvariantCulture));
+        ShellRows.Apart(row);
     }
 
     private static readonly Look StatLook = new() { Text = Role.Text, HoverBg = Role.Row, PressedBg = Role.RowHover, FocusBorder = Role.Focus };
@@ -116,6 +117,8 @@ internal static class ShellHome {
             ShellRows.Half(Ui.Box(row));
             row!.name = "menu-home-odd";
         }
+        for(int i = 0; i < p.childCount; i++)
+            if(p[i].childCount == 2 && p[i].style.marginRight.value.value == -Theme.For(p).Sizes.Gap) ShellRows.Apart(p[i]);
     }
 
     private static void QuickSwitches(VisualElement p) {

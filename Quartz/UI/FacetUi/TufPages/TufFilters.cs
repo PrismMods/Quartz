@@ -18,6 +18,10 @@ internal static class TufFilters {
         VisualElement box = list.Root.Q<TextField>(name: "search-list-field")?.parent;
         if(box == null) return;
         box.style.maxWidth = StyleKeyword.None;   // Facet's box stops at 420
+        box.style.marginLeft = 0f;
+        for(int i = 0; i < box.childCount; i++) if(box[i] is TextField) box[i].style.marginLeft = 0f;   // on the chips' left edge
+        // The list's words (empty, loading, an error) start where every page's own text does.
+        if(list.Root.Q(name: "search-list-status") is { } status) status.style.paddingLeft = Theme.For(status).Sizes.Line + Theme.For(status).Sizes.Pad;
         ShellRows.Join(box.parent, refresh);
         refresh.parent.style.marginLeft = 0f;   // a Gap from the box, as the chips under it stand apart
         Flush(box.parent);

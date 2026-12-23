@@ -82,6 +82,8 @@ internal static class RestrictionPage {
                     v => C.JRestrictAllowedMask = custom && split ? PageRules.SplitStored(v) : v),
                 Def.JRestrictAllowedMask, Bar(split, XPerfectBridge.Native), Extra, save,
                 b => PageRules.Blocked(Shown, mask(), b), o => o.VisibleWhen = () => C.JRestrictMode != 0, !custom);
+            // What the one colour that is not a judgement's own means: the tiles say it by colour alone.
+            Controls.Hook(ShellRows.Paragraph(box, "JR_LEGEND"), o => o.VisibleWhen = () => C.JRestrictMode != 0);
         });
 
         VisualElement card = Controls.Card(p, null);

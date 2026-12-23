@@ -21,8 +21,16 @@ internal static partial class ClassicRows {
     // took the key viewer's page from 50 ms to 80.
     private static readonly HashSet<VisualElement> seen = [];
 
+    // The page's title blocks. The shell gives a headed group air above it once the page is laid out, counting from the page's
+    // top: under a title that follows the page's switch that is one group too early, and the first group sat lower than on
+    // every other page.
+    private static readonly List<VisualElement> heads = [];
+
     /// <summary>A page is being built: what the last one held can go.</summary>
-    internal static void Forget() => seen.Clear();
+    internal static void Forget() {
+        seen.Clear();
+        heads.Clear();
+    }
     internal const float RowGap = 8f;
 
     /// <summary>The fill of a panel of tiles: between the page and a row, as the classic menu's cards are.</summary>
@@ -34,6 +42,11 @@ internal static partial class ClassicRows {
         Sizes sz = t.Sizes;
         Color fill = t[Role.Row];
         Walk(root, sz, fill, Grouped(root), false);
+        foreach(VisualElement h in heads) {
+            if(h.parent is not { } p || p.IndexOf(h) + 1 >= p.childCount) continue;
+            VisualElement next = p[p.IndexOf(h) + 1];
+            if(next.style.marginTop.value.value == 12f) next.style.marginTop = 0f;
+        }
     }
 
     // Whether e lies in what was a card: its blocks reach the card's edges, over the room its border took.
@@ -49,6 +62,7 @@ internal static partial class ClassicRows {
         rail |= e == Rail;
         // Once each: an element is styled as it is built, so what it is does not change after its first look.
         if(seen.Add(e)) {
+            if(e.ClassListContains(ClassicSkin.Head)) heads.Add(e);
             if(rail) {
                 // No width, not hidden: Facet shows and hides it itself as pages are picked. The open page is filled already.
                 if(e.name == "indicator" && e.style.width.value.value == sz.Indicator) {
@@ -235,7 +249,12 @@ internal static partial class ClassicRows {
         cell.style.marginLeft = 0f;
         cell.style.maxWidth = StyleKeyword.None;
         cell.style.flexGrow = 1f;
-        ClassicSkin.Each(cell, e => { if(e is Label) e.style.unityTextAlign = TextAnchor.MiddleLeft; });
+        // One look for every note on a page: small, as a description under a title is. A note with a tone keeps its colour.
+        ClassicSkin.Each(cell, e => {
+            if(e is not Label l) return;
+            l.style.unityTextAlign = TextAnchor.MiddleLeft;
+            l.style.fontSize = sz.Small;
+        });
     }
 
     // The changed dot sits in the block's top left corner, as the classic one does, out of the label's way.
@@ -381,26 +400,48 @@ internal static partial class ClassicRows {
         Stretch(cell, sz, true);
     }
 
+    // Every button takes an equal share of the row, whatever boxes it came in (a button joined to another's row arrives in
+    // its own row and cell). Each box and button grows from nothing, by the number of buttons it holds, and the gap is the
+    // left margin of every part of a box but its first: no margin or padding of its own tips the shares, and the last button
+    // ends on the row's edge.
     private static void Stretch(VisualElement box, Sizes sz, bool last) {
-        box.style.flexGrow = 1f;
-        box.style.flexBasis = 0f;
+        Stretch(box, sz);
         box.style.marginLeft = 0f;
+        box.style.flexGrow = 1f;
+    }
+
+    private static int Stretch(VisualElement box, Sizes sz) {
+        int held = 0, parts = 0;
+        box.style.flexBasis = 0f;
+        box.style.minWidth = 0f;
+        box.style.width = StyleKeyword.Auto;
         box.style.paddingLeft = box.style.paddingRight = 0f;
         for(int i = 0; i < box.childCount; i++) {
             VisualElement k = box[i];
-            bool end = last && i == box.childCount - 1;
-            if(k is Label) k.style.display = DisplayStyle.None;
-            else if(k is not Button) Stretch(k, sz, end);
+            if(k is Label) {
+                k.style.display = DisplayStyle.None;
+                continue;
+            }
+            int n = 1;
+            if(k is not Button) n = Stretch(k, sz);
             else {
-                k.style.flexGrow = 1f;
                 k.style.flexBasis = 0f;
+                k.style.minWidth = 0f;
+                k.style.paddingLeft = k.style.paddingRight = 0f;   // its words are centred: padding would only widen its share
                 k.style.minHeight = sz.RowHeight;
                 k.style.unityTextAlign = TextAnchor.MiddleCenter;
                 k.style.fontSize = sz.Body;
-                k.style.marginLeft = 0f;
-                k.style.marginRight = end ? 0f : sz.Gap;
             }
+            if(n == 0) continue;
+            k.style.marginLeft = parts++ == 0 ? 0f : sz.Gap;
+            k.style.marginRight = 0f;
+            k.style.flexGrow = n;
+            // More than a button's border, which is the least a button can be: from nothing, a bare button started that much
+            // wider than one in a box.
+            k.style.flexBasis = 4f * sz.Line * n;
+            held += n;
         }
+        return held;
     }
 
     private static void Card(VisualElement card, Sizes sz) {

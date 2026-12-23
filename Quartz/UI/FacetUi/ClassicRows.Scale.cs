@@ -32,6 +32,8 @@ internal static partial class ClassicRows {
             }
         }
         cell.style.marginLeft = 0f;
+        // Facet's words after the track have nothing to say here, and their margin pushed the bar off centre.
+        for(int i = 0; i < cell.childCount; i++) if(cell[i] is Label { text: "" } empty) empty.style.display = DisplayStyle.None;
         // Half a pill's width at each side, so a pill at an end stays inside the block.
         cell.style.paddingLeft = cell.style.paddingRight = ScaleGripWidth / 2f;
         track.style.width = StyleKeyword.Auto;
@@ -45,6 +47,7 @@ internal static partial class ClassicRows {
                 // The line: the colours are the bar. Facet's span over them (the accent, end to end) would hide them.
                 part.style.height = ScaleBar;
                 part.style.marginTop = -ScaleBar / 2f;
+                part.style.left = part.style.right = -ScaleGripWidth / 2f;   // out to the block's edges, a pill at an end inside them
                 part.style.overflow = Overflow.Hidden;
                 Ui.SetRadius(part, sz.Radius);
                 if(part.childCount > 0) part[part.childCount - 1].style.display = DisplayStyle.None;

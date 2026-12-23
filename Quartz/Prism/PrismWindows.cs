@@ -52,6 +52,9 @@ internal static class PrismWindows {
         if(own && (zDown || yDown) && !UICore.SharedLayoutOpen && !QuartzLayout.Visible && Ui.AnyWindowOpen && !LayoutEditorProbe.Shown())
             FacetBridge.HandleUndo(Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl) || Input.GetKey(KeyCode.LeftCommand)
                 || Input.GetKey(KeyCode.RightCommand), Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift), zDown, yDown);
+        // Ctrl+F (Command+F on a Mac) goes to the menu's search box, as in any window that has one.
+        if(own && Input.GetKeyDown(KeyCode.F) && !Keybind.Capturing && (Input.GetKey(KeyCode.LeftControl) || Input.GetKey(KeyCode.RightControl)
+            || Input.GetKey(KeyCode.LeftCommand) || Input.GetKey(KeyCode.RightCommand))) FacetBridge.FocusSearch();
         // Not while one of Quartz's key captures owns the keyboard: its runner spends this Escape on the cancel.
         if(Input.GetKeyDown(KeyCode.Escape) && Ui.AnyWindowOpen && !Keybind.Capturing) Ui.CloseTop();
         // A capture in progress owns the keyboard: no window opens with its key.
