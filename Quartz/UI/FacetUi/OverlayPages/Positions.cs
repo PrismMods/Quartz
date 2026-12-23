@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Core;
 using Quartz.Features.Overlay;
@@ -76,4 +75,3 @@ internal static class Positions {
         Words.Tip(delete, "DESC_SAVEDPOS_DELETE");
     }
 }
-#endif

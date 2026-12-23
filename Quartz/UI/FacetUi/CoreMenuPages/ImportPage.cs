@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Async;
 using Quartz.Features;
@@ -159,4 +158,3 @@ internal static class ImportPage {
         status.Show(() => text);
     }
 }
-#endif

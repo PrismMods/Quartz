@@ -1,4 +1,4 @@
-#if DEBUG && !IL2CPP
+#if DEBUG
 using System.Collections;
 using System.Text.RegularExpressions;
 using Facet;

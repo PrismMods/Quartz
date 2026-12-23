@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features.DeathLimit;
 using UnityEngine;
@@ -39,4 +38,3 @@ internal static class DeathLimitPage {
         });
     }
 }
-#endif

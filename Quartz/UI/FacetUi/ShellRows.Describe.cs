@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -135,4 +134,3 @@ internal static partial class ShellRows {
         infoFor = null;
     }
 }
-#endif

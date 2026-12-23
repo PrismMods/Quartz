@@ -1,7 +1,5 @@
 using System;
-#if !IL2CPP
 using System.Linq.Expressions;
-#endif
 using System.Reflection;
 using TMPro;
 using Quartz.Core;
@@ -90,9 +88,7 @@ public static class TextCompat {
             if(modeProp != null && modeType != null) {
                 modeWrapNoWrap = Enum.ToObject(modeType, WrapNoWrap);
                 modeWrapNormal = Enum.ToObject(modeType, WrapNormal);
-#if !IL2CPP
                 BuildModeDelegates();
-#endif
             } else if(legacyProp != null) {
                 BuildLegacyDelegates();
             }
@@ -107,7 +103,6 @@ public static class TextCompat {
             fastSetWrap = null;
         }
     }
-#if !IL2CPP
     private static void BuildModeDelegates() {
         try {
             MethodInfo getter = modeProp.GetGetMethod(true);
@@ -141,7 +136,6 @@ public static class TextCompat {
             fastSetWrap = null;
         }
     }
-#endif
     private static void BuildLegacyDelegates() {
         try {
             MethodInfo getter = legacyProp.GetGetMethod(true);

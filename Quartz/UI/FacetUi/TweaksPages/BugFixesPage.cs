@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features.BugFixes;
 using UnityEngine.UIElements;
@@ -21,4 +20,3 @@ internal static class BugFixesPage {
             o => { o.Default = Def.WindowsPaths; o.Tooltip = "DESC_BUGFIX_WINDOWS_PATHS"; });
     }
 }
-#endif

@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features.Tuf;
 using UnityEngine;
@@ -216,4 +215,3 @@ internal static class TufLevelsPage {
     private static (TufItemState, TufUpdateState, int, bool, bool, int) Part(TufLevel l, TufService s) =>
         (l.State, l.UpdateState, s.SnapshotCount(l.Id), l.InstallFolder != null, !string.IsNullOrEmpty(l.Error), l.Charts?.Count ?? 0);
 }
-#endif

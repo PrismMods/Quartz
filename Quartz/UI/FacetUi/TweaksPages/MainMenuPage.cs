@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features.MainMenu;
 using UnityEngine.UIElements;
@@ -31,4 +30,3 @@ internal static class MainMenuPage {
             o => { o.Default = Def.MenuHighBpm; o.EnabledWhen = () => C.MenuBpmEnabled; });
     }
 }
-#endif

@@ -8,7 +8,7 @@
 # and refuses to start if one is loaded, so there is never a double menu.
 #
 # Usage: tools/build-keyviewer.sh [Config] [ML|UMM|both]
-#   Config: Release (default) | Debug | Debug_IL2CPP | Release_IL2CPP
+#   Config: Release (default) | Debug
 #
 # Set AUTOINSTALL=1 to also drop it into the local game install for testing.
 # Release is the default for the same reason as build.sh: a Debug build runs

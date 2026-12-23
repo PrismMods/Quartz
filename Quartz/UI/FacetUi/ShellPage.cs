@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.UI.Utility;
 using UnityEngine;
@@ -39,4 +38,3 @@ internal static class ShellPage {
         ShellRows.HeaderHotkey(p, titleKey, hotkey);
     }
 }
-#endif

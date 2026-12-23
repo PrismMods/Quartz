@@ -1,4 +1,3 @@
-#if !IL2CPP
 using UnityEngine;
 using UnityEngine.UIElements;
 namespace Quartz.UI;
@@ -31,4 +30,3 @@ internal static class LayoutEditorProbe {
             if(d.name == "PrismLayoutEditor" && d.rootVisualElement != null) roots.Add(d.rootVisualElement);
     }
 }
-#endif

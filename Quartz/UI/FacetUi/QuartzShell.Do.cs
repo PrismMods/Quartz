@@ -1,4 +1,3 @@
-#if !IL2CPP
 namespace Quartz.UI.FacetUi;
 internal static partial class QuartzShell {
 #if DEBUG
@@ -17,4 +16,3 @@ internal static partial class QuartzShell {
         run();
     }
 }
-#endif

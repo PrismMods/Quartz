@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features.Countdown;
 using UnityEngine;
@@ -32,4 +31,3 @@ internal static class CountdownPage {
         Controls.AfterChange(card, CountdownFeature.Save);
     }
 }
-#endif

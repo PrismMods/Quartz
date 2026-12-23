@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features.Optimizer;
 using UnityEngine.UIElements;
@@ -59,4 +58,3 @@ internal static class OptimizerPage {
             if(visible != null) o.VisibleWhen = visible;
         }).Root, "DESC_" + key);
 }
-#endif

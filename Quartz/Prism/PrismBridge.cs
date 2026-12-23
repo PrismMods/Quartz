@@ -8,7 +8,7 @@ using UnityEngine;
 namespace Quartz.Prism;
 /// <summary>
 /// The only door from Quartz into PrismLib (shared; the bootstrap installs it from the store's
-/// PrismLib.bundle) and PrismLib.UI (shipped in the store, optional: absent under IL2CPP, in the
+/// PrismLib.bundle) and PrismLib.UI (shipped in the store, optional: absent in the
 /// KeyViewer flavour, before Unity 6 or when its Facet is missing). FacetBridge's shape: every entry is
 /// NoInlining, checks its half, and calls a NoInlining ...Impl inside a try; a failure turns that half
 /// off with one log line. No PrismLib or PrismLib.UI type in a field or a signature here, and no file
@@ -50,7 +50,7 @@ internal static partial class PrismBridge {
     }
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static bool ProbeShell() {
-#if IL2CPP || QUARTZ_KEYVIEWER
+#if QUARTZ_KEYVIEWER
         return false;
 #else
         try {
@@ -64,7 +64,7 @@ internal static partial class PrismBridge {
     /// <summary>Loads PrismLib through the vendored bootstrap. Runs before anything loads PrismLib.UI or Facet.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void Init(IQuartzHost host) {
-#if IL2CPP || QUARTZ_KEYVIEWER
+#if QUARTZ_KEYVIEWER
         MainCore.Log.Msg("PrismLib off: this build ships no PrismLib");
 #else
         if(!FacetBridge.IsUnity6(Application.unityVersion)) {
@@ -83,7 +83,7 @@ internal static partial class PrismBridge {
     /// <summary>Registers Quartz with PrismLib and its menu with the input gate. After the services exist.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void Register() {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
         if(Available) {
             try { RegisterImpl(); } catch(Exception e) {
                 LibOff(e);
@@ -103,7 +103,7 @@ internal static partial class PrismBridge {
     /// <summary>Alt+D: Quartz's debug window, or a request to the mod that owns the shared one.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void ToggleDebug() {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
         if(UiAvailable && !winOff) {
             hosted = true;
             try { ToggleDebugImpl(); } catch(Exception e) { WindowsOff(e); }
@@ -116,7 +116,7 @@ internal static partial class PrismBridge {
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void TogglePrismSettings() {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
         if(UiAvailable && !winOff) {
             hosted = true;
             try { ToggleSettingsImpl(); } catch(Exception e) { WindowsOff(e); }
@@ -126,14 +126,14 @@ internal static partial class PrismBridge {
     /// <summary>Asks the mod that owns the shared debug window to toggle it. PrismLib only.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void RequestToggle() {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
         if(Available) RequestToggleImpl();
 #endif
     }
     /// <summary>Quartz holds PrismLib's shared debug window claim, so only Quartz draws it.</summary>
     internal static bool DebugClaimed {
         get {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
             return debugClaim != null;
 #else
             return false;
@@ -143,7 +143,7 @@ internal static partial class PrismBridge {
     /// <summary>Re-tints Prism windows with Quartz's accent. Reads the probe's result, never starts it: runs at startup.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void Recolour(Color accent) {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
         if(ui != 1 || winOff) return;
         try { RecolourImpl(accent); } catch(Exception e) { WindowsOff(e); }
 #endif
@@ -160,7 +160,7 @@ internal static partial class PrismBridge {
     internal static void Tick() {
         try { UICore.SetSharedLayout(layout.Open(Time.frameCount)); } catch(Exception e) { MainCore.Log.Wrn($"Shared layout state failed: {e.Message}"); } // no PrismLib type: runs without PrismLib too, and then never opens
         TickSmooth();   // every flavour, outside the UI half: Facet's flag follows with PrismLib.UI missing or PrismLib absent
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
         TickAnim();
         if(UiAvailable) {
             try { TickImpl(); } catch(Exception e) { UiOff(e); }
@@ -173,7 +173,7 @@ internal static partial class PrismBridge {
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void Exempt(Action reads) {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
         if(UiAvailable) {
             pending = reads;
             started = false;
@@ -193,7 +193,7 @@ internal static partial class PrismBridge {
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static bool TryPhysical(KeyCode key, out bool held) {
         held = false;
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
         // MacKeys is newer than a PrismLib.UI another mod may have loaded: a miss turns off only this path.
         if(UiAvailable && !macGone) {
             try { return TryPhysicalImpl(key, out held); } catch(Exception e) {
@@ -209,7 +209,7 @@ internal static partial class PrismBridge {
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void Shutdown() {
         try { UICore.SetSharedLayout(false); } catch(Exception e) { Diag.Ignore(e); } // never leave a session stuck open
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
         if(hosted) { // whatever turned a half off: what ran is cleaned up
             try { ShutdownWindowsImpl(); } catch(Exception e) { MainCore.Log.Wrn($"Prism windows shutdown failed: {e.Message}"); } // writes geometry: before the settings save
             try { PrismGate.Shutdown(); } catch(Exception e) { MainCore.Log.Wrn($"Prism gate shutdown failed: {e.Message}"); }
@@ -223,7 +223,7 @@ internal static partial class PrismBridge {
     }
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static bool ProbeUi() {
-#if IL2CPP || QUARTZ_KEYVIEWER
+#if QUARTZ_KEYVIEWER
         return false;
 #else
         if(!FacetBridge.Available()) {
@@ -238,7 +238,7 @@ internal static partial class PrismBridge {
         }
 #endif
     }
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
     private static bool winOff, hosted; // winOff: window hosting failed, only the windows go (the gate and TickAnim carry on); hosted: the gate or a window has run
 #if DEBUG
     internal static void ResetWindowsOff() => winOff = false;
@@ -318,12 +318,12 @@ internal static partial class PrismBridge {
     /// <summary>Tells PrismLib's key registry where the menu hotkey is now. Runs after any change to it.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void RebindMenuKey() {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
         if(!Available || handle == null) return;
         try { RebindMenuKeyImpl(); } catch(Exception e) { MainCore.Log.Wrn($"PrismLib menu key rebind failed: {e.Message}"); }
 #endif
     }
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void RebindMenuKeyImpl() => BindMenuKey((PrismLib.ModHandle)handle);
     // English labels: PrismLib.UI translates them at draw time through the translator UiWiringImpl adds.

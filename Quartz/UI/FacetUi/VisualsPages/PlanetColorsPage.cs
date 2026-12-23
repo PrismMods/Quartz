@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Compat.Game;
 using Quartz.Core;
@@ -109,4 +108,3 @@ internal static class PlanetColorsPage {
     private static string PickOverlayImage() =>
         FileDialog.PickFile("", "Image", ["png", "jpg", "jpeg"], "Select planet overlay image");
 }
-#endif

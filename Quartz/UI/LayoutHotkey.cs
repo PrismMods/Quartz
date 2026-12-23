@@ -63,10 +63,6 @@ internal static class LayoutHotkey {
 
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static bool EditorShownImpl() {
-#if IL2CPP
-        return false;
-#else
         return LayoutEditorProbe.Shown();
-#endif
     }
 }

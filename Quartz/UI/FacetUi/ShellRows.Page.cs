@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using UnityEngine.UIElements;
 namespace Quartz.UI.FacetUi;
@@ -53,4 +52,3 @@ internal static partial class ShellRows {
         e.style.marginRight = Theme.For(e).Sizes.Gap;
     }
 }
-#endif

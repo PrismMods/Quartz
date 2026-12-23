@@ -1,4 +1,4 @@
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
 using KeyLayoutText = PrismLib.UI.Toolkit.KeyLayoutText;
 namespace Quartz.UI.FacetUi.KeyViewerEditor;
 /// <summary>

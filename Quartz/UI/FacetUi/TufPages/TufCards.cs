@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Core;
 using Quartz.Features.Tuf;
@@ -301,4 +300,3 @@ internal static class TufCards {
 
     private static string Tr(string key, string english) => QuartzHost.Text(key, english);
 }
-#endif

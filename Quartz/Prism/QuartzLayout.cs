@@ -1,4 +1,4 @@
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
 using System.Runtime.CompilerServices;
 using PrismLib.UI.Toolkit;
 using Quartz.Overlay;

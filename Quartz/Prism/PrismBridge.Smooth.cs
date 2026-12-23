@@ -14,7 +14,7 @@ internal static partial class PrismBridge {
     internal static bool SmoothScroll {
         [MethodImpl(MethodImplOptions.NoInlining)]
         get {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
             if((loaded || ForeignLib) && !smoothGone) {
                 try { return PrismRules.SmoothOn(SmoothRaw()); } catch(Exception e) { SmoothOff(e); }
             }
@@ -23,7 +23,7 @@ internal static partial class PrismBridge {
         }
         [MethodImpl(MethodImplOptions.NoInlining)]
         set {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
             if(!Available || smoothGone) return;
             try { SmoothSet(value); } catch(Exception e) { SmoothOff(e); }
 #endif
@@ -45,7 +45,7 @@ internal static partial class PrismBridge {
         smoothSeen = now;
 #endif
     }
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
     private static bool smoothGone;
     private static void SmoothOff(Exception e) {
         smoothGone = true;
@@ -62,7 +62,7 @@ internal static partial class PrismBridge {
     /// there) and drops Config's cache, so a missing scroll.smooth stays missing. A no-op without PrismLib.
     /// </summary>
     internal static Action KeepPrismConfig() {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
         if(Available) {
             string path = ConfigPath();
             byte[] bytes = path != null && File.Exists(path) ? File.ReadAllBytes(path) : null;
@@ -82,26 +82,26 @@ internal static partial class PrismBridge {
     /// </summary>
     internal static string SmoothStored {
         get {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
             if(Available) return SmoothRaw();
 #endif
             return null;
         }
     }
     internal static void StoreSmooth(string value) {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
         if(Available) StoreSmoothImpl(value);
 #endif
     }
     /// <summary>Self-tests: Prism · Settings' own Smooth scrolling row, written through its Set as that window does.</summary>
     internal static bool SetSmoothEntry(bool on) {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
         if(Available) return SetSmoothEntryImpl(on);
 #endif
         return false;
     }
 #endif
-#if DEBUG && !IL2CPP && !QUARTZ_KEYVIEWER
+#if DEBUG && !QUARTZ_KEYVIEWER
     /// <summary>
     /// Self-tests: Quartz's link to PrismLib down until the action runs, with PrismLib loaded by Quartz (Register threw), by
     /// another mod only (a copy below Quartz's floor), or not at all; readFailed also marks the setting unreadable, as a

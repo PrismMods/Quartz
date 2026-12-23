@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Quartz build script.
 # Usage: scripts/build.sh [Config]
-#   Config: Release (default) | Debug | Debug_IL2CPP | Release_IL2CPP
+#   Config: Release (default) | Debug
 # Builds Quartz.dll, auto-installs into the game (Mods + UserData/Quartz),
 # and writes dist/Quartz.zip.
 #

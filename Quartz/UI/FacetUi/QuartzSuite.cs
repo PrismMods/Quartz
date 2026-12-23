@@ -1,4 +1,4 @@
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
 using Quartz.Core;
 using Quartz.Features;
 using Quartz.Prism;

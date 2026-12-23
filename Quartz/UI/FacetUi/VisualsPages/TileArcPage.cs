@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features.TileArc;
 using UnityEngine;
@@ -25,4 +24,3 @@ internal static class TileArcPage {
             });
     }
 }
-#endif

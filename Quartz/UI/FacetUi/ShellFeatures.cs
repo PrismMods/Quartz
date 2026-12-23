@@ -1,4 +1,3 @@
-#if !IL2CPP
 using System.Globalization;
 using Facet;
 using Quartz.Core;
@@ -199,4 +198,3 @@ internal static class ShellFeatures {
         return e.Haystack.Contains(normQuery);
     }
 }
-#endif

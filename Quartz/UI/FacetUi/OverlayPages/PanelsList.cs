@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Core;
 using Quartz.Features.Panels;
@@ -301,4 +300,3 @@ internal static class PanelsList {
             }, danger: true, more: o => o.Id = "PANEL_DELETE#" + n));
     }
 }
-#endif

@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features.Tweaks;
 using UnityEngine.UIElements;
@@ -21,4 +20,3 @@ internal static class TweaksPage {
             null, Tweaks.Save, o => { o.Default = Def.BlockMouseWheelScrollWhilePlaying; o.Tooltip = "DESC_TW_SCROLL"; });
     }
 }
-#endif

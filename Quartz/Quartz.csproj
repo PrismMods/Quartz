@@ -40,7 +40,7 @@
 		<WarningsNotAsErrors>NU1701;NU1702;NU1901;NU1902;NU1903;NU1904</WarningsNotAsErrors>
 		<EnableDefaultCompileItems>true</EnableDefaultCompileItems>
 		<AutoInstall Condition="'$(AutoInstall)' == ''">false</AutoInstall>
-		<Configurations>Debug;Release;Release_IL2CPP;Debug_IL2CPP</Configurations>
+		<Configurations>Debug;Release</Configurations>
 
 		<!-- Loader target: ML (MelonLoader, the default/primary build) or UMM
 		     (UnityModManager). The UMM build defines QUARTZ_UMM (swaps Loader.cs
@@ -144,15 +144,15 @@
 	<PropertyGroup>
 		<QuartzBootstrapDll>$(MSBuildProjectDirectory)/../Quartz.Bootstrap/bin/$(QuartzAxis)/$(Configuration)/netstandard2.1/$(QuartzBootstrapName).dll</QuartzBootstrapDll>
 		<FacetDll>$(LibDir)/Facet.0.2.dll</FacetDll>
-		<!-- No Facet page under IL2CPP or in the KeyViewer flavour, so nothing to ship. -->
-		<FacetDll Condition="$(Configuration.Contains('IL2CPP')) Or '$(Flavor)' == 'KeyViewer'"></FacetDll>
+		<!-- No Facet page in the KeyViewer flavour, so nothing to ship. -->
+		<FacetDll Condition="'$(Flavor)' == 'KeyViewer'"></FacetDll>
 		<!-- PrismLib.UI ships beside Quartz.dll; PrismLib.dll ships as PrismLib.bundle, which
 		     the vendored PrismBootstrap installs into the shared PrismLib folder. Same
 		     exclusions as Facet. tools/update-prismlib.sh fills lib/. -->
 		<PrismLibUiDll>$(LibDir)/PrismLib.UI.dll</PrismLibUiDll>
 		<PrismLibDll>$(LibDir)/PrismLib.dll</PrismLibDll>
-		<PrismLibUiDll Condition="$(Configuration.Contains('IL2CPP')) Or '$(Flavor)' == 'KeyViewer'"></PrismLibUiDll>
-		<PrismLibDll Condition="$(Configuration.Contains('IL2CPP')) Or '$(Flavor)' == 'KeyViewer'"></PrismLibDll>
+		<PrismLibUiDll Condition="'$(Flavor)' == 'KeyViewer'"></PrismLibUiDll>
+		<PrismLibDll Condition="'$(Flavor)' == 'KeyViewer'"></PrismLibDll>
 		<QuartzEngineDll>$(MSBuildProjectDirectory)/../Quartz.UpdateEngine/bin/$(QuartzAxis)/$(Configuration)/netstandard2.1/$(QuartzEngineName).dll</QuartzEngineDll>
 		<QuartzStateJson>{"SchemaVersion": 1, "Current": "$(QuartzDisplayVersion)"}</QuartzStateJson>
 		<QuartzRuntimeMarkerJson>{"Version": "$(QuartzDisplayVersion)"}</QuartzRuntimeMarkerJson>
@@ -171,14 +171,10 @@
 		</Reference>
 	</ItemDefinitionGroup>
 
-	<PropertyGroup Condition="$(Configuration.Contains('IL2CPP'))">
-		<DefineConstants>$(DefineConstants);IL2CPP</DefineConstants>
-	</PropertyGroup>
-
-	<!-- The classic uGUI settings menu ships only where the new (Facet) menu cannot run: IL2CPP and
+	<!-- The classic uGUI settings menu ships only where the new (Facet) menu cannot run:
 	     the KeyViewer flavour. Every other build leaves its files out; QUARTZ_CLASSIC_UI gates the
 	     code in shared files. -->
-	<PropertyGroup Condition="$(Configuration.Contains('IL2CPP')) Or '$(Flavor)' == 'KeyViewer'">
+	<PropertyGroup Condition="'$(Flavor)' == 'KeyViewer'">
 		<DefineConstants>$(DefineConstants);QUARTZ_CLASSIC_UI</DefineConstants>
 	</PropertyGroup>
 	<ItemGroup Condition="!$(DefineConstants.Contains('QUARTZ_CLASSIC_UI'))">
@@ -264,7 +260,7 @@
 	<!-- Assembly-CSharp* is the game's own code and changes with every game patch, so
 	     it is resolved from the live install only — never from lib/, where a stale
 	     copy would compile clean and then break against the running game. -->
-	<ItemGroup Condition="!$(Configuration.Contains('IL2CPP'))">
+	<ItemGroup>
 		<Reference Include="Assembly-CSharp"><HintPath>$(ManagedDir)/Assembly-CSharp.dll</HintPath></Reference>
 		<Reference Include="Assembly-CSharp-firstpass"><HintPath>$(ManagedDir)/Assembly-CSharp-firstpass.dll</HintPath></Reference>
 		<Reference Include="DOTween" Condition="Exists('$(ManagedDir)/DOTween.dll') Or Exists('$(LibDir)/DOTween.dll')"><HintPath>$(ManagedDir)/DOTween.dll</HintPath><Private>false</Private></Reference>
@@ -294,14 +290,14 @@
 		     tools/update-prismlib.sh drops both into lib/. Never copied to UserLibs here:
 		     the vendored bootstrap installs PrismLib from PrismLib.bundle. -->
 	</ItemGroup>
-	<ItemGroup Condition="!$(Configuration.Contains('IL2CPP')) And '$(Flavor)' != 'KeyViewer'">
+	<ItemGroup Condition="'$(Flavor)' != 'KeyViewer'">
 		<Reference Include="PrismLib"><HintPath>$(LibDir)/PrismLib.dll</HintPath></Reference>
 		<Reference Include="PrismLib.UI"><HintPath>$(LibDir)/PrismLib.UI.dll</HintPath></Reference>
 	</ItemGroup>
 
 	<!-- The Prism bootstrap, gate adapter and settings rows are vendored verbatim from PrismLib (never edited here), outside
 	     Quartz/ so the conventions check (500-line cap, no silent catch) does not scan it. -->
-	<ItemGroup Condition="!$(Configuration.Contains('IL2CPP')) And '$(Flavor)' != 'KeyViewer'">
+	<ItemGroup Condition="'$(Flavor)' != 'KeyViewer'">
 		<Compile Include="../vendor/PrismBootstrap.cs" Link="Prism/PrismBootstrap.cs" />
 		<Compile Include="../vendor/PrismGate.cs" Link="Prism/Vendor/PrismGate.cs" />
 		<Compile Include="../vendor/PrismSettingRows.cs" Link="Prism/Vendor/PrismSettingRows.cs" />
@@ -311,7 +307,7 @@
 	     tools/update-prismlib.sh gates the feed on it too). Generated as a constant for
 	     PrismBootstrap.Ensure's `minimum`. It must rise to the first PrismLib release with
 	     Layout and Facet 0.2 before a Quartz release. -->
-	<Target Name="GeneratePrismFloor" BeforeTargets="CoreCompile" Condition="!$(Configuration.Contains('IL2CPP')) And '$(Flavor)' != 'KeyViewer'">
+	<Target Name="GeneratePrismFloor" BeforeTargets="CoreCompile" Condition="'$(Flavor)' != 'KeyViewer'">
 		<PropertyGroup>
 			<_PrismFloor>$([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)/../tools/prismlib-floor.txt').Trim())</_PrismFloor>
 			<_PrismFloorCs>$(IntermediateOutputPath)PrismFloor.g.cs</_PrismFloorCs>
@@ -324,7 +320,7 @@
 	     Facet minor PrismLib.UI was built against must sit beside it (a mismatch loads but
 	     fails at the first Facet call). Metadata strings are ASCII, so reading the DLL as
 	     text finds the reference name. -->
-	<Target Name="CheckPrismLib" BeforeTargets="ResolveAssemblyReferences" Condition="'$(UseStubs)' != 'true' And !$(Configuration.Contains('IL2CPP')) And '$(Flavor)' != 'KeyViewer'">
+	<Target Name="CheckPrismLib" BeforeTargets="ResolveAssemblyReferences" Condition="'$(UseStubs)' != 'true' And '$(Flavor)' != 'KeyViewer'">
 		<Error Condition="!Exists('$(LibDir)/PrismLib.dll') Or !Exists('$(LibDir)/PrismLib.UI.dll')" Text="lib/PrismLib.dll or lib/PrismLib.UI.dll is missing: run tools/update-prismlib.sh (DEV=1 for a local PrismLib build)." />
 		<PropertyGroup Condition="Exists('$(LibDir)/PrismLib.UI.dll')">
 			<_PrismUiFacet>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(LibDir)/PrismLib.UI.dll')), 'Facet\.[0-9]+\.[0-9]+').Value)</_PrismUiFacet>
@@ -352,26 +348,6 @@
 		<Warning Condition="'$(UseStubs)' != 'true' And Exists('$(LibDir)/Assembly-CSharp.dll')"
 		         Text="lib/Assembly-CSharp.dll is ignored — the game's own assembly is always taken from the install so it can't go stale. Delete it to silence this." />
 	</Target>
-
-	<ItemGroup Condition="$(Configuration.Contains('IL2CPP'))">
-		<Reference Include="Assembly-CSharp"><HintPath>$(Il2CppPath)/Assembly-CSharp.dll</HintPath></Reference>
-		<Reference Include="RDTools"><HintPath>$(Il2CppPath)/RDTools.dll</HintPath></Reference>
-		<Reference Include="SkyHook.Unity"><HintPath>$(Il2CppPath)/SkyHook.Unity.dll</HintPath></Reference>
-		<Reference Include="Unity.TextMeshPro"><HintPath>$(Il2CppPath)/Unity.TextMeshPro.dll</HintPath></Reference>
-		<Reference Include="UnityEngine"><HintPath>$(Il2CppPath)/UnityEngine.dll</HintPath></Reference>
-		<Reference Include="UnityEngine.CoreModule"><HintPath>$(Il2CppPath)/UnityEngine.CoreModule.dll</HintPath></Reference>
-		<Reference Include="UnityEngine.AudioModule"><HintPath>$(Il2CppPath)/UnityEngine.AudioModule.dll</HintPath></Reference>
-		<Reference Include="UnityEngine.UnityWebRequestAudioModule"><HintPath>$(Il2CppPath)/UnityEngine.UnityWebRequestAudioModule.dll</HintPath></Reference>
-		<Reference Include="UnityEngine.ImageConversionModule"><HintPath>$(Il2CppPath)/UnityEngine.ImageConversionModule.dll</HintPath></Reference>
-		<Reference Include="UnityEngine.InputLegacyModule"><HintPath>$(Il2CppPath)/UnityEngine.InputLegacyModule.dll</HintPath></Reference>
-		<Reference Include="UnityEngine.ParticleSystemModule"><HintPath>$(Il2CppPath)/UnityEngine.ParticleSystemModule.dll</HintPath></Reference>
-		<Reference Include="UnityEngine.TextRenderingModule"><HintPath>$(Il2CppPath)/UnityEngine.TextRenderingModule.dll</HintPath></Reference>
-		<Reference Include="UnityEngine.TextCoreFontEngineModule"><HintPath>$(Il2CppPath)/UnityEngine.TextCoreFontEngineModule.dll</HintPath></Reference>
-		<Reference Include="UnityEngine.UI"><HintPath>$(Il2CppPath)/UnityEngine.UI.dll</HintPath></Reference>
-		<Reference Include="UnityEngine.UIModule"><HintPath>$(Il2CppPath)/UnityEngine.UIModule.dll</HintPath></Reference>
-		<Reference Include="UnityEngine.UnityWebRequestModule"><HintPath>$(Il2CppPath)/UnityEngine.UnityWebRequestModule.dll</HintPath></Reference>
-		<Reference Include="UnityEngine.UnityWebRequestTextureModule"><HintPath>$(Il2CppPath)/UnityEngine.UnityWebRequestTextureModule.dll</HintPath></Reference>
-	</ItemGroup>
 
 	<ItemGroup>
 		<!-- Exclude, not just glob: an unfiltered '**\*' embedded the Finder's

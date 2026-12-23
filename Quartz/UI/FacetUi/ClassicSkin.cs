@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using UnityEngine;
 using UnityEngine.UIElements;
@@ -253,4 +252,3 @@ internal static class ClassicSkin {
         k.Caps = new Look { Text = Role.TextMuted };
     }
 }
-#endif

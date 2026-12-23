@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features.HideJudgements;
 using Quartz.Features.Interop;
@@ -46,4 +45,3 @@ internal static class HideJudgementsPage {
         JudgementBar.Build(p, "HIDEJUDGEMENTS_TILES", Bind.To(() => JudgementPopupHider.Conf.HiddenMask, v => JudgementPopupHider.Conf.HiddenMask = v),
             Def.HiddenMask, Bar(XPerfectBridge.Shown, XPerfectBridge.Native), Extra, JudgementPopupHider.Save);
 }
-#endif

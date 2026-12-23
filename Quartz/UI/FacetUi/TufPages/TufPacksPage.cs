@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features.Tuf;
 using UnityEngine;
@@ -417,4 +416,3 @@ internal static class TufPacksPage {
         private static string Offline(string error) => QuartzHost.Text("TUF_OFFLINE", "TUF could not be reached — you may be offline.") + "\n" + error;
     }
 }
-#endif

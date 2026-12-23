@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Core;
 using Quartz.Prism;
@@ -102,4 +101,3 @@ internal static class QuartzShortcut {
         Hide();
     }
 }
-#endif

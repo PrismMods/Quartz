@@ -19,9 +19,6 @@ internal static class FacetBridge {
     }
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static bool Probe() {
-#if IL2CPP
-        return false; // Facet is not referenced under IL2CPP.
-#else
         if(Info.KeyViewerOnly) return false;   // that flavour ships no Facet and has no Facet page: nothing to warm or report
         // Prism's UI Toolkit windows support Unity 6 only; an older game keeps the uGUI menu alone.
         if(!IsUnity6(Application.unityVersion)) {
@@ -34,7 +31,6 @@ internal static class FacetBridge {
             MainCore.Log.Wrn($"Facet unavailable: {e}");
             return false;
         }
-#endif
     }
     // "6000.3.2f1" is Unity 6; "2022.3.62f1" is not.
     internal static bool IsUnity6(string version) {
@@ -51,11 +47,9 @@ internal static class FacetBridge {
     /// <summary>A Facet text field has keyboard focus. False when Facet is unavailable.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static bool TextFocused() {
-#if !IL2CPP
         if(Available()) {
             try { return TextFocusedImpl(); } catch(Exception e) { Fail(e); }
         }
-#endif
         return false;
     }
     /// <summary>
@@ -64,11 +58,9 @@ internal static class FacetBridge {
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static bool BlocksGameInput() {
-#if !IL2CPP
         if(Available()) {
             try { return BlocksGameInputImpl(); } catch(Exception e) { Fail(e); }
         }
-#endif
         return false;
     }
     /// <summary>
@@ -77,190 +69,146 @@ internal static class FacetBridge {
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static bool HandleEscape() {
-#if !IL2CPP
         if(Available()) {
             try { return HandleEscapeImpl(); } catch(Exception e) { Fail(e); }
         }
-#endif
         return false;
     }
     /// <summary>This frame's Escape went to a key capture: Facet's HandleEscape takes it without closing a window. Never probes.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static void ConsumeEscape() {
-#if !IL2CPP
         if(state == 1) {
             try { ConsumeEscapeImpl(); } catch(Exception e) { Fail(e); }
         }
-#endif
     }
-    /// <summary>Opens the new menu, on pageKey when given. fromClassic is the classic menu's (IL2CPP and the KeyViewer flavour,
+    /// <summary>Opens the new menu, on pageKey when given. fromClassic is the classic menu's (the KeyViewer flavour,
     /// where the new menu never opens); it changes nothing.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static void OpenNewMenu(string pageKey = null, bool fromClassic = false) {
-#if !IL2CPP
         if(MenuAvailable()) {
             try { OpenNewMenuImpl(pageKey); } catch(Exception e) { Fail(e); }
         }
-#endif
     }
     /// <summary>Hides the new menu if it is showing (its Hidden does any hand-back); true when it was.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static bool HideNewMenu() {
-#if !IL2CPP
         if(state == 1) {
             try { return HideNewMenuImpl(); } catch(Exception e) { Fail(e); }
         }
-#endif
         return false;
     }
     /// <summary>The new menu is showing. Never probes, so it is cheap per frame.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static bool NewMenuVisible() {
-#if !IL2CPP
         if(state == 1) {
             try { return NewMenuVisibleImpl(); } catch(Exception e) { Fail(e); }
         }
-#endif
         return false;
     }
     /// <summary>Builds the new menu hidden, so its first open only shows it.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static void PrebuildNewMenu() {
-#if !IL2CPP
         if(MenuAvailable()) {
             try { PrebuildNewMenuImpl(); } catch(Exception e) { Fail(e); }
         }
-#endif
     }
     /// <summary>Builds every page of the new menu detached, as the search index does, so each row registers its hotkey.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static void BuildAllPages() {
-#if !IL2CPP
         if(MenuAvailable()) {
             try { BuildAllPagesImpl(); } catch(Exception e) { Fail(e); }
         }
-#endif
     }
     /// <summary>Per frame: the new menu's page refresh while it shows. Never probes; nothing while it is hidden.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static void TickNewMenu() {
-#if !IL2CPP
         if(state == 1) {
             try { TickNewMenuImpl(); } catch(Exception e) { Fail(e); }
         }
-#endif
     }
     /// <summary>Per frame: the Key Viewer page's editor reads its keys. Never probes; nothing unless the editor is live. The door
     /// catches its own failures, which never take the new menu down.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static void TickKvEditor() {
-#if !IL2CPP
         if(state == 1) KeyViewerEditor.KvEditorDoor.Tick();
-#endif
     }
     /// <summary>Opens the key viewer layout switcher. Nothing unless the editor's door is usable; the door catches its own
     /// failures, which never take the new menu down.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static void OpenKvSwitcher() {
-#if !IL2CPP
         if(Available()) KeyViewerEditor.KvEditorDoor.OpenSwitcher();
-#endif
     }
     /// <summary>Opens the key viewer layout switcher, or hides it when it shows.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static void ToggleKvSwitcher() {
-#if !IL2CPP
         if(Available()) KeyViewerEditor.KvEditorDoor.ToggleSwitcher();
-#endif
     }
     /// <summary>Hides the layout switcher if it was ever opened. Never probes.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static void HideKvSwitcher() {
-#if !IL2CPP
         if(state == 1) KeyViewerEditor.KvEditorDoor.HideSwitcher();
-#endif
     }
     /// <summary>The layout switcher shows. Never probes, so it is cheap per frame.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static bool KvSwitcherVisible() {
-#if !IL2CPP
         if(state == 1) return KeyViewerEditor.KvEditorDoor.SwitcherVisible;
-#endif
         return false;
     }
     /// <summary>Opens Quartz's shortcut menu (the logo, Settings, Edit layout, Close), centred.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static void OpenShortcut() {
-#if !IL2CPP
         if(Available()) {
             try { OpenShortcutImpl(); } catch(Exception e) { Fail(e); }
         }
-#endif
     }
     /// <summary>Hides the shortcut menu; true when it was showing. Never probes.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static bool HideShortcut() {
-#if !IL2CPP
         if(state == 1) {
             try { return HideShortcutImpl(); } catch(Exception e) { Fail(e); }
         }
-#endif
         return false;
     }
     /// <summary>The shortcut menu shows. Never probes, so it is cheap per frame.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static bool ShortcutVisible() {
-#if !IL2CPP
         if(state == 1) {
             try { return ShortcutVisibleImpl(); } catch(Exception e) { Fail(e); }
         }
-#endif
         return false;
     }
-    /// <summary>The layout switcher can open: false under IL2CPP, in the KeyViewer flavour and without a usable PrismLib.UI, so
+    /// <summary>The layout switcher can open: false in the KeyViewer flavour and without a usable PrismLib.UI, so
     /// the every-flavour hub can ask.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static bool KvSwitcherUsable() {
-#if !IL2CPP
         return Available() && KeyViewerEditor.KvEditorDoor.Usable;
-#else
-        return false;
-#endif
     }
     /// <summary>Ctrl/Cmd+F: the caret goes to the open menu's search box. Nothing while the menu is shut. Never probes.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static void FocusSearch() {
-#if !IL2CPP
         if(state == 1) {
             try { FocusSearchImpl(); } catch(Exception e) { Fail(e); }
         }
-#endif
     }
-#if !IL2CPP
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void FocusSearchImpl() {
         if(QuartzShell.Surface is { Visible: true } && QuartzShell.Window?.Search is { panel: not null } field) field.Focus();
     }
-#endif
     /// <summary>Facet's undo chord (Ctrl/Cmd+Z, Shift for redo, Y redoes): none during a canvas drag, a key capture or typing,
     /// and once a frame across mods. True when it acted. Never probes.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static bool HandleUndo(bool ctrlOrCmd, bool shift, bool z, bool y) {
-#if !IL2CPP
         if(state == 1) {
             try { return HandleUndoImpl(ctrlOrCmd, shift, z, y); } catch(Exception e) { Fail(e); }
         }
-#endif
         return false;
     }
     /// <summary>Re-tints Quartz's Facet windows with the accent. No-op until Quartz has made one.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static void Recolour(Color accent) {
-#if !IL2CPP
         if(state == 1) {
             try { RecolourImpl(accent); } catch(Exception e) { Fail(e); }
         }
-#endif
     }
     /// <summary>
     /// Draws Facet's throwaway warm-up window half a second from now, so the first window Quartz opens
@@ -268,18 +216,14 @@ internal static class FacetBridge {
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static void WarmUp() {
-#if !IL2CPP
         if(Available()) _ = Task.Delay(500).ContinueWith(_ => Quartz.Async.MainThread.Enqueue(WarmUpNow));
-#endif
     }
     /// <summary>Scrolls the topmost Facet window. Only after Facet has been probed: no probe per frame.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static void TickWheel(Vector2 pointer, float delta) {
-#if !IL2CPP
         if(state == 1) {
             try { TickWheelImpl(pointer, delta); } catch(Exception e) { Fail(e); }
         }
-#endif
     }
     /// <summary>
     /// Per frame from PrismBridge.Tick: Facet's smooth scrolling flag, shared by every loaded Facet, follows PrismLib's setting.
@@ -288,26 +232,21 @@ internal static class FacetBridge {
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static void SetSmoothScroll(bool on) {
-#if !IL2CPP
         if(state == 1 && !smoothGone) {
             try { SetSmoothScrollImpl(on); } catch(Exception e) {
                 smoothGone = true;
                 MainCore.Log.Wrn($"Facet smooth scrolling unavailable: {e.Message}");
             }
         }
-#endif
     }
     /// <summary>Drops the language hook and disposes Quartz's Facet surfaces. No-op when Facet never ran.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     public static void Shutdown() {
-#if !IL2CPP
         if(state == 1) {
             KeyViewerEditor.KvEditorDoor.Shutdown();   // first: its switcher's surface is Quartz's host's
             try { ShutdownImpl(); } catch(Exception e) { Fail(e); }
         }
-#endif
     }
-#if !IL2CPP
     private static bool smoothGone;   // the flag's own: a Facet without it keeps everything else
     // A Facet failure after a successful probe (a mismatched build): report once, stay off.
     private static void Fail(Exception e) {
@@ -369,5 +308,4 @@ internal static class FacetBridge {
     private static void ShutdownImpl() => QuartzHost.Shutdown();
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static string LoadedFacetName() => typeof(global::Facet.Host).Assembly.GetName().Name;
-#endif
 }

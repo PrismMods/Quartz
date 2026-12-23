@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Core;
 using Quartz.Features;
@@ -203,4 +202,3 @@ internal static class Tours {
         QuartzShell.Surface?.Refresh();
     }
 }
-#endif

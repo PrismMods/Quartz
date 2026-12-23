@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features.SpecialDays;
 using UnityEngine.UIElements;
@@ -33,4 +32,3 @@ internal static class SpecialDaysPage {
             o.Default = def;
         });
 }
-#endif

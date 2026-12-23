@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Core;
 using Quartz.Features.OttoIcon;
@@ -39,4 +38,3 @@ internal static class OttoIconPage {
             o => o.Default = Def.OffsetY);
     }
 }
-#endif

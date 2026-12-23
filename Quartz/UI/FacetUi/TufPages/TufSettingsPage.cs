@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Compat.Game;
 using Quartz.Core;
@@ -102,4 +101,3 @@ internal static class TufSettingsPage {
         _ => "TUF_FOLDER_UNUSABLE",
     });
 }
-#endif

@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features.Tuf;
 using UnityEngine;
@@ -237,4 +236,3 @@ internal static class TufFilters {
         });
     }
 }
-#endif

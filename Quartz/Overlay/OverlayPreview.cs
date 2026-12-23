@@ -1,11 +1,9 @@
 using UnityEngine;
-#if !IL2CPP
 using Quartz.Core;
 using Quartz.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 using Object = UnityEngine.Object;
-#endif
 namespace Quartz.Overlay;
 /// <summary>
 /// A preview pane borrows an overlay's own canvas: it is switched to world space far off-world on a layer no game camera
@@ -17,11 +15,6 @@ internal static class OverlayPreview {
     /// <summary>The overlay id being previewed, or null.</summary>
     internal static string Target { get; private set; }
     internal static bool Is(string id) => Target != null && Target == id;
-#if IL2CPP
-    internal static void Register(string id, Func<Canvas> canvas, Func<IEnumerable<RectTransform>> frame, Action begin = null, Action end = null,
-        Func<GameObject> shown = null) { }
-    internal static void Unregister(string id) { }
-#else
     internal sealed class Source(Func<Canvas> canvas, Func<IEnumerable<RectTransform>> frame, Action begin, Action end) {
         internal readonly Func<Canvas> Canvas = canvas;
         internal readonly Func<IEnumerable<RectTransform>> Frame = frame;
@@ -314,5 +307,4 @@ internal static class OverlayPreview {
             Texture = null;
         }
     }
-#endif
 }

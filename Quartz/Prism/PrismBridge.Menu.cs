@@ -15,7 +15,7 @@ internal static partial class PrismBridge {
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static bool WearHubLook(object surface, object window, object logo, string wordmark, Color fill, Color neutral, out bool buttons) {
         buttons = false;
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
         if(surface == null || !UiAvailable || hubLookGone) return false;
         try {
             if(HubLookImpl()) {
@@ -34,7 +34,7 @@ internal static partial class PrismBridge {
     /// <summary>Dresses a window's hub buttons in new fills, as after an accent change; adds no handlers or logo.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void RefillHubButtons(object window, Color fill, Color neutral) {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
         if(window == null || !UiAvailable || hubLookGone) return;
         try { RefillHubButtonsImpl(window, fill, neutral); } catch(Exception e) { HubLookOff(e.Message); }
 #endif
@@ -42,7 +42,7 @@ internal static partial class PrismBridge {
     /// <summary>Fades a surface that wears the hotkey-menu look in, as it shows.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void FadeHubIn(object surface) {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
         if(surface == null || !UiAvailable || hubLookGone) return;
         try { FadeHubInImpl(surface); } catch(Exception e) { HubLookOff(e.Message); }
 #endif
@@ -52,7 +52,7 @@ internal static partial class PrismBridge {
     internal static float HubWashAlpha {
         [MethodImpl(MethodImplOptions.NoInlining)]
         get {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
             if(UiAvailable && !hubLookGone) {
                 try { return HubWashAlphaImpl(); } catch(Exception e) { HubLookOff(e.Message); }
             }
@@ -67,7 +67,7 @@ internal static partial class PrismBridge {
     internal static (float[] sizes, string wordmark) HubSizes {
         [MethodImpl(MethodImplOptions.NoInlining)]
         get {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
             if(UiAvailable && !hubLookGone) {
                 try { if(HubButtonsImpl()) return (HubSizesImpl(), HubWordmarkNameImpl()); } catch(Exception e) { HubLookOff(e.Message); }
             }
@@ -79,7 +79,7 @@ internal static partial class PrismBridge {
     internal static string HubWashName {
         [MethodImpl(MethodImplOptions.NoInlining)]
         get {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
             if(UiAvailable && !hubLookGone) {
                 try { return HubWashNameImpl(); } catch(Exception e) { HubLookOff(e.Message); }
             }
@@ -95,7 +95,7 @@ internal static partial class PrismBridge {
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void PointerBlurs(object root) {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
         if(root == null || !UiAvailable || blurGone) return;
         try { PointerBlursImpl(root); } catch(Exception e) {
             blurGone = true;
@@ -109,7 +109,7 @@ internal static partial class PrismBridge {
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void InvertPan(object editor, Func<bool> invert) {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
         if(editor == null || !UiAvailable || invertGone) return;
         try { InvertPanImpl(editor, invert); } catch(Exception e) {
             invertGone = true;
@@ -123,7 +123,7 @@ internal static partial class PrismBridge {
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static bool InspectorIn(object editor, object host) {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
         if(editor == null || !UiAvailable || inspectorGone) return false;
         try {
             InspectorInImpl(editor, host);
@@ -138,14 +138,14 @@ internal static partial class PrismBridge {
     /// <summary>Shows Prism · Settings, Quartz's own copy whoever holds the debug claim; one already showing stays.</summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void OpenPrismSettings() {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
         if(UiAvailable && !winOff) {
             hosted = true;
             try { ShowSettingsImpl(); } catch(Exception e) { WindowsOff(e); }
         }
 #endif
     }
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
     private static bool hubLookGone, blurGone, invertGone, inspectorGone;
     [MethodImpl(MethodImplOptions.NoInlining)]
     private static void InspectorInImpl(object editor, object host) =>

@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Core;
 using Quartz.Features;
@@ -59,4 +58,3 @@ internal static class TutorialPage {
         band.style.backgroundColor = UnityEngine.Color.clear;
     }
 }
-#endif

@@ -12,7 +12,7 @@ internal static partial class PrismBridge {
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void OpenLayoutEditor() {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
         LayoutEditorProbe.Forget(); // the host may build its document now, after the probe's last scan
         if(Available && layoutClaim == null) {
             try {
@@ -32,7 +32,7 @@ internal static partial class PrismBridge {
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining)]
     internal static void CloseLayoutEditor() {
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
         if(UiAvailable && !layoutOff) {
             try {
                 if(CloseEditorImpl()) return;
@@ -49,7 +49,7 @@ internal static partial class PrismBridge {
     internal static bool FilterReady {
         [MethodImpl(MethodImplOptions.NoInlining)]
         get {
-#if IL2CPP || QUARTZ_KEYVIEWER
+#if QUARTZ_KEYVIEWER
             return false;
 #else
             if(!UiAvailable || layoutOff || !FilterUi) return false;
@@ -64,7 +64,7 @@ internal static partial class PrismBridge {
     /// <summary>The loaded PrismLib.UI has LayoutEditor.Filter (probed once).</summary>
     internal static bool FilterUi {
         get {
-#if IL2CPP || QUARTZ_KEYVIEWER
+#if QUARTZ_KEYVIEWER
             return false;
 #else
             if(!UiAvailable) return false;
@@ -76,7 +76,7 @@ internal static partial class PrismBridge {
     /// <summary>The loaded PrismLib passes the opener's name with a layout request (probed once).</summary>
     internal static bool RequestFor {
         get {
-#if IL2CPP || QUARTZ_KEYVIEWER
+#if QUARTZ_KEYVIEWER
             return false;
 #else
             if(!Available) return false;
@@ -87,7 +87,7 @@ internal static partial class PrismBridge {
     }
     /// <summary>Why the filter is off: null, "prismlib-ui" or "prismlib", the first miss of the run.</summary>
     internal static string FilterOffReason { get; private set; }
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
     private static object layoutClaim; // a PrismLib.Claim, as object
     private static int filterUi, requestFor; // 0 not probed, 1 yes, 2 no (or turned off by a throw)
     private static void ProbeFilter() {

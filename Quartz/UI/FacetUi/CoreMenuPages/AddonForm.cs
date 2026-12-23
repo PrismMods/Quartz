@@ -1,4 +1,3 @@
-#if !IL2CPP
 using System.Globalization;
 using System.Reflection;
 using Facet;
@@ -242,4 +241,3 @@ internal static class AddonForm {
         }, o => o.Id = add);
     }
 }
-#endif

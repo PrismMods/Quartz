@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using System.Runtime.CompilerServices;
 using Quartz.Core;
@@ -244,4 +243,3 @@ internal static partial class ShellRows {
         return null;
     };
 }
-#endif

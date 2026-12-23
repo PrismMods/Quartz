@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features.Judgement;
 using Quartz.UI.Utility;
@@ -72,4 +71,3 @@ internal static class JudgementTiles {
         return grid;
     }
 }
-#endif

@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features.KeyLimiter;
 using UnityEngine.UIElements;
@@ -19,4 +18,3 @@ internal static class ChatterPage {
             ChatterBlocker.Save, o => o.Default = Def.ThresholdMs);
     }
 }
-#endif

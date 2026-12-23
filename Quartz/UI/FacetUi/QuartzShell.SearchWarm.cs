@@ -1,4 +1,3 @@
-#if !IL2CPP
 using System.Collections;
 using System.Diagnostics;
 using System.Reflection;
@@ -129,4 +128,3 @@ internal static partial class QuartzShell {
         }
     }
 }
-#endif

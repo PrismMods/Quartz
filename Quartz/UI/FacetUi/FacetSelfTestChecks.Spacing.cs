@@ -1,4 +1,4 @@
-#if DEBUG && !IL2CPP
+#if DEBUG
 using System.Collections;
 using Facet;
 using Quartz.Features.Interop;

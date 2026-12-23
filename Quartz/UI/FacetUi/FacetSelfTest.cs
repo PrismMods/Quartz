@@ -1,4 +1,4 @@
-#if DEBUG && !IL2CPP
+#if DEBUG
 using System.Collections;
 using System.Runtime.CompilerServices;
 using System.Text;

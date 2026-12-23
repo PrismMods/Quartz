@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Async;
 using Quartz.Core;
@@ -89,4 +88,3 @@ internal static class DeveloperPage {
         });
     }
 }
-#endif

@@ -212,7 +212,7 @@ public sealed class QuartzRuntime {
         ticks.Add(tweenService);
         ticks.Add(Quartz.Features.FeatureService.Ticker);
         ticks.Add(Quartz.Addons.AddonService.Ticker);
-#if DEBUG && !IL2CPP && !QUARTZ_STUBS
+#if DEBUG && !QUARTZ_STUBS
         ticks.Add(new Quartz.UI.FacetUi.FacetSelfTest());
 #if !QUARTZ_KEYVIEWER
         ticks.Add(new Quartz.UI.FacetUi.FacetSelfTest("prism-selftest", Quartz.Prism.PrismSelfTest.Run));

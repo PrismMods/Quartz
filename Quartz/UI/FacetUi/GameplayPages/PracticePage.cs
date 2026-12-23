@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features.Practice;
 using UnityEngine;
@@ -109,4 +108,3 @@ internal static class PracticePage {
         }, o => o.Id = "PRACTICE_REMOVE#" + n);
     }
 }
-#endif

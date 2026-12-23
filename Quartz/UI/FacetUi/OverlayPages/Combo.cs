@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features.Combo;
 using Quartz.Features.Interop;
@@ -179,4 +178,3 @@ internal static class Combo {
         ShellRows.ResetPosition(layout, "COMBO_RESETPOS", ComboOverlay.ResetPosition);
     }
 }
-#endif

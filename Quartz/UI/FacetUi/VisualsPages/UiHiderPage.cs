@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Core;
 using Quartz.Features.UiHider;
@@ -64,4 +63,3 @@ internal static class UiHiderPage {
         }
     }
 }
-#endif

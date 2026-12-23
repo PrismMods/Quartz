@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Addons;
 using Quartz.Async;
@@ -146,4 +145,3 @@ internal static class AddonsPage {
         AddonService.ImportAddon(path);
     }
 }
-#endif

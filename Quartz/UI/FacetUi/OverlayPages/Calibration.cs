@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features.Calibration;
 using UnityEngine;
@@ -100,4 +99,3 @@ internal static class Calibration {
         }
     }
 }
-#endif

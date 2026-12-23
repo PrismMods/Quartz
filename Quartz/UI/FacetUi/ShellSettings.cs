@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Core;
 using Quartz.IO;
@@ -132,4 +131,3 @@ internal static partial class ShellSettings {
         if(pick?.Root is { } row && reload != null) ShellRows.Join(row, reload);   // on the picker's row, after it
     }
 }
-#endif

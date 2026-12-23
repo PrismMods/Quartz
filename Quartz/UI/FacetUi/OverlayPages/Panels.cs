@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features.Panels;
 using UnityEngine.UIElements;
@@ -41,4 +40,3 @@ internal static class Panels {
         ? QuartzHost.Text("PANEL_TOO_MANY", "{0} panels is a lot. The game may slow down.")
         : QuartzHost.Text("PANEL_COUNT", "Panels: {0}"), n);
 }
-#endif

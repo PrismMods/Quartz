@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Compat.Game;
 using Quartz.Core;
@@ -441,4 +440,3 @@ internal static class PanelsStats {
     private static string PickImage() =>
         FileDialog.PickFile(PanelsOverlay.EnsureImagesDir(), "Image", ["png", "jpg", "jpeg"], "Select panel image");
 }
-#endif

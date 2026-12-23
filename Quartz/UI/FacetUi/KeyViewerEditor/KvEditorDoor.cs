@@ -1,4 +1,3 @@
-#if !IL2CPP
 using System.Runtime.CompilerServices;
 using Quartz.Core;
 using Quartz.Prism;
@@ -232,4 +231,3 @@ internal static class KvEditorDoor {
     private static void TickImpl(bool ctrl, bool shift, bool alt, bool keys) => KvEditorPage.Tick(down, held, ctrl, shift, alt, keys);
 #endif
 }
-#endif

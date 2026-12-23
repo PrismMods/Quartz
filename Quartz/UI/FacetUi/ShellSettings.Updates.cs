@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Core;
 using Quartz.Update;
@@ -97,4 +96,3 @@ internal static partial class ShellSettings {
         return $"v{Info.DisplayVersion}  →  {info.Tag}{name}{simulated}";
     }
 }
-#endif

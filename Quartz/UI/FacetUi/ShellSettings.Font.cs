@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Compat.Game;
 using Quartz.Core;
@@ -130,4 +129,3 @@ internal static partial class ShellSettings {
         if(FontManager.IsCustomFont(cur) && FontManager.DeleteFont(cur)) Say(status, string.Format(QuartzHost.Translate("FONT_DELETED"), cur), Role.TextMuted);
     }
 }
-#endif

@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Core;
 using Quartz.Features.KeyViewer;
@@ -180,4 +179,3 @@ internal static partial class KeyViewer {
         if(primary) ShellRows.Primary(b);
     }
 }
-#endif

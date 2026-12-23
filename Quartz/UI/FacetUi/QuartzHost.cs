@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Core;
 using Quartz.Localization;
@@ -158,4 +157,3 @@ internal static class QuartzHost {
         surfaces.Clear();
     }
 }
-#endif

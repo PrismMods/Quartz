@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Core;
 using Quartz.Features.InGameOverlay;
@@ -72,4 +71,3 @@ internal static class Judgement {
         ShellRows.ResetPosition(layout, "JUDGEMENT_RESETPOS", JudgementOverlay.ResetPosition);
     }
 }
-#endif

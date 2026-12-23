@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features.SongTitle;
 using Quartz.Overlay;
@@ -57,4 +56,3 @@ internal static class SongTitle {
         ShellRows.ResetPosition(layout, "SONGTITLE_RESETPOS", SongTitleOverlay.ResetPosition);
     }
 }
-#endif

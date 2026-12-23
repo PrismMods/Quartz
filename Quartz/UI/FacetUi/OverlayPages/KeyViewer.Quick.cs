@@ -1,4 +1,3 @@
-#if !IL2CPP
 using System.Text;
 using Facet;
 using Quartz.Core;
@@ -432,4 +431,3 @@ internal static partial class KeyViewer {
         return outer;
     }
 }
-#endif

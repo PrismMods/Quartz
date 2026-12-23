@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Core;
 using Quartz.Features.AutoDeafen;
@@ -71,4 +70,3 @@ internal static class AutoDeafenPage {
     // A muted line of the classic page, Id key.
     private static void Hint(VisualElement parent, string key) => Controls.Info(parent, key, () => "", (InfoOptions o) => o.Id = key);
 }
-#endif

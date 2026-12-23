@@ -1,4 +1,4 @@
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
 namespace Quartz.Prism;
 /// <summary>
 /// Quartz's door to PrismLib's shared gate adapter (vendor/PrismGate.cs): InputGate and FontFix

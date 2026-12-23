@@ -1,4 +1,3 @@
-#if !IL2CPP
 using System.Text.RegularExpressions;
 using Facet;
 using Quartz.Core;
@@ -177,4 +176,3 @@ internal static class FacetEffectRemover {
         return decoTypes;
     }
 }
-#endif

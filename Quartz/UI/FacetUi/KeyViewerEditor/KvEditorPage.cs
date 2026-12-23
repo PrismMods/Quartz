@@ -1,4 +1,4 @@
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
 using Quartz.Features.KeyViewer.Layout;
 using Quartz.Resource;
 using UnityEngine;

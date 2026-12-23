@@ -1,4 +1,4 @@
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
 using Facet;
 using Quartz.Features.KeyViewer;
 using Quartz.Features.KeyViewer.Layout;

@@ -1,4 +1,4 @@
-#if DEBUG && !IL2CPP && !QUARTZ_KEYVIEWER
+#if DEBUG && !QUARTZ_KEYVIEWER
 using System.Collections;
 using System.Runtime.CompilerServices;
 using Quartz.Core;

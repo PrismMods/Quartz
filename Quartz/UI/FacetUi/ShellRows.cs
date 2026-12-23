@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Core;
 using Quartz.Overlay;
@@ -435,4 +434,3 @@ internal static partial class ShellRows {
         });
     }
 }
-#endif

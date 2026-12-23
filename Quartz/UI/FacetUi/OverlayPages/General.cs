@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features;
 using Quartz.Features.Overlay;
@@ -63,4 +62,3 @@ internal static class General {
         Positions.Card(p);
     }
 }
-#endif

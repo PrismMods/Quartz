@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features.Editor;
 using UnityEngine.UIElements;
@@ -71,4 +70,3 @@ internal static class EditorPage {
             o.Tooltip = "DESC_" + key;
         });
 }
-#endif

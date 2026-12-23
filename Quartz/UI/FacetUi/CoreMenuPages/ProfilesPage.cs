@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Async;
 using Quartz.Compat.Game;
@@ -224,4 +223,3 @@ internal static class ProfilesPage {
         MainCore.ConfMgr?.RequestSave();
     }
 }
-#endif

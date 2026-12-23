@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Net;
 using UnityEngine;
@@ -68,4 +67,3 @@ internal static partial class ShellSettings {
         return $"<color={(r.Outcome == ProbeOutcome.Ok ? "#9EEBB8" : "#FFB859")}>{line}</color>";
     }
 }
-#endif

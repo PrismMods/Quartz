@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features.Interop;
 using Quartz.Features.Restriction;
@@ -148,4 +147,3 @@ internal static class RestrictionPage {
 
     private static float Percent(float v) => Mathf.Clamp(Mathf.Round(v * 10f) / 10f, 0f, 100f);
 }
-#endif

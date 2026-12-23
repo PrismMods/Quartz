@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using UnityEngine.UIElements;
 namespace Quartz.UI.FacetUi;
@@ -67,4 +66,3 @@ internal static class PreviewBand {
         });
     }
 }
-#endif

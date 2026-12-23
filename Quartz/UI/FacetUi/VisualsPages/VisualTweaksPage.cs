@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Features.VisualTweaks;
 using UnityEngine.UIElements;
@@ -49,4 +48,3 @@ internal static class VisualTweaksPage {
         });
     }
 }
-#endif

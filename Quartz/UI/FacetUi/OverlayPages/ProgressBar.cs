@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Core;
 using Quartz.Features.ProgressBar;
@@ -170,4 +169,3 @@ internal static class ProgressBar {
     // A stop's label: its number in a format key, translated as built. The row's Id carries the index instead.
     private static string Stop(string key, string english, int i) => string.Format(QuartzHost.Text(key, english), i + 1);
 }
-#endif

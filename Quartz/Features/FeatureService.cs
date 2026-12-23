@@ -299,7 +299,7 @@ public static class FeatureService {
             Quartz.Game.KeyBindSync.Raise();
         });
     }
-#if DEBUG && !IL2CPP
+#if DEBUG
     // Self-tests only: SetEnabled for this session, never written to FeatureState or Features.json, so a run can bring up
     // the features its checks open and put the player's switches back after. Runs on the main thread, as the self-test does.
     internal static void SetEnabledForRun(string id, bool enabled) {

@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Addons;
 using Quartz.Core;
@@ -120,4 +119,3 @@ internal static partial class QuartzShell {
             o => o.Id = "menu-undrawable");
     }
 }
-#endif

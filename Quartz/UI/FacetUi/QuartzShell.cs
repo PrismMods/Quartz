@@ -1,4 +1,3 @@
-#if !IL2CPP
 using System.Runtime.CompilerServices;
 using Facet;
 using Quartz.Core;
@@ -418,4 +417,3 @@ internal static partial class QuartzShell {
     }
 
 }
-#endif

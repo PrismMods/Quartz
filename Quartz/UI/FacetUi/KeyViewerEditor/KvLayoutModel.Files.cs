@@ -1,4 +1,4 @@
-#if !IL2CPP && !QUARTZ_KEYVIEWER
+#if !QUARTZ_KEYVIEWER
 using System.IO;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;

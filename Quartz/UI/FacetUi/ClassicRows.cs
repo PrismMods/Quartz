@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Core;
 using Quartz.Resource;
@@ -451,4 +450,3 @@ internal static partial class ClassicRows {
         }
     }
 }
-#endif

@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Overlay;
 using Quartz.Prism;
@@ -106,4 +105,3 @@ internal static class FacetOverlayPreview {
         return c;
     }
 }
-#endif

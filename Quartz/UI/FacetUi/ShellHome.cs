@@ -1,4 +1,3 @@
-#if !IL2CPP
 using System.Globalization;
 using Facet;
 using Quartz.Async;
@@ -210,4 +209,3 @@ internal static class ShellHome {
         QuartzHost.Host.Write(SwitchesStore, ShellModel.FormatSwitches(ids));
     }
 }
-#endif

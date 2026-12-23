@@ -1,4 +1,3 @@
-#if !IL2CPP
 using Facet;
 using Quartz.Compat.Game;
 using Quartz.Core;
@@ -157,4 +156,3 @@ internal static class JudgementBar {
         return fills;
     }
 }
-#endif
