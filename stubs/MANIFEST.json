@@ -2923,12 +2923,18 @@
           "System.Single Facet.Window::RailAlign",
           "System.Single Facet.Window::Scale()",
           "System.Single Facet.Window::get_Scale()",
+          "System.Void Facet.Window::Reclamp()",
+          "System.Void Facet.Window::set_Rect(UnityEngine.Rect)",
+          "UnityEngine.Rect Facet.Window::Rect()",
+          "UnityEngine.Rect Facet.Window::get_Rect()",
           "UnityEngine.UIElements.TextField Facet.Window::Search()",
           "UnityEngine.UIElements.TextField Facet.Window::get_Search()",
           "UnityEngine.UIElements.VisualElement Facet.Window::Body()",
           "UnityEngine.UIElements.VisualElement Facet.Window::Root()",
+          "UnityEngine.UIElements.VisualElement Facet.Window::TitleBarLeft()",
           "UnityEngine.UIElements.VisualElement Facet.Window::get_Body()",
-          "UnityEngine.UIElements.VisualElement Facet.Window::get_Root()"
+          "UnityEngine.UIElements.VisualElement Facet.Window::get_Root()",
+          "UnityEngine.UIElements.VisualElement Facet.Window::get_TitleBarLeft()"
         ]
       },
       {
@@ -5697,6 +5703,7 @@
           "System.Single UnityEngine.Mathf::Round(System.Single)",
           "System.Single UnityEngine.Mathf::Sign(System.Single)",
           "System.Single UnityEngine.Mathf::Sin(System.Single)",
+          "System.Single UnityEngine.Mathf::SmoothStep(System.Single,System.Single,System.Single)",
           "System.Single UnityEngine.Mathf::Sqrt(System.Single)"
         ]
       },
@@ -5781,6 +5788,7 @@
       {
         "type": "UnityEngine.Rect",
         "members": [
+          "System.Boolean UnityEngine.Rect::Contains(UnityEngine.Vector2)",
           "System.Boolean UnityEngine.Rect::Contains(UnityEngine.Vector3)",
           "System.Boolean UnityEngine.Rect::op_Equality(UnityEngine.Rect,UnityEngine.Rect)",
           "System.Boolean UnityEngine.Rect::op_Inequality(UnityEngine.Rect,UnityEngine.Rect)",
@@ -5805,6 +5813,7 @@
           "System.Single UnityEngine.Rect::yMax()",
           "System.Single UnityEngine.Rect::yMin()",
           "System.Void UnityEngine.Rect::.ctor(System.Single,System.Single,System.Single,System.Single)",
+          "System.Void UnityEngine.Rect::.ctor(UnityEngine.Vector2,UnityEngine.Vector2)",
           "UnityEngine.Rect UnityEngine.Rect::MinMaxRect(System.Single,System.Single,System.Single,System.Single)",
           "UnityEngine.Vector2 UnityEngine.Rect::NormalizedToPoint(UnityEngine.Rect,UnityEngine.Vector2)",
           "UnityEngine.Vector2 UnityEngine.Rect::PointToNormalized(UnityEngine.Rect,UnityEngine.Vector2)",
@@ -7626,6 +7635,25 @@
         ]
       },
       {
+        "type": "UnityEngine.UIElements.Angle",
+        "members": [
+          "System.Single UnityEngine.UIElements.Angle::m_Value",
+          "UnityEngine.UIElements.Angle UnityEngine.UIElements.Angle::op_Implicit(System.Single)",
+          "UnityEngine.UIElements.Angle/Unit UnityEngine.UIElements.Angle::m_Unit"
+        ]
+      },
+      {
+        "type": "UnityEngine.UIElements.Angle/Unit",
+        "members": [
+          "System.Int32 UnityEngine.UIElements.Angle/Unit::value__",
+          "UnityEngine.UIElements.Angle/Unit UnityEngine.UIElements.Angle/Unit::Degree",
+          "UnityEngine.UIElements.Angle/Unit UnityEngine.UIElements.Angle/Unit::Gradian",
+          "UnityEngine.UIElements.Angle/Unit UnityEngine.UIElements.Angle/Unit::None",
+          "UnityEngine.UIElements.Angle/Unit UnityEngine.UIElements.Angle/Unit::Radian",
+          "UnityEngine.UIElements.Angle/Unit UnityEngine.UIElements.Angle/Unit::Turn"
+        ]
+      },
+      {
         "type": "UnityEngine.UIElements.Background",
         "members": [
           "UnityEngine.RenderTexture UnityEngine.UIElements.Background::m_RenderTexture",
@@ -7633,6 +7661,7 @@
           "UnityEngine.Texture2D UnityEngine.UIElements.Background::m_Texture",
           "UnityEngine.UIElements.Background UnityEngine.UIElements.Background::FromRenderTexture(UnityEngine.RenderTexture)",
           "UnityEngine.UIElements.Background UnityEngine.UIElements.Background::FromSprite(UnityEngine.Sprite)",
+          "UnityEngine.UIElements.Background UnityEngine.UIElements.Background::FromTexture2D(UnityEngine.Texture2D)",
           "UnityEngine.UIElements.VectorImage UnityEngine.UIElements.Background::m_VectorImage"
         ]
       },
@@ -7942,6 +7971,7 @@
           "System.Void UnityEngine.UIElements.IStyle::set_paddingTop(UnityEngine.UIElements.StyleLength)",
           "System.Void UnityEngine.UIElements.IStyle::set_position(UnityEngine.UIElements.StyleEnum\u00601\u003CUnityEngine.UIElements.Position\u003E)",
           "System.Void UnityEngine.UIElements.IStyle::set_right(UnityEngine.UIElements.StyleLength)",
+          "System.Void UnityEngine.UIElements.IStyle::set_rotate(UnityEngine.UIElements.StyleRotate)",
           "System.Void UnityEngine.UIElements.IStyle::set_scale(UnityEngine.UIElements.StyleScale)",
           "System.Void UnityEngine.UIElements.IStyle::set_textOverflow(UnityEngine.UIElements.StyleEnum\u00601\u003CUnityEngine.UIElements.TextOverflow\u003E)",
           "System.Void UnityEngine.UIElements.IStyle::set_textShadow(UnityEngine.UIElements.StyleTextShadow)",
@@ -8001,6 +8031,7 @@
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::bottom()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::flexBasis()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::fontSize()",
+          "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_fontSize()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_height()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_marginBottom()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_marginRight()",
@@ -8008,6 +8039,7 @@
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_minHeight()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_paddingLeft()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_paddingRight()",
+          "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_top()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::get_width()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::height()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::left()",
@@ -8026,6 +8058,7 @@
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::right()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::top()",
           "UnityEngine.UIElements.StyleLength UnityEngine.UIElements.IStyle::width()",
+          "UnityEngine.UIElements.StyleRotate UnityEngine.UIElements.IStyle::rotate()",
           "UnityEngine.UIElements.StyleScale UnityEngine.UIElements.IStyle::get_scale()",
           "UnityEngine.UIElements.StyleScale UnityEngine.UIElements.IStyle::scale()",
           "UnityEngine.UIElements.StyleTextShadow UnityEngine.UIElements.IStyle::textShadow()",
@@ -8113,6 +8146,7 @@
           "System.Single UnityEngine.UIElements.Length::m_Value",
           "System.Single UnityEngine.UIElements.Length::value()",
           "UnityEngine.UIElements.Length UnityEngine.UIElements.Length::Percent(System.Single)",
+          "UnityEngine.UIElements.Length UnityEngine.UIElements.Length::op_Implicit(System.Single)",
           "UnityEngine.UIElements.Length/Unit UnityEngine.UIElements.Length::m_Unit"
         ]
       },
@@ -8230,6 +8264,15 @@
         ]
       },
       {
+        "type": "UnityEngine.UIElements.Rotate",
+        "members": [
+          "System.Boolean UnityEngine.UIElements.Rotate::m_IsNone",
+          "System.Void UnityEngine.UIElements.Rotate::.ctor(UnityEngine.UIElements.Angle)",
+          "UnityEngine.UIElements.Angle UnityEngine.UIElements.Rotate::m_Angle",
+          "UnityEngine.Vector3 UnityEngine.UIElements.Rotate::m_Axis"
+        ]
+      },
+      {
         "type": "UnityEngine.UIElements.RuntimePanelUtils",
         "members": [
           "UnityEngine.Vector2 UnityEngine.UIElements.RuntimePanelUtils::ScreenToPanel(UnityEngine.UIElements.IPanel,UnityEngine.Vector2)"
@@ -8239,6 +8282,7 @@
         "type": "UnityEngine.UIElements.Scale",
         "members": [
           "System.Boolean UnityEngine.UIElements.Scale::m_IsNone",
+          "System.Void UnityEngine.UIElements.Scale::.ctor(UnityEngine.Vector2)",
           "System.Void UnityEngine.UIElements.Scale::.ctor(UnityEngine.Vector3)",
           "UnityEngine.Vector3 UnityEngine.UIElements.Scale::m_Scale"
         ]
@@ -8340,6 +8384,7 @@
           "System.Single UnityEngine.UIElements.StyleFloat::m_Value",
           "System.Single UnityEngine.UIElements.StyleFloat::value()",
           "UnityEngine.UIElements.StyleFloat UnityEngine.UIElements.StyleFloat::op_Implicit(System.Single)",
+          "UnityEngine.UIElements.StyleFloat UnityEngine.UIElements.StyleFloat::op_Implicit(UnityEngine.UIElements.StyleKeyword)",
           "UnityEngine.UIElements.StyleKeyword UnityEngine.UIElements.StyleFloat::m_Keyword"
         ]
       },
@@ -8375,6 +8420,14 @@
         ]
       },
       {
+        "type": "UnityEngine.UIElements.StyleRotate",
+        "members": [
+          "UnityEngine.UIElements.Rotate UnityEngine.UIElements.StyleRotate::m_Value",
+          "UnityEngine.UIElements.StyleKeyword UnityEngine.UIElements.StyleRotate::m_Keyword",
+          "UnityEngine.UIElements.StyleRotate UnityEngine.UIElements.StyleRotate::op_Implicit(UnityEngine.UIElements.Rotate)"
+        ]
+      },
+      {
         "type": "UnityEngine.UIElements.StyleScale",
         "members": [
           "System.Boolean UnityEngine.UIElements.StyleScale::Equals(UnityEngine.UIElements.StyleScale)",
@@ -8404,6 +8457,7 @@
         "members": [
           "System.Boolean UnityEngine.UIElements.StyleTranslate::Equals(UnityEngine.UIElements.StyleTranslate)",
           "UnityEngine.UIElements.StyleKeyword UnityEngine.UIElements.StyleTranslate::m_Keyword",
+          "UnityEngine.UIElements.StyleTranslate UnityEngine.UIElements.StyleTranslate::op_Implicit(UnityEngine.UIElements.Translate)",
           "UnityEngine.UIElements.Translate UnityEngine.UIElements.StyleTranslate::m_Value"
         ]
       },
@@ -8456,6 +8510,7 @@
         "members": [
           "System.Single UnityEngine.UIElements.TransformOrigin::m_Z",
           "System.Void UnityEngine.UIElements.TransformOrigin::.ctor(UnityEngine.UIElements.Length,UnityEngine.UIElements.Length)",
+          "System.Void UnityEngine.UIElements.TransformOrigin::.ctor(UnityEngine.UIElements.Length,UnityEngine.UIElements.Length,System.Single)",
           "UnityEngine.UIElements.Length UnityEngine.UIElements.TransformOrigin::m_X",
           "UnityEngine.UIElements.Length UnityEngine.UIElements.TransformOrigin::m_Y"
         ]
@@ -8465,6 +8520,7 @@
         "members": [
           "System.Boolean UnityEngine.UIElements.Translate::m_isNone",
           "System.Single UnityEngine.UIElements.Translate::m_Z",
+          "System.Void UnityEngine.UIElements.Translate::.ctor(UnityEngine.UIElements.Length,UnityEngine.UIElements.Length)",
           "UnityEngine.UIElements.Length UnityEngine.UIElements.Translate::m_X",
           "UnityEngine.UIElements.Length UnityEngine.UIElements.Translate::m_Y"
         ]
@@ -8534,6 +8590,7 @@
           "System.Action\u00601\u003CUnityEngine.UIElements.MeshGenerationContext\u003E UnityEngine.UIElements.VisualElement::generateVisualContent()",
           "System.Action\u00601\u003CUnityEngine.UIElements.MeshGenerationContext\u003E UnityEngine.UIElements.VisualElement::get_generateVisualContent()",
           "System.Boolean UnityEngine.UIElements.VisualElement::ClassListContains(System.String)",
+          "System.Boolean UnityEngine.UIElements.VisualElement::Contains(UnityEngine.UIElements.VisualElement)",
           "System.Boolean UnityEngine.UIElements.VisualElement::enabledSelf()",
           "System.Boolean UnityEngine.UIElements.VisualElement::get_enabledSelf()",
           "System.Collections.Generic.IEnumerable\u00601\u003CUnityEngine.UIElements.VisualElement\u003E UnityEngine.UIElements.VisualElement::Children()",
@@ -8603,6 +8660,7 @@
         "type": "UnityEngine.UIElements.VisualElementExtensions",
         "members": [
           "UnityEngine.Vector2 UnityEngine.UIElements.VisualElementExtensions::ChangeCoordinatesTo(UnityEngine.UIElements.VisualElement,UnityEngine.UIElements.VisualElement,UnityEngine.Vector2)",
+          "UnityEngine.Vector2 UnityEngine.UIElements.VisualElementExtensions::LocalToWorld(UnityEngine.UIElements.VisualElement,UnityEngine.Vector2)",
           "UnityEngine.Vector2 UnityEngine.UIElements.VisualElementExtensions::WorldToLocal(UnityEngine.UIElements.VisualElement,UnityEngine.Vector2)"
         ]
       },

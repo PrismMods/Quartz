@@ -2,11 +2,16 @@ using Facet;
 using UnityEngine;
 using UnityEngine.UIElements;
 namespace Quartz.UI.FacetUi.CoreMenuPages;
-/// <summary>The credits, in the classic page's order. That page's animations are uGUI and not drawn here.</summary>
+/// <summary>The credits: the animated reel, or with the animation switched off (or motion off) this plain page in the same
+/// order. A page built off a panel, as the search index builds it, is always the plain one.</summary>
 internal static class CreditsPage {
     private static readonly string[] Sections = ["CREDITS_TEAM", "CREDITS_TESTERS", "CREDITS_PORTS", "CREDITS_DONORS"];
 
     internal static void Build(VisualElement p) {
+        if(p.panel != null && CreditsReel.CreditsReel.Wanted) {
+            CreditsReel.CreditsReel.Build(p);
+            return;
+        }
         QuartzShell.Header(p, "CREDITS", null, () => QuartzHost.Translate("CREDITS_SUBTITLE"));
         foreach(string key in Sections) {
             VisualElement card = Controls.Card(p, key, o => o.Id = "menu-credits-" + key);

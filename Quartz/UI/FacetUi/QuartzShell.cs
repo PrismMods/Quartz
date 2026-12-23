@@ -274,6 +274,7 @@ internal static partial class QuartzShell {
         var s = (SuiteShell)shell;
         s.Tick();
         if(s.Surface is not { Visible: true }) return;
+        CreditsReel.CreditsReel.ChromeTick();
         WindowEdge.Tick(s.Window?.Root);
         ClassicSkin.ChromeTick();
         // Rows a page builds after it opens (a list refilled, a tab or a fold first shown) get the classic look as they come.

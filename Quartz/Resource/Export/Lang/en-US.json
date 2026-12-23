@@ -835,6 +835,8 @@
     "Facet:Reset to default": "Reset to default",
     "MENU_HOTKEY_HINT": "Right-click this row to give it a hotkey.",
     "MENU_HOTKEY_BOUND": "Hotkey: {0} (right-click to change or clear)",
-    "Facet:{0}: this page failed to build. The rest of the menu still works; send the mod's log to its developer.": "{0}: this page failed to build. The rest of the menu still works; Report a problem in the sidebar sends the log to the developer."
+    "Facet:{0}: this page failed to build. The rest of the menu still works; send the mod's log to its developer.": "{0}: this page failed to build. The rest of the menu still works; Report a problem in the sidebar sends the log to the developer.",
+    "CREDITS_ANIMATION": "Credits Animation",
+    "DESC_CREDITS_ANIMATION": "Plays the animated credits page. Turn it off to show the credits as a plain list."
   }
 }

@@ -20,7 +20,7 @@ resources, and no types the mod never touches.
 | `Assembly-CSharp` | 135 | 1173 |
 | `Assembly-CSharp-firstpass` | 2 | 12 |
 | `DOTween` | 4 | 2 |
-| `Facet.0.2` | 67 | 547 |
+| `Facet.0.2` | 67 | 553 |
 | `MelonLoader` | 8 | 23 |
 | `Newtonsoft.Json` | 22 | 136 |
 | `PrismLib` | 17 | 119 |
@@ -30,7 +30,7 @@ resources, and no types the mod never touches.
 | `Unity.TextMeshPro` | 39 | 390 |
 | `UnityEngine` | 0 | 0 |
 | `UnityEngine.AudioModule` | 18 | 75 |
-| `UnityEngine.CoreModule` | 85 | 1150 |
+| `UnityEngine.CoreModule` | 85 | 1153 |
 | `UnityEngine.ImageConversionModule` | 1 | 1 |
 | `UnityEngine.InputLegacyModule` | 2 | 16 |
 | `UnityEngine.ParticleSystemModule` | 9 | 53 |
@@ -38,14 +38,14 @@ resources, and no types the mod never touches.
 | `UnityEngine.TextCoreTextEngineModule` | 2 | 1 |
 | `UnityEngine.TextRenderingModule` | 4 | 25 |
 | `UnityEngine.UI` | 100 | 397 |
-| `UnityEngine.UIElementsModule` | 123 | 453 |
+| `UnityEngine.UIElementsModule` | 127 | 482 |
 | `UnityEngine.UIModule` | 7 | 43 |
 | `UnityEngine.UnityWebRequestAudioModule` | 2 | 2 |
 | `UnityEngine.UnityWebRequestModule` | 4 | 21 |
 | `UnityEngine.UnityWebRequestTextureModule` | 4 | 9 |
 | `UnityModManager` | 4 | 12 |
 
-**715 types, 5274 members.**
+**719 types, 5312 members.**
 
 ## How it is used
 

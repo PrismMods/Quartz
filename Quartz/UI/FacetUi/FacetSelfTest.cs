@@ -45,6 +45,8 @@ public sealed class FacetSelfTest(string name = "facet-selftest", Func<Action<st
             }
             log = new StringBuilder();
             File.WriteAllText(Path.Combine(MainCore.Paths.RootPath, name + ".live.log"), "");
+            // Every suite reads the plain credits page; the reel is opened where it is the thing checked.
+            CreditsReel.CreditsReel.Plain = true;
             steps.Push(Doored(Unmade(Powered(body == null ? FeaturesOn(Run()) : featuresOn ? FeaturesOn(body(Check, Info)) : body(Check, Info)))));
         }
         if(!Step(steps, Check)) return;

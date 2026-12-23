@@ -835,6 +835,8 @@
     "Facet:Reset to default": "기본값으로 되돌리기",
     "MENU_HOTKEY_HINT": "이 줄을 우클릭하면 단축키를 지정할 수 있습니다.",
     "MENU_HOTKEY_BOUND": "단축키: {0} (우클릭으로 바꾸거나 지우기)",
-    "Facet:{0}: this page failed to build. The rest of the menu still works; send the mod's log to its developer.": "{0}: 이 페이지를 만들지 못했습니다. 메뉴의 나머지는 그대로 쓸 수 있으며, 사이드바의 문제 보고로 로그를 개발자에게 보낼 수 있습니다."
+    "Facet:{0}: this page failed to build. The rest of the menu still works; send the mod's log to its developer.": "{0}: 이 페이지를 만들지 못했습니다. 메뉴의 나머지는 그대로 쓸 수 있으며, 사이드바의 문제 보고로 로그를 개발자에게 보낼 수 있습니다.",
+    "CREDITS_ANIMATION": "크레딧 애니메이션",
+    "DESC_CREDITS_ANIMATION": "크레딧 페이지를 애니메이션으로 보여줍니다. 끄면 크레딧을 일반 목록으로 표시합니다."
   }
 }

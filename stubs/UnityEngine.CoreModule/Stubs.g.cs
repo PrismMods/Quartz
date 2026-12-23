@@ -643,6 +643,7 @@ namespace UnityEngine {
         public static int RoundToInt(float f) => throw null;
         public static float Sign(float f) => throw null;
         public static float Sin(float f) => throw null;
+        public static float SmoothStep(float from, float to, float t) => throw null;
         public static float Sqrt(float f) => throw null;
     }
     public sealed unsafe partial class Mesh : global::UnityEngine.Object {
@@ -717,7 +718,9 @@ namespace UnityEngine {
         public float y { get => throw null; set { } }
         public float yMax { get => throw null; set { } }
         public float yMin { get => throw null; set { } }
+        public Rect(global::UnityEngine.Vector2 position, global::UnityEngine.Vector2 size) => throw null;
         public Rect(float x, float y, float width, float height) => throw null;
+        public bool Contains(global::UnityEngine.Vector2 point) => throw null;
         public bool Contains(global::UnityEngine.Vector3 point) => throw null;
         public static global::UnityEngine.Rect MinMaxRect(float xmin, float ymin, float xmax, float ymax) => throw null;
         public static global::UnityEngine.Vector2 NormalizedToPoint(global::UnityEngine.Rect rectangle, global::UnityEngine.Vector2 normalizedRectCoordinates) => throw null;

@@ -85,8 +85,9 @@ internal static partial class ClassicRows {
             // A fold's rule over its head, drawn between a card's rows: blocks keep apart by their gaps.
             else if(e is not Button && e.style.borderTopWidth.value == sz.Line && e.style.borderBottomWidth.value != sz.Line) e.style.borderTopWidth = 0f;
         }
-        // A panel's tiles are drawn alike and stay as they are; the key viewer's editor holds keys, not rows.
-        if(e.ClassListContains(Panel) || e.name == Canvas) return;
+        // A panel's tiles are drawn alike and stay as they are; the key viewer's editor holds keys, not rows, and the credits
+        // reel draws itself.
+        if(e.ClassListContains(Panel) || e.name == Canvas || e.name == CreditsReel.CreditsReel.Name) return;
         grouped |= e.ClassListContains(Group);
         for(int i = 0; i < e.childCount; i++) Walk(e[i], sz, fill, grouped, rail);
     }

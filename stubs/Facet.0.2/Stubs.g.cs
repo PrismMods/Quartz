@@ -591,9 +591,12 @@ namespace Facet {
         public const float MinWidth = 13f;
         public const float RailAlign = 14f;
         public global::UnityEngine.UIElements.VisualElement Body { get => throw null; }
+        public global::UnityEngine.Rect Rect { get => throw null; set { } }
         public global::UnityEngine.UIElements.VisualElement Root { get => throw null; }
         public float Scale { get => throw null; set { } }
         public global::UnityEngine.UIElements.TextField Search { get => throw null; }
+        public global::UnityEngine.UIElements.VisualElement TitleBarLeft { get => throw null; }
+        public void Reclamp() => throw null;
         private Window() { }
     }
     public static unsafe partial class Words {

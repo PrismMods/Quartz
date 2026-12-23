@@ -102,6 +102,10 @@ internal static partial class ShellSettings {
             o.Tooltip = "DESC_WINDOW_OPACITY";
         }));
         QuartzShell.SidebarRow(card);
+        Switch(card, "CREDITS_ANIMATION", () => C.CreditsAnimation, v => {
+            C.CreditsAnimation = v;
+            Save();
+        }, "DESC_CREDITS_ANIMATION");
         Controls.Colour(card, "ACCENT_COLOR", QuartzShell.Writes(() => C.GetAccentColor(), c => {
             C.SetAccentColor(c);
             UIColors.ApplyAccent(C.GetAccentColor());   // every Facet and Prism window recolours

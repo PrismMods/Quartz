@@ -19,6 +19,19 @@ namespace UnityEngine.UIElements {
         FlexEnd = 3,
         Stretch = 4,
     }
+    public unsafe partial struct Angle : global::System.IEquatable<global::UnityEngine.UIElements.Angle> {
+        private global::UnityEngine.UIElements.Angle.Unit m_Unit;
+        private float m_Value;
+        public static implicit operator global::UnityEngine.UIElements.Angle(float value) => throw null;
+        bool global::System.IEquatable<global::UnityEngine.UIElements.Angle>.Equals(global::UnityEngine.UIElements.Angle other) => throw null;
+        public enum Unit : int {
+            Degree = 0,
+            Gradian = 1,
+            Radian = 2,
+            Turn = 3,
+            None = 4,
+        }
+    }
     public unsafe partial struct Background : global::System.IEquatable<global::UnityEngine.UIElements.Background> {
         private global::UnityEngine.RenderTexture m_RenderTexture;
         private global::UnityEngine.Sprite m_Sprite;
@@ -26,6 +39,7 @@ namespace UnityEngine.UIElements {
         private global::UnityEngine.UIElements.VectorImage m_VectorImage;
         public static global::UnityEngine.UIElements.Background FromRenderTexture(global::UnityEngine.RenderTexture rt) => throw null;
         public static global::UnityEngine.UIElements.Background FromSprite(global::UnityEngine.Sprite s) => throw null;
+        public static global::UnityEngine.UIElements.Background FromTexture2D(global::UnityEngine.Texture2D t) => throw null;
         bool global::System.IEquatable<global::UnityEngine.UIElements.Background>.Equals(global::UnityEngine.UIElements.Background other) => throw null;
     }
     public unsafe partial struct BackgroundSize : global::System.IEquatable<global::UnityEngine.UIElements.BackgroundSize> {
@@ -201,6 +215,7 @@ namespace UnityEngine.UIElements {
         global::UnityEngine.UIElements.StyleLength paddingTop { get; set; }
         global::UnityEngine.UIElements.StyleEnum<global::UnityEngine.UIElements.Position> position { get; set; }
         global::UnityEngine.UIElements.StyleLength right { get; set; }
+        global::UnityEngine.UIElements.StyleRotate rotate { get; set; }
         global::UnityEngine.UIElements.StyleScale scale { get; set; }
         global::UnityEngine.UIElements.StyleEnum<global::UnityEngine.UIElements.TextOverflow> textOverflow { get; set; }
         global::UnityEngine.UIElements.StyleTextShadow textShadow { get; set; }
@@ -261,6 +276,7 @@ namespace UnityEngine.UIElements {
         private float m_Value;
         public float value { get => throw null; set { } }
         public static global::UnityEngine.UIElements.Length Percent(float value) => throw null;
+        public static implicit operator global::UnityEngine.UIElements.Length(float value) => throw null;
         bool global::System.IEquatable<global::UnityEngine.UIElements.Length>.Equals(global::UnityEngine.UIElements.Length other) => throw null;
         public enum Unit : int {
             Pixel = 0,
@@ -337,6 +353,13 @@ namespace UnityEngine.UIElements {
         Relative = 0,
         Absolute = 1,
     }
+    public unsafe partial struct Rotate : global::System.IEquatable<global::UnityEngine.UIElements.Rotate> {
+        private global::UnityEngine.UIElements.Angle m_Angle;
+        private global::UnityEngine.Vector3 m_Axis;
+        private bool m_IsNone;
+        public Rotate(global::UnityEngine.UIElements.Angle angle) => throw null;
+        bool global::System.IEquatable<global::UnityEngine.UIElements.Rotate>.Equals(global::UnityEngine.UIElements.Rotate other) => throw null;
+    }
     public static unsafe partial class RuntimePanelUtils {
         public static global::UnityEngine.Vector2 ScreenToPanel(global::UnityEngine.UIElements.IPanel panel, global::UnityEngine.Vector2 screenPosition) => throw null;
     }
@@ -344,6 +367,7 @@ namespace UnityEngine.UIElements {
         private bool m_IsNone;
         private global::UnityEngine.Vector3 m_Scale;
         public Scale(global::UnityEngine.Vector3 scale) => throw null;
+        public Scale(global::UnityEngine.Vector2 scale) => throw null;
         bool global::System.IEquatable<global::UnityEngine.UIElements.Scale>.Equals(global::UnityEngine.UIElements.Scale other) => throw null;
     }
     public unsafe partial class ScrollView : global::UnityEngine.UIElements.VisualElement {
@@ -412,6 +436,7 @@ namespace UnityEngine.UIElements {
         private float m_Value;
         public float value { get => throw null; set { } }
         public static implicit operator global::UnityEngine.UIElements.StyleFloat(float v) => throw null;
+        public static implicit operator global::UnityEngine.UIElements.StyleFloat(global::UnityEngine.UIElements.StyleKeyword keyword) => throw null;
         bool global::System.IEquatable<global::UnityEngine.UIElements.StyleFloat>.Equals(global::UnityEngine.UIElements.StyleFloat other) => throw null;
     }
     public unsafe partial struct StyleFontDefinition : global::System.IEquatable<global::UnityEngine.UIElements.StyleFontDefinition> {
@@ -436,6 +461,12 @@ namespace UnityEngine.UIElements {
         public static implicit operator global::UnityEngine.UIElements.StyleLength(global::UnityEngine.UIElements.Length v) => throw null;
         bool global::System.IEquatable<global::UnityEngine.UIElements.StyleLength>.Equals(global::UnityEngine.UIElements.StyleLength other) => throw null;
     }
+    public unsafe partial struct StyleRotate : global::System.IEquatable<global::UnityEngine.UIElements.StyleRotate> {
+        private global::UnityEngine.UIElements.StyleKeyword m_Keyword;
+        private global::UnityEngine.UIElements.Rotate m_Value;
+        public static implicit operator global::UnityEngine.UIElements.StyleRotate(global::UnityEngine.UIElements.Rotate v) => throw null;
+        bool global::System.IEquatable<global::UnityEngine.UIElements.StyleRotate>.Equals(global::UnityEngine.UIElements.StyleRotate other) => throw null;
+    }
     public unsafe partial struct StyleScale : global::System.IEquatable<global::UnityEngine.UIElements.StyleScale> {
         private global::UnityEngine.UIElements.StyleKeyword m_Keyword;
         private global::UnityEngine.UIElements.Scale m_Value;
@@ -459,6 +490,7 @@ namespace UnityEngine.UIElements {
         private global::UnityEngine.UIElements.StyleKeyword m_Keyword;
         private global::UnityEngine.UIElements.Translate m_Value;
         public bool Equals(global::UnityEngine.UIElements.StyleTranslate other) => throw null;
+        public static implicit operator global::UnityEngine.UIElements.StyleTranslate(global::UnityEngine.UIElements.Translate v) => throw null;
         bool global::System.IEquatable<global::UnityEngine.UIElements.StyleTranslate>.Equals(global::UnityEngine.UIElements.StyleTranslate other) => throw null;
     }
     public unsafe partial class StyleValueCollection {
@@ -495,6 +527,7 @@ namespace UnityEngine.UIElements {
         private global::UnityEngine.UIElements.Length m_Y;
         private float m_Z;
         public TransformOrigin(global::UnityEngine.UIElements.Length x, global::UnityEngine.UIElements.Length y) => throw null;
+        public TransformOrigin(global::UnityEngine.UIElements.Length x, global::UnityEngine.UIElements.Length y, float z) => throw null;
         bool global::System.IEquatable<global::UnityEngine.UIElements.TransformOrigin>.Equals(global::UnityEngine.UIElements.TransformOrigin other) => throw null;
     }
     public unsafe partial struct Translate : global::System.IEquatable<global::UnityEngine.UIElements.Translate> {
@@ -502,6 +535,7 @@ namespace UnityEngine.UIElements {
         private global::UnityEngine.UIElements.Length m_Y;
         private float m_Z;
         private bool m_isNone;
+        public Translate(global::UnityEngine.UIElements.Length x, global::UnityEngine.UIElements.Length y) => throw null;
         bool global::System.IEquatable<global::UnityEngine.UIElements.Translate>.Equals(global::UnityEngine.UIElements.Translate other) => throw null;
     }
     public enum TrickleDown : int {
@@ -565,6 +599,7 @@ namespace UnityEngine.UIElements {
         public global::System.Collections.Generic.IEnumerable<global::UnityEngine.UIElements.VisualElement> Children() => throw null;
         public bool ClassListContains(string cls) => throw null;
         public void Clear() => throw null;
+        public bool Contains(global::UnityEngine.UIElements.VisualElement child) => throw null;
         public T GetFirstAncestorOfType<T>() where T : class => throw null;
         public int IndexOf(global::UnityEngine.UIElements.VisualElement element) => throw null;
         public void Insert(int index, global::UnityEngine.UIElements.VisualElement element) => throw null;
@@ -606,6 +641,7 @@ namespace UnityEngine.UIElements {
     }
     public static unsafe partial class VisualElementExtensions {
         public static global::UnityEngine.Vector2 ChangeCoordinatesTo(this global::UnityEngine.UIElements.VisualElement src, global::UnityEngine.UIElements.VisualElement dest, global::UnityEngine.Vector2 point) => throw null;
+        public static global::UnityEngine.Vector2 LocalToWorld(this global::UnityEngine.UIElements.VisualElement ele, global::UnityEngine.Vector2 p) => throw null;
         public static global::UnityEngine.Vector2 WorldToLocal(this global::UnityEngine.UIElements.VisualElement ele, global::UnityEngine.Vector2 p) => throw null;
     }
     public enum WhiteSpace : int {

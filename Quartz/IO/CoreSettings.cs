@@ -14,6 +14,7 @@ public sealed class CoreSettings : ISettingsFile {
     public HashSet<string> TourSeen = new(StringComparer.Ordinal);
     public bool PageTips = true;
     public bool ShowOnStartup = false;
+    public bool CreditsAnimation = true;
     public bool Tooltip = true;
     public bool MiddleClickToDefault = true;
     public bool BlockInputsWhileMenuOpen = true;
@@ -99,6 +100,7 @@ public sealed class CoreSettings : ISettingsFile {
             [Quartz.UI.Tour.TourProgress.SeenKey] = Quartz.UI.Tour.TourProgress.WriteSeen(TourSeen),
             [Quartz.UI.Tour.TourProgress.TipsKey] = PageTips,
             [nameof(ShowOnStartup)] = ShowOnStartup,
+            [nameof(CreditsAnimation)] = CreditsAnimation,
             [nameof(Tooltip)] = Tooltip,
             [nameof(MiddleClickToDefault)] = MiddleClickToDefault,
             [nameof(BlockInputsWhileMenuOpen)] = BlockInputsWhileMenuOpen,
@@ -170,6 +172,7 @@ public sealed class CoreSettings : ISettingsFile {
         TourSeen = Quartz.UI.Tour.TourProgress.ReadSeen(token);
         PageTips = Quartz.UI.Tour.TourProgress.ReadTips(token);
         ShowOnStartup = IOUtils.Read(token, nameof(ShowOnStartup), ShowOnStartup);
+        CreditsAnimation = IOUtils.Read(token, nameof(CreditsAnimation), CreditsAnimation);
         Tooltip = IOUtils.Read(token, nameof(Tooltip), Tooltip);
         MiddleClickToDefault = IOUtils.Read(token, nameof(MiddleClickToDefault), MiddleClickToDefault);
         BlockInputsWhileMenuOpen = IOUtils.Read(token, nameof(BlockInputsWhileMenuOpen), BlockInputsWhileMenuOpen);

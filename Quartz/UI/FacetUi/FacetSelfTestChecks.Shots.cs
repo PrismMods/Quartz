@@ -95,6 +95,7 @@ internal static partial class FacetSelfTestChecks {
             }
             yield return Page("06-effect-remover", "visuals.effectremover", "FXRM_PLANET_ALL");
             yield return Edge(check, Shot);
+            yield return Reel(check, Shot);
             // 12: a page tab after a pointer click (no focus ring).
             QuartzShell.Open("overlay.general");
             yield return Frames(3);
@@ -156,6 +157,56 @@ internal static partial class FacetSelfTestChecks {
         }
         // 11: the hotkey's shortcut menu (the hub look), as built and on Facet's look in Korean.
         yield return ShortcutShots(info);
+    }
+
+    // 21-22: the credits with the animation off and on, the window's flight in, and each of the reel's pages played out.
+    private static IEnumerator Reel(Action<string, bool, string> check, Func<string, IEnumerator> shot) {
+        bool wanted = Quartz.Core.MainCore.Conf.CreditsAnimation;
+        Rect home = QuartzShell.Window.Rect;
+        IEnumerator Wait(float seconds) {
+            for(float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < seconds;) yield return null;
+        }
+        try {
+            CreditsReel.CreditsReel.Plain = false;
+            Quartz.Core.MainCore.Conf.CreditsAnimation = false;
+            QuartzShell.Open("overlay.general");
+            yield return Frames(2);
+            QuartzShell.Open(CreditsReel.CreditsReel.PageKey);
+            yield return Frames(3);
+            check("credits: with the animation off the page is the plain list",
+                Body.Q(CreditsReel.CreditsReel.Name) == null && Body.Q<Label>("CREDITS_TEAM_BODY") != null, null);
+            Quartz.Core.MainCore.Conf.CreditsAnimation = true;
+            QuartzShell.Open("overlay.general");
+            yield return Frames(2);
+            QuartzShell.Open(CreditsReel.CreditsReel.PageKey);
+            yield return Frames(4);
+            VisualElement sections = Body.Q(CreditsReel.CreditsReel.Name)?.Q("Sections");
+            check("credits: with the animation on the page is the reel of seven sections", sections?.childCount == 7, $"{sections?.childCount}");
+            check("credits: the first showing takes the window", CreditsReel.ReelIntro.Busy, null);
+            yield return shot("21-credits-intro-1");
+            yield return Wait(0.8f);
+            yield return shot("21-credits-intro-2");
+            yield return Wait(0.5f);
+            yield return shot("21-credits-intro-3");
+            yield return Wait(1.2f);
+            yield return shot("21-credits-intro-4");
+            for(int i = 0; i < 7; i++) {
+                CreditsReel.CreditsReel.Jump(i);
+                yield return Frames(3);
+                yield return shot("22-credits-reel-" + i);
+            }
+            Rect now = QuartzShell.Window.Rect;
+            check("credits: the window has its own size again once the reel is jumped to", !CreditsReel.ReelIntro.Busy
+                && Mathf.Abs(now.width - home.width) < 1f && Mathf.Abs(now.height - home.height) < 1f, $"{now} was {home}");
+            QuartzShell.Open("overlay.general");
+            yield return Wait(1.6f);
+            VisualElement rail = ClassicRows.Rail;
+            check("credits: off the page the rail is back", rail != null && rail.enabledSelf && rail.style.opacity != 0f && rail.style.translate.value.x.value == 0f, $"{rail?.style.opacity.value}");
+        } finally {
+            CreditsReel.CreditsReel.Plain = true;
+            Quartz.Core.MainCore.Conf.CreditsAnimation = wanted;
+            QuartzShell.Window.Rect = home;
+        }
     }
 
     // 13-14: the border's scroll thumb (halfway down a long page), and the light that takes its place while something loads.
