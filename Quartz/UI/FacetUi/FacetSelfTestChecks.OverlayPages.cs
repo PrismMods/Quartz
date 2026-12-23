@@ -128,6 +128,9 @@ internal static partial class FacetSelfTestChecks {
     }
 
     // The player's value, written straight into the setting whatever the row shows now.
+    // A row's tip: its description, then its hotkey line (the bound key, or how to bind one).
+    private static string HotkeyLine(string desc, string line) => desc.Length == 0 ? line : desc + "\n" + line;
+
     private static void PutBack(Bind<bool> field, bool before) {
         if(field.Get() != before) field.Set(before);
     }
@@ -155,7 +158,8 @@ internal static partial class FacetSelfTestChecks {
         string desc = descKey == null ? "" : QuartzHost.Host.Translate(descKey);
         bool described = descKey == null || (desc.Length > 0 && desc != descKey && MainCore.Tr.HasKeyForLanguage(descKey, "en-US"));
         Hover(row);
-        bool kept = described && (row.tooltip ?? "") == desc;
+        // Unbound, the tip is the description and, under it, how a key is given to the row.
+        bool kept = described && (row.tooltip ?? "") == HotkeyLine(desc, QuartzHost.Translate("MENU_HOTKEY_HINT"));
         try {
             // A write from here first: the hotkey flips from it.
             Click(track);
@@ -173,7 +177,7 @@ internal static partial class FacetSelfTestChecks {
             bool bound = ToggleBinds.TryGet(classicId, out Keybind.KeyModifier mod, out KeyCode got) && got == key && mod == Keybind.KeyModifier.None;
             bool prompted = prompt && Popped("menu-hotkey-press") == null;
             Hover(row);
-            string tip = row.tooltip, want = desc.Length == 0 ? shown : desc + "\n" + shown;
+            string tip = row.tooltip, want = HotkeyLine(desc, string.Format(QuartzHost.Translate("MENU_HOTKEY_BOUND"), shown));
             check($"{tag}: right-click offers Set hotkey and no Clear, a prompt shows while it captures, and the key captured binds {classicId}, "
                 + "and shows in the tooltip under the description",
                 kept && wrote && setRow != null && !offersClear && capturing && prompted && bound && tip == want,
@@ -197,7 +201,7 @@ internal static partial class FacetSelfTestChecks {
             yield return Frames(1);
             Hover(row);
             check($"{tag}: once bound, right-click offers Clear hotkey, which removes the bind and its tooltip line",
-                clearRow != null && !ToggleBinds.TryGet(classicId, out _, out _) && row.tooltip == desc, $"clear={clearRow != null} tip='{row.tooltip}'");
+                clearRow != null && !ToggleBinds.TryGet(classicId, out _, out _) && row.tooltip == HotkeyLine(desc, QuartzHost.Translate("MENU_HOTKEY_HINT")), $"clear={clearRow != null} tip='{row.tooltip}'");
             // The menu is offered afresh as the pointer comes over the row: a bind made elsewhere meanwhile shows there.
             ToggleBinds.Set(classicId, Keybind.KeyModifier.None, key);
             Hover(row);

@@ -51,8 +51,9 @@ internal static partial class ShellRows {
     // The description, and the bound key on a line of its own.
     private static string Tip(string descKey, string classicId) {
         string desc = descKey == null ? "" : QuartzHost.Translate(descKey);
-        if(!ToggleBinds.TryGet(classicId, out Keybind.KeyModifier mod, out KeyCode key)) return desc;
-        string bound = Keybind.Format(mod, key);
+        // Unbound, the row says how a key is given to it: a right-click nobody mentions is a thing to remember.
+        string bound = ToggleBinds.TryGet(classicId, out Keybind.KeyModifier mod, out KeyCode key)
+            ? string.Format(QuartzHost.Translate("MENU_HOTKEY_BOUND"), Keybind.Format(mod, key)) : QuartzHost.Translate("MENU_HOTKEY_HINT");
         return desc.Length == 0 ? bound : desc + "\n" + bound;
     }
 
@@ -168,14 +169,13 @@ internal static partial class ShellRows {
         });
 
     /// <summary>Paints a button as the classic menu's red one, which its secondary buttons are not.</summary>
-    // The page's suggested button, in the accent's outline and words: a solid red block in the middle of a form read as a
+    // The page's suggested button, a lighter block with the accent's words: a solid red block in the middle of a form read as a
     // feature that is on or as a danger, and a page of them (Tutorial's Start) as a wall.
     private static readonly Look Suggested = new() {
-        Bg = Role.Row, Text = Role.Accent, Border = Role.Accent, HoverBg = Role.RowHover, PressedBg = Role.Off, FocusBorder = Role.Focus,
+        Bg = Role.RowHover, Text = Role.Accent, HoverBg = Role.Off, PressedBg = Role.Off, FocusBorder = Role.Focus,
     };
     internal static Button Primary(Button b) {
-        Paint.Look(b, Suggested);
-        Ui.SetBorderWidth(b, Theme.For(b).Sizes.Line);
+        Paint.Look(b, Suggested);   // no outline: that is how a hold-to-confirm button is drawn
         return b;
     }
 

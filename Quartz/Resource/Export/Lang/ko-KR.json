@@ -155,7 +155,7 @@
     "FONT_OVERLAY_GLOBAL": "전역 폰트 · {0}",
     "FONT_DELETE": "삭제",
     "FONT_DELETED": "'{0}' 삭제했습니다.",
-    "FONT_IMPORT_FAILED": "파일을 불러오지 못했습니다.",
+    "FONT_IMPORT_FAILED": "이 파일은 불러오지 못했습니다. Quartz가 폰트로 읽을 수 없었습니다. 다른 프로그램에서 열리는 .ttf, .otf, .ttc 파일을 골라 다시 시도할 수 있습니다.",
     "FONT_SCALE": "글자 크기",
     "FONT_LINE_SPACING": "줄 간격",
     "DESC_FONT_SCALE": "선택한 폰트의 크기 배율입니다. 커스텀 폰트가 다른 폰트보다 작게 보일 때 씁니다. 폰트마다 따로 저장됩니다.",
@@ -405,7 +405,7 @@
     "PROFILE_RECALIBRATE": "디스플레이 보정",
     "PROFILE_RECALIBRATED": "오버레이를 현재 디스플레이에 맞게 보정했습니다.",
     "PROFILE_SELECT": "선택",
-    "PROFILE_STATUS_CREATE_FAILED": "프로필을 만들지 못했습니다. 자세한 내용은 로그에 있습니다.",
+    "PROFILE_STATUS_CREATE_FAILED": "프로필을 만들지 못했습니다. 파일을 쓸 수 없었으며, 지금 프로필은 그대로입니다. Quartz 데이터 폴더가 읽기 전용이 아닌지 확인한 뒤 다시 시도할 수 있습니다. 사이드바의 문제 보고로 로그를 보낼 수도 있습니다.",
     "PROFILE_STATUS_EXPORTED": "'{0}' 내보냈습니다.",
     "PROFILE_STATUS_EXPORT_FAILED": "내보내지 못했습니다. 저장할 수 있는 폴더를 골라 다시 시도할 수 있습니다.",
     "PROFILE_STATUS_IMPORTED": "'{0}' 프로필로 가져왔습니다. 옆의 선택을 누르면 바로 쓸 수 있습니다.",
@@ -533,7 +533,7 @@
     "NETWORK_PROXY_USERNAME": "사용자 이름 (선택)",
     "NETWORK_PROXY_PASSWORD": "비밀번호 (선택)",
     "NETWORK_PROXY_HINT": "HTTP 프록시만 host:port 형식으로 쓸 수 있습니다 (예: 127.0.0.1:8080). 비밀번호는 암호화 없이 저장됩니다.",
-    "NETWORK_PROXY_INVALID": "프록시 주소가 올바르지 않아서 Quartz의 연결을 막았습니다.",
+    "NETWORK_PROXY_INVALID": "프록시 주소가 올바르지 않아서 Quartz의 연결을 막았습니다. host:port 형식(예: 127.0.0.1:8080)으로 적거나 프록시 사용을 꺼야 합니다.",
     "NETWORK_TEST": "연결 테스트",
     "DESC_NETWORK_TEST": "위 설정으로 Quartz가 쓰는 서버에 연결해 보고, 각각 응답했는지 보여줍니다.",
     "NETWORK_TESTING": "테스트하고 있습니다…",
@@ -832,6 +832,8 @@
     "MENU_SEARCH_MAC": "검색 (⌘F)",
     "MENU_POWER_CONFIRM": "한 번 더: 끄기",
     "Facet:A number from {0} to {1}": "{0}에서 {1} 사이의 숫자",
-    "Facet:Reset to default": "기본값으로 되돌리기"
+    "Facet:Reset to default": "기본값으로 되돌리기",
+    "MENU_HOTKEY_HINT": "이 줄을 우클릭하면 단축키를 지정할 수 있습니다.",
+    "MENU_HOTKEY_BOUND": "단축키: {0} (우클릭으로 바꾸거나 지우기)"
   }
 }

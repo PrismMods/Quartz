@@ -155,7 +155,7 @@
     "FONT_OVERLAY_GLOBAL": "Global font · {0}",
     "FONT_DELETE": "Delete",
     "FONT_DELETED": "Deleted '{0}'.",
-    "FONT_IMPORT_FAILED": "Couldn't import that file.",
+    "FONT_IMPORT_FAILED": "Couldn't import that file: Quartz could not read it as a font. Pick a .ttf, .otf or .ttc file that other programs can open, then try again.",
     "FONT_SCALE": "Font Size",
     "FONT_LINE_SPACING": "Line Spacing",
     "DESC_FONT_SCALE": "Size multiplier for the selected font. Use it when a custom font renders smaller than others. Saved per font.",
@@ -405,7 +405,7 @@
     "PROFILE_RECALIBRATE": "Recalibrate Display",
     "PROFILE_RECALIBRATED": "Recalibrated overlays to this display.",
     "PROFILE_SELECT": "Select",
-    "PROFILE_STATUS_CREATE_FAILED": "Couldn't create the profile. Check the log.",
+    "PROFILE_STATUS_CREATE_FAILED": "Couldn't create the profile: its files could not be written, and you are still on your current profile. Check that the Quartz data folder is not read-only, then try again; Report a problem in the sidebar sends the log.",
     "PROFILE_STATUS_EXPORTED": "Exported '{0}'.",
     "PROFILE_STATUS_EXPORT_FAILED": "Couldn't export. Pick a folder you can save to, then try again.",
     "PROFILE_STATUS_IMPORTED": "Imported as '{0}'. Press Select next to it to use it.",
@@ -533,7 +533,7 @@
     "NETWORK_PROXY_USERNAME": "Username (optional)",
     "NETWORK_PROXY_PASSWORD": "Password (optional)",
     "NETWORK_PROXY_HINT": "HTTP proxies only, as host:port (for example 127.0.0.1:8080). The password is stored as plain text.",
-    "NETWORK_PROXY_INVALID": "The proxy address isn't valid, so Quartz's connections are blocked.",
+    "NETWORK_PROXY_INVALID": "The proxy address isn't valid, so Quartz's connections are blocked. Write it as host:port, for example 127.0.0.1:8080, or turn Use Proxy off.",
     "NETWORK_TEST": "Test Connection",
     "DESC_NETWORK_TEST": "Connects to the servers Quartz uses with the settings above and shows whether each one answered.",
     "NETWORK_TESTING": "Testing…",
@@ -832,6 +832,8 @@
     "MENU_SEARCH_MAC": "Search (⌘F)",
     "MENU_POWER_CONFIRM": "Click again: off",
     "Facet:A number from {0} to {1}": "A number from {0} to {1}",
-    "Facet:Reset to default": "Reset to default"
+    "Facet:Reset to default": "Reset to default",
+    "MENU_HOTKEY_HINT": "Right-click this row to give it a hotkey.",
+    "MENU_HOTKEY_BOUND": "Hotkey: {0} (right-click to change or clear)"
   }
 }
