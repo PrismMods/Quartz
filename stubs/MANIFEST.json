@@ -7845,6 +7845,14 @@
         "members": []
       },
       {
+        "type": "UnityEngine.UIElements.IMouseEvent",
+        "members": []
+      },
+      {
+        "type": "UnityEngine.UIElements.IMouseEventInternal",
+        "members": []
+      },
+      {
         "type": "UnityEngine.UIElements.INotifyValueChanged\u00601",
         "members": []
       },
@@ -8141,6 +8149,18 @@
           "System.Void UnityEngine.UIElements.MeshWriteData::SetNextIndex(System.UInt16)",
           "System.Void UnityEngine.UIElements.MeshWriteData::SetNextVertex(UnityEngine.UIElements.Vertex)"
         ]
+      },
+      {
+        "type": "UnityEngine.UIElements.MouseEnterEvent",
+        "members": []
+      },
+      {
+        "type": "UnityEngine.UIElements.MouseEventBase\u00601",
+        "members": []
+      },
+      {
+        "type": "UnityEngine.UIElements.MouseLeaveEvent",
+        "members": []
       },
       {
         "type": "UnityEngine.UIElements.MouseManipulator",

@@ -132,6 +132,10 @@ namespace UnityEngine.UIElements {
     }
     public unsafe partial interface IMixedValueSupport {
     }
+    public unsafe partial interface IMouseEvent {
+    }
+    public unsafe partial interface IMouseEventInternal {
+    }
     public unsafe partial interface INotifyValueChanged<T> {
     }
     public unsafe partial interface IPanel : global::System.IDisposable {
@@ -282,6 +286,15 @@ namespace UnityEngine.UIElements {
         public void SetNextIndex(ushort index) => throw null;
         public void SetNextVertex(global::UnityEngine.UIElements.Vertex vertex) => throw null;
         protected MeshWriteData() { }
+    }
+    public unsafe partial class MouseEnterEvent : global::UnityEngine.UIElements.MouseEventBase<global::UnityEngine.UIElements.MouseEnterEvent> {
+        public MouseEnterEvent() { }
+    }
+    public abstract unsafe partial class MouseEventBase<T> : global::UnityEngine.UIElements.EventBase<T> where T : global::UnityEngine.UIElements.MouseEventBase<T>, new() {
+        protected MouseEventBase() { }
+    }
+    public unsafe partial class MouseLeaveEvent : global::UnityEngine.UIElements.MouseEventBase<global::UnityEngine.UIElements.MouseLeaveEvent> {
+        public MouseLeaveEvent() { }
     }
     public abstract unsafe partial class MouseManipulator : global::UnityEngine.UIElements.Manipulator {
         protected MouseManipulator() { }
