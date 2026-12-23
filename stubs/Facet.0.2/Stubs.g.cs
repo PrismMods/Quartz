@@ -196,6 +196,7 @@ namespace Facet {
         public void Log(string m) => throw null;
         public string Read(string key) => throw null;
         public void RelabelSurfaces() => throw null;
+        public string SearchAlias(string key) => throw null;
         public string Translate(string s) => throw null;
         public static global::System.IDisposable Use(global::Facet.Host h) => throw null;
         public void Write(string key, string value) => throw null;
@@ -207,6 +208,7 @@ namespace Facet {
         public global::System.Action<string> Log;
         public global::System.Func<string, string> Read;
         public string[][] SansFonts;
+        public global::System.Func<string, string> SearchAlias;
         public global::Facet.Theme Theme;
         public global::System.Func<string, string> Translate;
         public global::System.Func<float> WheelSpeed;
@@ -221,6 +223,7 @@ namespace Facet {
         public global::System.Action<T> Click { get => throw null; set { } }
         public global::System.Func<bool> Grid { get => throw null; set { } }
         public global::System.Func<T, global::UnityEngine.Texture> Image { get => throw null; set { } }
+        public global::System.Func<T, float> Inset { get => throw null; set { } }
         public global::System.Func<global::System.Collections.Generic.IReadOnlyList<T>> Items { get => throw null; set { } }
         public global::System.Func<T, string> Key { get => throw null; set { } }
         public ImageCardsOptions() { }
@@ -430,7 +433,7 @@ namespace Facet {
         Guide = 15,
     }
     public sealed unsafe partial class SearchIndex {
-        public SearchIndex(global::System.Func<string, string> translate = default) => throw null;
+        public SearchIndex(global::System.Func<string, string> translate = default, global::System.Func<string, string> alias = default) => throw null;
         private SearchIndex() { }
         public sealed unsafe partial class Entry {
             public string Label;

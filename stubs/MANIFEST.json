@@ -2330,6 +2330,7 @@
           "System.IDisposable Facet.Host::Use(Facet.Host)",
           "System.String Facet.Host::Language()",
           "System.String Facet.Host::Read(System.String)",
+          "System.String Facet.Host::SearchAlias(System.String)",
           "System.String Facet.Host::Translate(System.String)",
           "System.String Facet.Host::get_Language()",
           "System.Void Facet.Host::Log(System.String)",
@@ -2347,6 +2348,7 @@
           "System.Func\u00601\u003CSystem.String\u003E Facet.HostOptions::Language",
           "System.Func\u00602\u003CFacet.Cursors/Kind,System.Boolean\u003E Facet.HostOptions::Cursor",
           "System.Func\u00602\u003CSystem.String,System.String\u003E Facet.HostOptions::Read",
+          "System.Func\u00602\u003CSystem.String,System.String\u003E Facet.HostOptions::SearchAlias",
           "System.Func\u00602\u003CSystem.String,System.String\u003E Facet.HostOptions::Translate",
           "System.String[][] Facet.HostOptions::SansFonts"
         ]
@@ -2363,6 +2365,7 @@
           "System.Func\u00601\u003CSystem.Boolean\u003E Facet.ImageCardsOptions\u00601::Grid()",
           "System.Func\u00601\u003CSystem.Collections.Generic.IReadOnlyList\u00601\u003CT\u003E\u003E Facet.ImageCardsOptions\u00601::Items()",
           "System.Func\u00602\u003CT,System.Action\u00601\u003CUnityEngine.UIElements.VisualElement\u003E\u003E Facet.ImageCardsOptions\u00601::Below()",
+          "System.Func\u00602\u003CT,System.Single\u003E Facet.ImageCardsOptions\u00601::Inset()",
           "System.Func\u00602\u003CT,System.String\u003E Facet.ImageCardsOptions\u00601::Key()",
           "System.Func\u00602\u003CT,System.String\u003E Facet.ImageCardsOptions\u00601::get_Key()",
           "System.Func\u00602\u003CT,UnityEngine.Texture\u003E Facet.ImageCardsOptions\u00601::Image()",
@@ -2371,6 +2374,7 @@
           "System.Void Facet.ImageCardsOptions\u00601::set_Click(System.Action\u00601\u003CT\u003E)",
           "System.Void Facet.ImageCardsOptions\u00601::set_Grid(System.Func\u00601\u003CSystem.Boolean\u003E)",
           "System.Void Facet.ImageCardsOptions\u00601::set_Image(System.Func\u00602\u003CT,UnityEngine.Texture\u003E)",
+          "System.Void Facet.ImageCardsOptions\u00601::set_Inset(System.Func\u00602\u003CT,System.Single\u003E)",
           "System.Void Facet.ImageCardsOptions\u00601::set_Items(System.Func\u00601\u003CSystem.Collections.Generic.IReadOnlyList\u00601\u003CT\u003E\u003E)",
           "System.Void Facet.ImageCardsOptions\u00601::set_Key(System.Func\u00602\u003CT,System.String\u003E)"
         ]
@@ -2686,7 +2690,7 @@
       {
         "type": "Facet.SearchIndex",
         "members": [
-          "System.Void Facet.SearchIndex::.ctor(System.Func\u00602\u003CSystem.String,System.String\u003E)"
+          "System.Void Facet.SearchIndex::.ctor(System.Func\u00602\u003CSystem.String,System.String\u003E,System.Func\u00602\u003CSystem.String,System.String\u003E)"
         ]
       },
       {

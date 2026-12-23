@@ -70,7 +70,7 @@ internal static partial class QuartzShell {
             building = typeof(SearchIndex).GetField("Building", Any);
             MethodInfo visible = navType.GetMethod("Visible", Any, null, [typeof(NavItem), typeof(Host)], null);
             entry = Activator.CreateInstance(builtType, true);
-            index = new SearchIndex(host.Translate);
+            index = new SearchIndex(host.Translate, host.SearchAlias);
             builtType.GetField("Index").SetValue(entry, index);
             var vis = (IDictionary)builtType.GetField("Vis").GetValue(entry);
             leaves = [];

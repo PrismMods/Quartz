@@ -140,9 +140,6 @@ internal static class TufPacksPage {
                 o.Image = r => r.Item.Level is { } l ? TufCards.Image(l, TufService.Instance) : null;
                 o.Body = (c, r) => {
                     if(r.Item.Level is { } l) {
-                        // The whole card steps in with its depth, as its folder's row does. Cards are reused for other rows, so
-                        // the step is set every time.
-                        c.style.marginLeft = r.Depth * Indent;
                         VisualElement inner = Ui.Box(c);
                         TufCards.Body(inner, l, new TufCardOptions { Runner = s.Runner, Badge = false, Delete = false, Rollback = false, PackMeta = true });
                     } else {
@@ -155,6 +152,8 @@ internal static class TufPacksPage {
                     }
                 };
                 o.Below = r => r.Item.Level is { } l ? TufCards.Below(l, s.LaunchChart) : null;
+                // The whole card steps in with its depth, its picture too: the colour never runs out to the left of its bar.
+                o.Inset = r => r.Depth * Indent;
             });
         });
 
@@ -293,7 +292,6 @@ internal static class TufPacksPage {
         Button b = Ui.Btn(c, "", toggle);
         b.name = "tuf-folder-" + r.Item.Key;
         b.text = (open ? "▾   " : "▸   ") + r.Item.Name;
-        c.style.marginLeft = r.Depth * Indent;
         b.style.unityFontStyleAndWeight = FontStyle.Bold;
         HeadRow(b, LevelCount(r.Item.LevelCount));
         // On the level cards' edges: the card's own padding set a folder's row in from the cards over and under it.

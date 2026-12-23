@@ -19,6 +19,9 @@ internal static class QuartzHost {
             host ??= Host.Create("Quartz", o => {
                 o.Log = m => MainCore.Log.Msg(m);
                 o.Translate = Translate;
+                // A row answers to its English name too, as the classic menu's search does: a Korean menu still finds
+                // "planet colors". (In English the name is what the row shows already.)
+                o.SearchAlias = key => MainCore.Tr.HasKeyForLanguage(key, "en-US") ? MainCore.Tr.GetForLanguage(key, "en-US", null) : null;
                 o.Language = () => LanguageCode(MainCore.Tr.Language);
                 o.Read = key => MainCore.Conf.FacetWindows.TryGetValue(key, out string v) ? v : null;
                 o.Write = Write;
