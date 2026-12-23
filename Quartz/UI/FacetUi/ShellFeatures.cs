@@ -75,6 +75,7 @@ internal static class ShellFeatures {
         b.style.alignItems = Align.Center;
         b.style.height = sz.RowHeight - 2f * sz.Gap;   // it has children, so no text measure of its own
         b.style.paddingLeft = b.style.paddingRight = 2f * sz.Gap;
+        b.style.paddingTop = b.style.paddingBottom = 0f;   // the fixed height is the title's room: a button's own padding cut the text in half
         if((key == "others" ? MainCore.Spr.Get(Resource.UISprite.Sparkles128) : QuartzShell.CategoryIcon(c)) is { } sprite) {
             VisualElement icon = Ui.Box(b);
             icon.pickingMode = PickingMode.Ignore;
@@ -86,6 +87,7 @@ internal static class ShellFeatures {
         Label title = (Label)head[1];
         b.Add(title);
         title.style.flexGrow = 0f;
+        title.style.flexShrink = 0f;
         title.pickingMode = PickingMode.Ignore;
         VisualElement gap = Ui.Box();   // the count stays at the right edge
         gap.style.flexGrow = 1f;
@@ -112,7 +114,10 @@ internal static class ShellFeatures {
             () => QuartzShell.Go(NavRegistry.KeyFor(FeaturePages.StateFor(id))));
         gear.name = "menu-feature-" + id + "-open";
         gear.style.flexShrink = 0f;
-        gear.style.marginRight = Theme.For(gear).Sizes.Gap / 2f;
+        // The whole right end of the tile opens the settings: a click that just misses a small gear would switch the feature off.
+        gear.style.alignSelf = Align.Stretch;
+        gear.style.minWidth = 48f;
+        gear.style.marginRight = 0f;
         Controls.Hook(gear, o => o.VisibleWhen = () => h.Loaded && NavRegistry.KeyFor(FeaturePages.StateFor(id)) != null);
         // A failed feature is marked in red; its tooltip says why.
         Label error = Ui.Text(tile, "!", null, Role.Danger, true);
@@ -129,7 +134,7 @@ internal static class ShellFeatures {
         bar.name = "menu-features-toolbar";
         Sizes sz = Theme.For(bar).Sizes;
         bar.style.minHeight = sz.RowHeight;
-        bar.style.marginBottom = sz.Gap;
+        bar.style.marginBottom = 2f * sz.Gap;
         // Its name is the words in the empty field, as the classic page's are. Sync reads what is typed.
         TextField f = Ui.Search(bar, _ => { }, "FEATURES_FILTER");
         f.name = "menu-features-query";

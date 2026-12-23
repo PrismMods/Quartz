@@ -9,8 +9,26 @@ public static partial class ProfileManager {
         ["OverlayPanels.json"] = """{"Panels":[]}""",
         ["KeyLimiter.json"] = """{"Profiles":[{"Name":"Profile 1","Keys":[]}]}""",
     };
+    /// <summary>The file the last ResetLive saved the active profile to before it began, in UserData/Backups; Import takes it
+    /// back. Null where it could not be written.</summary>
+    public static string LastResetBackup { get; private set; }
+
+    private static string Backup() {
+        try {
+            string dir = Path.Combine(MainCore.Paths.RootPath, "Backups");
+            Directory.CreateDirectory(dir);
+            // ponytail: never pruned; a reset is rare and a file is small. Keep the newest few if they pile up.
+            string file = "before-reset-" + DateTime.Now.ToString("yyyyMMdd-HHmmss", System.Globalization.CultureInfo.InvariantCulture) + "." + EXPORT_EXTENSION;
+            return Export(Active, Path.Combine(dir, file)) ? file : null;
+        } catch(Exception e) {
+            MainCore.Log.Wrn($"[{nameof(ProfileManager)}] could not back the settings up before a reset: {e.Message}");
+            return null;
+        }
+    }
+
     /// <summary>Resets live settings in place. Clean also empties content-seeding settings. Feature switches, addons, other profiles and play counts are untouched.</summary>
     public static bool ResetLive(bool clean) {
+        LastResetBackup = Backup();   // a reset cannot be undone: what it replaces is kept as a file first
         string language = MainCore.Conf.Language;
         bool languageDetected = MainCore.Conf.LanguageAutoDetected;
         Dictionary<string, string> previousFiles = null;

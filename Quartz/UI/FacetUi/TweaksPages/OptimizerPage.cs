@@ -49,13 +49,14 @@ internal static class OptimizerPage {
         Row(misc, "OPT_RENDERHITSOUNDS", () => C.RenderAllHitSounds, v => C.RenderAllHitSounds = v, Def.RenderAllHitSounds);
     }
 
-    // The classic id is the key in lower case; the tooltip is DESC_<key>.
+    // The classic id is the key in lower case; the tooltip is DESC_<key>. These names are terms of the trade, so each row also
+    // carries its description behind an icon: there to see, and to reach from the keyboard.
     private static void Row(VisualElement card, string key, Func<bool> get, Action<bool> set, bool def, bool apply = true,
         Func<bool> visible = null) =>
-        ShellRows.Toggle(card, key, key.ToLowerInvariant(), Bind.To(get, set), apply ? Optimizer.Apply : null, Optimizer.Save, o => {
+        ShellRows.Describe(ShellRows.Toggle(card, key, key.ToLowerInvariant(), Bind.To(get, set), apply ? Optimizer.Apply : null, Optimizer.Save, o => {
             o.Default = def;
             o.Tooltip = "DESC_" + key;
             if(visible != null) o.VisibleWhen = visible;
-        });
+        }).Root, "DESC_" + key);
 }
 #endif

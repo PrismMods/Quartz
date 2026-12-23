@@ -7679,6 +7679,10 @@
         ]
       },
       {
+        "type": "UnityEngine.UIElements.ChangeEvent\u00601",
+        "members": []
+      },
+      {
         "type": "UnityEngine.UIElements.Clickable",
         "members": [
           "System.Void UnityEngine.UIElements.Clickable::.ctor(System.Action)",
@@ -7793,7 +7797,15 @@
         ]
       },
       {
+        "type": "UnityEngine.UIElements.GeometryChangedEvent",
+        "members": []
+      },
+      {
         "type": "UnityEngine.UIElements.IBindable",
+        "members": []
+      },
+      {
+        "type": "UnityEngine.UIElements.IChangeEvent",
         "members": []
       },
       {
@@ -7817,6 +7829,10 @@
       },
       {
         "type": "UnityEngine.UIElements.IFocusEvent",
+        "members": []
+      },
+      {
+        "type": "UnityEngine.UIElements.IKeyboardEvent",
         "members": []
       },
       {
@@ -8056,6 +8072,21 @@
           "UnityEngine.UIElements.Justify UnityEngine.UIElements.Justify::SpaceAround",
           "UnityEngine.UIElements.Justify UnityEngine.UIElements.Justify::SpaceBetween",
           "UnityEngine.UIElements.Justify UnityEngine.UIElements.Justify::SpaceEvenly"
+        ]
+      },
+      {
+        "type": "UnityEngine.UIElements.KeyDownEvent",
+        "members": []
+      },
+      {
+        "type": "UnityEngine.UIElements.KeyUpEvent",
+        "members": []
+      },
+      {
+        "type": "UnityEngine.UIElements.KeyboardEventBase\u00601",
+        "members": [
+          "UnityEngine.KeyCode UnityEngine.UIElements.KeyboardEventBase\u00601::get_keyCode()",
+          "UnityEngine.KeyCode UnityEngine.UIElements.KeyboardEventBase\u00601::keyCode()"
         ]
       },
       {
@@ -8366,7 +8397,8 @@
           "System.Void UnityEngine.UIElements.TextElement::set_enableRichText(System.Boolean)",
           "System.Void UnityEngine.UIElements.TextElement::set_text(System.String)",
           "UnityEngine.UIElements.ITextElementExperimentalFeatures UnityEngine.UIElements.TextElement::experimental()",
-          "UnityEngine.UIElements.ITextElementExperimentalFeatures UnityEngine.UIElements.TextElement::get_experimental()"
+          "UnityEngine.UIElements.ITextElementExperimentalFeatures UnityEngine.UIElements.TextElement::get_experimental()",
+          "UnityEngine.Vector2 UnityEngine.UIElements.TextElement::MeasureTextSize(System.String,System.Single,UnityEngine.UIElements.VisualElement/MeasureMode,System.Single,UnityEngine.UIElements.VisualElement/MeasureMode)"
         ]
       },
       {
@@ -8487,6 +8519,7 @@
           "System.Int32 UnityEngine.UIElements.VisualElement::get_childCount()",
           "System.Object UnityEngine.UIElements.VisualElement::userData()",
           "System.String UnityEngine.UIElements.VisualElement::get_name()",
+          "System.String UnityEngine.UIElements.VisualElement::get_tooltip()",
           "System.String UnityEngine.UIElements.VisualElement::name()",
           "System.String UnityEngine.UIElements.VisualElement::tooltip()",
           "System.Void UnityEngine.UIElements.VisualElement::.ctor()",
@@ -8547,7 +8580,8 @@
         "type": "UnityEngine.UIElements.VisualElementExtensions",
         "members": [
           "System.Void UnityEngine.UIElements.VisualElementExtensions::AddManipulator(UnityEngine.UIElements.VisualElement,UnityEngine.UIElements.IManipulator)",
-          "UnityEngine.Vector2 UnityEngine.UIElements.VisualElementExtensions::ChangeCoordinatesTo(UnityEngine.UIElements.VisualElement,UnityEngine.UIElements.VisualElement,UnityEngine.Vector2)"
+          "UnityEngine.Vector2 UnityEngine.UIElements.VisualElementExtensions::ChangeCoordinatesTo(UnityEngine.UIElements.VisualElement,UnityEngine.UIElements.VisualElement,UnityEngine.Vector2)",
+          "UnityEngine.Vector2 UnityEngine.UIElements.VisualElementExtensions::WorldToLocal(UnityEngine.UIElements.VisualElement,UnityEngine.Vector2)"
         ]
       },
       {

@@ -9,6 +9,7 @@ using Quartz.Prism;
 using Quartz.UI.Home;
 using Quartz.UI.Nav;
 using Quartz.Update;
+using UnityEngine;
 using UnityEngine.UIElements;
 namespace Quartz.UI.FacetUi;
 /// <summary>The new menu's Home: the classic page's update banner, counts, home cards and reset, plus quick switches for chosen
@@ -29,7 +30,7 @@ internal static class ShellHome {
         QuickSwitches(p);
         QuartzShell.LayoutRow(Controls.Card(p, null, o => o.VisibleWhen = () => PrismBridge.UiAvailable), "menu-edit-layout");
         Reset(p);
-        ShellRows.Paragraph(p, "HOME_HINT");
+        ShellRows.Paragraph(p, "HOME_HINT").style.marginTop = Theme.For(p).Sizes.Gap;   // clear of the card over it
     }
 
     // An update waiting to be installed, or installed and waiting for a restart. UpdateService is followed only while shown:
@@ -57,6 +58,7 @@ internal static class ShellHome {
 
     private static void Stats(VisualElement p) {
         VisualElement row = ShellRows.Pair(p);
+        row.style.marginBottom = Theme.For(row).Sizes.Gap + 2.5f;   // the gap the cards under it keep between themselves
         Stat(row, "HOME_STAT_FEATURES", CorePages.FeaturesPageKey, () => FeatureService.Features.Count(h => h.Enabled) + "/" + FeatureService.Features.Count);
         Stat(row, "HOME_STAT_ADDONS", CorePages.AddonsPageKey, () => Quartz.Addons.AddonService.Addons.Count.ToString(CultureInfo.InvariantCulture));
     }
@@ -94,7 +96,10 @@ internal static class ShellHome {
         VisualElement row = null;
         for(int i = 0; i < cards.Count; i++) {
             HomeCard c = cards[i];
-            if(i % 2 == 0) row = ShellRows.Pair(p);
+            if(i % 2 == 0) {
+                row = ShellRows.Pair(p);
+                row.style.marginBottom = 0f;   // a card keeps a gap under it already: with the row's too, these rows sat further apart
+            }
             VisualElement half = Ui.Box(row);
             ShellRows.Half(half);
             VisualElement card = Controls.Card(half, QuartzShell.Label(c.LocaleKey, c.Title));
@@ -130,22 +135,32 @@ internal static class ShellHome {
         }
     }
 
-    // The last reset failed; the next build of the page forgets it.
-    private static bool resetFailed;
+    // What the last reset left to say. That it failed: the next build of the page forgets it. That it is done, and where the
+    // settings from before it went: kept, as the restart it asks for is what ends it.
+    private static bool resetFailed, resetDone;
+    private static string resetBackup;
 
     private static void Reset(VisualElement p) {
         resetFailed = false;
         VisualElement card = Controls.Card(p, "HOME_RESET", o => o.Id = "menu-home-reset");
         ClassicSkin.TileCard(card);   // a panel, as the classic Home's is: its two buttons are not the page's main blocks
         ShellRows.PadText(ShellRows.Paragraph(card, "HOME_RESET_DESC"));
-        ShellRows.Buttons(card, new ShellRows.Btn("HOME_RESET_ALL", () => Reset(false), danger: true),
+        Button[] reset = ShellRows.Buttons(card, new ShellRows.Btn("HOME_RESET_ALL", () => Reset(false), danger: true),
             new ShellRows.Btn("HOME_RESET_CLEAN", () => Reset(true), danger: true));
+        // In a panel the buttons stand on the panel itself: a row's lighter fill read as a stray bar across its foot.
+        VisualElement band = reset[0];
+        while(band.parent != null && band.parent != card) band = band.parent;
+        Paint.Forget(band);
+        band.style.backgroundColor = Color.clear;
         ShellRows.Info(card, "HOME_RESET_FAILED", () => resetFailed, _ => QuartzHost.Translate("HOME_RESET_FAILED"), () => resetFailed, () => Role.Danger);
+        ShellRows.Info(card, "HOME_RESET_DONE", () => resetBackup, file => file == null ? QuartzHost.Translate("HOME_RESET_DONE_BARE")
+            : string.Format(CultureInfo.InvariantCulture, QuartzHost.Translate("HOME_RESET_DONE"), file), () => resetDone);
     }
 
     // A pump later; the window takes the reset scale, opacity and input block, and its pages the reset values.
     private static void Reset(bool clean) => QuartzShell.Do("home.reset:" + clean, () => MainThread.Enqueue(() => {
         resetFailed = !ProfileManager.ResetLive(clean);
+        (resetDone, resetBackup) = (!resetFailed, ProfileManager.LastResetBackup);
         if(resetFailed) {
             MainCore.Log.Wrn($"[Menu] {(clean ? "clean" : "reset")} of the settings failed; see the lines above");
             QuartzShell.Surface?.Refresh();

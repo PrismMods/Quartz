@@ -61,6 +61,9 @@ namespace UnityEngine.UIElements {
         public void RegisterCallback<TEventType>(global::UnityEngine.UIElements.EventCallback<TEventType> callback, global::UnityEngine.UIElements.TrickleDown useTrickleDown = default) where TEventType : global::UnityEngine.UIElements.EventBase<TEventType>, new() => throw null;
         protected CallbackEventHandler() { }
     }
+    public unsafe partial class ChangeEvent<T> : global::UnityEngine.UIElements.EventBase<global::UnityEngine.UIElements.ChangeEvent<T>> {
+        public ChangeEvent() { }
+    }
     public unsafe partial class Clickable : global::UnityEngine.UIElements.PointerManipulator {
         public global::UnityEngine.Vector2 lastMousePosition { get => throw null; }
         public Clickable(global::System.Action handler) => throw null;
@@ -106,7 +109,12 @@ namespace UnityEngine.UIElements {
         public static global::UnityEngine.UIElements.FontDefinition FromSDFFont(global::UnityEngine.TextCore.Text.FontAsset f) => throw null;
         bool global::System.IEquatable<global::UnityEngine.UIElements.FontDefinition>.Equals(global::UnityEngine.UIElements.FontDefinition other) => throw null;
     }
+    public unsafe partial class GeometryChangedEvent : global::UnityEngine.UIElements.EventBase<global::UnityEngine.UIElements.GeometryChangedEvent> {
+        public GeometryChangedEvent() { }
+    }
     public unsafe partial interface IBindable {
+    }
+    public unsafe partial interface IChangeEvent {
     }
     public unsafe partial interface IDelayedField {
     }
@@ -118,6 +126,8 @@ namespace UnityEngine.UIElements {
         global::UnityEngine.UIElements.Experimental.ITransitionAnimations animation { get; }
     }
     public unsafe partial interface IFocusEvent {
+    }
+    public unsafe partial interface IKeyboardEvent {
     }
     public unsafe partial interface IManipulator {
         global::UnityEngine.UIElements.VisualElement target { get; set; }
@@ -229,6 +239,16 @@ namespace UnityEngine.UIElements {
         SpaceBetween = 3,
         SpaceAround = 4,
         SpaceEvenly = 5,
+    }
+    public unsafe partial class KeyDownEvent : global::UnityEngine.UIElements.KeyboardEventBase<global::UnityEngine.UIElements.KeyDownEvent> {
+        public KeyDownEvent() { }
+    }
+    public unsafe partial class KeyUpEvent : global::UnityEngine.UIElements.KeyboardEventBase<global::UnityEngine.UIElements.KeyUpEvent> {
+        public KeyUpEvent() { }
+    }
+    public abstract unsafe partial class KeyboardEventBase<T> : global::UnityEngine.UIElements.EventBase<T> where T : global::UnityEngine.UIElements.KeyboardEventBase<T>, new() {
+        public virtual global::UnityEngine.KeyCode keyCode { get => throw null; set { } }
+        protected KeyboardEventBase() { }
     }
     public unsafe partial class Label : global::UnityEngine.UIElements.TextElement {
         public Label(string text) => throw null;
@@ -438,6 +458,7 @@ namespace UnityEngine.UIElements {
         public bool enableRichText { get => throw null; set { } }
         public global::UnityEngine.UIElements.ITextElementExperimentalFeatures experimental { get => throw null; }
         public virtual string text { get => throw null; set { } }
+        public global::UnityEngine.Vector2 MeasureTextSize(string textToMeasure, float width, global::UnityEngine.UIElements.VisualElement.MeasureMode widthMode, float height, global::UnityEngine.UIElements.VisualElement.MeasureMode heightMode) => throw null;
         public TextElement() { }
         void global::UnityEngine.UIElements.ITextElementExperimentalFeatures.SetRenderedText(string renderedText) => throw null;
         global::UnityEngine.UIElements.Experimental.ITransitionAnimations global::UnityEngine.UIElements.IExperimentalFeatures.animation { get => throw null; }
@@ -576,6 +597,7 @@ namespace UnityEngine.UIElements {
     public static unsafe partial class VisualElementExtensions {
         public static void AddManipulator(this global::UnityEngine.UIElements.VisualElement ele, global::UnityEngine.UIElements.IManipulator manipulator) => throw null;
         public static global::UnityEngine.Vector2 ChangeCoordinatesTo(this global::UnityEngine.UIElements.VisualElement src, global::UnityEngine.UIElements.VisualElement dest, global::UnityEngine.Vector2 point) => throw null;
+        public static global::UnityEngine.Vector2 WorldToLocal(this global::UnityEngine.UIElements.VisualElement ele, global::UnityEngine.Vector2 p) => throw null;
     }
     public enum WhiteSpace : int {
         Normal = 0,

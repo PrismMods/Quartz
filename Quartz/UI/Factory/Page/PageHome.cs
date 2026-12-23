@@ -80,7 +80,7 @@ internal static class PageHome {
         Transform card = HomeUI.Card(grid, MainCore.Tr.Get("HOME_RESET", "Reset"));
         HomeUI.Paragraph(card, MainCore.Tr.Get(
             "HOME_RESET_DESC",
-            "Reset puts every setting back to default. Clean also empties key layouts, panels and key lists. Feature switches, addons and other profiles stay. Restart the game after. Hold a button to confirm."
+            "Reset puts every setting back to default. Clean also empties key layouts, panels and key lists. Feature switches, addons and other profiles stay. Restart the game after. Hold a button to confirm. Your settings from before a reset are saved as a backup file first."
         ), 26f);
         RectTransform buttonRow = GenerateUI.Row(card, 56f);
         GenerateUI.ButtonRow(buttonRow);

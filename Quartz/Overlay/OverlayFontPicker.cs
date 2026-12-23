@@ -46,7 +46,7 @@ public static class OverlayFontPicker {
     internal static IReadOnlyList<string> Values() => [FontManager.FollowGlobal, FontManager.GameDefault, .. FontManager.GetAvailableFonts()];
     internal static string Display(string name) =>
         name == FontManager.FollowGlobal
-            ? string.Format(MainCore.Tr.Get("FONT_OVERLAY_GLOBAL", "Global font ({0})"), FontName(FontManager.CurrentName))
+            ? string.Format(MainCore.Tr.Get("FONT_OVERLAY_GLOBAL", "Global font · {0}"), FontName(FontManager.CurrentName))
             : name == FontManager.GameDefault
                 ? string.Format(MainCore.Tr.Get("FONT_GAME_DEFAULT", "Game default ({0})"), FontManager.GameDefaultFace ?? "-")
                 : FontName(name);
