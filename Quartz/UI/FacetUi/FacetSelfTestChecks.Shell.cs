@@ -27,7 +27,7 @@ internal static partial class FacetSelfTestChecks {
     }
     // Facet's failed-page card, in the host's language, after its "{0}" owner.
     private static bool AnyFailed() {
-        string failed = Words.Own("{0}: this page failed to build — see the log.", QuartzHost.Host.Language)[3..];
+        string failed = Words.Own("{0}: this page failed to build. The rest of the menu still works; send the mod's log to its developer.", QuartzHost.Host)[3..];   // as shown: Quartz words it for its own Report button
         return Body.Query<Label>().ToList().Any(l => l.text != null && l.text.Contains(failed));
     }
     private static string Showing() =>
