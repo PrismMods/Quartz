@@ -350,6 +350,8 @@ internal static partial class QuartzShell {
         });
         Sizes sz = Theme.For(page).Sizes;
         head.Root.style.paddingLeft = sz.Line + sz.Pad;
+        head.Root.AddToClassList(ClassicSkin.Head);
+        if(on != null) head.Root.style.marginTop = sz.Gap;   // clear of the switch over it
         int n = 0;
         ClassicSkin.Each(head.Root, e => { if(e is Label && n++ > 0) e.style.whiteSpace = WhiteSpace.Normal; });   // the first is the title
         cards?.Invoke(page);

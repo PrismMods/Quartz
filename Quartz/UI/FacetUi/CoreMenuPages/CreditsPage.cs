@@ -15,8 +15,11 @@ internal static class CreditsPage {
             body.name = key + "_BODY";
             ShellRows.PadText(body);
         }
-        foreach(string key in new[] { "CREDITS_AND_YOU", "CREDITS_THANKS", "CREDITS_LICENSE" })
-            ShellRows.Paragraph(p, key).style.unityTextAlign = TextAnchor.MiddleCenter;
+        foreach(string key in new[] { "CREDITS_AND_YOU", "CREDITS_THANKS", "CREDITS_LICENSE" }) {
+            Label line = ShellRows.Paragraph(p, key);
+            line.style.unityTextAlign = TextAnchor.MiddleCenter;
+            if(key == "CREDITS_AND_YOU") line.style.marginTop = 2f * Theme.For(line).Sizes.Gap;   // clear of the last card
+        }
     }
 }
 #endif

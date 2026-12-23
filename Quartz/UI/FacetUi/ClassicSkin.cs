@@ -158,10 +158,15 @@ internal static class ClassicSkin {
         while(top != page && top.parent != page && top.parent.IndexOf(top) == 0) top = top.parent;
         if(top == page || top.parent.style.flexDirection.value == FlexDirection.Row) return;
         // Only after another card: a header keeps its own gap under it, and a status line between them takes no room while empty.
+        // The page's title ends the look back: the switch over it (a feature page's first row) is a card, and the first group
+        // under a title sits as close to it on every page.
         bool after = false;
-        for(int i = top.parent.IndexOf(top) - 1; i >= 0 && !after; i--) Each(top.parent[i], x => after |= IsCard(x, sz));
+        for(int i = top.parent.IndexOf(top) - 1; i >= 0 && !after && !top.parent[i].ClassListContains(Head); i--)
+            Each(top.parent[i], x => after |= IsCard(x, sz));
         if(after) top.style.marginTop = 12f;
     }
+    /// <summary>On a page's title block.</summary>
+    internal const string Head = "qz-head";
     internal static bool IsCard(VisualElement e, Sizes sz) =>
         e is not Button && e.childCount > 0 && e.style.marginBottom.value.value == sz.Gap && e.style.borderTopWidth.value == sz.Line;
     /// <summary>The body of a card that holds tiles, a search box or level cards, darker than they are so they still show.</summary>
@@ -197,7 +202,7 @@ internal static class ClassicSkin {
         // Rows carry the fill (a fold's rows sit in no card); Polish rounds each run of rows' outer corners.
         k.Row = new Look { Bg = Role.Row, HoverBg = Role.RowHover };
         // The selected page: filled, its name white among muted ones, as the classic sidebar draws it.
-        k.RailItem = new Look { Text = Role.TextMuted, HoverBg = Role.Row, HoverText = Role.Text, SelectedBg = Role.Row, SelectedText = Role.Text };
+        k.RailItem = new Look { Text = Role.TextMuted, HoverBg = Role.Row, HoverText = Role.Text, SelectedBg = Role.Row, SelectedText = Role.Text, FocusBorder = Role.Focus };
         // The shortcut fields' box: on a row of the row's own colour a field would read as plain text.
         k.Field = new Look { Bg = Role.RowHover, Text = Role.Text, HoverBg = Role.Off, FocusBorder = Role.Focus };
         k.Ring = new Look { FocusBorder = Role.Focus };
