@@ -57,6 +57,42 @@ internal static partial class FacetSelfTestChecks {
             yield return Page("03-tuf-levels", "tuf.levels");
             yield return Page("04-tuf-settings", "tuf.settings");
             yield return Page("05-tuf-packs", "tuf.packs");
+            // The packs list and an opened pack with both of its folders open, over the self-test's fixture: the bench has no
+            // network, so the page above is the empty one.
+            if(Quartz.Features.Tuf.TufPackService.Instance is { } packs) {
+                packs.ForgetForTest();
+                Quartz.Features.Tuf.TufPreviewCache.Clear();
+                (tufPackFail, tufPackLevelsFail) = (null, null);
+                tufJpeg ??= TufJpeg();
+                Quartz.Core.SelfTestDoor.FetchPacks = (_, _, _, offset, _, _) => TufPackFetch(offset);
+                Quartz.Core.SelfTestDoor.FetchPackLevels = (_, _) => TufPackTree();
+                Quartz.Core.SelfTestDoor.Preview = _ => tufJpeg;
+                QuartzShell.Open("tuf.settings");
+                yield return Frames(2);
+                QuartzShell.Open("tuf.packs");
+                for(int i = 0; i < 90 && packs.Packs.Count == 0; i++) yield return null;
+                yield return Frames(5);
+                yield return Shot("05b-tuf-packs-list");
+                if(packs.Packs.Count > 0) {
+                    packs.OpenPack(packs.Packs[0]);
+                    for(int i = 0; i < 90 && packs.PackLevels.Count == 0; i++) yield return null;
+                    yield return Frames(5);
+                    foreach(string folder in new[] { "tuf-folder-100", "tuf-folder-101" }) {
+                        // Its row is drawn on the page's pass after the levels land.
+                        for(float t1 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t1 < 2f && PageContent().Q<Button>(folder) == null;) yield return null;
+                        if(PageContent().Q<Button>(folder) is { } open) Submit(open);
+                        for(float t0 = Time.realtimeSinceStartup; Time.realtimeSinceStartup - t0 < 1f;) yield return null;   // well past the page's quarter-second pass
+                    }
+                    yield return Shot("05c-tuf-pack-open");
+                    packs.ClosePack();
+                    yield return Frames(2);
+                }
+                packs.ForgetForTest();
+                Quartz.Features.Tuf.TufService.Instance?.ForgetForTest();
+                Quartz.Features.Tuf.TufPreviewCache.Clear();
+                TufPages.TufCards.Forget();
+                Quartz.Core.SelfTestDoor.Defaults();
+            }
             yield return Page("06-effect-remover", "visuals.effectremover", "FXRM_PLANET_ALL");
             yield return Edge(check, Shot);
             // 12: a page tab after a pointer click (no focus ring).

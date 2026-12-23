@@ -138,6 +138,12 @@ internal static class TufCards {
             Paint.Enable(back, !s.IsBusy);
         }
         if(installed && o.Delete) Delete(buttons, l, s);
+        // One gap between the card's buttons, none after the last: they stood against each other.
+        float gap = Theme.For(buttons).Sizes.Gap;
+        for(int i = 0; i < buttons.childCount; i++) {
+            buttons[i].style.marginLeft = i == 0 ? 0f : gap;
+            buttons[i].style.marginRight = 0f;
+        }
     }
 
     /// <summary>The chart rows under a level that asks which chart to load, or null.</summary>
@@ -154,6 +160,10 @@ internal static class TufCards {
                 row.style.unityTextAlign = TextAnchor.MiddleLeft;
                 row.style.marginTop = 4f;
                 row.style.marginRight = 0f;
+                // A chart's row is a row: its words start where the card's do, with a row's room around them.
+                Sizes sz = Theme.For(row).Sizes;
+                row.style.minHeight = sz.ListRowHeight;
+                row.style.paddingLeft = row.style.paddingRight = sz.Pad;
                 // The rows fade in 35 ms apart, as classic's.
                 row.style.opacity = 0f;
                 float delay = 35f * i;
@@ -220,6 +230,9 @@ internal static class TufCards {
         b.text = label;
         b.name = "tuf-action";
         b.style.minWidth = 128f;
+        // Its words in its middle with room at both sides: at the left edge of a wide block they read as cut off.
+        b.style.unityTextAlign = TextAnchor.MiddleCenter;
+        b.style.paddingLeft = b.style.paddingRight = Theme.For(b).Sizes.Pad;
         if(grow) b.style.flexGrow = 1f;
         Paint.Enable(b, Actionable(l) && !(r?.IsLaunching ?? false));
         if(l.State == TufItemState.Queued) Words.Tip(b, "DESC_TUF_QUEUED");

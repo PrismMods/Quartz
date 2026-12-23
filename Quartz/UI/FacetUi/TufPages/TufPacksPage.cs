@@ -105,17 +105,13 @@ internal static class TufPacksPage {
             }
             VisualElement card = Controls.Card(box, null);
             ClassicSkin.TileCard(card, titled: false);
+            card.AddToClassList(ClassicRows.FlatPanel);   // on the page itself, as the list of packs is
             Button back = Ui.Btn(card, "", s.ClosePack);
             back.name = "tuf-back";
             back.text = "←   " + pack.Name;
-            back.style.unityTextAlign = TextAnchor.MiddleLeft;
             back.style.unityFontStyleAndWeight = FontStyle.Bold;
-            Label count = TufCards.Literal(back, LevelCount(pack.LevelCount), Role.TextMuted);
-            count.style.position = Position.Absolute;
-            count.style.right = 12f;
-            count.style.top = 0f;
-            count.style.bottom = 0f;
-            count.style.unityTextAlign = TextAnchor.MiddleRight;
+            HeadRow(back, LevelCount(pack.LevelCount));
+            back.style.marginBottom = Theme.For(back).Sizes.Gap;
 
             detail = Controls.SearchList(card, o => {
                 o.Search = false;
@@ -136,6 +132,7 @@ internal static class TufPacksPage {
                 o => o.Id = "tuf-packs-level-sort");
             for(int i = 0; i < LevelSorts.Length && i < levelSort.Root.childCount; i++) levelSort.Root[i].name = LevelSortKey(LevelSorts[i]);
             Arrow(levelSort.Root, "tuf-packs-level-direction", () => s.LevelAscending, s.ToggleLevelAscending);
+            TufFilters.Flush(ShellRows.BarRow(levelSort.Root));   // the chips' gap over and under them, as on the list
             Rows(s, expanded, rows);
             tree = Controls.ImageCards<Row>(detail.Body, o => {
                 o.Items = () => rows;
@@ -143,8 +140,10 @@ internal static class TufPacksPage {
                 o.Image = r => r.Item.Level is { } l ? TufCards.Image(l, TufService.Instance) : null;
                 o.Body = (c, r) => {
                     if(r.Item.Level is { } l) {
+                        // The whole card steps in with its depth, as its folder's row does. Cards are reused for other rows, so
+                        // the step is set every time.
+                        c.style.marginLeft = r.Depth * Indent;
                         VisualElement inner = Ui.Box(c);
-                        inner.style.marginLeft = r.Depth * Indent;
                         TufCards.Body(inner, l, new TufCardOptions { Runner = s.Runner, Badge = false, Delete = false, Rollback = false, PackMeta = true });
                     } else {
                         Folder(c, r, expanded.Contains(r.Item.Key), () => {
@@ -294,16 +293,30 @@ internal static class TufPacksPage {
         Button b = Ui.Btn(c, "", toggle);
         b.name = "tuf-folder-" + r.Item.Key;
         b.text = (open ? "▾   " : "▸   ") + r.Item.Name;
-        b.style.marginLeft = r.Depth * Indent;
-        b.style.marginRight = 0f;
-        b.style.unityTextAlign = TextAnchor.MiddleLeft;
+        c.style.marginLeft = r.Depth * Indent;
         b.style.unityFontStyleAndWeight = FontStyle.Bold;
-        Label count = TufCards.Literal(b, LevelCount(r.Item.LevelCount), Role.TextMuted);
-        count.style.position = Position.Absolute;
-        count.style.right = 12f;
-        count.style.top = 0f;
-        count.style.bottom = 0f;
-        count.style.unityTextAlign = TextAnchor.MiddleRight;
+        HeadRow(b, LevelCount(r.Item.LevelCount));
+        // On the level cards' edges: the card's own padding set a folder's row in from the cards over and under it.
+        c.style.paddingLeft = c.style.paddingRight = 0f;
+    }
+
+    // A pack's back row or a folder's row: a button as tall as a row with its words where a row's words start and a count at
+    // its right end. The count is a child, and a button with a child no longer measures its own words: left to itself it
+    // was as tall as its padding, a strip the words did not fit in.
+    private static void HeadRow(Button b, string count) {
+        Sizes sz = Theme.For(b).Sizes;
+        b.style.height = sz.RowHeight;
+        b.style.flexShrink = 0f;
+        b.style.marginRight = 0f;
+        b.style.paddingLeft = b.style.paddingRight = sz.Line + sz.Pad;
+        b.style.unityTextAlign = TextAnchor.MiddleLeft;
+        b.style.fontSize = sz.Body;
+        Ui.SetRadius(b, sz.Radius);
+        Label n = TufCards.Literal(b, count, Role.TextMuted);
+        n.style.position = Position.Absolute;
+        n.style.right = sz.Line + sz.Pad;
+        n.style.top = n.style.bottom = 0f;
+        n.style.unityTextAlign = TextAnchor.MiddleRight;
     }
 
     // The opened pack's shown rows, in classic's order: sorting moves levels only, folders keep their slots, and an
