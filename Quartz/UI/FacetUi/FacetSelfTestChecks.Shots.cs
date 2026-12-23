@@ -112,6 +112,42 @@ internal static partial class FacetSelfTestChecks {
             PrismBridge.OpenLayoutEditor();
             yield return Frames(10);
             yield return Shot("09-10-layout-editor");
+            // Its side panel, with the lowest overlay (the key viewer) picked by a click in its box.
+            VisualElement layer = LayoutEditorProbe.ShownRoot()?.Q("layout-layer");
+            VisualElement box = layer?.Query("layout-frame").ToList().OrderByDescending(b => b.worldBound.yMin).FirstOrDefault();
+            if(box != null) {
+                Vector2 at = new(box.worldBound.center.x, box.worldBound.yMin + 4f);
+                Pointer<PointerDownEvent>(layer, at);
+                Pointer<PointerUpEvent>(layer, at);
+                yield return Frames(10);
+                yield return Shot("09-11-layout-editor-panel");
+                // Its X row is a slider (one undo step a drag), and the panel moves by a drag on itself.
+                VisualElement root = LayoutEditorProbe.ShownRoot();
+                TextField x = root?.Q<TextField>("layout-x");
+                VisualElement slide = x?.parent, panel = root?.Q("layout-inspector");
+                if(root != null && x != null && slide != null && panel != null) {
+                    string was = x.value;
+                    float track = x.worldBound.xMin - slide.worldBound.xMin - 6f;
+                    Vector2 quarter = new(slide.worldBound.xMin + track * 0.25f, slide.worldBound.center.y);
+                    Pointer<PointerDownEvent>(slide, quarter);
+                    Pointer<PointerUpEvent>(slide, quarter);
+                    yield return Frames(3);
+                    float.TryParse(x.value, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float now);
+                    check("layout editor: a press a quarter along the X row puts the overlay a quarter across the screen",
+                        Mathf.Abs(now - Screen.width * 0.25f) < Screen.width * 0.03f, $"x={x.value} was={was} screen={Screen.width}");
+                    if(root.Q<Button>("layout-undo") is { } undo) Submit(undo);
+                    yield return Frames(3);
+                    check("layout editor: one undo takes that slide back", root.Q<TextField>("layout-x")?.value == was, $"x={root.Q<TextField>("layout-x")?.value} was={was}");
+                    Vector2 from = panel.worldBound.position, hold = from + new Vector2(8f, 8f);
+                    Pointer<PointerDownEvent>(panel, hold);
+                    Pointer<PointerMoveEvent>(panel, hold + new Vector2(240f, 120f));
+                    Pointer<PointerUpEvent>(panel, hold + new Vector2(240f, 120f));
+                    yield return Frames(3);
+                    Vector2 moved = panel.worldBound.position - from;
+                    check("layout editor: a drag on the panel moves it", Mathf.Abs(moved.x - 240f) < 2f && Mathf.Abs(moved.y - 120f) < 2f, $"moved={moved}");
+                    yield return Shot("09-12-layout-editor-panel-moved");
+                }
+            }
             PrismBridge.CloseLayoutEditor();
             yield return Frames(5);
         } finally {
