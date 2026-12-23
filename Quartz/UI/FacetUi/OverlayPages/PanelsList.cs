@@ -165,14 +165,14 @@ internal static class PanelsList {
     internal static void FoldsFollow(Dictionary<object, int> before) {
         NavPage page = NavRegistry.ByKey(PageKey);
         if(page == null) return;
-        string prefix = "fold." + QuartzShell.Label(page.LocaleKey, page.Title) + "/";   // this page's folds only, as Facet keys them
+        string mark = "/" + page.LocaleKey + "/";   // this page's folds only: Facet keys them fold.<category>/<page>/<section>
         Dictionary<object, int> after = Places(Panels);
         var at = new Dictionary<(bool Stat, int N), object>();
         foreach(var kv in before) at[(kv.Key is StatEntry, kv.Value)] = kv.Key;
         var landed = new Dictionary<string, string>();
         var left = new List<string>();
         foreach(var kv in MainCore.Conf.FacetWindows) {
-            if(!kv.Key.StartsWith(prefix, StringComparison.Ordinal)) continue;
+            if(!kv.Key.StartsWith("fold.", StringComparison.Ordinal) || !kv.Key.Contains(mark, StringComparison.Ordinal)) continue;
             int slash = kv.Key.LastIndexOf('/'), hash = kv.Key.LastIndexOf('#');
             if(slash < 0 || hash < slash || !int.TryParse(kv.Key[(hash + 1)..], out int n)) continue;
             string id = kv.Key[(slash + 1)..hash];

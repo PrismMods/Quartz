@@ -161,8 +161,9 @@ internal static partial class FacetSelfTestChecks {
         // The made panel's Shadow section shut (sections start open), so its stored fold state can be followed through the
         // moves and the delete; the player's first panel's, at place 1 before the move, must follow that panel instead.
         if(!Here("panel move")) yield break;
+        // A panel's sections are keyed by its place on the page (PanelsList.FoldsFollow moves them with it), not by its name.
         string Fold(PanelConfig p, int at) => MainCore.Conf.FacetWindows.FirstOrDefault(kv => kv.Key.StartsWith("fold.", StringComparison.Ordinal)
-            && kv.Key.Contains("/" + p.Name + "/", StringComparison.Ordinal) && kv.Key.EndsWith("/HEADING_SHADOW#" + at, StringComparison.Ordinal)).Value;
+            && kv.Key.EndsWith("/HEADING_SHADOW#" + at, StringComparison.Ordinal)).Value;
         if(Fold(created, n) != "0" && PageContent().Q(name: "HEADING_SHADOW#" + n) is { } head) Click(head);
         yield return Frames(2);
         PanelConfig firstPanel = n > 1 ? list[0] : null;
@@ -189,6 +190,10 @@ internal static partial class FacetSelfTestChecks {
         // A name typed and committed: the panel's line in the list follows. That edit's step is the one undone after the removal: bound
         // to the panel, it goes stale with it, so neither the removed panel's name nor any other panel changes.
         if(!Here("name")) yield break;
+        // The two moves build the open panel's rows twice: its name row is there again a few frames on.
+        int waited = 0;
+        for(; waited < 30 && PageContent().Q<TextField>("PANEL_NAME#" + n + "-input") == null; waited++) yield return null;
+        info($"{page}: the name row was back {waited} frame(s) after the moves");
         string name = "Self-test " + Guid.NewGuid().ToString("N")[..8];
         global::Facet.History.Clear();
         yield return Saved(check, page, "PANEL_NAME#n", () => TypeInto("PANEL_NAME#" + n + "-input", name),
