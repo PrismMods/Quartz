@@ -3,6 +3,7 @@ using System.Reflection.Emit;
 using ADOFAI;
 using HarmonyLib;
 using Quartz.Core;
+using Quartz.Features.Replay;
 using UnityEngine;
 namespace Quartz.Features.KeyLimiter;
 internal static class EnumToStringPatch {
@@ -160,6 +161,8 @@ public static partial class ChartKeyLimiter {
         private static HitMargin Validate(HitMargin margin, scrPlanet planet) {
             // Die under NoFail/lives calls Hit -> SwitchChosen -> here again with the same keys held
             if(dying) return margin;
+            // The recorded judgement already includes the limit, and the keys held now are not the run's.
+            if(ReplaySession.Active) return margin;
             try {
                 if(!ChartKeyLimiterState.Instance.Active) return margin;
                 if(planet == null || planet.player == null || RDC.auto) return margin;

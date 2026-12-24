@@ -8,11 +8,19 @@ public static class CountdownFeature {
     public static void EnsureConf() => ConfMgr ??= SettingsFile<CountdownSettings>.Loaded("Countdown.json");
     public static void Save() => ConfMgr?.RequestSave();
     internal static bool Active => MainCore.IsModEnabled && ConfMgr != null && Conf.Enabled;
-    public static void Initialize() => EnsureConf();
+    public static void Initialize() {
+        EnsureConf();
+        CountdownReplay.ReleasePatches();
+    }
     public static void EnabledChanged() {
-        if(!Active) CountdownHaywire.RestoreSpeeds();
+        // A replay keeps the run's stretch; its keys and hits are timed on it.
+        if(!Active && !CountdownReplay.Plan.Active) CountdownHaywire.RestoreSpeeds();
     }
     public static void Dispose() {
+        if(CountdownReplay.Plan.Stretches && MainCore.IsModEnabled) {
+            CountdownReplay.EnsurePatches();
+            return;
+        }
         try {
             CountdownHaywire.RestoreSpeeds();
         } catch(Exception e) {

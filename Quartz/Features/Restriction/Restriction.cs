@@ -1,6 +1,7 @@
 using HarmonyLib;
 using Quartz.Core;
 using Quartz.Features.Interop;
+using Quartz.Features.Replay;
 using Quartz.Game.Stats;
 using Quartz.IO;
 using System.Reflection;
@@ -96,6 +97,7 @@ public static class Restriction {
         }
     }
     private static void AfterAddHit(HitMargin hit) {
+        if(ReplaySession.Active) return;
         EnsureConf();
         if(!MainCore.IsModEnabled || HitKinds.Of(hit) == HitKind.Auto) return;
         if(!Conf.JRestrictEnabled) return;

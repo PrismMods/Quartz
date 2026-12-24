@@ -1,5 +1,6 @@
 using HarmonyLib;
 using Quartz.Core;
+using Quartz.Features.Replay;
 using UnityEngine;
 using Quartz.Compat.Game;
 namespace Quartz.Game.Stats;
@@ -10,11 +11,16 @@ internal static class Bpm {
     private static int bpmFrame = -1;
     private static float cachedTileBpm;
     private static float cachedActualBpm;
+    private static float Now => ReplaySession.Active ? (float)ReplaySession.Seconds : Time.time;
+    internal static void ResetClock() {
+        autoTileTimes.Clear();
+        autoKpsFrame = bpmFrame = -1;
+    }
     internal static int GetAutoKps() {
         int frame = Time.frameCount;
         if(autoKpsFrame == frame) return autoKpsValue;
         autoKpsFrame = frame;
-        float now = Time.time;
+        float now = Now;
         while(autoTileTimes.Count > 0 && now - autoTileTimes.Peek() > 1f) autoTileTimes.Dequeue();
         return autoKpsValue = autoTileTimes.Count;
     }
@@ -24,7 +30,7 @@ internal static class Bpm {
             if(!MainCore.IsModEnabled) return;
             try {
                 if(RDC.auto) {
-                    float now = Time.time;
+                    float now = Now;
                     while(autoTileTimes.Count > 0 && now - autoTileTimes.Peek() > 1f) autoTileTimes.Dequeue();
                     autoTileTimes.Enqueue(now);
                     autoKpsFrame = -1;

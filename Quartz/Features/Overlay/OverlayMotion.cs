@@ -1,6 +1,7 @@
 using GTweens.Easings;
 using MonsterLove.StateMachine;
 using Quartz.Core;
+using Quartz.Features.Replay;
 using Quartz.Game.Stats;
 using Quartz.UI;
 using UnityEngine;
@@ -21,10 +22,6 @@ public static class OverlayMotion {
         Easing.Linear, Easing.OutSine, Easing.OutQuad, Easing.OutCubic, Easing.OutQuart,
         Easing.OutQuint, Easing.OutExpo, Easing.OutCirc, Easing.OutBack, Easing.OutElastic,
         Easing.OutBounce,
-    ];
-    private static readonly string[] CanvasNames = [
-        "QuartzPanelsCanvas", "QuartzKeyViewerCanvas", "QuartzComboCanvas", "QuartzJudgementCanvas",
-        "QuartzProgressBarCanvas", "QuartzSongTitleCanvas", "QuartzPracticeCanvas",
     ];
     private const float Margin = 8f;
     private enum Phase {
@@ -192,17 +189,23 @@ public static class OverlayMotion {
             return null;
         }
     }
+    private static float Now => ReplaySession.Active ? (float)ReplaySession.Seconds : Time.unscaledTime;
+    internal static void ResetClock() {
+        phase = Phase.Shown;
+        fraction = 0f;
+        hasLastState = false;
+    }
     private static void BeginEnter() {
         if(phase == Phase.Entering) return;
         fromFraction = phase == Phase.Exiting ? fraction : 1f;
-        startTime = Time.unscaledTime;
+        startTime = Now;
         phase = Phase.Entering;
         generation++;
     }
     private static void BeginExit(OverlaySettings conf) {
         if(!conf.PopExit || phase is Phase.Exiting or Phase.Hidden) return;
         fromFraction = fraction;
-        startTime = Time.unscaledTime;
+        startTime = Now;
         phase = Phase.Exiting;
         generation++;
     }
@@ -220,7 +223,7 @@ public static class OverlayMotion {
             ease = PresetEasingDelegateFactory.GetEaseDelegate(easeKind);
         }
         float seconds = Mathf.Clamp(conf.PopSeconds, MinSeconds, MaxSeconds);
-        float t = (Time.unscaledTime - startTime) / seconds;
+        float t = (Now - startTime) / seconds;
         if(t >= 1f) {
             bool entering = phase == Phase.Entering;
             phase = entering ? Phase.Shown : Phase.Hidden;
@@ -292,7 +295,7 @@ public static class OverlayMotion {
         for(int i = 0; i < root.childCount; i++) {
             Transform child = root.GetChild(i);
             if(child is not RectTransform rect) continue;
-            if(Array.IndexOf(CanvasNames, child.name) < 0) continue;
+            if(!OverlayCanvases.IsHud(child.name)) continue;
             if(!child.TryGetComponent(out Canvas canvas)) continue;
             layers.Add(new Layer { Canvas = canvas, Rect = rect, Name = child.name });
         }

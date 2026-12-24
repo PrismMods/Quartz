@@ -76,6 +76,7 @@ public static partial class KeyViewerOverlay {
         tabubActive = false;
         layoutRebuildPending = false;
         BuildDmNote();
+        if(replaying) ApplyReplayCounts();
         SyncKeysToKeyLimiter();
     }
     public static void RequestLayoutRebuild() {
@@ -267,6 +268,7 @@ public static partial class KeyViewerOverlay {
         Save();
     }
     private static void MarkCountsDirty(float now) {
+        if(replaying) return;
         countsDirty = true;
         nextCountsSave = KeyViewerPersistence.CountSaveDeadline(now);
     }
@@ -275,7 +277,7 @@ public static partial class KeyViewerOverlay {
     }
     internal static void CaptureLiveCounts() => CaptureCounts();
     private static void CaptureCounts() {
-        if(!countsDirty) return;
+        if(replaying || !countsDirty) return;
         foreach(Box box in boxes) {
             if(!KeyViewerPersistence.ShouldPersistBoxCount(box.IsStat, box.IsFoot)) continue;
             if(box.Source != null) box.Source.Count = box.Count;

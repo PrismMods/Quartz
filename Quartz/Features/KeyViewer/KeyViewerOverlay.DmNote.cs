@@ -96,7 +96,7 @@ public static partial class KeyViewerOverlay {
         activeBoxes.RemoveAt(last);
     }
     private static void RecordDmPress(Box box, float now) {
-        box.Count++;
+        if(box.Count < int.MaxValue) box.Count++;
         ActivateBox(box);
         if(box.Value != null && box.Dm is { CounterAnimEnabled: true } spec && spec.CounterAnimScale > 1.001f) {
             if(!box.Bouncing) {
@@ -112,7 +112,7 @@ public static partial class KeyViewerOverlay {
         }
         if(box.PerKeyKps) box.KpsLog.Enqueue(now);
         if(box.CountInTotal) {
-            totalCount++;
+            if(totalCount < int.MaxValue) totalCount++;
             pressLog.Enqueue(now);
         }
         MarkCountsDirty(now);
@@ -176,9 +176,11 @@ public static partial class KeyViewerOverlay {
     internal static int GraphStatValue(string statType) => GraphStatValue(ParseGraphStatKind(statType));
     private static void UpdateDmNote(float now) {
         UpdateTabubState(now);
-        SyncHookCoverage();
-        DrainInputEvents(now);
-        PollUncoveredKeys(now);
+        if(!replaying) {
+            SyncHookCoverage();
+            DrainInputEvents(now);
+            PollUncoveredKeys(now);
+        }
         while(pressLog.Count > 0 && now - pressLog.Peek() > 1f) pressLog.Dequeue();
         if(now >= nextKpsSample) {
             int kps = pressLog.Count;

@@ -9,6 +9,7 @@ public static class AddonEvents {
     private static volatile Action[] levelStart = [];
     private static volatile Action[] levelEnd = [];
     private static volatile Action<HitMargin>[] hitHandlers = [];
+    private static volatile Action[] replayJudgmentsReset = [];
     private static volatile Action<Scene>[] sceneLoaded = [];
     private static volatile Action<bool>[] modEnabledChanged = [];
     public static event Action LevelStart {
@@ -23,6 +24,12 @@ public static class AddonEvents {
         add { lock(eventLock) hitHandlers = AddHandler(hitHandlers, value); }
         remove { lock(eventLock) hitHandlers = RemoveHandler(hitHandlers, value); }
     }
+    /// <summary>Reset per-run tallies before Hit repeats past judgments during a replay seek.</summary>
+    public static event Action ReplayJudgmentsReset {
+        add { lock(eventLock) replayJudgmentsReset = AddHandler(replayJudgmentsReset, value); }
+        remove { lock(eventLock) replayJudgmentsReset = RemoveHandler(replayJudgmentsReset, value); }
+    }
+    internal static void RaiseReplayJudgmentsReset() => SafeRaise(replayJudgmentsReset);
     public static event Action<Scene> SceneLoaded {
         add { lock(eventLock) sceneLoaded = AddHandler(sceneLoaded, value); }
         remove { lock(eventLock) sceneLoaded = RemoveHandler(sceneLoaded, value); }
@@ -40,6 +47,7 @@ public static class AddonEvents {
             levelStart = [];
             levelEnd = [];
             hitHandlers = [];
+            replayJudgmentsReset = [];
             sceneLoaded = [];
             modEnabledChanged = [];
         }

@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Quartz.Core;
 using Quartz.Features.Interop;
+using Quartz.Features.Replay;
 using Quartz.Game.Stats;
 using Quartz.IO;
 using Quartz.Resource;
@@ -63,7 +64,7 @@ public static partial class PanelsOverlay {
             }
             float now = Time.unscaledTime;
             bool stateChanged = show != lastShow || isReorganizing != lastReorganizing;
-            bool refreshText = stateChanged || shadowModeChanged || now >= nextTextRefresh;
+            bool refreshText = ReplaySession.Rendering || stateChanged || shadowModeChanged || now >= nextTextRefresh;
             if(refreshText) nextTextRefresh = now + TextRefreshInterval;
             lastShow = show;
             lastReorganizing = isReorganizing;

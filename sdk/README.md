@@ -129,7 +129,20 @@ Everything an addon overrides or calls lives in `Quartz.Addons`:
   `CallAddon(id, args...)` / `GetAddonApi(id)` for addon-to-addon calls with
   no compile-time reference.
 - `AddonEvents` — `LevelStart`, `LevelEnd`, `Hit`, `SceneLoaded`,
-  `ModEnabledChanged`.
+  `ModEnabledChanged`, `ReplayJudgmentsReset`.
+
+### TUFReplay
+
+`AddonContext.IsReplaying` covers both in-game playback and video renders.
+Skip writes to personal records while it is true. Use `IsRenderingReplay`
+to detect a render and `ReplayTimeSeconds` for animations on the session
+clock. Without TUFReplay these properties return false, false and zero.
+
+When the game resets its judgment tracker during a replay, Quartz raises
+`AddonEvents.ReplayJudgmentsReset`. Clear your per-run tally there. A seek
+can reset the tracker more than once and send the earlier `Hit` events again
+after each reset. Create overlays with `Context.CreateOverlay` before the first frame
+so the renderer can include them.
 
 ## Auto-generated settings UI
 

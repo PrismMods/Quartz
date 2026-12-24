@@ -1,6 +1,7 @@
 using HarmonyLib;
 using Quartz.Async;
 using Quartz.Core;
+using Quartz.Features.Replay;
 using Quartz.Game;
 using Quartz.Game.Stats;
 using Quartz.IO;
@@ -74,6 +75,10 @@ public static class AutoDeafen {
             return;
         }
         stopped = false;
+        if(ReplaySession.Active) {
+            OnRunEnded();
+            return;
+        }
         Conf.DeafenAtPercent = Mathf.Clamp(Conf.DeafenAtPercent, 0f, 100f);
         if(EffectiveMode != AutoDeafenSettings.ModeBot) {
             if(rpc != null) StopRpc();
@@ -140,7 +145,7 @@ public static class AutoDeafen {
         injectGuardUntil = now + InjectGuardWindowMs;
     }
     private static void OnRunReset() {
-        suppressUntilRestart = false;
+        suppressUntilRestart = ReplaySession.Active;
         runStartCaptured = false;
         Undeafen();
     }
