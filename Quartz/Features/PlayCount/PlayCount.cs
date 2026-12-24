@@ -475,9 +475,13 @@ public sealed partial class PlayCount : IRuntimeService, IRuntimeTick {
             if(!MainCore.IsModEnabled) return;
             if(replayRun ? replayFailed : runHadFail) return;
             if(HitKinds.Of(hit) is HitKind.FailMiss or HitKind.FailOverload) {
-                ObserveProgress(CurrentProgress());
+                // A reconstructed miss happened earlier than the seek position.
+                if(!ReplayHitReset.Rebuilding) ObserveProgress(CurrentProgress());
                 if(replayRun) replayFailed = true;
-                else runHadFail = true;
+                else {
+                    runHadFail = true;
+                    RecordChanged?.Invoke();
+                }
             }
         }
     }

@@ -10,6 +10,13 @@ internal static class ReplaySession {
     internal static bool Rendering { get; private set; }
     internal static double Seconds { get; private set; }
     internal static float? InputOffsetMs { get; set; }
+    internal static ReplayRunStart Start { get; private set; }
+
+    // A seek may call Play again from another checkpoint. The first Play also
+    // supplies a fallback for recordings made before Quartz saved run data.
+    internal static void RememberStart(ReplayRunStart start) {
+        if(Active && Start == null && start is { Valid: true }) Start = start;
+    }
 
     // Only restore the fraction. TUFReplay owns the preset, including any override
     // the renderer applies. Missing or inconsistent data leaves that value alone.
@@ -17,6 +24,7 @@ internal static class ReplaySession {
         InputOffsetMs is float ms && Math.Abs(ms - seconds * 1000f) <= 0.501f ? ms / 1000f : seconds;
 
     internal static void Begin(bool render) {
+        Start = null;
         Seconds = 0;
         InputOffsetMs = null;
         Rendering = render;
@@ -27,6 +35,7 @@ internal static class ReplaySession {
 
     internal static void End() {
         active = false;
+        Start = null;
         InputOffsetMs = null;
         Rendering = false;
         Seconds = 0;

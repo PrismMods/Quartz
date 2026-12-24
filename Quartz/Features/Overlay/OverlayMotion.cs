@@ -1,6 +1,7 @@
 using GTweens.Easings;
 using MonsterLove.StateMachine;
 using Quartz.Core;
+using Quartz.Features.Replay;
 using Quartz.Game.Stats;
 using Quartz.UI;
 using UnityEngine;
@@ -192,17 +193,23 @@ public static class OverlayMotion {
             return null;
         }
     }
+    private static float Now => ReplaySession.Active ? (float)ReplaySession.Seconds : Time.unscaledTime;
+    internal static void ResetClock() {
+        phase = Phase.Shown;
+        fraction = 0f;
+        hasLastState = false;
+    }
     private static void BeginEnter() {
         if(phase == Phase.Entering) return;
         fromFraction = phase == Phase.Exiting ? fraction : 1f;
-        startTime = Time.unscaledTime;
+        startTime = Now;
         phase = Phase.Entering;
         generation++;
     }
     private static void BeginExit(OverlaySettings conf) {
         if(!conf.PopExit || phase is Phase.Exiting or Phase.Hidden) return;
         fromFraction = fraction;
-        startTime = Time.unscaledTime;
+        startTime = Now;
         phase = Phase.Exiting;
         generation++;
     }
@@ -220,7 +227,7 @@ public static class OverlayMotion {
             ease = PresetEasingDelegateFactory.GetEaseDelegate(easeKind);
         }
         float seconds = Mathf.Clamp(conf.PopSeconds, MinSeconds, MaxSeconds);
-        float t = (Time.unscaledTime - startTime) / seconds;
+        float t = (Now - startTime) / seconds;
         if(t >= 1f) {
             bool entering = phase == Phase.Entering;
             phase = entering ? Phase.Shown : Phase.Hidden;

@@ -13,8 +13,9 @@ public sealed partial class PlayCount {
     internal static AttemptRecord CaptureRecord() => new() {
         Session = sessionAttempts,
         Total = currentMapData?.TotalAttempts ?? 0,
-        BestStart = currentMapData?.BestStartProgress ?? 0f,
-        Best = currentMapData?.BestProgress ?? 0f,
+        BestStart = BestStartForCurrentMap(),
+        Best = BestForCurrentMap(),
+        Frozen = runHadFail || runUsedAuto,
     };
 
     internal static void BeginReplay() {
@@ -24,7 +25,7 @@ public sealed partial class PlayCount {
 
     internal static void ResetReplay(AttemptRecord record) {
         replayRecord = record ?? new AttemptRecord();
-        replayFailed = false;
+        replayFailed = replayRecord.Frozen;
     }
 
     internal static void UpdateReplay(AttemptRecord record) {
@@ -32,6 +33,7 @@ public sealed partial class PlayCount {
         // progress already shown for this attempt.
         record.Observe(replayRecord.BestStart, replayRecord.Best);
         replayRecord = record;
+        replayFailed |= record.Frozen;
     }
 
     internal static void EndReplay() => replayRecord = null;

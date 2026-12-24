@@ -8,6 +8,16 @@ internal sealed class QuartzRunState {
     public Dictionary<string, int>? KeyCounts { get; set; }
     public float? InputOffsetMs { get; set; }
     public CountdownReplayState? Countdown { get; set; }
+    public ReplayRunStart? Start { get; set; }
+}
+
+internal sealed class ReplayRunStart {
+    public bool FirstTile { get; set; }
+    public float Progress { get; set; }
+    public float MapTimeRatio { get; set; }
+    public int Checkpoints { get; set; }
+
+    internal bool Valid => Checkpoints >= 0 && Progress is >= 0 and <= 1 && MapTimeRatio is >= 0 and <= 1;
 }
 
 internal sealed class AttemptRecord {
@@ -15,15 +25,16 @@ internal sealed class AttemptRecord {
     public int Total { get; set; }
     public float BestStart { get; set; }
     public float Best { get; set; }
+    public bool Frozen { get; set; }
 
     internal void Observe(float start, float progress) {
-        if(!(progress > start && progress <= 1f && progress - start > Best - BestStart)) return;
+        if(Frozen || !(progress > start && progress <= 1f && progress - start > Best - BestStart)) return;
         BestStart = start;
         Best = progress;
     }
 }
 
-// The map's final identity can arrive after a run has started recording.
+// A late map lookup, auto toggle or the first miss can change the visible record.
 internal sealed class AttemptRecordChanged {
     public AttemptRecord? Attempts { get; set; }
 }

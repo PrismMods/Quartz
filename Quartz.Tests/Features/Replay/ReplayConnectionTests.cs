@@ -45,6 +45,29 @@ static class ReplayConnectionTests {
         Assert(!ReplaySession.Active && !ReplaySession.Rendering, "session did not end");
     }
 
+    public static void StartAfterSeek() {
+        var failed = new AttemptRecord { Frozen = true, Best = 0.3f };
+        failed.Observe(0f, 0.9f);
+        Assert(failed.Best == 0.3f, "a seek beyond the first miss inflated the saved best");
+        var recorded = new ReplayRunStart { Progress = 0.25f, MapTimeRatio = 0.2f, Checkpoints = 2 };
+        var later = new ReplayRunStart { Progress = 0.75f, MapTimeRatio = 0.9f, Checkpoints = 3 };
+        ReplaySession.Begin(false);
+        try {
+            ReplaySession.RememberStart(recorded);
+            ReplaySession.RememberStart(later);
+            Assert(ReplaySession.Start == recorded, "restart replaced the original start");
+            ReplaySession.Begin(true);
+            ReplaySession.RememberStart(null);
+            ReplaySession.RememberStart(new ReplayRunStart { Progress = float.NaN });
+            Assert(ReplaySession.Start == null, "invalid data must allow the first Play to set the start");
+            ReplaySession.RememberStart(later);
+            ReplaySession.RememberStart(null);
+            Assert(ReplaySession.Start == later, "a legacy seek lost its first Play");
+        } finally { ReplaySession.End(); }
+        ReplaySession.RememberStart(recorded);
+        Assert(ReplaySession.Start == null, "live run inherited a checkpoint");
+    }
+
     public static void Pause() {
         Assert(ReplayInputPause.Bind(null) == null, "optional API");
         Assert(ReplayInputPause.Bind(typeof(Legacy)) == null, "missing release");

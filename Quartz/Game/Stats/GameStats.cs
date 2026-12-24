@@ -1,6 +1,7 @@
 using System.Globalization;
 using Quartz.Compat.Game;
 using Quartz.Core;
+using Quartz.Features.Replay;
 using UnityEngine;
 namespace Quartz.Game.Stats;
 public static class GameStats {
@@ -69,7 +70,7 @@ public static class GameStats {
         try { return XAccuracyCalc.XScoreText(); }
         catch(Exception e) { Diag.Ignore(e); return null; }
     });
-    public static int CheckpointCount => checkpointCache.Get(static () => {
+    public static int CheckpointCount => ReplaySession.Start?.Checkpoints ?? checkpointCache.Get(static () => {
         try { return scnGame.instance != null ? scnGame.instance.checkpointsUsed : 0; }
         catch(Exception e) { Diag.Ignore(e); return 0; }
     });

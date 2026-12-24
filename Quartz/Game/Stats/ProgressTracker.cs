@@ -1,6 +1,7 @@
 using HarmonyLib;
 using MonsterLove.StateMachine;
 using Quartz.Core;
+using Quartz.Features.Replay;
 using UnityEngine;
 namespace Quartz.Game.Stats;
 public static class ProgressTracker {
@@ -39,9 +40,21 @@ public static class ProgressTracker {
         } catch(Exception e) { Diag.Ignore(e); }
         return true;
     }
+    internal static ReplayRunStart Snapshot() => new() {
+        FirstTile = RunStartedFromFirstTile,
+        Progress = RunStartProgress,
+        MapTimeRatio = RunStartMapTimeRatio,
+        Checkpoints = GameStats.CheckpointCount,
+    };
     public static void CaptureRunStart(int seqID = 0) {
         RunCleared = false;
         ThawRunTime();
+        if(ReplaySession.Start is ReplayRunStart start) {
+            RunStartedFromFirstTile = start.FirstTile;
+            RunStartProgress = start.Progress;
+            RunStartMapTimeRatio = start.MapTimeRatio;
+            return;
+        }
         try {
             int startSeqID = ResolveStartSeqID(seqID);
             RunStartedFromFirstTile = IsFirstTileRunStart(seqID);
@@ -82,6 +95,7 @@ public static class ProgressTracker {
         private static void Postfix(int seqID) {
             if(!MainCore.IsModEnabled) return;
             CaptureRunStart(seqID);
+            if(ReplaySession.Active && ReplaySession.Start == null) ReplaySession.RememberStart(Snapshot());
         }
     }
     [HarmonyPatch(typeof(scrController), "RestartProgress")]

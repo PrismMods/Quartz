@@ -1,6 +1,8 @@
 using Quartz.Features.AprilFools;
 using Quartz.Features.Countdown;
 using Quartz.Features.KeyViewer;
+using Quartz.Features.Overlay;
+using Quartz.Game.Stats;
 using Quartz.UI.Utility;
 using UnityEngine;
 using Attempts = Quartz.Features.PlayCount.PlayCount;
@@ -14,6 +16,7 @@ internal sealed class QuartzReplayProvider {
         KeyCounts = KeyViewerOverlay.CaptureReplayCounts(),
         InputOffsetMs = Calibration.Calibration.CaptureOffset(),
         Countdown = CountdownReplay.Capture(),
+        Start = ProgressTracker.Snapshot(),
     };
 
     public void OnReplayBegin(bool render) {
@@ -28,6 +31,12 @@ internal sealed class QuartzReplayProvider {
     public void OnReplayState(QuartzRunState state, long ticks) {
         ReplaySession.SetClock(ticks);
         ReplaySession.InputOffsetMs = state?.InputOffsetMs;
+        ReplaySession.RememberStart(state?.Start);
+        ProgressTracker.RunCleared = false;
+        ProgressTracker.ThawRunTime();
+        ReplayHitReset.Clear();
+        Bpm.ResetClock();
+        OverlayMotion.ResetClock();
         CountdownReplay.Restore(state?.Countdown);
         Attempts.ResetReplay(state?.Attempts);
         KeyViewerOverlay.ResetReplay(state?.KeyCounts);
@@ -51,11 +60,15 @@ internal sealed class QuartzReplayProvider {
     public void OnBeforeFrameCapture() => KeyViewerOverlay.RefreshReplay();
 
     public void OnReplayEnd() {
-        try { KeyViewerOverlay.EndReplay(); }
-        finally {
-            CountdownReplay.End();
-            Attempts.EndReplay();
+        try {
+            try { KeyViewerOverlay.EndReplay(); }
+            finally { CountdownReplay.End(); }
+        } finally {
             ReplaySession.End();
+            Attempts.EndReplay();
+            Bpm.ResetClock();
+            OverlayMotion.ResetClock();
+            Combo.Combo.PulseStartTime = -1f;
         }
     }
 }
