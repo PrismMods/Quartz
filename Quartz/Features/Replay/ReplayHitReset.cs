@@ -1,5 +1,6 @@
 using System.Reflection;
 using HarmonyLib;
+using Quartz.Addons;
 using Quartz.Compat.Game;
 using UnityEngine;
 namespace Quartz.Features.Replay;
@@ -17,6 +18,7 @@ internal static class ReplayHitReset {
         if(!ReplaySession.Active) return;
         Clear();
         frame = Time.frameCount;
+        AddonEvents.RaiseReplayJudgmentsReset();
     }
 
     internal static void Clear() {
