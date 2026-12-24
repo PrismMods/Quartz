@@ -1,5 +1,6 @@
-using Quartz.Features.KeyViewer;
 using Quartz.Features.AprilFools;
+using Quartz.Features.Countdown;
+using Quartz.Features.KeyViewer;
 using Quartz.UI.Utility;
 using UnityEngine;
 using Attempts = Quartz.Features.PlayCount.PlayCount;
@@ -12,10 +13,12 @@ internal sealed class QuartzReplayProvider {
         Attempts = Attempts.CaptureRecord(),
         KeyCounts = KeyViewerOverlay.CaptureReplayCounts(),
         InputOffsetMs = Calibration.Calibration.CaptureOffset(),
+        Countdown = CountdownReplay.Capture(),
     };
 
     public void OnReplayBegin(bool render) {
         ReplaySession.Begin(render);
+        CountdownReplay.Begin();
         Attempts.BeginReplay();
         KeyCaptureCoordinator.CancelCurrent();
         if(QuizOverlay.IsOpen) QuizOverlay.Close();
@@ -25,6 +28,7 @@ internal sealed class QuartzReplayProvider {
     public void OnReplayState(QuartzRunState state, long ticks) {
         ReplaySession.SetClock(ticks);
         ReplaySession.InputOffsetMs = state?.InputOffsetMs;
+        CountdownReplay.Restore(state?.Countdown);
         Attempts.ResetReplay(state?.Attempts);
         KeyViewerOverlay.ResetReplay(state?.KeyCounts);
     }
@@ -33,7 +37,10 @@ internal sealed class QuartzReplayProvider {
         if(change.Attempts != null) Attempts.UpdateReplay(change.Attempts);
     }
 
-    public void OnReplayClock(long ticks) => ReplaySession.SetClock(ticks);
+    public void OnReplayClock(long ticks) {
+        ReplaySession.SetClock(ticks);
+        CountdownReplay.Tick();
+    }
 
     public void OnReplayKey(KeyCode key, int? nativeKey, bool down, long ticks) =>
         KeyViewerOverlay.ReplayKey(key, nativeKey, down, ticks / (double)TimeSpan.TicksPerSecond);
@@ -46,6 +53,7 @@ internal sealed class QuartzReplayProvider {
     public void OnReplayEnd() {
         try { KeyViewerOverlay.EndReplay(); }
         finally {
+            CountdownReplay.End();
             Attempts.EndReplay();
             ReplaySession.End();
         }
