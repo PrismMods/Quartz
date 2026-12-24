@@ -1,4 +1,5 @@
 using Quartz.Core;
+using Quartz.Features.Replay;
 using Quartz.IO;
 using UnityEngine;
 namespace Quartz.Features.Calibration;
@@ -19,13 +20,16 @@ public static class Calibration {
     public static bool InCalibrationScreen { get; internal set; }
     public static bool ShouldShowPopupOnDeath => Enabled && Conf.ShowPopupOnDeath;
     public static bool ShouldShowDetail => Enabled && Conf.DetailedDisplay;
-    public static bool FloatOffsetEnabled => Enabled && Conf.FloatOffsetEnabled;
+    // During a replay the preset holds the run's offset; resolving it would overwrite the player's saved decimal one.
+    public static bool FloatOffsetEnabled => Enabled && Conf.FloatOffsetEnabled && !ReplaySession.Active;
     private static bool offsetCacheValid;
     private static int lastPresetInputOffset;
     private static string lastDeviceRef;
     private static float cachedOffsetMs;
     private static float cachedOffsetSec;
     internal static void InvalidateOffsetCache() => offsetCacheValid = false;
+    internal static float? CaptureOffset() =>
+        Conf?.FloatOffsetEnabled == true && FeatureService.IsActive("calibration") ? GetOffsetMs() : null;
     private static float ResolveFloatOffsetMs(int preset, string device) {
         if(!Conf.FloatOffsetByDevice.TryGetValue(device, out float f)) return preset;
         if(Mathf.RoundToInt(f) == preset) return f;
@@ -52,7 +56,7 @@ public static class Calibration {
         EnsureConf();
         var current = scrConductor.currentPreset;
         int preset = current.inputOffset;
-        if(!Conf.FloatOffsetEnabled) return preset;
+        if(!Conf.FloatOffsetEnabled || ReplaySession.Active) return preset;
         string device = current.outputName;
         if(offsetCacheValid && preset == lastPresetInputOffset && ReferenceEquals(device, lastDeviceRef))
             return cachedOffsetMs;
@@ -65,6 +69,7 @@ public static class Calibration {
         return ms;
     }
     public static void SetOffsetMs(float value) {
+        if(ReplaySession.Active) return;
         EnsureConf();
         InvalidateOffsetCache();
         int rounded = Mathf.RoundToInt(value);

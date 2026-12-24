@@ -1,6 +1,7 @@
 using System;
 using HarmonyLib;
 using MonsterLove.StateMachine;
+using Quartz.Features.Replay;
 namespace Quartz.Features.Calibration;
 internal static class CalibrationPopup {
     [HarmonyPatch(typeof(StateBehaviour), "ChangeState", new[] { typeof(Enum) })]
@@ -8,7 +9,7 @@ internal static class CalibrationPopup {
         private static void Postfix(Enum newState) {
             if(!Calibration.Enabled) return;
             if(newState is not States state) return;
-            if(state == States.Fail2 && Calibration.Conf.ShowPopupOnDeath && !Calibration.InCalibrationScreen
+            if(!ReplaySession.Active && state == States.Fail2 && Calibration.Conf.ShowPopupOnDeath && !Calibration.InCalibrationScreen
                 && ADOBase.controller is { paused: false } && ADOBase.conductor is { isGameWorld: true }) {
                 float current = Calibration.GetOffsetMs();
                 float suggested = current + CalibrationTiming.Average();

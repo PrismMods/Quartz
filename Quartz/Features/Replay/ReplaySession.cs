@@ -6,9 +6,16 @@ internal static class ReplaySession {
     internal static bool Active => active;
     internal static bool Rendering { get; private set; }
     internal static double Seconds { get; private set; }
+    internal static float? InputOffsetMs { get; set; }
+
+    // Only restore the fraction. TUFReplay owns the preset, including any override
+    // the renderer applies. Missing or inconsistent data leaves that value alone.
+    internal static float CalibrationSeconds(float seconds) =>
+        InputOffsetMs is float ms && Math.Abs(ms - seconds * 1000f) <= 0.501f ? ms / 1000f : seconds;
 
     internal static void Begin(bool render) {
         Seconds = 0;
+        InputOffsetMs = null;
         Rendering = render;
         active = true;
     }
@@ -17,6 +24,7 @@ internal static class ReplaySession {
 
     internal static void End() {
         active = false;
+        InputOffsetMs = null;
         Rendering = false;
         Seconds = 0;
     }

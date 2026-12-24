@@ -9,6 +9,7 @@ internal sealed class QuartzReplayProvider {
     public QuartzRunState CaptureRunState() => new() {
         Attempts = Attempts.CaptureRecord(),
         KeyCounts = KeyViewerOverlay.CaptureReplayCounts(),
+        InputOffsetMs = Calibration.Calibration.CaptureOffset(),
     };
 
     public void OnReplayBegin(bool render) {
@@ -19,6 +20,7 @@ internal sealed class QuartzReplayProvider {
 
     public void OnReplayState(QuartzRunState state, long ticks) {
         ReplaySession.SetClock(ticks);
+        ReplaySession.InputOffsetMs = state?.InputOffsetMs;
         Attempts.ResetReplay(state?.Attempts);
         KeyViewerOverlay.ResetReplay(state?.KeyCounts);
     }

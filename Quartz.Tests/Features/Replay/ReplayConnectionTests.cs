@@ -45,6 +45,17 @@ static class ReplayConnectionTests {
         Assert(!ReplaySession.Active && !ReplaySession.Rendering, "session did not end");
     }
 
+    public static void Calibration() {
+        ReplaySession.Begin(true);
+        try {
+            Assert(ReplaySession.CalibrationSeconds(0.024f) == 0.024f, "missing offset");
+            ReplaySession.InputOffsetMs = -12.4f;
+            Assert(ReplaySession.CalibrationSeconds(-0.012f) == -12.4f / 1000f, "fraction was lost");
+            Assert(ReplaySession.CalibrationSeconds(0.020f) == 0.020f, "overrode a different preset");
+        } finally { ReplaySession.End(); }
+        Assert(ReplaySession.InputOffsetMs == null, "the next run inherited an offset");
+    }
+
     public static void BestProgress() {
         var record = new AttemptRecord { Session = 3, Total = 7, BestStart = 0.25f, Best = 0.75f };
         record.Observe(0.75f, 1f);
