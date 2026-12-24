@@ -6,14 +6,12 @@ namespace Quartz.Features.KeyViewer;
 
 public static partial class KeyViewerOverlay {
     private static readonly KvReplayCounts replayCounts = new();
-    private static Dictionary<string, int> liveCounts;
     private static bool replaying;
     internal static bool IsReplaying => replaying;
 
-    internal static Dictionary<string, int> CaptureReplayCounts() => SnapshotCounts(KvReplayCounts.MaxSavedBoxes);
-
-    private static Dictionary<string, int> SnapshotCounts(int limit) {
+    internal static Dictionary<string, int> CaptureReplayCounts() {
         if(boxes.Count == 0) return null;
+        const int limit = KvReplayCounts.MaxSavedBoxes;
         var counts = new Dictionary<string, int>(Math.Min(boxes.Count, limit), StringComparer.Ordinal);
         foreach(Box box in boxes) {
             if(box.IsStat) continue;
@@ -26,8 +24,8 @@ public static partial class KeyViewerOverlay {
     internal static void BeginReplay(Func<double> clock) {
         EndReplay();
         KvExternalDriver.End();
-        // Include counters that aren't persisted and pending writes that haven't reached disk.
-        liveCounts = SnapshotCounts(int.MaxValue);
+        // Flush into each layout's own data. A user can switch tabs or reset
+        // counters during playback, so an old key-to-count snapshot is unsafe.
         CaptureCounts();
         KvInputQueue.SetWanted(false);
         KvInputQueue.Discard();
@@ -99,7 +97,6 @@ public static partial class KeyViewerOverlay {
         inputPrimed = false;
         replayCounts.Reset(null);
         ApplyReplayCounts();
-        liveCounts = null;
         ResetReplayVisuals();
     }
 
@@ -108,7 +105,6 @@ public static partial class KeyViewerOverlay {
         foreach(Box box in boxes) {
             if(box.IsStat) continue;
             if(replaying) box.Count = replayCounts.Count((int)box.Key, box.ReplayId);
-            else if(liveCounts != null && liveCounts.TryGetValue(box.ReplayId, out int live)) box.Count = live;
             else box.Count = box.Source != null ? box.Source.Count : Conf.GetCount(box.Name);
             if(box.CountInTotal) totalCount = KvReplayCounts.Add(totalCount, box.Count);
             box.LastShown = int.MinValue;

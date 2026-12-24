@@ -31,6 +31,10 @@ static class KvReplayCountsTests {
         counts.Reset(start);
         counts.Restore(97, 1);
         Assert(counts.Count(97, "97") == 13 && start["97"] == 12, "backward seek mutated the snapshot");
+        counts.Restore(97, 7);
+        Assert(counts.Count(97, "97") == 20, "two native keys mapping to the same box must both count");
+        counts.Restore(97, int.MaxValue);
+        Assert(counts.Count(97, "97") == int.MaxValue, "combined native counts overflowed");
     }
 
     public static void MissingCounts() {
