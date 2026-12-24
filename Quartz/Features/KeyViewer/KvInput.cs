@@ -23,6 +23,9 @@ internal static class KvClock {
             }
         }
     }
+    /// <summary>A time on the external clock, on this clock.</summary>
+    internal static float FromExternal(double seconds) =>
+        external == null ? Now : (float)(nowAtSwitch + seconds - externalBase);
     // An external driver replaces the wall clock with its capture clock; switching rebases so Now never goes backwards.
     internal static void SetExternal(Func<double> clock) {
         if(clock == null) {

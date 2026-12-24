@@ -111,6 +111,7 @@ public static partial class KeyViewerOverlay {
         public bool IsKpsMax;
         public bool IsTotal;
         public string Name;
+        public string ReplayId;
         public Image Border;
         public GameObject BorderGradMask;
         public RawImage BorderGrad;

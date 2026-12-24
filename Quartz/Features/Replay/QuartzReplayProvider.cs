@@ -1,3 +1,5 @@
+using Quartz.Features.KeyViewer;
+using UnityEngine;
 using Attempts = Quartz.Features.PlayCount.PlayCount;
 
 namespace Quartz.Features.Replay;
@@ -6,16 +8,19 @@ namespace Quartz.Features.Replay;
 internal sealed class QuartzReplayProvider {
     public QuartzRunState CaptureRunState() => new() {
         Attempts = Attempts.CaptureRecord(),
+        KeyCounts = KeyViewerOverlay.CaptureReplayCounts(),
     };
 
     public void OnReplayBegin(bool render) {
         ReplaySession.Begin(render);
         Attempts.BeginReplay();
+        KeyViewerOverlay.BeginReplay(static () => ReplaySession.Seconds);
     }
 
     public void OnReplayState(QuartzRunState state, long ticks) {
         ReplaySession.SetClock(ticks);
         Attempts.ResetReplay(state?.Attempts);
+        KeyViewerOverlay.ResetReplay(state?.KeyCounts);
     }
 
     public void OnReplayEvent(AttemptRecordChanged change, long ticks) {
@@ -24,8 +29,19 @@ internal sealed class QuartzReplayProvider {
 
     public void OnReplayClock(long ticks) => ReplaySession.SetClock(ticks);
 
+    public void OnReplayKey(KeyCode key, int? nativeKey, bool down, long ticks) =>
+        KeyViewerOverlay.ReplayKey(key, nativeKey, down, ticks / (double)TimeSpan.TicksPerSecond);
+
+    public void OnReplayKeyCount(KeyCode key, int? nativeKey, int presses, long ticks) =>
+        KeyViewerOverlay.RestoreReplayCount(key, nativeKey, presses);
+
+    public void OnBeforeFrameCapture() => KeyViewerOverlay.RefreshReplay();
+
     public void OnReplayEnd() {
-        Attempts.EndReplay();
-        ReplaySession.End();
+        try { KeyViewerOverlay.EndReplay(); }
+        finally {
+            Attempts.EndReplay();
+            ReplaySession.End();
+        }
     }
 }

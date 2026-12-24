@@ -99,6 +99,7 @@
 		<Compile Include="../Quartz/Features/Replay/ReplayConnection.cs" Link="Source/ReplayConnection.cs" />
 		<Compile Include="../Quartz/Features/Replay/ReplaySession.cs" Link="Source/ReplaySession.cs" />
 		<Compile Include="../Quartz/Features/Replay/QuartzRunState.cs" Link="Source/QuartzRunState.cs" />
+		<Compile Include="../Quartz/Features/KeyViewer/KvReplayCounts.cs" Link="Source/KvReplayCounts.cs" />
 		<Compile Include="../Quartz/Compat/Game/Refl.cs" Link="Source/Refl.cs" />
 		<Compile Include="../Quartz/Compat/Game/HitKinds.cs" Link="Source/HitKinds.cs" />
 		<Compile Include="../Quartz/IO/AtomicFile.cs" Link="Source/AtomicFile.cs" />

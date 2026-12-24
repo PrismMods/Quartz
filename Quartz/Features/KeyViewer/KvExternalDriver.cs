@@ -6,7 +6,8 @@ public static class KvExternalDriver {
     public static bool Active { get; private set; }
     /// <summary>Enters driver mode. <paramref name="clockSeconds"/> is a monotonic clock in seconds, any origin. Main thread only.</summary>
     public static void Begin(Func<double> clockSeconds) {
-        if(clockSeconds == null) return;
+        // A ReplayApi replay already drives the viewer; a second driver would count its keys twice.
+        if(clockSeconds == null || KeyViewerOverlay.IsReplaying) return;
         lock(gate) {
             KvClock.SetExternal(clockSeconds);
             KvInputQueue.SetExternalDriver(true);

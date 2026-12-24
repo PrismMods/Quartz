@@ -41,6 +41,10 @@ public static partial class KeyViewerOverlay {
                     }
                 }
             }
+            if(replaying) {
+                RefreshReplay();
+                return;
+            }
             if(cssFx.Count > 0 && lastShow && root != null) {
                 if(!hasNow) { now = KvClock.Now; hasNow = true; }
                 CssTick(now);
@@ -50,7 +54,7 @@ public static partial class KeyViewerOverlay {
                 TickCounterBounces(now);
             }
         }
-        private static void TickCounterBounces(float now) {
+        internal static void TickCounterBounces(float now) {
             for(int i = counterBounces.Count - 1; i >= 0; i--) {
                 Box box = counterBounces[i];
                 DmNoteSpec spec = box.Dm;
@@ -111,7 +115,7 @@ public static partial class KeyViewerOverlay {
             bool isReorganizing = UICore.IsReorganizing;
             bool show = OverlaySwitch.Enabled && Conf.Enabled && (Conf.ShowOutsideGame || inGame) || isReorganizing;
             bool focused = focusKnown ? hasFocus : Application.isFocused;
-            bool independent = Conf.Enabled && Conf.IndependentInput;
+            bool independent = !replaying && Conf.Enabled && Conf.IndependentInput;
             KvInputQueue.SetWanted(independent);
             KvInputQueue.SetFocused(focused);
             KvInputQueue.Pump(now, independent);
@@ -143,7 +147,8 @@ public static partial class KeyViewerOverlay {
             }
             visStateValid = true;
             UpdateTabubVisibility(show, isReorganizing);
-            if(!show || !focused) {
+            // A replay's keys need no focus, and count even while the viewer is hidden.
+            if(!replaying && (!show || !focused)) {
                 MarkInputInactive(now, clearTransientStats: !show);
                 TryFlushCounts(now, inGame);
                 return;
@@ -161,6 +166,8 @@ public static partial class KeyViewerOverlay {
                 }
                 handAnchoredPrev = root.anchoredPosition;
             }
+            // LateUpdate draws a replay, once this frame's clock and keys are in.
+            if(replaying) return;
             EnsureInputPrimed(now);
             UpdateDmNote(now);
             TryFlushCounts(now, inGame);

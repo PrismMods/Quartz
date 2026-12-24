@@ -4,6 +4,7 @@ namespace Quartz.Features.Replay;
 // ReplayApi serializes the public members by name. Keep transient calculations internal.
 internal sealed class QuartzRunState {
     public AttemptRecord? Attempts { get; set; }
+    public Dictionary<string, int>? KeyCounts { get; set; }
 }
 
 internal sealed class AttemptRecord {
