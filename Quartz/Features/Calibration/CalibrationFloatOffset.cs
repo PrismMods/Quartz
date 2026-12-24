@@ -1,6 +1,5 @@
 using HarmonyLib;
 using Quartz.Compat.Game;
-using Quartz.Features.Replay;
 namespace Quartz.Features.Calibration;
 internal static class CalibrationFloatOffset {
     [HarmonyPatch(typeof(scrConductor), "get_calibration_i")]
@@ -9,10 +8,6 @@ internal static class CalibrationFloatOffset {
             if(!Calibration.FloatOffsetEnabled) return true;
             __result = Calibration.GetOffsetSeconds();
             return false;
-        }
-        // The renderer can supply the recorded whole milliseconds in another prefix.
-        private static void Postfix(ref float __result) {
-            if(ReplaySession.Active) __result = ReplaySession.CalibrationSeconds(__result);
         }
     }
     [HarmonyPatch(typeof(SettingsMenu), nameof(SettingsMenu.UpdateSetting))]

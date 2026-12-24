@@ -78,7 +78,7 @@ internal static class CalibrationTiming {
     private static class AddHitPatch {
         private static MethodBase TargetMethod() => GameApi.AddHitTarget;
         private static void Postfix(HitMargin hit) {
-            if(!Calibration.Enabled || HitKinds.Of(hit) != HitKind.FailMiss) return;
+            if(ReplaySession.Active || !Calibration.Enabled || HitKinds.Of(hit) != HitKind.FailMiss) return;
             if(float.IsNaN(lastTooEarly) || float.IsNaN(lastTooLate)) return;
             timings.Add(lastTooLate);
             timings.Add(lastTooEarly);

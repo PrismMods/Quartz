@@ -41,6 +41,7 @@ public static class Calibration {
         EnsureConf();
         var current = scrConductor.currentPreset;
         int preset = current.inputOffset;
+        if(ReplaySession.Active) return ReplaySession.CalibrationSeconds(preset / 1000f);
         string device = current.outputName;
         if(offsetCacheValid && preset == lastPresetInputOffset && ReferenceEquals(device, lastDeviceRef))
             return cachedOffsetSec;
@@ -56,7 +57,8 @@ public static class Calibration {
         EnsureConf();
         var current = scrConductor.currentPreset;
         int preset = current.inputOffset;
-        if(!Conf.FloatOffsetEnabled || ReplaySession.Active) return preset;
+        if(ReplaySession.Active) return ReplaySession.CalibrationSeconds(preset / 1000f) * 1000f;
+        if(!Conf.FloatOffsetEnabled) return preset;
         string device = current.outputName;
         if(offsetCacheValid && preset == lastPresetInputOffset && ReferenceEquals(device, lastDeviceRef))
             return cachedOffsetMs;
