@@ -5,6 +5,7 @@ using HarmonyLib;
 using Quartz.Async;
 using Quartz.Compat.Interface;
 using Quartz.Core;
+using Quartz.Features.Replay;
 using Quartz.IO;
 using MonsterLove.StateMachine;
 using Newtonsoft.Json;
@@ -14,7 +15,7 @@ using System.Reflection;
 using Quartz.Compat.Game;
 using Quartz.Game.Stats;
 namespace Quartz.Features.PlayCount;
-public sealed class PlayCount : IRuntimeService, IRuntimeTick {
+public sealed partial class PlayCount : IRuntimeService, IRuntimeTick {
     private static readonly Dictionary<string, PlayData> playDatas = new();
     private static string currentMapKey = "";
     private static PlayData currentMapData;
@@ -41,7 +42,7 @@ public sealed class PlayCount : IRuntimeService, IRuntimeTick {
         wasInGame = inGame;
         gameStateKnown = true;
         if(!inGame) return;
-        if(!runUsedAuto && AutoOn) TaintAuto();
+        if(!replayRun && !runUsedAuto && AutoOn) TaintAuto();
         ObserveProgress(GameStats.Progress);
     }
     private static bool AutoOn {
@@ -62,12 +63,14 @@ public sealed class PlayCount : IRuntimeService, IRuntimeTick {
         }
         return d;
     }
-    public static int SessionAttempts => sessionAttempts;
+    public static int SessionAttempts => replayRecord?.Session ?? sessionAttempts;
     public static int TotalAttemptsForCurrentMap() {
+        if(replayRecord != null) return replayRecord.Total;
         if(string.IsNullOrEmpty(currentMapKey)) return 0;
         return currentMapData != null ? currentMapData.TotalAttempts : 0;
     }
     public static float BestForCurrentMap() {
+        if(replayRecord != null) return replayRecord.Best;
         if(string.IsNullOrEmpty(currentMapKey)) return 0f;
         PlayData d = currentMapData;
         float storedStart = d?.BestStartProgress ?? 0f;
@@ -75,6 +78,7 @@ public sealed class PlayCount : IRuntimeService, IRuntimeTick {
         return LiveRunWins(storedStart, storedEnd) ? bestObservedThisRun : storedEnd;
     }
     public static float BestStartForCurrentMap() {
+        if(replayRecord != null) return replayRecord.BestStart;
         if(string.IsNullOrEmpty(currentMapKey)) return 0f;
         PlayData d = currentMapData;
         float storedStart = d?.BestStartProgress ?? 0f;
@@ -83,7 +87,7 @@ public sealed class PlayCount : IRuntimeService, IRuntimeTick {
     }
     private static float SpanOf(float start, float end) => Mathf.Max(0f, end - start);
     private static bool LiveRunWins(float storedStart, float storedEnd) =>
-        !runUsedAuto && SpanOf(CurrentRunStart(), bestObservedThisRun) > SpanOf(storedStart, storedEnd);
+        !replayRun && !runUsedAuto && SpanOf(CurrentRunStart(), bestObservedThisRun) > SpanOf(storedStart, storedEnd);
     private static float CurrentRunStart() {
         try {
             return ProgressTracker.RunStartedFromFirstTile
@@ -95,12 +99,18 @@ public sealed class PlayCount : IRuntimeService, IRuntimeTick {
         }
     }
     public static void ObserveProgress(float progress) {
+        if(replayRun) {
+            if(!replayFailed) replayRecord?.Observe(CurrentRunStart(), progress);
+            return;
+        }
         if(runHadFail) return;
         if(float.IsNaN(progress) || float.IsInfinity(progress)) return;
         progress = Mathf.Clamp01(progress);
         if(progress > bestObservedThisRun) bestObservedThisRun = progress;
     }
     private static void OnRunStart() {
+        replayRun = ReplaySession.Active;
+        if(replayRun) return;
         string key = ComputeMapKey();
         if(key != currentMapKey) {
             currentMapKey = key;
@@ -131,6 +141,7 @@ public sealed class PlayCount : IRuntimeService, IRuntimeTick {
         PlayData d = For(currentMapKey);
         if(d.TotalAttempts > 0) d.TotalAttempts--;
         dirty = true;
+        RecordChanged?.Invoke();
     }
     private static void OnRunDeath() {
         if(string.IsNullOrEmpty(currentMapKey)) return;
@@ -337,6 +348,7 @@ public sealed class PlayCount : IRuntimeService, IRuntimeTick {
         if(currentMapKey == pendingKey) {
             currentMapKey = finalKey;
             playDatas.TryGetValue(finalKey, out currentMapData);
+            RecordChanged?.Invoke();
         }
     }
     private static string Sha256(string s) => Sha256(Encoding.UTF8.GetBytes(s));
@@ -362,6 +374,8 @@ public sealed class PlayCount : IRuntimeService, IRuntimeTick {
         runHadFail = false;
         runUsedAuto = false;
         runCounted = false;
+        replayRun = false;
+        replayRecord = null;
         dirty = false;
         try {
             string path = FilePath;
@@ -446,6 +460,10 @@ public sealed class PlayCount : IRuntimeService, IRuntimeTick {
         private static void Postfix(Enum newState) {
             if(!MainCore.IsModEnabled) return;
             if(newState is not States state) return;
+            if(replayRun) {
+                if(state == States.Won) ObserveProgress(1f);
+                return;
+            }
             if(state == States.Fail2) OnRunDeath();
             else if(state == States.Won) OnRunClear();
         }
@@ -454,10 +472,12 @@ public sealed class PlayCount : IRuntimeService, IRuntimeTick {
     private static class AddHitPatch {
         private static MethodBase TargetMethod() => GameApi.AddHitTarget;
         private static void Postfix(HitMargin hit) {
-            if(!MainCore.IsModEnabled || runHadFail) return;
+            if(!MainCore.IsModEnabled) return;
+            if(replayRun ? replayFailed : runHadFail) return;
             if(HitKinds.Of(hit) is HitKind.FailMiss or HitKind.FailOverload) {
                 ObserveProgress(CurrentProgress());
-                runHadFail = true;
+                if(replayRun) replayFailed = true;
+                else runHadFail = true;
             }
         }
     }

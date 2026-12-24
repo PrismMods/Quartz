@@ -11,6 +11,10 @@ static class ReplayConnectionTests {
         Api.Rendering = true;
         Assert(connection.IsReplaying() && connection.IsRendering(), "bound getters must remain live");
         Api.Rendering = false;
+        var change = new AttemptRecordChanged { Attempts = new AttemptRecord { Total = 9 } };
+        Assert(connection.IsRecording(), "recording flag");
+        connection.AddEvent(change);
+        Assert(Api.Store.Last == change, "event store must belong to the provider");
         connection.Unregister();
         Assert(Api.Provider == null, "provider was left registered");
     }
@@ -41,11 +45,33 @@ static class ReplayConnectionTests {
         Assert(!ReplaySession.Active && !ReplaySession.Rendering, "session did not end");
     }
 
+    public static void BestProgress() {
+        var record = new AttemptRecord { Session = 3, Total = 7, BestStart = 0.25f, Best = 0.75f };
+        record.Observe(0.75f, 1f);
+        record.Observe(0f, float.NaN);
+        record.Observe(0f, float.PositiveInfinity);
+        Assert(record.BestStart == 0.25f && record.Best == 0.75f, "a shorter span must not win");
+        record.Observe(0f, 0.625f);
+        Assert(record.BestStart == 0f && record.Best == 0.625f, "the recorded span can improve");
+        Assert(record.Total == 7 && record.Session == 3, "observing progress cannot count attempts");
+    }
+
+    private sealed class Store {
+        internal object? Last;
+        public bool AddEvent(object value) {
+            Last = value;
+            return true;
+        }
+    }
+
     private static class Api {
         public const int ApiVersion = 2;
         internal static object? Provider;
         internal static bool Rendering;
         internal static bool Accept = true;
+        internal static readonly Store Store = new();
+        public static bool IsRecording => !Rendering;
+        public static Store GetEventStore(string id) => id == "Quartz" ? Store : throw new ArgumentException(id);
         public static bool IsReplaying => Rendering;
         public static bool IsRendering => Rendering;
         public static bool Register(string id, object provider) {

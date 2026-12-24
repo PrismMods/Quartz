@@ -11,12 +11,18 @@ internal sealed class ReplayConnection {
     private readonly Action<string> unregister;
     internal readonly Func<bool> IsReplaying;
     internal readonly Func<bool> IsRendering;
+    internal readonly Func<bool> IsRecording;
+    private readonly Func<object, bool> addEvent;
 
     private ReplayConnection(Type api) {
         unregister = (Action<string>)api.GetMethod("Unregister", [typeof(string)])!
             .CreateDelegate(typeof(Action<string>));
         IsReplaying = Getter(api, "IsReplaying");
         IsRendering = Getter(api, "IsRendering");
+        IsRecording = Getter(api, "IsRecording");
+        object store = api.GetMethod("GetEventStore", [typeof(string)])!.Invoke(null, [Id])!;
+        addEvent = (Func<object, bool>)store.GetType().GetMethod("AddEvent", [typeof(object)])!
+            .CreateDelegate(typeof(Func<object, bool>), store);
     }
 
     private static Func<bool> Getter(Type api, string name) =>
@@ -35,6 +41,11 @@ internal sealed class ReplayConnection {
             Diag.Warn(e, "TUFReplay registration");
             return null;
         }
+    }
+
+    internal void AddEvent(object value) {
+        try { addEvent(value); }
+        catch(Exception e) { Diag.Warn(e, "TUFReplay event"); }
     }
 
     internal void Unregister() {

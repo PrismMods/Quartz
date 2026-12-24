@@ -3,6 +3,7 @@ using System.Reflection;
 using System.Threading;
 using Quartz.Compat.Interface;
 using Quartz.Core;
+using Attempts = Quartz.Features.PlayCount.PlayCount;
 
 namespace Quartz.Features.Replay;
 
@@ -50,13 +51,20 @@ internal sealed class ReplayModule : IRuntimeTick {
         try {
             connection = ReplayConnection.Register(assembly.GetType("TUFReplay.ReplayApi"), provider);
             if(connection == null) return;
+            Attempts.RecordChanged += RecordChanged;
             AppDomain.CurrentDomain.AssemblyLoad -= AssemblyLoaded;
             joinedLate = connection.IsReplaying();
             if(joinedLate) provider.OnReplayBegin(connection.IsRendering());
         } catch(Exception e) { Diag.Warn(e, "TUFReplay connection"); }
     }
 
+    private void RecordChanged() {
+        if(connection != null && !ReplaySession.Active && connection.IsRecording())
+            connection.AddEvent(new AttemptRecordChanged { Attempts = Attempts.CaptureRecord() });
+    }
+
     internal void Disable() {
+        Attempts.RecordChanged -= RecordChanged;
         enabled = false;
         AppDomain.CurrentDomain.AssemblyLoad -= AssemblyLoaded;
         Interlocked.Exchange(ref pending, null);
