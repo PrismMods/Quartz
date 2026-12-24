@@ -1,4 +1,7 @@
 List<(string Name, Action Run)> tests = [
+    ("ReplayApi binds by name and unregisters the same provider", ReplayConnectionTests.Connect),
+    ("Missing, incompatible and rejected replay providers stay disconnected", ReplayConnectionTests.OptionalApi),
+    ("Replay time follows ticks and resets between sessions", ReplayConnectionTests.Clock),
     ("Addon Color settings serialize and round-trip without computed properties", UnityColorJsonConverterTests.TestColorRoundTrip),
     ("Dropdown indicator falls back to a bar and keeps its dot inside", IndexIndicatorLayoutTests.TestBarFallback),
     ("Stepper snaps, steps and clamps values", StepperMathTests.TestSnapAndStep),

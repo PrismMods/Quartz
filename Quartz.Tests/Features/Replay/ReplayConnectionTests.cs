@@ -1,0 +1,77 @@
+#nullable enable
+using Quartz.Features.Replay;
+using static Asserts;
+
+static class ReplayConnectionTests {
+    public static void Connect() {
+        object provider = new();
+        var connection = ReplayConnection.Register(typeof(Api), provider);
+        Assert(connection != null && Api.Provider == provider, "v2 provider was not registered");
+        Assert(!connection.IsReplaying(), "an idle provider should be idle");
+        Api.Rendering = true;
+        Assert(connection.IsReplaying() && connection.IsRendering(), "bound getters must remain live");
+        Api.Rendering = false;
+        connection.Unregister();
+        Assert(Api.Provider == null, "provider was left registered");
+    }
+
+    public static void OptionalApi() {
+        object provider = new();
+        Assert(ReplayConnection.Register(null, provider) == null, "missing");
+        Assert(ReplayConnection.Register(typeof(Legacy), provider) == null, "incompatible");
+        Assert(!Legacy.Called, "should not call an old API");
+        Assert(ReplayConnection.Register(typeof(Incomplete), provider) == null, "no unregister");
+        Assert(!Incomplete.Called, "must bind teardown before registering");
+        Api.Accept = false;
+        try {
+            Assert(ReplayConnection.Register(typeof(Api), provider) == null, "refused registration");
+            Assert(Api.Provider == null, "rejected provider leaked");
+        } finally { Api.Accept = true; }
+    }
+
+    public static void Clock() {
+        ReplaySession.Begin(true);
+        try {
+            Assert(ReplaySession.Active && ReplaySession.Rendering, "render session");
+            ReplaySession.SetClock(12_500_000);
+            Assert(ReplaySession.Seconds == 1.25, "expected 100 ns ticks");
+            ReplaySession.Begin(false);
+            Assert(ReplaySession.Active && !ReplaySession.Rendering && ReplaySession.Seconds == 0, "new replay");
+        } finally { ReplaySession.End(); }
+        Assert(!ReplaySession.Active && !ReplaySession.Rendering, "session did not end");
+    }
+
+    private static class Api {
+        public const int ApiVersion = 2;
+        internal static object? Provider;
+        internal static bool Rendering;
+        internal static bool Accept = true;
+        public static bool IsReplaying => Rendering;
+        public static bool IsRendering => Rendering;
+        public static bool Register(string id, object provider) {
+            if(id != "Quartz" || !Accept) return false;
+            Provider = provider;
+            return true;
+        }
+        public static void Unregister(string id) {
+            if(id == "Quartz") Provider = null;
+        }
+    }
+
+    private static class Legacy {
+        public const int ApiVersion = 1;
+        public static bool IsReplaying => false;
+        public static bool IsRendering => false;
+        internal static bool Called;
+        public static bool Register(string id, object provider) => Called = true;
+        public static void Unregister(string id) { }
+    }
+
+    private static class Incomplete {
+        public const int ApiVersion = 2;
+        public static bool IsReplaying => false;
+        public static bool IsRendering => false;
+        internal static bool Called;
+        public static bool Register(string id, object provider) => Called = true;
+    }
+}

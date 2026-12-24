@@ -4,6 +4,7 @@ using Quartz.Compat;
 using Quartz.Compat.Interface;
 using Quartz.Core.Service;
 using Quartz.Features.PlayCount;
+using Quartz.Features.Replay;
 using Quartz.Features.InGameOverlay;
 using Quartz.Game.Stats;
 using Quartz.IO;
@@ -31,6 +32,7 @@ public sealed class QuartzRuntime {
     private readonly RuntimeServices services;
     private readonly RuntimeTicks ticks;
     private readonly FeatureRegistry features = new();
+    private readonly ReplayModule replay = new();
     private UIService uiService;
     private TweenService tweenService;
     private HarmonyService harmonyService;
@@ -205,6 +207,7 @@ public sealed class QuartzRuntime {
         services.Add(tweenService);
         services.Add(playCount);
         services.Add(harmonyService);
+        ticks.Add(replay);
         ticks.Add(playCount);
         ticks.Add(harmonyService);
         ticks.Add(uiService);
@@ -264,6 +267,7 @@ public sealed class QuartzRuntime {
     private static void RegisterOverlayHooks() {
     }
     private void RegisterFeatures() {
+        features.Register("TUFReplay", replay.Enable, replay.Disable);
         features.Register("InGameOverlayFont", InGameOverlayFont.Refresh, InGameOverlayFont.RestoreAll);
     }
     public void SetModEnabled(bool enabled, bool isDispose) {
