@@ -15,6 +15,7 @@ List<(string Name, Action Run)> tests = [
     ("Countdown moves audio within the song bounds", CountdownReplayTests.TestClipTimeFollowsShift),
     ("Duplicate viewer keys retain distinct starting counts", KvReplayCountsTests.DuplicateKeys),
     ("Seek restores viewer totals without replaying edges", KvReplayCountsTests.Seek),
+    ("Keys held at capture or seek light without adding presses", KvReplayCountsTests.HeldState),
     ("Legacy and damaged viewer counts use safe defaults", KvReplayCountsTests.MissingCounts),
     ("Addon Color settings serialize and round-trip without computed properties", UnityColorJsonConverterTests.TestColorRoundTrip),
     ("Dropdown indicator falls back to a bar and keeps its dot inside", IndexIndicatorLayoutTests.TestBarFallback),

@@ -62,6 +62,23 @@ public static partial class KeyViewerOverlay {
         }
     }
 
+    // At capture start and after a seek the key may already be held. Light it
+    // without a counter bounce, KPS sample or new rain trail.
+    internal static void RestoreReplayHold(KeyCode key, int? nativeKey, bool down) {
+        if(!replaying) return;
+        key = ReplayCode(key, nativeKey);
+        if(key == KeyCode.None) return;
+        replayCounts.SetHeld((int)key, down);
+        if(!TryGetKeyBoxes((int)key, out List<Box> list)) return;
+        foreach(Box box in list) RestoreHeldBox(box);
+    }
+
+    private static void RestoreHeldBox(Box box) {
+        box.RawPressed = replayCounts.IsHeld((int)box.Key);
+        box.GhostPressed = box.Dm != null && replayCounts.IsHeld((int)box.Dm.GhostKeyCode);
+        ActivateBox(box);
+    }
+
     internal static void RestoreReplayCount(KeyCode key, int? nativeKey, int presses) {
         if(!replaying) return;
         key = ReplayCode(key, nativeKey);
@@ -104,7 +121,10 @@ public static partial class KeyViewerOverlay {
         totalCount = 0;
         foreach(Box box in boxes) {
             if(box.IsStat) continue;
-            if(replaying) box.Count = replayCounts.Count((int)box.Key, box.ReplayId);
+            if(replaying) {
+                box.Count = replayCounts.Count((int)box.Key, box.ReplayId);
+                RestoreHeldBox(box);
+            }
             else box.Count = box.Source != null ? box.Source.Count : Conf.GetCount(box.Name);
             if(box.CountInTotal) totalCount = KvReplayCounts.Add(totalCount, box.Count);
             box.LastShown = int.MinValue;

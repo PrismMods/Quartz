@@ -35,6 +35,13 @@ internal sealed class KvReplayCounts {
         presses[key] = Add(previous, 1);
     }
 
+    internal void SetHeld(int key, bool down) {
+        if(down) held.Add(key);
+        else held.Remove(key);
+    }
+
+    internal bool IsHeld(int key) => held.Contains(key);
+
     // ReplayApi reports a total per (Unity key, native key). Several Windows
     // codes can land on the same box, e.g. keypad 5 with Num Lock on and off.
     internal void Restore(int key, int count) {

@@ -66,6 +66,9 @@ internal sealed class QuartzReplayProvider {
     public void OnReplayKeyCount(KeyCode key, int? nativeKey, int presses, long ticks) =>
         KeyViewerOverlay.RestoreReplayCount(key, nativeKey, presses);
 
+    public void OnReplayKeyState(KeyCode key, int? nativeKey, bool down, long ticks) =>
+        KeyViewerOverlay.RestoreReplayHold(key, nativeKey, down);
+
     public IEnumerable<Canvas> GetReplayCanvases() {
         ReplaySession.RenderFps = ReadRenderFps?.Invoke() ?? 0;
         return canvases.Collect();

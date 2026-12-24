@@ -37,6 +37,23 @@ static class KvReplayCountsTests {
         Assert(counts.Count(97, "97") == int.MaxValue, "combined native counts overflowed");
     }
 
+    public static void HeldState() {
+        var counts = new KvReplayCounts();
+        counts.Reset(new() { ["97"] = 10 });
+        counts.SetHeld(97, true);
+        counts.Edge(97, true);
+        Assert(counts.Count(97, "97") == 10 && counts.IsHeld(97), "an existing hold was counted again");
+        counts.Edge(97, false);
+        counts.Edge(97, true);
+        Assert(counts.Count(97, "97") == 11, "first new press was lost");
+        counts.Reset(null);
+        Assert(!counts.IsHeld(97), "seek retained the old hold");
+        counts.Restore(97, 42);
+        counts.SetHeld(97, true);
+        counts.SetHeld(97, false);
+        Assert(!counts.IsHeld(97) && counts.Count(97, "97") == 42, "release altered the restored count");
+    }
+
     public static void MissingCounts() {
         var counts = new KvReplayCounts();
         counts.Reset(new() { ["97"] = -3, ["98"] = int.MaxValue });
