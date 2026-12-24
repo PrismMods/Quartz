@@ -45,6 +45,27 @@ static class ReplayConnectionTests {
         Assert(!ReplaySession.Active && !ReplaySession.Rendering, "session did not end");
     }
 
+    public static void Pause() {
+        Assert(ReplayInputPause.Bind(null) == null, "optional API");
+        Assert(ReplayInputPause.Bind(typeof(Legacy)) == null, "missing release");
+        var pause = ReplayInputPause.Bind(typeof(NativePause));
+        Assert(pause != null, "input pause did not bind");
+        NativePause.Calls.Clear();
+        pause.Set(false);
+        pause.Set(true);
+        pause.Set(true);
+        pause.Set(false);
+        pause.Set(false);
+        Assert(NativePause.Calls.SequenceEqual(["+Quartz.Menu", "-Quartz.Menu"]), "unbalanced pause");
+    }
+
+    private static class NativePause {
+        public const int ApiVersion = 1;
+        internal static readonly List<string> Calls = new();
+        public static void Request(string owner) => Calls.Add("+" + owner);
+        public static void Release(string owner) => Calls.Add("-" + owner);
+    }
+
     public static void Calibration() {
         ReplaySession.Begin(true);
         try {

@@ -4,6 +4,7 @@ List<(string Name, Action Run)> tests = [
     ("Replay time follows ticks and resets between sessions", ReplayConnectionTests.Clock),
     ("Replayed best follows the longest span without adding attempts", ReplayConnectionTests.BestProgress),
     ("Replay calibration keeps fractions only for the recorded preset", ReplayConnectionTests.Calibration),
+    ("Quartz acquires and releases only its own native input pause", ReplayConnectionTests.Pause),
     ("Duplicate viewer keys retain distinct starting counts", KvReplayCountsTests.DuplicateKeys),
     ("Seek restores viewer totals without replaying edges", KvReplayCountsTests.Seek),
     ("Legacy and damaged viewer counts use safe defaults", KvReplayCountsTests.MissingCounts),

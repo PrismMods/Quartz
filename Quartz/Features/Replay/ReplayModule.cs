@@ -3,6 +3,8 @@ using System.Reflection;
 using System.Threading;
 using Quartz.Compat.Interface;
 using Quartz.Core;
+using Quartz.Features.KeyLimiter;
+using InputLimiter = Quartz.Features.KeyLimiter.KeyLimiter;
 using Attempts = Quartz.Features.PlayCount.PlayCount;
 
 namespace Quartz.Features.Replay;
@@ -10,6 +12,7 @@ namespace Quartz.Features.Replay;
 internal sealed class ReplayModule : IRuntimeTick {
     private readonly QuartzReplayProvider provider = new();
     private ReplayConnection? connection;
+    private ReplayInputPause? inputPause;
     private Assembly? pending;
     private bool enabled;
     private bool joinedLate;
@@ -45,6 +48,9 @@ internal sealed class ReplayModule : IRuntimeTick {
             joinedLate = false;
             provider.OnReplayEnd();
         }
+        // Only pause if Quartz actually filters gameplay input. A visible menu
+        // alone (e.g. standalone Key Viewer) need not stop ADOFAI judging keys.
+        inputPause?.Set(InputLimiter.IsMenuBlockActive() && (InputLimiter.FeatureActive || ChatterBlocker.ShouldFilter()));
     }
 
     private void Connect(Assembly assembly) {
@@ -55,6 +61,9 @@ internal sealed class ReplayModule : IRuntimeTick {
             AppDomain.CurrentDomain.AssemblyLoad -= AssemblyLoaded;
             joinedLate = connection.IsReplaying();
             if(joinedLate) provider.OnReplayBegin(connection.IsRendering());
+            inputPause = ReplayInputPause.Bind(assembly.GetType("TUFReplay.NativeInputPause"));
+            ReplaySession.PlaybackCheck = assembly.GetType("TUFReplay.ReplayRuntime")?.GetProperty("IsPlaybackActive")?
+                .GetGetMethod()?.CreateDelegate(typeof(Func<bool>)) as Func<bool>;
         } catch(Exception e) { Diag.Warn(e, "TUFReplay connection"); }
     }
 
@@ -68,6 +77,9 @@ internal sealed class ReplayModule : IRuntimeTick {
         enabled = false;
         AppDomain.CurrentDomain.AssemblyLoad -= AssemblyLoaded;
         Interlocked.Exchange(ref pending, null);
+        inputPause?.Set(false);
+        inputPause = null;
+        ReplaySession.PlaybackCheck = null;
         connection?.Unregister();
         connection = null;
         joinedLate = false;

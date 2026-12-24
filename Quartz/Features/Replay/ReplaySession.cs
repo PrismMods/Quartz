@@ -4,6 +4,9 @@ namespace Quartz.Features.Replay;
 internal static class ReplaySession {
     private static volatile bool active;
     internal static bool Active => active;
+    // Includes opening the level and returning to the editor. Only read at scene transitions.
+    internal static Func<bool> PlaybackCheck { private get; set; }
+    internal static bool PlaybackBusy => Active || PlaybackCheck?.Invoke() == true;
     internal static bool Rendering { get; private set; }
     internal static double Seconds { get; private set; }
     internal static float? InputOffsetMs { get; set; }

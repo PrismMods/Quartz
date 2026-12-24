@@ -1,5 +1,6 @@
 using Quartz.Async;
 using Quartz.Core;
+using Quartz.Features.Replay;
 using Quartz.Localization;
 using Quartz.Resource;
 using Quartz.UI.Generator;
@@ -116,17 +117,19 @@ public static partial class UICore {
         bool down = Keybind.KeyDown(key);
         bool held = Keybind.KeyHeld(key);
         bool pressed = !editing && modHeld && held;
-        if(!editing && !Keybind.Capturing && modHeld && down) {
+        // A recorded chord must not open the menu. Still let the player close it.
+        if(!editing && !Keybind.Capturing && modHeld && down && (isOpen || !ReplaySession.Active)) {
             Toggle();
             holdStartTime = Time.unscaledTime;
             holdingToggle = true;
         }
+        if(ReplaySession.Active) holdingToggle = false;
         if(holdingToggle && pressed && Time.unscaledTime - holdStartTime >= 0.4f) {
             ResetScalePosition(!isOpen);
             holdingToggle = false;
         }
         if(!held) holdingToggle = false;
-        if(isOpen && !editing && !Keybind.Capturing) HandleShortcuts();
+        if(isOpen && !editing && !Keybind.Capturing && !ReplaySession.Active) HandleShortcuts();
         ToggleBinds.HandleUpdate();
         if(canvasObj == null || !canvasObj.activeSelf) {
             if(canvasWasVisible) {

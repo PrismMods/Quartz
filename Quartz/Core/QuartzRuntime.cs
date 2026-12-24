@@ -207,10 +207,10 @@ public sealed class QuartzRuntime {
         services.Add(tweenService);
         services.Add(playCount);
         services.Add(harmonyService);
-        ticks.Add(replay);
         ticks.Add(playCount);
         ticks.Add(harmonyService);
         ticks.Add(uiService);
+        ticks.Add(replay);
         ticks.Add(tweenService);
         ticks.Add(Quartz.Features.FeatureService.Ticker);
         ticks.Add(Quartz.Addons.AddonService.Ticker);

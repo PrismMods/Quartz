@@ -1,4 +1,6 @@
 using Quartz.Features.KeyViewer;
+using Quartz.Features.AprilFools;
+using Quartz.UI.Utility;
 using UnityEngine;
 using Attempts = Quartz.Features.PlayCount.PlayCount;
 
@@ -15,6 +17,8 @@ internal sealed class QuartzReplayProvider {
     public void OnReplayBegin(bool render) {
         ReplaySession.Begin(render);
         Attempts.BeginReplay();
+        KeyCaptureCoordinator.CancelCurrent();
+        if(QuizOverlay.IsOpen) QuizOverlay.Close();
         KeyViewerOverlay.BeginReplay(static () => ReplaySession.Seconds);
     }
 
