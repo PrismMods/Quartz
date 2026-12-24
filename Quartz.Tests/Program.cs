@@ -2,6 +2,7 @@ List<(string Name, Action Run)> tests = [
     ("ReplayApi binds by name and unregisters the same provider", ReplayConnectionTests.Connect),
     ("Missing, incompatible and rejected replay providers stay disconnected", ReplayConnectionTests.OptionalApi),
     ("Replay time follows ticks and resets between sessions", ReplayConnectionTests.Clock),
+    ("Replay renders include HUD canvases and leave out controls", ReplayConnectionTests.Canvases),
     ("Seeking preserves the original progress and checkpoint count", ReplayConnectionTests.StartAfterSeek),
     ("Replayed best follows the longest span without adding attempts", ReplayConnectionTests.BestProgress),
     ("Replay calibration keeps fractions only for the recorded preset", ReplayConnectionTests.Calibration),

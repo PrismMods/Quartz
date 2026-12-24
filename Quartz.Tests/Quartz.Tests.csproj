@@ -101,6 +101,7 @@
 		<Compile Include="../Quartz/Features/Replay/ReplayInputPause.cs" Link="Source/ReplayInputPause.cs" />
 		<Compile Include="../Quartz/Features/Replay/QuartzRunState.cs" Link="Source/QuartzRunState.cs" />
 		<Compile Include="../Quartz/Features/Countdown/CountdownReplayState.cs" Link="Source/CountdownReplayState.cs" />
+		<Compile Include="../Quartz/Features/Overlay/OverlayCanvases.cs" Link="Source/OverlayCanvases.cs" />
 		<Compile Include="../Quartz/Features/KeyViewer/KvReplayCounts.cs" Link="Source/KvReplayCounts.cs" />
 		<Compile Include="../Quartz/Compat/Game/Refl.cs" Link="Source/Refl.cs" />
 		<Compile Include="../Quartz/Compat/Game/HitKinds.cs" Link="Source/HitKinds.cs" />

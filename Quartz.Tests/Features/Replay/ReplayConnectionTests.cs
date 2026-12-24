@@ -1,5 +1,6 @@
 #nullable enable
 using Quartz.Features.Replay;
+using Quartz.Features.Overlay;
 using static Asserts;
 
 static class ReplayConnectionTests {
@@ -33,13 +34,24 @@ static class ReplayConnectionTests {
         } finally { Api.Accept = true; }
     }
 
+    public static void Canvases() {
+        foreach(string name in new[] { "QuartzKeyViewerCanvas", "QuartzProgressBarCanvas", "QuartzPanelsCanvas",
+            "QuartzSongTitleCanvas", "QuartzComboCanvas", "QuartzPracticeCanvas", "QuartzJudgementCanvas", "QuartzAddonCanvas test" })
+            Assert(OverlayCanvases.IncludeInRender(name), "missing from video: " + name);
+        foreach(string name in new[] { "QuartzUpdateToastCanvas", "FirstRunHelperCanvas", "QuartzReorganizeCanvas",
+            "QuartzDecoLoadCanvas", "QuartzCanvas", "QuartzAddonCanvasDialog" })
+            Assert(!OverlayCanvases.IncludeInRender(name), "control canvas in video: " + name);
+    }
+
     public static void Clock() {
         ReplaySession.Begin(true);
         try {
             Assert(ReplaySession.Active && ReplaySession.Rendering, "render session");
+            ReplaySession.RenderFps = 144;
             ReplaySession.SetClock(12_500_000);
             Assert(ReplaySession.Seconds == 1.25, "expected 100 ns ticks");
             ReplaySession.Begin(false);
+            Assert(ReplaySession.RenderFps == 0, "old video frame rate leaked");
             Assert(ReplaySession.Active && !ReplaySession.Rendering && ReplaySession.Seconds == 0, "new replay");
         } finally { ReplaySession.End(); }
         Assert(!ReplaySession.Active && !ReplaySession.Rendering, "session did not end");

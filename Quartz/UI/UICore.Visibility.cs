@@ -107,9 +107,9 @@ public static partial class UICore {
         }
     }
     public static void HandleUpdate() {
-        if(!initialized) return;
+        if(!initialized || ReplaySession.Rendering) return;
         if(canvasObj != null) HandleResolutionChange();
-        TickTour();
+        if(!ReplaySession.Active) TickTour();
         Keybind.KeyModifier mod = (Keybind.KeyModifier)MainCore.Conf.ToggleModifier;
         KeyCode key = (KeyCode)MainCore.Conf.ToggleKey;
         bool modHeld = Keybind.ModifierHeld(mod);

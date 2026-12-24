@@ -44,7 +44,8 @@ public static class ProgressTracker {
         FirstTile = RunStartedFromFirstTile,
         Progress = RunStartProgress,
         MapTimeRatio = RunStartMapTimeRatio,
-        Checkpoints = GameStats.CheckpointCount,
+        // A retry can start in the same frame the last attempt was displayed.
+        Checkpoints = GameStats.ReadCheckpointCount(),
     };
     public static void CaptureRunStart(int seqID = 0) {
         RunCleared = false;

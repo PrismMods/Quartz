@@ -161,10 +161,13 @@ internal static class CountdownHaywire {
         if(conductor == null || conductor.dspTimeSong == scrubbedDspTimeSong) return;
         NoteScrubbed(conductor);
         if(conductor.song == null || conductor.song.clip == null) return;
+        double target = ClipTime(conductor);
+        if(Math.Abs(conductor.song.time - target) > 0.02) conductor.song.time = (float)target;
+    }
+    internal static double ClipTime(scrConductor conductor) {
         double countdown = conductor.separateCountdownTime ? conductor.crotchetAtStart * conductor.countdownTicks : 0.0;
         double chartTime = conductor.songposition_minusi + (scrConductor.calibration_i * conductor.song.pitch) + conductor.addoffset;
-        double target = CountdownReplayPlan.ClipTime(chartTime, countdown, TimelineShift, conductor.song.clip.length);
-        if(Math.Abs(conductor.song.time - target) > 0.02) conductor.song.time = (float)target;
+        return CountdownReplayPlan.ClipTime(chartTime, countdown, TimelineShift, conductor.song.clip.length);
     }
     internal static void OnScrubCompleted() {
         if(SpeedOverrideActive) AttemptPending = false;

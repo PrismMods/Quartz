@@ -4,6 +4,7 @@ using System.Threading;
 using Quartz.Compat.Interface;
 using Quartz.Core;
 using Quartz.Features.KeyLimiter;
+using Quartz.UI;
 using InputLimiter = Quartz.Features.KeyLimiter.KeyLimiter;
 using Attempts = Quartz.Features.PlayCount.PlayCount;
 
@@ -48,15 +49,17 @@ internal sealed class ReplayModule : IRuntimeTick {
             joinedLate = false;
             provider.OnReplayEnd();
         }
-        // Only pause if Quartz actually filters gameplay input. A visible menu
-        // alone (e.g. standalone Key Viewer) need not stop ADOFAI judging keys.
-        inputPause?.Set(InputLimiter.IsMenuBlockActive() && (InputLimiter.FeatureActive || ChatterBlocker.ShouldFilter()));
+        // Never omit a live input the game can judge. During playback, keep
+        // injected keys out of the menu even if gameplay filtering is off.
+        inputPause?.Set(ReplaySession.Active ? UICore.IsOpen :
+            InputLimiter.IsMenuBlockActive() && (InputLimiter.FeatureActive || ChatterBlocker.ShouldFilter()));
     }
 
     private void Connect(Assembly assembly) {
         try {
             connection = ReplayConnection.Register(assembly.GetType("TUFReplay.ReplayApi"), provider);
             if(connection == null) return;
+            provider.ReadRenderFps = connection.RenderFps;
             Attempts.RecordChanged += RecordChanged;
             AppDomain.CurrentDomain.AssemblyLoad -= AssemblyLoaded;
             joinedLate = connection.IsReplaying();
@@ -81,6 +84,7 @@ internal sealed class ReplayModule : IRuntimeTick {
         inputPause = null;
         ReplaySession.PlaybackCheck = null;
         connection?.Unregister();
+        provider.ReadRenderFps = null;
         connection = null;
         joinedLate = false;
         if(ReplaySession.Active) provider.OnReplayEnd();

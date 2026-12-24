@@ -12,6 +12,7 @@ internal sealed class ReplayConnection {
     internal readonly Func<bool> IsReplaying;
     internal readonly Func<bool> IsRendering;
     internal readonly Func<bool> IsRecording;
+    internal readonly Func<int>? RenderFps;
     private readonly Func<object, bool> addEvent;
 
     private ReplayConnection(Type api) {
@@ -20,6 +21,7 @@ internal sealed class ReplayConnection {
         IsReplaying = Getter(api, "IsReplaying");
         IsRendering = Getter(api, "IsRendering");
         IsRecording = Getter(api, "IsRecording");
+        RenderFps = api.GetProperty("RenderFps")?.GetGetMethod()?.CreateDelegate(typeof(Func<int>)) as Func<int>;
         object store = api.GetMethod("GetEventStore", [typeof(string)])!.Invoke(null, [Id])!;
         addEvent = (Func<object, bool>)store.GetType().GetMethod("AddEvent", [typeof(object)])!
             .CreateDelegate(typeof(Func<object, bool>), store);

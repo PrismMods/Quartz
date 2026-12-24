@@ -8,6 +8,7 @@ internal static class ReplaySession {
     internal static Func<bool> PlaybackCheck { private get; set; }
     internal static bool PlaybackBusy => Active || PlaybackCheck?.Invoke() == true;
     internal static bool Rendering { get; private set; }
+    internal static int RenderFps { get; set; }
     internal static double Seconds { get; private set; }
     internal static float? InputOffsetMs { get; set; }
     internal static ReplayRunStart Start { get; private set; }
@@ -25,6 +26,7 @@ internal static class ReplaySession {
 
     internal static void Begin(bool render) {
         Start = null;
+        RenderFps = 0;
         Seconds = 0;
         InputOffsetMs = null;
         Rendering = render;
@@ -38,6 +40,7 @@ internal static class ReplaySession {
         Start = null;
         InputOffsetMs = null;
         Rendering = false;
+        RenderFps = 0;
         Seconds = 0;
     }
 }

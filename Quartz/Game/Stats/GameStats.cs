@@ -1,6 +1,7 @@
 using System.Globalization;
 using Quartz.Compat.Game;
 using Quartz.Core;
+using Quartz.Features.Countdown;
 using Quartz.Features.Replay;
 using UnityEngine;
 namespace Quartz.Game.Stats;
@@ -70,10 +71,11 @@ public static class GameStats {
         try { return XAccuracyCalc.XScoreText(); }
         catch(Exception e) { Diag.Ignore(e); return null; }
     });
-    public static int CheckpointCount => ReplaySession.Start?.Checkpoints ?? checkpointCache.Get(static () => {
+    public static int CheckpointCount => ReplaySession.Start?.Checkpoints ?? checkpointCache.Get(ReadCheckpointCount);
+    internal static int ReadCheckpointCount() {
         try { return scnGame.instance != null ? scnGame.instance.checkpointsUsed : 0; }
         catch(Exception e) { Diag.Ignore(e); return 0; }
-    });
+    }
     public static void GetBpm(out float tileBpm, out float currentBpm) => Bpm.GetBpmValues(out tileBpm, out currentBpm);
     public static string HoldBehaviorLabel => Hold.GetHoldBehaviorLabel();
     public static int AutoKps => Bpm.GetAutoKps();
@@ -157,7 +159,10 @@ public static class GameStats {
         ProgressTracker.RunTimeFrozen ? ProgressTracker.FrozenMusicTimeSeconds : RawMusicTimeSeconds());
     internal static float RawMusicTimeSeconds() {
         try {
-            AudioSource song = scrConductor.instance != null ? scrConductor.instance.song : null;
+            scrConductor conductor = scrConductor.instance;
+            AudioSource song = conductor != null ? conductor.song : null;
+            if(ReplaySession.Rendering && song != null && song.clip != null)
+                return (float)CountdownHaywire.ClipTime(conductor);
             return song == null ? 0f : Mathf.Max(0f, song.time);
         } catch(Exception e) { Diag.Ignore(e); return 0f; }
     }
@@ -217,6 +222,7 @@ public static class GameStats {
         }
     }
     public static int Fps => fpsCache.Get(static () => {
+        if(ReplaySession.RenderFps > 0) return ReplaySession.RenderFps;
         float dt = Time.unscaledDeltaTime;
         if(dt > 0f) {
             float fps = 1f / dt;

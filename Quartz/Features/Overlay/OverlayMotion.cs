@@ -23,10 +23,6 @@ public static class OverlayMotion {
         Easing.OutQuint, Easing.OutExpo, Easing.OutCirc, Easing.OutBack, Easing.OutElastic,
         Easing.OutBounce,
     ];
-    private static readonly string[] CanvasNames = [
-        "QuartzPanelsCanvas", "QuartzKeyViewerCanvas", "QuartzComboCanvas", "QuartzJudgementCanvas",
-        "QuartzProgressBarCanvas", "QuartzSongTitleCanvas", "QuartzPracticeCanvas",
-    ];
     private const float Margin = 8f;
     private enum Phase {
         Shown,
@@ -299,7 +295,7 @@ public static class OverlayMotion {
         for(int i = 0; i < root.childCount; i++) {
             Transform child = root.GetChild(i);
             if(child is not RectTransform rect) continue;
-            if(Array.IndexOf(CanvasNames, child.name) < 0) continue;
+            if(!OverlayCanvases.IsHud(child.name)) continue;
             if(!child.TryGetComponent(out Canvas canvas)) continue;
             layers.Add(new Layer { Canvas = canvas, Rect = rect, Name = child.name });
         }

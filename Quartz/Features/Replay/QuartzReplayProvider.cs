@@ -1,8 +1,10 @@
+using Quartz.Core;
 using Quartz.Features.AprilFools;
 using Quartz.Features.Countdown;
 using Quartz.Features.KeyViewer;
 using Quartz.Features.Overlay;
 using Quartz.Game.Stats;
+using Quartz.UI;
 using Quartz.UI.Utility;
 using UnityEngine;
 using Attempts = Quartz.Features.PlayCount.PlayCount;
@@ -11,6 +13,9 @@ namespace Quartz.Features.Replay;
 
 // Public methods on this internal type are bound by name by TUFReplay.ReplayApi v2.
 internal sealed class QuartzReplayProvider {
+    private readonly ReplayCanvases canvases = new();
+    internal Func<int> ReadRenderFps;
+
     public QuartzRunState CaptureRunState() => new() {
         Attempts = Attempts.CaptureRecord(),
         KeyCounts = KeyViewerOverlay.CaptureReplayCounts(),
@@ -25,6 +30,10 @@ internal sealed class QuartzReplayProvider {
         Attempts.BeginReplay();
         KeyCaptureCoordinator.CancelCurrent();
         if(QuizOverlay.IsOpen) QuizOverlay.Close();
+        if(render && MainCore.Runtime != null) {
+            if(UICore.IsOpen) UICore.Close(noAnimate: true);
+            OverlayCalibration.BeginRender();
+        }
         KeyViewerOverlay.BeginReplay(static () => ReplaySession.Seconds);
     }
 
@@ -57,6 +66,11 @@ internal sealed class QuartzReplayProvider {
     public void OnReplayKeyCount(KeyCode key, int? nativeKey, int presses, long ticks) =>
         KeyViewerOverlay.RestoreReplayCount(key, nativeKey, presses);
 
+    public IEnumerable<Canvas> GetReplayCanvases() {
+        ReplaySession.RenderFps = ReadRenderFps?.Invoke() ?? 0;
+        return canvases.Collect();
+    }
+
     public void OnBeforeFrameCapture() => KeyViewerOverlay.RefreshReplay();
 
     public void OnReplayEnd() {
@@ -69,6 +83,8 @@ internal sealed class QuartzReplayProvider {
             Bpm.ResetClock();
             OverlayMotion.ResetClock();
             Combo.Combo.PulseStartTime = -1f;
+            OverlayCalibration.EndRender();
+            canvases.Restore();
         }
     }
 }
