@@ -168,6 +168,7 @@
     "DESC_KVI_ADD_STAT": "在视图中央放一个新读数，再在旁边的面板里选要显示的数值。",
     "KVI_ADD_GRAPH": "添加图表",
     "KVI_ADD_IMAGE": "添加图片",
+    "KVI_ADD_LIVE": "添加 {0}",
     "DESC_KVI_ADD": "在视图中央添加按键、读数或KPS图表。",
     "DESC_KVI_ADD_GRAPH": "在视图中央放一个新的KPS图表。",
     "KVI_DUPLICATE": "复制",
