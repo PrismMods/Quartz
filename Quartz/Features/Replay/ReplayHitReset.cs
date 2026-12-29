@@ -16,14 +16,9 @@ internal static class ReplayHitReset {
     private static MethodBase TargetMethod() => GameApi.TrackerResetTarget;
     private static void Postfix() {
         if(!ReplaySession.Active) return;
-        Clear();
-        frame = Time.frameCount;
-        AddonEvents.RaiseReplayJudgmentsReset();
-    }
-
-    internal static void Clear() {
-        frame = -1;
         Combo.Combo.Reset();
         Judgement.Judgement.Reset();
+        frame = Time.frameCount;
+        AddonEvents.RaiseReplayJudgmentsReset();
     }
 }

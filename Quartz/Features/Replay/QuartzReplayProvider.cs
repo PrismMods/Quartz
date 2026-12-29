@@ -26,6 +26,7 @@ internal sealed class QuartzReplayProvider {
 
     public void OnReplayBegin(bool render) {
         ReplaySession.Begin(render);
+        OverlayMotion.ResetClock();
         CountdownReplay.Begin();
         Attempts.BeginReplay();
         KeyCaptureCoordinator.CancelCurrent();
@@ -41,11 +42,9 @@ internal sealed class QuartzReplayProvider {
         ReplaySession.SetClock(ticks);
         ReplaySession.InputOffsetMs = state?.InputOffsetMs;
         ReplaySession.RememberStart(state?.Start);
-        ProgressTracker.RunCleared = false;
-        ProgressTracker.ThawRunTime();
-        ReplayHitReset.Clear();
+        // Result-screen seeks restore input without rebuilding hits. Play and
+        // the hit tracker's Reset own the run and judgment resets.
         Bpm.ResetClock();
-        OverlayMotion.ResetClock();
         CountdownReplay.Restore(state?.Countdown);
         Attempts.ResetReplay(state?.Attempts);
         KeyViewerOverlay.ResetReplay(state?.KeyCounts);
