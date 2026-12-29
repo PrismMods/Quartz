@@ -59,6 +59,7 @@ internal sealed class ReplayModule : IRuntimeTick {
         try {
             connection = ReplayConnection.Register(assembly.GetType("TUFReplay.ReplayApi"), provider);
             if(connection == null) return;
+            ReplayCalibration.Apply();
             provider.ReadRenderFps = connection.RenderFps;
             Attempts.RecordChanged += RecordChanged;
             AppDomain.CurrentDomain.AssemblyLoad -= AssemblyLoaded;
@@ -83,6 +84,7 @@ internal sealed class ReplayModule : IRuntimeTick {
         inputPause?.Set(false);
         inputPause = null;
         ReplaySession.PlaybackCheck = null;
+        ReplayCalibration.Remove();
         connection?.Unregister();
         provider.ReadRenderFps = null;
         connection = null;
