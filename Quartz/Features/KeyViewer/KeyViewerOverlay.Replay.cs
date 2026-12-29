@@ -8,6 +8,7 @@ public static partial class KeyViewerOverlay {
     private static readonly KvReplayCounts replayCounts = new();
     private static bool replaying;
     internal static bool IsReplaying => replaying;
+    internal static bool ReplayHolds(KeyCode key) => replaying && replayCounts.IsHeld((int)key);
 
     internal static Dictionary<string, int> CaptureReplayCounts() {
         if(boxes.Count == 0) return null;
