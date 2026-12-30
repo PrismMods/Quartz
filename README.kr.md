@@ -15,61 +15,61 @@
 </div>
 
 > [!NOTE]
-> 릴리스에는 두 가지 빌드가 포함되어 있습니다. **`Quartz.zip`** 은 MelonLoader 빌드이고, **`QuartzUmm.zip`** 은 UnityModManager 빌드입니다 (NeoUMM도 이 빌드를 사용합니다). 두 빌드 모두 같은 인게임 uGUI 메뉴를 탑재하고 있으며 **UMM 전용 빌드는 IMGUI 설정 패널을 사용하지 않습니다**.
+> 릴리스마다 파일이 두 가지입니다. **`Quartz.zip`** 은 MelonLoader용이고, **`QuartzUmm.zip`** 은 UnityModManager와 NeoUMM용입니다. 두 빌드 모두 같은 게임 내 메뉴를 사용하며, UnityModManager용 빌드는 UnityModManager 자체의 설정 패널을 사용하지 않습니다.
 
 ## 설치
 
 > [!NOTE]
-> 막히는 단계가 있다면 게임 폴더를 찾는 방법까지 자세히 설명한 [설치 가이드(영어)](https://quartzz.xyz/docs/install/)를 확인하세요.
+> [설치 가이드(영어)](https://quartzz.xyz/docs/install/)에서 게임 폴더를 찾는 방법을 비롯한 각 단계를 자세히 설명합니다.
 
-### 윈도우
+### Windows
 
-1. 게임을 종료하고 [NeoUMM](https://github.com/modlist-org/NeoUMM/releases/latest/download/NeoUMM-Setup-windows-x64.exe)을 다운로드해 실행하세요. 'Windows의 PC 보호' 창이 뜨면 **추가 정보**, **실행**을 차례로 누르세요.
-2. NeoUMM을 열고 A Dance of Fire and Ice 옆의 **이 게임**을 누르세요.
-3. 바뀌는 내용을 확인하고 동의란에 체크한 뒤 **NeoUMM으로 옮기기**를 누르세요.
-4. **모드 관리로**를 누르고 **탐색**에서 Quartz를 검색해 **설치**를 누르세요.
-5. 스팀에서 게임을 실행하고 `Alt+K`를 누르세요.
+1. 게임을 종료하십시오. [NeoUMM](https://github.com/modlist-org/NeoUMM/releases/latest/download/NeoUMM-Setup-windows-x64.exe)을 다운로드해 실행하십시오. 'Windows의 PC 보호' 창이 나타나면 **추가 정보**, **실행**을 차례로 누르십시오.
+2. NeoUMM을 열고 A Dance of Fire and Ice 옆의 **이 게임**을 누르십시오.
+3. NeoUMM이 변경할 내용을 확인하고 동의란에 체크한 뒤 **NeoUMM으로 옮기기**를 누르십시오.
+4. **모드 관리로**를 누르고 **탐색**에서 Quartz를 검색해 **설치**를 누르십시오.
+5. Steam에서 게임을 실행하고 `Alt+K`를 눌러 Quartz 메뉴를 여십시오.
 
-### 윈도우 (MelonLoader)
+### Windows (MelonLoader)
 
-MelonLoader를 쓰고 싶을 때만 이 방법을 사용하세요. NeoUMM이 더 쉽습니다.
+MelonLoader를 사용하려는 경우에만 이 방법을 선택하십시오. NeoUMM이 설치하기 더 쉽습니다.
 
-1. [MelonLoader 설치 프로그램](https://github.com/LavaGang/MelonLoader.Installer/releases/latest)을 실행하고 A Dance of Fire and Ice를 누른 뒤 **Install**을 누르세요.
-2. [`Quartz.zip`](https://github.com/PrismMods/Quartz/releases/download/latest-stable/Quartz.zip)을 다운로드하고 여세요.
-3. 스팀에서 게임을 우클릭하고 **관리 → 로컬 파일 보기**를 누르세요. 게임 폴더가 열립니다.
-4. zip 안의 `Mods`와 `UserData` 폴더를 게임 폴더로 끌어다 놓으세요.
-5. 스팀에서 게임을 실행하고 `Alt+K`를 누르세요.
+1. [MelonLoader 설치 프로그램](https://github.com/LavaGang/MelonLoader.Installer/releases/latest)을 실행하고 A Dance of Fire and Ice를 누른 뒤 **Install**을 누르십시오.
+2. [`Quartz.zip`](https://github.com/PrismMods/Quartz/releases/download/latest-stable/Quartz.zip)을 다운로드해 여십시오.
+3. Steam에서 게임을 우클릭하고 **관리 → 로컬 파일 보기**를 선택하십시오. 게임 폴더가 열립니다.
+4. 압축 파일 안의 `Mods`와 `UserData` 폴더를 게임 폴더로 끌어다 놓으십시오.
+5. Steam에서 게임을 실행하고 `Alt+K`를 눌러 Quartz 메뉴를 여십시오.
 
-### 맥, 리눅스
+### macOS 및 Linux
 
-1. [Celestine Client](https://github.com/PrismMods/CelestineClient/releases/latest)를 다운로드하고 여세요. 맥에서는 처음 열 때 차단됩니다. **완료**를 누른 뒤 **시스템 설정 → 개인정보 보호 및 보안**에서 **그래도 열기**를 누르세요.
-2. **MelonLoader**를 누르세요. 스팀 시작 옵션도 함께 설정됩니다.
-3. **Browse Mods**를 누르고 Quartz를 찾아 **Install**을 누르세요.
-4. 스팀에서 게임을 실행하고 `Alt+K`(맥은 `Option+K`)를 누르세요.
+1. [Celestine Client](https://github.com/PrismMods/CelestineClient/releases/latest)를 다운로드해 여십시오. macOS는 처음 열 때 앱을 차단합니다. **완료**를 누른 뒤 **시스템 설정 → 개인정보 보호 및 보안**에서 **그래도 열기**를 누르십시오.
+2. **MelonLoader**를 누르십시오. Celestine Client가 Steam 시작 옵션도 함께 설정합니다.
+3. **Browse Mods**를 누르고 Quartz를 찾아 **Install**을 누르십시오.
+4. Steam에서 게임을 실행하고 `Alt+K`(Mac에서는 `Option+K`)를 눌러 Quartz 메뉴를 여십시오.
 
 > [!WARNING]
-> 맥에서는 폴더를 직접 끌어다 놓지 마세요. Finder에서 **대치**를 누르면 폴더 전체가 교체되어 다른 모드가 사라집니다. [설치 가이드](https://quartzz.xyz/docs/install/#add-the-zip-by-hand-on-macos-or-linux)에 Quartz만 추가하는 명령어가 있습니다.
+> Mac에서는 폴더를 게임 폴더로 직접 끌어다 놓지 마십시오. Finder에서 **대치**를 누르면 폴더 전체가 교체되어 다른 모드가 삭제됩니다. [설치 가이드](https://quartzz.xyz/docs/install/#add-the-zip-by-hand-on-macos-or-linux)에 Quartz만 추가하는 명령어가 있습니다.
 
-## 설치 — UnityModManager
+### UnityModManager
 
-0. UnityModManager가 얼불춤에 설치되어 있는지 확인하세요.
-1. [최신 릴리스](https://github.com/PrismMods/Quartz/releases/latest)에서 `QuartzUmm.zip`을 다운로드 하세요.
-2. UMM 앱에서 '모드 설치' 클릭 후 `QuartzUmm.zip`을 선택하거나 압축 해제 후 `Quartz` 폴더를 UMM 모드 폴더로 직접 이동하세요.
-3. 끝! (인게임 메뉴는 지정된 단축키로 열 수 있으며 UMM 설정 화면에서는 접근할 수 없습니다).
+1. ADOFAI에 UnityModManager가 없다면 먼저 설치하십시오.
+2. [최신 릴리스](https://github.com/PrismMods/Quartz/releases/latest)에서 `QuartzUmm.zip`을 다운로드하십시오.
+3. UnityModManager 설치 프로그램에서 **모드 설치**를 누르고 `QuartzUmm.zip`을 선택하십시오. 압축을 풀어 `Quartz` 폴더를 UnityModManager 모드 폴더로 직접 옮겨도 됩니다.
+4. 게임을 실행하고 `Alt+K`를 눌러 Quartz 메뉴를 여십시오. 모든 설정은 UnityModManager 패널이 아니라 이 메뉴에 있습니다.
 
 > [!NOTE]
-> 설정, 언어, 폰트, 프리셋, 내려받은 레벨은 모두 `Quartz/UserData/` 안에 저장되며, 모드 폴더에는 `QuartzUmm.dll`과 `Info.json`만 남습니다. 이전 빌드에서 업데이트하면 기존 데이터가 다음 실행 때 자동으로 `UserData/`로 옮겨지므로 따로 할 일은 없습니다.
+> Quartz는 설정, 언어, 글꼴, 프리셋, 다운로드한 레벨을 `Quartz/UserData/`에 저장합니다. 이 폴더를 제외하면 모드 폴더에는 `QuartzUmm.dll`과 `Info.json`만 있습니다. 이전 빌드에서 업데이트하면 다음 실행 때 기존 데이터를 `UserData/`로 자동으로 옮깁니다.
 
 > [!WARNING]
-> 맥에서는 폴더 전체를 덮어 씌워버리기 때문에 각 파일을 수동으로 옮겨야 합니다.
+> Mac에서는 이름이 같은 폴더 위에 폴더를 복사하면 내용이 합쳐지지 않고 폴더 전체가 교체됩니다. 폴더 안의 파일을 개별적으로 옮기십시오.
 
 ## 참고 사항
 
-- **비공식 프로젝트.** Quartz 프로젝트는 7th Beat Games가 만들지 않았으며, 제휴 관계도 없습니다.
-- **안정성.** 모드와 모드 로더는 게임을 튕기게 하거나 불안정하게 만들 수 있습니다. 게임이 업데이트되면 모드 로더를 제거하고, 사용하는 모드가 새 버전을 지원할 때 다시 설치하세요.
-- **AI 사용 비중 높음(Major AI use).** 이 프로젝트의 코드와 문서 상당 부분을 AI 도구로 작성했습니다. 방향 결정, 검토, 테스트는 사람이 합니다.
+- **비공식 프로젝트.** Quartz는 7th Beat Games가 만들지 않았으며, 제휴 관계도 없습니다.
+- **안정성.** 모드와 모드 로더는 게임 충돌이나 불안정을 일으킬 수 있습니다. 게임이 업데이트되면 모드 로더를 제거하고, 사용하는 모드가 새 버전을 지원할 때 다시 설치하시기 바랍니다.
+- **AI 사용 비중 높음(Major AI use).** 이 프로젝트의 코드와 문서 상당 부분은 AI 도구로 작성되었습니다. 방향 설정, 검토, 테스트는 사람이 합니다.
 
-## 특별후원자들
+## 특별 후원자
 <table>
   <tbody>
     <tr>
