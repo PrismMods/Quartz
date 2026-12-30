@@ -1,5 +1,6 @@
 using HarmonyLib;
 using Quartz.Core;
+using Quartz.Features.Replay;
 using Quartz.UI.Generator;
 using UnityEngine;
 namespace Quartz.Addons;
@@ -16,6 +17,11 @@ public sealed class AddonContext {
 #endif
     public static bool IsMelonLoader => Loader == QuartzLoader.MelonLoader;
     public static bool IsUnityModManager => Loader == QuartzLoader.UnityModManager;
+    /// <summary>True while TUFReplay plays a run, including video renders.</summary>
+    public static bool IsReplaying => ReplaySession.Active;
+    public static bool IsRenderingReplay => ReplaySession.Rendering;
+    /// <summary>ReplayApi session time in seconds, or zero outside playback.</summary>
+    public static double ReplayTimeSeconds => ReplaySession.Seconds;
     public string Id { get; }
     public string DataPath {
         get {

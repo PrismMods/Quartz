@@ -58,7 +58,11 @@ internal sealed class RainManager : MonoBehaviour {
             DropAll();
             return;
         }
-        if(pending.Count == 0) return;
+        if(pending.Count > 0) Flush();
+    }
+    /// <summary>Takes in the notes added since Update and redraws at the clock's current time.</summary>
+    internal void Flush() {
+        if(graphic == null || !enabled) return;
         while(pending.Count > 0) {
             RawRain raw = pending.Dequeue();
             List<RawRain> group = groups[Mathf.Clamp(raw.Group, 1, 3) - 1];

@@ -99,6 +99,8 @@ public static partial class GameApi {
     }
     public static MethodBase AddHitTarget =>
         Refl.Method(TrackerApi.TrackerType, "AddHit", 1);
+    internal static MethodBase TrackerResetTarget =>
+        Refl.Method(TrackerApi.TrackerType, "Reset", 0);
     public static scrMistakesManager MistakesManager {
         get {
             scrController ctrl = scrController.instance;

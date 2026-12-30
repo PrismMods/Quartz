@@ -1,5 +1,7 @@
 using Quartz.Async;
 using Quartz.Core;
+using Quartz.Features.KeyViewer;
+using Quartz.Features.Replay;
 using Quartz.Localization;
 using Quartz.Resource;
 using Quartz.UI.Generator;
@@ -106,9 +108,9 @@ public static partial class UICore {
         }
     }
     public static void HandleUpdate() {
-        if(!initialized) return;
+        if(!initialized || ReplaySession.Rendering) return;
         if(canvasObj != null) HandleResolutionChange();
-        TickTour();
+        if(!ReplaySession.Active) TickTour();
         Keybind.KeyModifier mod = (Keybind.KeyModifier)MainCore.Conf.ToggleModifier;
         KeyCode key = (KeyCode)MainCore.Conf.ToggleKey;
         bool modHeld = Keybind.ModifierHeld(mod);
@@ -116,11 +118,14 @@ public static partial class UICore {
         bool down = Keybind.KeyDown(key);
         bool held = Keybind.KeyHeld(key);
         bool pressed = !editing && modHeld && held;
-        if(!editing && !Keybind.Capturing && modHeld && down) {
+        // A recorded chord must not toggle the menu or trigger a long press.
+        bool recorded = KeyViewerOverlay.ReplayHolds(key);
+        if(!editing && !Keybind.Capturing && modHeld && down && !recorded) {
             Toggle();
             holdStartTime = Time.unscaledTime;
             holdingToggle = true;
         }
+        if(recorded) holdingToggle = false;
         if(holdingToggle && pressed && Time.unscaledTime - holdStartTime >= 0.4f) {
             ResetScalePosition(!isOpen);
             holdingToggle = false;
@@ -158,9 +163,10 @@ public static partial class UICore {
             if(hit.gameObject != null && hit.gameObject.transform.IsChildOf(root)) return true;
         return false;
     }
+    private static bool ShortcutDown(KeyCode key) => Input.GetKeyDown(key) && !KeyViewerOverlay.ReplayHolds(key);
     private static void HandleShortcuts() {
         if(IsReorganizing && Reorganizer.Selected != null && Input.GetMouseButtonDown(0) && !PointerOverQuartz()) Reorganizer.Deselect();
-        if(Input.GetKeyDown(KeyCode.Escape)) {
+        if(ShortcutDown(KeyCode.Escape)) {
             int frame = Time.frameCount;
             // Next pump, so a widget's Update later this frame can still claim the key.
             MainThread.Enqueue(() => {
@@ -174,10 +180,10 @@ public static partial class UICore {
             || Input.GetKey(KeyCode.LeftCommand) || Input.GetKey(KeyCode.RightCommand);
         if(!ctrl || !MainCore.IsModEnabled) return;
         bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
-        if(Input.GetKeyDown(KeyCode.Z)) {
+        if(ShortcutDown(KeyCode.Z)) {
             if(shift) UndoTimeline.Redo();
             else UndoTimeline.Undo();
-        } else if(Input.GetKeyDown(KeyCode.Y)) UndoTimeline.Redo();
+        } else if(ShortcutDown(KeyCode.Y)) UndoTimeline.Redo();
     }
     private static Vector2 GetRandomOffscreenPosition() {
         float halfW = Screen.width * 0.5f;

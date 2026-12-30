@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using HarmonyLib;
 using Quartz.Core;
+using Quartz.Features.Replay;
 using Quartz.IO;
 using SkyHook;
 using UnityEngine;
@@ -21,7 +22,9 @@ public static class ChatterBlocker {
         return FeatureActive && MainCore.IsModEnabled && Conf.Enabled;
     }
     // The count patch belongs to neither feature, so it only steps in while one of them runs.
-    internal static bool ShouldFilter() => (FeatureActive || KeyLimiter.FeatureActive) && HasAnyFilter();
+    // A replay applies its recorded hits itself; the keys it presses must not reach the filters' state.
+    internal static bool ShouldFilter() =>
+        (FeatureActive || KeyLimiter.FeatureActive) && !ReplaySession.Active && HasAnyFilter();
     private static bool HasAnyFilter() =>
         IsActive() || KeyLimiter.IsEnabled() || KeyLimiter.IsMenuBlockEnabled()
         || Quartz.Game.InjectedKeys.GuardActive;

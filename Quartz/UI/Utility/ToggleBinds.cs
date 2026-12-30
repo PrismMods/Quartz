@@ -1,4 +1,5 @@
 using Quartz.Core;
+using Quartz.Features.Replay;
 using Quartz.UI.Objects.Impl;
 using TMPro;
 using UnityEngine;
@@ -34,7 +35,7 @@ public static class ToggleBinds {
     }
     public static void HandleUpdate() {
         var binds = MainCore.Conf.ToggleKeybinds;
-        if(binds.Count == 0 || Keybind.Capturing || !MainCore.IsModEnabled) return;
+        if(binds.Count == 0 || Keybind.Capturing || !MainCore.IsModEnabled || ReplaySession.Active) return;
         foreach(var kvp in binds) {
             KeyCode key = (KeyCode)kvp.Value.Key;
             if(key == KeyCode.None || !Keybind.KeyDown(key)) continue;

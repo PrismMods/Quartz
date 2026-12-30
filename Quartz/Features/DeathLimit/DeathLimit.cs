@@ -1,6 +1,7 @@
 using HarmonyLib;
 using Quartz.Compat.Game;
 using Quartz.Core;
+using Quartz.Features.Replay;
 using Quartz.IO;
 using System.Reflection;
 namespace Quartz.Features.DeathLimit;
@@ -30,6 +31,7 @@ public static class DeathLimit {
         } catch(Exception e) { Diag.Ignore(e); }
     }
     private static void AfterAddHit(HitMargin hit) {
+        if(ReplaySession.Active) return;
         EnsureConf();
         HitKind kind = HitKinds.Of(hit);
         if(!MainCore.IsModEnabled || kind == HitKind.Auto) return;

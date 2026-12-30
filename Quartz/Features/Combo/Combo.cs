@@ -5,6 +5,7 @@ using MonsterLove.StateMachine;
 using Quartz.Compat.Game;
 using Quartz.Core;
 using Quartz.Features.Interop;
+using Quartz.Features.Replay;
 using UnityEngine;
 namespace Quartz.Features.Combo;
 internal static class Combo {
@@ -24,7 +25,8 @@ internal static class Combo {
         cachedSettleEaseName = name;
         return cachedSettleEaseIndex = ComboEase.Resolve(name);
     }
-    private static void Reset() {
+    private static float Now => ReplaySession.Active ? (float)ReplaySession.Seconds : Time.realtimeSinceStartup;
+    internal static void Reset() {
         Count = 0;
         PulseStartTime = -1f;
     }
@@ -38,7 +40,7 @@ internal static class Combo {
         float peak = 1f + Mathf.Max(0f, peakDelta);
         float outDur = duration * Mathf.Clamp01(conf?.PopShare ?? 0.3f);
         float settleDur = duration - outDur;
-        float elapsed = Time.realtimeSinceStartup - PulseStartTime;
+        float elapsed = Now - PulseStartTime;
         if(elapsed <= outDur) {
             float t = outDur <= 0f ? 1f : elapsed / outDur;
             float eased = ComboEase.Evaluate(ResolvePopEase(conf?.PopEase), t);
@@ -105,7 +107,7 @@ internal static class Combo {
             );
             if(action == ComboHitAction.Increment) {
                 Count++;
-                PulseStartTime = conf.NoPopAnim ? -1f : Time.realtimeSinceStartup;
+                PulseStartTime = conf.NoPopAnim || ReplayHitReset.Rebuilding ? -1f : Now;
             } else if(action == ComboHitAction.Break) {
                 Reset();
             }

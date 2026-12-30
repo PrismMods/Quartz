@@ -1,6 +1,7 @@
 using System.Reflection;
 using HarmonyLib;
 using Quartz.Core;
+using Quartz.Features.Replay;
 using Quartz.IO;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -107,7 +108,7 @@ public static partial class UiHider {
     internal static bool ShouldHideShortcutHints()
         => IsFeatureActive() && (SelectedProfile.HideEverything || SelectedProfile.HideShortcutHints);
     private static bool ShouldToggleRecordingMode() {
-        if(!Conf.Enabled || !Conf.UseShortcut || Keybind.Capturing) return false;
+        if(!Conf.Enabled || !Conf.UseShortcut || Keybind.Capturing || ReplaySession.Active) return false;
         KeyCode key = (KeyCode)Conf.ShortcutKey;
         if(!Keybind.IsUsableKey(key)) return false;
         try {

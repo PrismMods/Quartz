@@ -99,8 +99,19 @@ public static partial class KeyViewerOverlay {
             _history = new float[size];
             _animFrom = new float[size];
             _animTo = new float[size];
+            ResetHistory();
+        }
+        public void ResetHistory() {
+            Array.Clear(_history, 0, _history.Length);
+            Array.Clear(_animFrom, 0, _animFrom.Length);
+            Array.Clear(_animTo, 0, _animTo.Length);
+            _max = 1f;
+            _sum = 0;
+            _samples = 0;
+            _avg = 0;
             _nextSample = 0f;
             _lastSample = -1f;
+            _animStart = -1f;
             SetVerticesDirty();
         }
         private void Update() {

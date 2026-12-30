@@ -47,8 +47,10 @@ public static partial class KeyViewerOverlay {
         uncoveredBindings = 0;
         drainBuffer.Clear();
         KvInputQueue.Reset();
+        Dictionary<int, int> seen = new();
         for(int i = 0; i < boxes.Count; i++) {
             Box box = boxes[i];
+            if(!box.IsStat) box.ReplayId = KvReplayCounts.NextId(seen, (int)box.Key);
             box.HookCovered = false;
             box.GhostHookCovered = false;
             box.InUncoveredList = false;

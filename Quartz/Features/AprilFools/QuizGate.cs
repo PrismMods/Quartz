@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using HarmonyLib;
 using Quartz.Core;
+using Quartz.Features.Replay;
 using UnityEngine;
 using Fools = Quartz.Core.AprilFools;
 namespace Quartz.Features.AprilFools;
@@ -15,7 +16,9 @@ public static class QuizGate {
     private static bool editorGrace;
     private static float editorGraceExpiry;
     private static bool bypass;
-    private static bool Gated => Fools.Active && MainCore.IsModEnabled && !bypass;
+    // PlaybackBusy too: TUFReplay opens the level before the replay itself begins.
+    private static bool Gated => Fools.Active && MainCore.IsModEnabled && !bypass
+        && !ReplaySession.PlaybackBusy;
     public static void RegisterChart(string chartPath, string difficultyName) {
         string key = NormalizePath(chartPath);
         if(key.Length == 0) return;

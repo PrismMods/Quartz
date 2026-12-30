@@ -4,6 +4,7 @@ using HarmonyLib;
 using MonsterLove.StateMachine;
 using System.Reflection;
 using Quartz.Compat.Game;
+using Quartz.Features.Replay;
 namespace Quartz.Features.Calibration;
 internal static class CalibrationTiming {
     private static readonly List<float> timings = [];
@@ -37,7 +38,7 @@ internal static class CalibrationTiming {
     }
     private static void Record(float timing, HitMargin result) {
         HitKind kind = HitKinds.Of(result);
-        if(!Calibration.Enabled || RDC.auto || kind == HitKind.Auto) return;
+        if(!Calibration.Enabled || ReplaySession.Active || RDC.auto || kind == HitKind.Auto) return;
         switch(kind) {
             case HitKind.TooEarly:
                 lastTooEarly = timing;
@@ -77,7 +78,7 @@ internal static class CalibrationTiming {
     private static class AddHitPatch {
         private static MethodBase TargetMethod() => GameApi.AddHitTarget;
         private static void Postfix(HitMargin hit) {
-            if(!Calibration.Enabled || HitKinds.Of(hit) != HitKind.FailMiss) return;
+            if(ReplaySession.Active || !Calibration.Enabled || HitKinds.Of(hit) != HitKind.FailMiss) return;
             if(float.IsNaN(lastTooEarly) || float.IsNaN(lastTooLate)) return;
             timings.Add(lastTooLate);
             timings.Add(lastTooEarly);

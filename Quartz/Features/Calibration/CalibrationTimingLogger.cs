@@ -4,6 +4,7 @@ using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using Quartz.Compat.Interface;
 using Quartz.Core;
+using Quartz.Features.Replay;
 using Quartz.IO;
 using Quartz.Game.Stats;
 namespace Quartz.Features.Calibration;
@@ -65,7 +66,7 @@ internal static class CalibrationTimingLogger {
         }
     }
     private static void LogTiming() {
-        if(loggedThisRun || !CalibrationTiming.HasSamples) return;
+        if(ReplaySession.Active || loggedThisRun || !CalibrationTiming.HasSamples) return;
         EnsureLoaded();
         float offset = Calibration.GetOffsetMs() + CalibrationTiming.Average();
         string mapKey = Features.PlayCount.PlayCount.ComputeMapKey();

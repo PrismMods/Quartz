@@ -1,5 +1,6 @@
 using Quartz.Compat.Game;
 using Quartz.Core;
+using Quartz.Features.Replay;
 using Quartz.Game.Stats;
 using Quartz.Localization;
 using Quartz.Resource;
@@ -29,8 +30,11 @@ public static class PracticeOverlay {
     private static bool gateRunning = true;
     internal static void Gate() {
         if(updater == null) return;
-        PracticeInput.Poll();
-        PracticeDifficulty.FlushPendingDifficulty();
+        // A replay presses the run's keys and sets its difficulty; a pending change waits until it ends.
+        if(!ReplaySession.Active) {
+            PracticeInput.Poll();
+            PracticeDifficulty.FlushPendingDifficulty();
+        }
         bool want = ShouldShow() || UICore.IsReorganizing;
         bool run = want || gateWant;
         gateWant = want || !updaterRan;

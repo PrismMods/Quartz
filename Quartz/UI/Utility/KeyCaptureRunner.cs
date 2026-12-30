@@ -1,4 +1,5 @@
 using Quartz.Core;
+using Quartz.Features.Replay;
 using UnityEngine;
 namespace Quartz.UI.Utility;
 public sealed class KeyCaptureRunner : MonoBehaviour {
@@ -26,6 +27,11 @@ public sealed class KeyCaptureRunner : MonoBehaviour {
         }
         if(KeyCaptureCoordinator.Owns(this)) return true;
         wasListening = false;
+        if(ReplaySession.Active) {
+            // Refused for the whole replay: cancel, or Update would ask again every frame.
+            OnCancelled?.Invoke();
+            return false;
+        }
         return KeyCaptureCoordinator.Claim(this, CancelForTakeover);
     }
     public void EndCapture() {
@@ -102,6 +108,8 @@ public static class KeyCaptureCoordinator {
     private static Action cancelOwner;
     public static bool Claim(object claimant, Action cancel) {
         if(claimant == null || cancel == null) return false;
+        // A replay presses the run's keys through the OS; none of them may end up as a binding.
+        if(ReplaySession.Active) return false;
         if(ReferenceEquals(owner, claimant)) {
             cancelOwner = cancel;
             Keybind.Capturing = true;
@@ -117,6 +125,18 @@ public static class KeyCaptureCoordinator {
             MainCore.Log.Err($"[Input] cancelling the previous key capture threw: {e.Message}");
         }
         return ReferenceEquals(owner, claimant);
+    }
+    /// <summary>Cancels a capture that was waiting for a key when a replay began.</summary>
+    internal static void CancelCurrent() {
+        Action cancel = cancelOwner;
+        owner = null;
+        cancelOwner = null;
+        Keybind.Capturing = false;
+        try {
+            cancel?.Invoke();
+        } catch(Exception e) {
+            MainCore.Log.Err($"[Input] cancelling the key capture for a replay threw: {e.Message}");
+        }
     }
     public static bool Owns(object claimant) => ReferenceEquals(owner, claimant);
     public static void Release(object claimant) {

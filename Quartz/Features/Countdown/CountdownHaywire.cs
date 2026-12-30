@@ -7,10 +7,17 @@ internal static class CountdownHaywire {
     private static readonly List<StretchedFloorState> ModifiedFloors = [];
     private static List<scrFloor> stretchedFloorsRef;
     private static bool audioShiftApplied;
+    private static double scrubbedDspTimeSong;
     internal static double TimelineShift { get; private set; }
     internal static bool SpeedOverrideActive { get; private set; }
     internal static bool AttemptPending { get; set; }
     internal static int PendingCheckpoint { get; set; } = -1;
+    internal static int AppliedCheckpoint { get; private set; }
+    internal static double AppliedFactor { get; private set; } = 1.0;
+    // A settled replay stretches as the recorded run did, whatever the settings and the tile a seek starts from.
+    internal static bool WantsStretch(int checkpoint) => CountdownReplay.Plan.Settled
+        ? CountdownReplay.Plan.Stretches
+        : CountdownFeature.Active && checkpoint != 0;
     internal static void RestoreSpeeds() {
         if(ModifiedFloors.Count == 0) return;
         scrLevelMaker maker = scrLevelMaker.instance;
@@ -33,6 +40,8 @@ internal static class CountdownHaywire {
         stretchedFloorsRef = null;
         SpeedOverrideActive = false;
         TimelineShift = 0.0;
+        AppliedCheckpoint = 0;
+        AppliedFactor = 1.0;
         audioShiftApplied = false;
     }
     internal static void ApplyStretch(int checkpoint = -1) {
@@ -49,7 +58,9 @@ internal static class CountdownHaywire {
         int cp = checkpoint >= 0
             ? checkpoint
             : PendingCheckpoint >= 0 ? PendingCheckpoint : GCS.checkpointNum;
-        if(!CountdownFeature.Active || cp == 0) return;
+        if(!WantsStretch(cp)) return;
+        CountdownReplayPlan replay = CountdownReplay.Plan;
+        if(replay.Settled) cp = replay.Checkpoint;
         scrConductor conductor = scrConductor.instance;
         scrLevelMaker maker = scrLevelMaker.instance;
         List<scrFloor> floors = maker?.listFloors;
@@ -62,8 +73,7 @@ internal static class CountdownHaywire {
             * conductor.song.pitch
             * conductor.countdownSpeedMultiplier;
         if(tickBpm <= 0.0 || double.IsNaN(tickBpm) || double.IsInfinity(tickBpm)) return;
-        CountdownSettings conf = CountdownFeature.Conf;
-        double factor = ChoosePow2Factor(tickBpm, conf.MinBpm, Math.Max(conf.MinBpm, conf.MaxBpm));
+        double factor = replay.Settled ? replay.Factor : FactorFromSettings(tickBpm);
         if(factor == 1.0) return;
         int firstStretched = Math.Max(1, cp - 5);
         maker.CalculateFloorEntryTimes();
@@ -89,6 +99,8 @@ internal static class CountdownHaywire {
         TimelineShift = floors[cp + 1].entryTime - firstHitEntryOld;
         stretchedFloorsRef = floors;
         SpeedOverrideActive = true;
+        AppliedCheckpoint = cp;
+        AppliedFactor = factor;
         audioShiftApplied = false;
         CountdownWorld.Log(
             $"haywire clamp: {tickBpm:0.#} BPM -> {tickBpm * factor:0.#} BPM "
@@ -101,6 +113,10 @@ internal static class CountdownHaywire {
                         ? $", {holdBeatDrift:+0.###;-0.###} beats of hold rounding"
                         : "")
                     + ")");
+    }
+    private static double FactorFromSettings(double tickBpm) {
+        CountdownSettings conf = CountdownFeature.Conf;
+        return ChoosePow2Factor(tickBpm, conf.MinBpm, Math.Max(conf.MinBpm, conf.MaxBpm));
     }
     internal static double ClaimAudioShift(scrConductor conductor, double scrubTime) {
         if(audioShiftApplied || !SpeedOverrideActive || TimelineShift == 0.0) return 0.0;
@@ -134,6 +150,24 @@ internal static class CountdownHaywire {
         foreach(scrPlayer player in ADOBase.playerManager) {
             if(player != null) player.lastHit += shift;
         }
+    }
+    internal static void NoteScrubbed(scrConductor conductor) {
+        if(conductor != null) scrubbedDspTimeSong = conductor.dspTimeSong;
+    }
+    // TUFReplay's in-place seeks move the song clock and set the clip to the chart's time, without the pull-back above.
+    internal static void RealignSong() {
+        if(!SpeedOverrideActive || !audioShiftApplied) return;
+        scrConductor conductor = scrConductor.instance;
+        if(conductor == null || conductor.dspTimeSong == scrubbedDspTimeSong) return;
+        NoteScrubbed(conductor);
+        if(conductor.song == null || conductor.song.clip == null) return;
+        double target = ClipTime(conductor);
+        if(Math.Abs(conductor.song.time - target) > 0.02) conductor.song.time = (float)target;
+    }
+    internal static double ClipTime(scrConductor conductor) {
+        double countdown = conductor.separateCountdownTime ? conductor.crotchetAtStart * conductor.countdownTicks : 0.0;
+        double chartTime = conductor.songposition_minusi + (scrConductor.calibration_i * conductor.song.pitch) + conductor.addoffset;
+        return CountdownReplayPlan.ClipTime(chartTime, countdown, TimelineShift, conductor.song.clip.length);
     }
     internal static void OnScrubCompleted() {
         if(SpeedOverrideActive) AttemptPending = false;
