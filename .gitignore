@@ -51,3 +51,6 @@ CLAUDE.md
 # are not — see stubs/README.md.
 /stubs/bin/
 /stubs/*/obj/
+
+# Agent rules, kept locally
+/agents/
